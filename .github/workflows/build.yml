@@ -43,7 +43,7 @@ jobs:
           # Flutter bumps stay review-gated: cast a 1080p direct-play title on
           # a real Pi first.
           # See docs/specs/2026-08-12-dependency-maintenance-process-design.md.
-          flutter-version: '3.47.7'
+          flutter-version: '3.50.2'
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
