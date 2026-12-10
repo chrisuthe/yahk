@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yahk/screens/ambient/photo_carousel.dart';
+import 'package:yahk/widgets/yahk_empty_mascot.dart';
 import 'package:yahk/services/immich_service.dart';
 
 void main() {
@@ -45,7 +46,7 @@ void main() {
       );
 
       // No photos pushed — placeholder should be visible.
-      expect(find.byIcon(Icons.photo_library_outlined), findsOneWidget);
+      expect(find.byType(YahkEmptyMascot), findsOneWidget);
       expect(find.text('Photos unavailable'), findsOneWidget);
     });
 
@@ -64,7 +65,7 @@ void main() {
       );
 
       // Placeholder visible initially.
-      expect(find.byIcon(Icons.photo_library_outlined), findsOneWidget);
+      expect(find.byType(YahkEmptyMascot), findsOneWidget);
 
       // Push a photo — use a network URL so Image.network is used
       // (avoids needing a real file on disk).
@@ -74,7 +75,7 @@ void main() {
       await tester.pump();
 
       // Placeholder should be gone.
-      expect(find.byIcon(Icons.photo_library_outlined), findsNothing);
+      expect(find.byType(YahkEmptyMascot), findsNothing);
       expect(find.text('Photos unavailable'), findsNothing);
     });
 
@@ -124,7 +125,7 @@ void main() {
       controller.add(null);
       await tester.pump();
 
-      expect(find.byIcon(Icons.photo_library_outlined), findsOneWidget);
+      expect(find.byType(YahkEmptyMascot), findsOneWidget);
     });
   });
 }
