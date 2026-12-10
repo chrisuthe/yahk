@@ -1,7 +1,7 @@
 name: yahk
 description: Yet Another Home Kiosk — Immich photos, HA controls, Music Assistant, Frigate cameras.
 publish_to: 'none'
-version: 2.7.0
+version: 2.8.0
 
 environment:
   sdk: ^3.11.4
