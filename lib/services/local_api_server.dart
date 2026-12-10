@@ -14,7 +14,7 @@ import 'notification_service.dart';
 import '../plugins/plugin_registry.dart';
 import '../plugins/yahk_plugin.dart';
 import '../plugins/framework/plugin_router.dart';
-import '../plugins/framework/web_assets.dart' show yahkFaviconLink;
+import '../plugins/framework/web_assets.dart' show yahkFaviconLink, yahkMarkSvg;
 import '../plugins/framework/web_renderer.dart';
 import 'display_mode_service.dart';
 import 'third_party_licenses.dart';
@@ -1211,46 +1211,58 @@ const _logsPageHtml = r'''
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #111; color: #e0e0e0;
+    background: #09090b; color: #f8fafc;
     display: flex; flex-direction: column; height: 100vh;
-    padding: 16px;
+    padding: 20px;
   }
   .header {
     display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 12px;
+    flex-wrap: wrap; gap: 12px; margin-bottom: 14px;
   }
-  h1 { font-size: 20px; font-weight: 300; color: #fff; }
-  .controls { display: flex; gap: 8px; align-items: center; }
+  .title-wrap { display: flex; align-items: center; gap: 10px; }
+  .title-wrap svg { width: 26px; height: 26px; }
+  h1 { font-size: 20px; font-weight: 600; color: #fff; letter-spacing: -0.01em; }
+  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .controls a {
-    color: #646cff; text-decoration: none; font-size: 13px;
+    color: #fbbf24; text-decoration: none; font-size: 13px; font-weight: 600;
   }
+  .controls a:hover { text-decoration: underline; }
   .controls button {
-    padding: 6px 14px; background: #333; color: #e0e0e0;
-    border: 1px solid #444; border-radius: 6px; cursor: pointer; font-size: 13px;
+    padding: 6px 14px; background: #13161f; color: #f8fafc;
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 8px;
+    cursor: pointer; font-size: 13px; font-weight: 500;
   }
+  .controls button:hover { border-color: #fbbf24; color: #fbbf24; }
   .controls select {
-    padding: 6px 8px; background: #1e1e1e; border: 1px solid #333;
-    border-radius: 6px; color: #e0e0e0; font-size: 13px;
+    padding: 6px 10px; background: #13161f; border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 8px; color: #f8fafc; font-size: 13px;
+  }
+  #statsBar {
+    display: flex; flex-wrap: wrap; gap: 16px;
+    padding: 10px 14px; margin-bottom: 10px;
+    background: #13161f; border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; font-family: ui-monospace, monospace;
+    font-size: 12px; color: #94a3b8;
   }
   #logOutput {
-    flex: 1; overflow-y: auto; padding: 12px;
-    background: #0a0a0a; border: 1px solid #222; border-radius: 6px;
-    font-family: "Cascadia Code", "Fira Code", monospace;
-    font-size: 12px; line-height: 1.5; white-space: pre-wrap;
-    word-break: break-all; color: #aaa;
+    flex: 1; overflow-y: auto; padding: 14px;
+    background: #06070a; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
+    font-family: ui-monospace, "Cascadia Code", "Fira Code", monospace;
+    font-size: 12px; line-height: 1.55; white-space: pre-wrap;
+    word-break: break-all; color: #cbd5e1;
   }
   .checkbox-label {
     display: flex; align-items: center; gap: 6px;
-    font-size: 13px; color: #aaa; cursor: pointer;
+    font-size: 13px; color: #94a3b8; cursor: pointer;
   }
-  .checkbox-label input { accent-color: #646cff; }
+  .checkbox-label input { accent-color: #f59e0b; }
 </style>
 </head>
 <body>
 <div class="header">
-  <h1>YAHK Logs</h1>
+  <div class="title-wrap">''' '$yahkMarkSvg' r'''<h1>YAHK Logs</h1></div>
   <div class="controls">
-    <a href="/">Settings</a>
+    <a href="/">&larr; Settings</a>
     <select id="lineCount">
       <option value="50">50 lines</option>
       <option value="100" selected>100 lines</option>
@@ -1263,7 +1275,7 @@ const _logsPageHtml = r'''
     <button onclick="fetchLogs()">Refresh</button>
   </div>
 </div>
-<div id="statsBar" style="display:flex;gap:16px;padding:8px 12px;margin-bottom:8px;background:#0a0a0a;border:1px solid #222;border-radius:6px;font-family:monospace;font-size:12px;color:#888;"></div>
+<div id="statsBar"></div>
 <pre id="logOutput">Loading...</pre>
 <script>
 let API_KEY = '';
@@ -1348,28 +1360,52 @@ const _pinPageHtml = r'''
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #111; color: #e0e0e0;
+    background: radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.12), #09090b 60%);
+    background-color: #09090b;
+    color: #f8fafc;
     display: flex; justify-content: center; align-items: center;
     min-height: 100vh; padding: 24px;
   }
   .card {
-    text-align: center; width: 100%; max-width: 340px;
+    text-align: center; width: 100%; max-width: 380px;
+    background: #13161f;
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    border-radius: 24px;
+    padding: 36px 28px 28px;
+    box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.8), 0 0 48px -18px rgba(245, 158, 11, 0.35);
   }
-  h1 { font-size: 28px; font-weight: 300; margin-bottom: 8px; color: #fff; }
-  p { font-size: 14px; color: #888; margin-bottom: 24px; }
+  .mark { width: 56px; height: 56px; margin: 0 auto 14px; }
+  .mark svg { width: 100%; height: 100%; display: block; }
+  h1 {
+    font-size: 28px; font-weight: 800; letter-spacing: 0.1em;
+    margin-bottom: 4px; color: #fff;
+  }
+  .tagline {
+    font-size: 13px; font-style: italic; color: #fbbf24;
+    margin-bottom: 18px;
+  }
+  p { font-size: 14px; color: #94a3b8; margin-bottom: 20px; }
   input#pin {
-    width: 160px; padding: 14px; text-align: center;
-    font-size: 28px; letter-spacing: 12px;
-    background: #1e1e1e; border: 1px solid #333; border-radius: 8px;
-    color: #e0e0e0; outline: none;
+    width: 190px; padding: 14px; text-align: center;
+    font-size: 28px; font-weight: 700; letter-spacing: 12px;
+    background: #09090b; border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px; color: #f8fafc; outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
   }
-  input#pin:focus { border-color: #646cff; }
+  input#pin:focus {
+    border-color: #fbbf24;
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.18);
+  }
   button {
-    display: block; width: 160px; margin: 16px auto 0;
-    padding: 12px; background: #646cff; color: #fff;
-    border: none; border-radius: 6px; font-size: 15px; cursor: pointer;
+    display: block; width: 190px; margin: 16px auto 0;
+    padding: 13px;
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #f97316 100%);
+    color: #09090b; font-weight: 700;
+    border: none; border-radius: 999px; font-size: 15px; cursor: pointer;
+    box-shadow: 0 6px 24px -6px rgba(245, 158, 11, 0.55);
+    transition: transform 140ms ease, filter 140ms ease;
   }
-  button:hover { background: #535bf2; }
+  button:hover { transform: translateY(-1px); filter: brightness(1.06); }
   .error {
     margin-top: 12px; font-size: 13px; color: #f87171;
     min-height: 20px;
@@ -1378,7 +1414,9 @@ const _pinPageHtml = r'''
 </head>
 <body>
 <div class="card">
+  <div class="mark">''' '$yahkMarkSvg' r'''</div>
   <h1>YAHK</h1>
+  <div class="tagline">Yahkity Yahk, don't send data back.</div>
   <p>Enter the PIN shown on the kiosk display</p>
   <input type="text" id="pin" inputmode="numeric" maxlength="4" autofocus pattern="[0-9]*">
   <button onclick="unlock()">Unlock</button>

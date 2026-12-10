@@ -54,7 +54,7 @@ class WebRenderer {
       );
       panelHtml = '''
 <div class="panel-header">
-  ${_iconSpan('panel-icon', selected.icon.codePoint)}
+  <span class="panel-icon-badge">${_iconSpan('panel-icon', selected.icon.codePoint)}</span>
   <h1>${_escape(selected.name)}</h1>
 </div>
 ${selected.buildSettingsHtml(ctx)}
@@ -75,7 +75,19 @@ $yahkFaviconLink
 <style>$yahkCss</style>
 </head>
 <body>
+<header class="mobile-bar">
+  <button id="menuToggle" class="menu-btn" type="button" aria-label="Toggle menu">&#9776;</button>
+  <a class="mobile-brand" href="/">$yahkMarkSvg<span>YAHK</span></a>
+</header>
+<div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 <aside class="sidebar">
+<a class="brand-header" href="/">
+  $yahkMarkSvg
+  <div>
+    <div class="brand-title">YAHK</div>
+    <div class="brand-sub">Yet Another Home Kiosk</div>
+  </div>
+</a>
 ${_renderSidebar(features, devices, activeId)}
 </aside>
 <main class="panel">
