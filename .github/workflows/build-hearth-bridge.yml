@@ -1,0 +1,49 @@
+name: Build Hearth-to-YAHK Android Bridge
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hearth-bridge-2.9.0
+
+jobs:
+  build-and-attach:
+    name: Build & Attach Hearth Bridge APK
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: '3.47.7'
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build signed Hearth Bridge APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./scripts/build-android-apk.sh
+
+      - name: Attach Hearth Bridge APK to v2.9.0 release
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          tag_name: v2.9.0
+          files: |
+            hearth-android-2.9.0.apk
+            hearth-android-2.9.0.sha256
+          fail_on_unmatched_files: true

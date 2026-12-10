@@ -1,8 +1,10 @@
+import 'dart:io' show Platform;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/hub_config.dart';
 import '../packages/hearth_osk/hearth_osk.dart';
+import '../screens/migration/yahk_migration_screen.dart';
 import '../screens/setup/setup_wizard.dart';
 import '../services/osk_integration.dart';
 import '../widgets/touch_indicator_overlay.dart';
@@ -23,13 +25,21 @@ import 'theme/theme_providers.dart';
 /// separation from the AMOLED background.
 const kDialogBackground = Color(0xFF1E1E1E);
 
-class HearthApp extends ConsumerWidget {
+class HearthApp extends ConsumerStatefulWidget {
   const HearthApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HearthApp> createState() => _HearthAppState();
+}
+
+class _HearthAppState extends ConsumerState<HearthApp> {
+  bool _migrationDismissed = false;
+
+  @override
+  Widget build(BuildContext context) {
     final config = ref.watch(hubConfigProvider);
     final needsSetup = !config.setupComplete;
+    final showMigration = Platform.isAndroid && !_migrationDismissed;
 
     // Watch the OSK-enabled provider so changes to the user's preference
     // immediately re-evaluate `HearthOskControl.enabled`.
@@ -58,7 +68,11 @@ class HearthApp extends ConsumerWidget {
                 ),
         );
       },
-      home: Scaffold(
+      home: showMigration
+          ? YahkMigrationScreen(
+              onDismiss: () => setState(() => _migrationDismissed = true),
+            )
+          : Scaffold(
         body: needsSetup
             ? const SetupWizard()
             : HearthScaleScope(
