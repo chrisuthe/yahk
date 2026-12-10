@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/tokens.dart';
 import '../../widgets/themed_background.dart';
+import '../../widgets/yahk_empty_mascot.dart';
 import '../../config/hub_config.dart';
 import '../../services/home_assistant_service.dart';
 import '../../utils/time_format.dart';
@@ -538,12 +539,8 @@ class _NotConfigured extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.checklist,
-                size: YahkIcon.xxl,
-                color: context.yahkColors.inkAt(0.2),
-              ),
-              const SizedBox(height: YahkSpacing.x4),
+              const YahkEmptyMascot(YahkEmptyMascotKind.lists),
+              const SizedBox(height: YahkSpacing.x3),
               Text(
                 'Lists not configured',
                 style: TextStyle(

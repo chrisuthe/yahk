@@ -13,6 +13,7 @@ import '../cameras/cameras_screen.dart' show cameraGridColumns;
 import 'protect_service.dart';
 import '../../app/theme/yahk_colors.dart';
 import '../../widgets/themed_background.dart';
+import '../../widgets/yahk_empty_mascot.dart';
 
 /// UniFi Protect camera grid with live video expansion.
 ///
@@ -113,9 +114,8 @@ class _ProtectScreenState extends ConsumerState<ProtectScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.videocam_off, size: YahkIcon.xxl,
-                  color: c.inkAt(0.2)),
-              const SizedBox(height: YahkSpacing.x4),
+              const YahkEmptyMascot(YahkEmptyMascotKind.cameras),
+              const SizedBox(height: YahkSpacing.x3),
               Text('No cameras',
                   style: TextStyle(
                       fontSize: YahkFont.bodyLg,

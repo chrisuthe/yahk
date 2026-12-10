@@ -6,6 +6,7 @@ import '../../services/plex/livetv/plex_livetv_service.dart';
 import '../../services/plex/livetv/plex_livetv_state.dart';
 import '../../services/plex/livetv/plex_livetv_wire.dart';
 import '../../widgets/themed_background.dart';
+import '../../widgets/yahk_empty_mascot.dart';
 
 /// Live TV channel grid. Tapping a channel tunes it; the actual playback is
 /// rendered by [LiveTvOverlay] (mounted in HubShell), driven off the same
@@ -40,7 +41,7 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
 
     if (state.needsSetup) {
       return const _Centered(
-        icon: Icons.live_tv,
+        mascot: YahkEmptyMascotKind.liveTv,
         text: 'Pair Plex in Settings to watch Live TV.',
       );
     }
@@ -115,9 +116,9 @@ class _ChannelTile extends StatelessWidget {
 }
 
 class _Centered extends StatelessWidget {
-  final IconData icon;
+  final YahkEmptyMascotKind mascot;
   final String text;
-  const _Centered({required this.icon, required this.text});
+  const _Centered({required this.mascot, required this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -127,8 +128,8 @@ class _Centered extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: c.inkAt(0.24), size: YahkIcon.xl),
-            const SizedBox(height: YahkSpacing.x4),
+            YahkEmptyMascot(mascot),
+            const SizedBox(height: YahkSpacing.x3),
             Text(
               text,
               style: TextStyle(color: c.textMuted, fontSize: YahkFont.body),

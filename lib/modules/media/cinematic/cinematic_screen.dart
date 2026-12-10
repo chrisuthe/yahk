@@ -8,6 +8,7 @@ import '../../../config/hub_config.dart';
 import '../../../models/music_state.dart';
 import '../../../services/music_assistant_service.dart';
 import '../../../widgets/themed_background.dart';
+import '../../../widgets/yahk_empty_mascot.dart';
 import 'browse_overlay.dart';
 import 'cinematic_backdrop.dart';
 import 'cinematic_bottom_shelf.dart';
@@ -245,12 +246,8 @@ class _NotConnected extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.music_off,
-                size: YahkIcon.xl,
-                color: c.textMuted,
-              ),
-              const SizedBox(height: 18),
+              const YahkEmptyMascot(YahkEmptyMascotKind.music),
+              const SizedBox(height: YahkSpacing.x3),
               Text(
                 'Music Assistant not connected',
                 style: TextStyle(

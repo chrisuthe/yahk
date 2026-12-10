@@ -11,6 +11,7 @@ import 'camera_feed_overlay.dart';
 import 'frigate_service.dart';
 import '../../app/theme/yahk_colors.dart';
 import '../../widgets/themed_background.dart';
+import '../../widgets/yahk_empty_mascot.dart';
 
 /// Columns for a grid of 16:9 camera tiles in a [box]-sized area.
 ///
@@ -170,9 +171,8 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.videocam_off, size: YahkIcon.xxl,
-                  color: c.inkAt(0.2)),
-              const SizedBox(height: YahkSpacing.x4),
+              const YahkEmptyMascot(YahkEmptyMascotKind.cameras),
+              const SizedBox(height: YahkSpacing.x3),
               Text('No cameras',
                   style: TextStyle(
                       fontSize: YahkFont.bodyLg,
