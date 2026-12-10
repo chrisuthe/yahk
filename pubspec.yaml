@@ -78,6 +78,7 @@ flutter:
     - assets/alarm_tones/
     - assets/fonts/
     - assets/licenses/
+    - branding/yahk-peering.png
   fonts:
     - family: Inter
       fonts:

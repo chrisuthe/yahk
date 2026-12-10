@@ -1,8 +1,10 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import '../../app/app.dart' show kDialogBackground;
 import '../../config/hub_config.dart';
+import '../../services/local_api_server.dart';
 import '../../services/wifi_service.dart';
 import '../../app/tokens/tokens.dart';
 
@@ -241,39 +243,186 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
   }
 
   Widget _buildWithoutWifi() {
+    final pin = ref.watch(webPinProvider);
+    final portalUrl = _ipAddress != null
+        ? 'http://$_ipAddress:8090'
+        : 'http://yahk.local:8090';
+    final spacedPin = pin.split('').join(' ');
+    final spacious = MediaQuery.sizeOf(context).height >= 760;
+
+    final yakHeight = spacious ? 140.0 : 96.0;
+    final yakTopOffset = spacious ? -119.0 : -82.0;
+    final topPad = spacious ? 124.0 : 84.0;
+    final maxCardWidth = spacious ? 520.0 : 440.0;
+    final qrSize = spacious ? 196.0 : 132.0;
+
     return Material(
-      color: Colors.black,
+      color: const Color(0xFF09090B),
       child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: YahkSpacing.x12),
-              const Text(
-                'Welcome to YAHK',
-                style: TextStyle(fontSize: YahkFont.display, fontWeight: FontWeight.w300),
+        child: Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              YahkSpacing.x6,
+              topPad,
+              YahkSpacing.x6,
+              spacious ? YahkSpacing.x4 : YahkSpacing.x3,
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxCardWidth),
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.topCenter,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    padding: spacious
+                        ? const EdgeInsets.fromLTRB(32, 30, 32, 24)
+                        : const EdgeInsets.fromLTRB(24, 22, 24, 18),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF13161F),
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(
+                        color: const Color(0x4DFBBF24),
+                        width: 1.5,
+                      ),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x33F59E0B),
+                          blurRadius: 56,
+                          spreadRadius: -16,
+                          offset: Offset(0, 14),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Welcome to YAHK',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: spacious ? 36 : 28,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFFF8FAFC),
+                          ),
+                        ),
+                        SizedBox(height: spacious ? 10 : 6),
+                        Text(
+                          "YAHK uses this device's Wi-Fi connection",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: spacious ? 18 : YahkFont.body,
+                            color: const Color(0xFF94A3B8),
+                          ),
+                        ),
+                        SizedBox(height: spacious ? 16 : 10),
+                        Text(
+                          'Continue setup from a browser:',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: spacious ? 17 : YahkFont.body,
+                            color: const Color(0xFFCBD5E1),
+                          ),
+                        ),
+                        SizedBox(height: spacious ? 12 : 10),
+                        Container(
+                          padding: EdgeInsets.all(spacious ? 12 : 8),
+                          decoration: BoxDecoration(
+                            color: Colors.white, // theme-exempt: QR code needs a white field
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: QrImageView(
+                            data: portalUrl,
+                            version: QrVersions.auto,
+                            size: qrSize,
+                            backgroundColor: Colors.white, // theme-exempt: QR code needs a white field
+                          ),
+                        ),
+                        SizedBox(height: spacious ? 14 : 10),
+                        Text(
+                          portalUrl,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: spacious ? 22 : YahkFont.bodyLg,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFFFBBF24),
+                          ),
+                        ),
+                        SizedBox(height: spacious ? 12 : 10),
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: spacious ? 22 : 16,
+                            vertical: spacious ? 9 : 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF09090B),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: const Color(0x26FFFFFF),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'PIN  ',
+                                style: TextStyle(
+                                  fontSize: spacious ? 17 : YahkFont.body,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF94A3B8),
+                                ),
+                              ),
+                              Text(
+                                spacedPin,
+                                style: TextStyle(
+                                  fontSize: spacious ? 22 : YahkFont.bodyLg,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 3,
+                                  color: const Color(0xFFF8FAFC),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: spacious ? 18 : 16),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            onPressed: _finishSetup,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: const Color(0xFFF59E0B),
+                              foregroundColor: const Color(0xFF09090B),
+                              padding: EdgeInsets.symmetric(
+                                vertical: spacious ? 18 : 14,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              textStyle: TextStyle(
+                                fontSize: spacious ? 19 : YahkFont.bodyLg,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            child: const Text('Continue'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Positioned(
+                    top: yakTopOffset,
+                    child: IgnorePointer(
+                      child: Image.asset(
+                        'branding/yahk-peering.png',
+                        height: yakHeight,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: YahkSpacing.x2),
-              Text(
-                "YAHK uses this device's Wi-Fi connection",
-                style: TextStyle(
-                  fontSize: YahkFont.bodyLg,
-                  color: Colors.white.withValues(alpha: 0.5),
-                ),
-              ),
-              const Spacer(),
-              _portalAddress(),
-              const SizedBox(height: YahkSpacing.x4),
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton(
-                  onPressed: _finishSetup,
-                  child: const Text('Continue'),
-                ),
-              ),
-              const SizedBox(height: YahkSpacing.x6),
-            ],
+            ),
           ),
         ),
       ),
