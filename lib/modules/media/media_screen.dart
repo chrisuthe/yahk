@@ -11,6 +11,7 @@ import '../../app/app.dart' show kDialogBackground;
 import '../../app/tokens/tokens.dart';
 import '../../config/hub_config.dart';
 import '../../services/toast_service.dart';
+import '../../widgets/yahk_empty_mascot.dart';
 
 const _accent = Color(0xFF646CFF);
 
@@ -1222,9 +1223,8 @@ class _NoMusic extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.music_off,
-              size: YahkIcon.xxl, color: Colors.white.withValues(alpha: 0.2)),
-          const SizedBox(height: YahkSpacing.x4),
+          const YahkEmptyMascot(YahkEmptyMascotKind.music),
+          const SizedBox(height: YahkSpacing.x3),
           Text(
             isConnected ? 'No music playing' : 'Music Assistant not connected',
             style: TextStyle(

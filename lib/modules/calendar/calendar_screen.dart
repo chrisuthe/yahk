@@ -8,6 +8,7 @@ import '../../app/tokens/tokens.dart';
 import '../../config/hub_config.dart';
 import '../../utils/time_format.dart';
 import '../../widgets/themed_background.dart';
+import '../../widgets/yahk_empty_mascot.dart';
 import 'calendar_layout.dart';
 import 'calendar_month_view.dart';
 import 'calendar_providers.dart';
@@ -242,20 +243,8 @@ class _NotConfigured extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: CalendarSizes.emptyDisc,
-                height: CalendarSizes.emptyDisc,
-                decoration: BoxDecoration(
-                  color: CalendarColors.of(context).emptyDisc,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.calendar_month_outlined,
-                  size: CalendarSizes.emptyIcon,
-                  color: CalendarColors.of(context).accentText,
-                ),
-              ),
-              const SizedBox(height: YahkSpacing.x6),
+              const YahkEmptyMascot(YahkEmptyMascotKind.calendar),
+              const SizedBox(height: YahkSpacing.x4),
               Text(
                 'Calendar not configured',
                 textAlign: TextAlign.center,

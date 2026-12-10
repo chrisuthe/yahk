@@ -79,6 +79,7 @@ flutter:
     - assets/fonts/
     - assets/licenses/
     - branding/yahk-peering.png
+    - branding/empty/
   fonts:
     - family: Inter
       fonts:

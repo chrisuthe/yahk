@@ -8,6 +8,7 @@ import '../../app/tokens/tokens.dart';
 import 'mealie_service.dart';
 import 'models.dart';
 import '../../widgets/themed_background.dart';
+import '../../widgets/yahk_empty_mascot.dart';
 
 class MealieScreen extends ConsumerStatefulWidget {
   const MealieScreen({super.key});
@@ -135,10 +136,8 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.restaurant_menu,
-                      size: YahkIcon.xxl,
-                      color: c.inkAt(0.2)),
-                  const SizedBox(height: YahkSpacing.x4),
+                  const YahkEmptyMascot(YahkEmptyMascotKind.recipes),
+                  const SizedBox(height: YahkSpacing.x3),
                   Text('Recipes not configured',
                       style: TextStyle(
                           fontSize: YahkFont.bodyLg,

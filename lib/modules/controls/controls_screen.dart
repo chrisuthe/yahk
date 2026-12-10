@@ -8,6 +8,7 @@ import 'light_card.dart';
 import 'climate_card.dart';
 import '../../app/theme/yahk_colors.dart';
 import '../../widgets/themed_background.dart';
+import '../../widgets/yahk_empty_mascot.dart';
 
 class ControlsScreen extends ConsumerWidget {
   const ControlsScreen({super.key});
@@ -23,7 +24,7 @@ class ControlsScreen extends ConsumerWidget {
     if (!ha.isConnected) {
       final haConfigured = ref.read(hubConfigProvider).haUrl.isNotEmpty;
       return _EmptyState(
-        icon: Icons.cloud_off,
+        mascot: YahkEmptyMascotKind.homeAssistant,
         title: haConfigured ? 'Reconnecting...' : 'Not connected',
         subtitle: haConfigured
             ? 'Will reconnect automatically'
@@ -33,7 +34,7 @@ class ControlsScreen extends ConsumerWidget {
 
     if (pinned.isEmpty) {
       return const _EmptyState(
-        icon: Icons.add_circle_outline,
+        mascot: YahkEmptyMascotKind.homeAssistant,
         title: 'No devices pinned',
         subtitle: 'Add devices in Settings \u2192 Pinned Devices',
       );
@@ -140,10 +141,14 @@ class ControlsScreen extends ConsumerWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  final IconData icon;
+  final YahkEmptyMascotKind mascot;
   final String title;
   final String subtitle;
-  const _EmptyState({required this.icon, required this.title, required this.subtitle});
+  const _EmptyState({
+    required this.mascot,
+    required this.title,
+    required this.subtitle,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -154,8 +159,8 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: YahkIcon.xxl, color: c.inkAt(0.2)),
-            const SizedBox(height: YahkSpacing.x4),
+            YahkEmptyMascot(mascot),
+            const SizedBox(height: YahkSpacing.x3),
             Text(title, style: TextStyle(fontSize: YahkFont.title, color: c.textMuted)),
             const SizedBox(height: YahkSpacing.x2),
             Text(subtitle, style: TextStyle(fontSize: 14, color: c.textMuted)),

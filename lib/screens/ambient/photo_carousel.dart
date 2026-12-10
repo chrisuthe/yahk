@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../app/tokens/tokens.dart';
 import '../../services/immich_service.dart';
+import '../../widgets/yahk_empty_mascot.dart';
 import '../../utils/logger.dart' show redactSecrets;
 // dart:io is native-only, guarded by kIsWeb at runtime.
 import 'dart:io' if (dart.library.html) 'dart:io';
@@ -143,18 +144,18 @@ class _PhotoCarouselState extends State<PhotoCarousel>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.photo_library_outlined,
-            size: YahkIcon.xl,
-            color: Color(0xFF333333),
+          YahkEmptyMascot(
+            YahkEmptyMascotKind.photos,
+            size: 164,
+            opacity: 0.62,
           ),
           SizedBox(height: YahkSpacing.x3),
           Text(
             'Photos unavailable',
             style: TextStyle(
-              color: Color(0xFF444444),
+              color: Color(0xFF555555),
               fontSize: YahkFont.body,
-              fontWeight: FontWeight.w300,
+              fontWeight: FontWeight.w400,
               letterSpacing: 0.5,
             ),
           ),
