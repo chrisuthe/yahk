@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../config/hub_config.dart';
 import '../web_context.dart';
 import 'setting_field.dart';
-import '../../../app/theme/hearth_colors.dart';
+import '../../../app/theme/yahk_colors.dart';
 
 /// Numeric slider field. Renders a Flutter [Slider] on device and an
 /// `<input type="range">` on the web portal.
@@ -120,7 +120,7 @@ class SliderSettingField extends SettingField<num> {
   <label>${_escapeHtml(label)}</label>
   <div style="display:flex;align-items:center;gap:12px">
     <input type="range"
-           class="hearth-field"
+           class="yahk-field"
            data-config-path="${configPath ?? ''}"
            min="$min"
            max="$max"
@@ -173,7 +173,7 @@ class _SliderRowState extends ConsumerState<_SliderRow> {
     final display = widget.field.labelBuilder != null
         ? widget.field.labelBuilder!(_value)
         : _value.round().toString();
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(

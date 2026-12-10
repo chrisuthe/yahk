@@ -9,7 +9,7 @@ import 'notification_card.dart';
 
 const double _kMinWidthToNarrowCards = 1000;
 
-/// The "Hearthstones" bottom-deck surface (handoff Direction 1B).
+/// The "YAHKstones" bottom-deck surface (handoff Direction 1B).
 ///
 /// A full-screen overlay that passes touches through empty areas (only the
 /// cards are hit-testable) and stacks notification cards anchored to the
@@ -41,7 +41,7 @@ class NotificationDeckOverlay extends ConsumerWidget {
         canvas.width > canvas.height && canvas.width >= _kMinWidthToNarrowCards;
 
     return Padding(
-      padding: const EdgeInsets.all(HearthSpacing.x6),
+      padding: const EdgeInsets.all(YahkSpacing.x6),
       // Anchor to the bottom; newest card (appended last) sits lowest. The
       // scroll view shrink-wraps the cards, so the empty area above still
       // passes touches through; it only scrolls once the deck is taller than
@@ -57,7 +57,7 @@ class NotificationDeckOverlay extends ConsumerWidget {
               for (final n in notifications)
                 Padding(
                   key: ValueKey(n.id),
-                  padding: const EdgeInsets.only(top: HearthSpacing.x4),
+                  padding: const EdgeInsets.only(top: YahkSpacing.x4),
                   child: _RiseUp(
                     child: Dismissible(
                       key: ValueKey('dismiss-${n.id}'),

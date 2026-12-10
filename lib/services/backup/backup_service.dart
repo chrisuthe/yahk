@@ -42,7 +42,7 @@ enum SendspinRestore {
 /// Design: `docs/specs/2026-10-16-backup-restore-design.md`.
 class BackupService {
   static const formatVersion = 1;
-  static const _invalid = 'This file is not a valid Hearth backup.';
+  static const _invalid = 'This file is not a valid YAHK backup.';
 
   final HubConfigNotifier config;
   final AlarmService alarms;
@@ -71,16 +71,16 @@ class BackupService {
       (await getApplicationSupportDirectory()).path;
 
   Future<Map<String, dynamic>> create() async => {
-        'hearthBackup': formatVersion,
+        'yahkBackup': formatVersion,
         'createdAt': _now().toUtc().toIso8601String(),
-        'hearthVersion': await _installedVersion(),
+        'yahkVersion': await _installedVersion(),
         'platform': platform,
         'config': config.current.toJson(),
         'alarms': [for (final a in alarms.alarms) a.toJson()],
         'sendspin': {'platform': platform, 'files': await sendspin.read()},
       };
 
-  /// `hearth-backup-<device>-<yyyy-mm-dd>.json`, the device being the MQTT
+  /// `yahk-backup-<device>-<yyyy-mm-dd>.json`, the device being the MQTT
   /// device name made filename-safe.
   String fileName() {
     final device = config.current.mqttDeviceName
@@ -88,29 +88,29 @@ class BackupService {
         .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
         .replaceAll(RegExp(r'^-+|-+$'), '');
     final date = _now().toIso8601String().substring(0, 10);
-    return 'hearth-backup-${device.isEmpty ? 'hearth' : device}-$date.json';
+    return 'yahk-backup-${device.isEmpty ? 'yahk' : device}-$date.json';
   }
 
   /// Validates [backup] and, only if all of it is good, writes it back.
   /// Throws [BackupRejected] without writing anything otherwise.
   Future<SendspinRestore> restore(Map<String, dynamic> backup) async {
-    final format = backup['hearthBackup'];
+    final format = backup['yahkBackup'];
     if (format is! int) throw const BackupRejected(_invalid);
     if (format > formatVersion) {
-      throw const BackupRejected('This backup needs a newer version of Hearth.');
+      throw const BackupRejected('This backup needs a newer version of YAHK.');
     }
 
     // A newer build's settings would be dropped by fromJson and then lost
     // for good on the next save, so it is refused rather than half-restored.
-    final from = backup['hearthVersion'] is String
-        ? backup['hearthVersion'] as String
+    final from = backup['yahkVersion'] is String
+        ? backup['yahkVersion'] as String
         : '';
     final fromNumbers = _versionNumbers(from);
     final runningNumbers = _versionNumbers(await _installedVersion());
     if (fromNumbers != null &&
         runningNumbers != null &&
         semverIsNewer(fromNumbers, runningNumbers)) {
-      throw BackupRejected('This backup is from Hearth $from; update this '
+      throw BackupRejected('This backup is from YAHK $from; update this '
           'kiosk to $from or later first.');
     }
 

@@ -104,7 +104,7 @@ class CalendarEventTile extends StatelessWidget {
             formatTime(event.end.toLocal(), ctx.use24h),
           );
     final card = Padding(
-      padding: const EdgeInsets.only(bottom: HearthSpacing.x2),
+      padding: const EdgeInsets.only(bottom: YahkSpacing.x2),
       child: Material(
         textStyle: CalendarType.of(context),
         color: now ? CalendarColors.of(context).nowTint : CalendarColors.of(context).card,
@@ -118,10 +118,10 @@ class CalendarEventTile extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
-                HearthSpacing.x2,
-                HearthSpacing.x2,
-                HearthSpacing.x4,
-                HearthSpacing.x2,
+                YahkSpacing.x2,
+                YahkSpacing.x2,
+                YahkSpacing.x4,
+                YahkSpacing.x2,
               ),
               child: Row(
                 children: [
@@ -145,16 +145,16 @@ class CalendarEventTile extends StatelessWidget {
                             second,
                             maxLines: 1,
                             style: TextStyle(
-                              fontSize: HearthFont.body,
+                              fontSize: YahkFont.body,
                               color: CalendarColors.of(context).textDim,
                             ),
                           ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: HearthSpacing.x4),
+                  const SizedBox(width: YahkSpacing.x4),
                   SourceAvatar(name: name, fill: ctx.fillOf(event.sourceId)),
-                  const SizedBox(width: HearthSpacing.x4),
+                  const SizedBox(width: YahkSpacing.x4),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,7 +186,7 @@ class CalendarEventTile extends StatelessWidget {
                     ),
                   ),
                   if (now) ...[
-                    const SizedBox(width: HearthSpacing.x3),
+                    const SizedBox(width: YahkSpacing.x3),
                     const NowTag(),
                   ],
                 ],
@@ -203,15 +203,15 @@ class CalendarEventTile extends StatelessWidget {
 
 /// "Now" in an accent pill, on the event in progress.
 class NowTag extends StatelessWidget {
-  const NowTag({super.key, this.fontSize = HearthFont.body});
+  const NowTag({super.key, this.fontSize = YahkFont.body});
 
   final double fontSize;
 
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(
-      horizontal: HearthSpacing.x3,
-      vertical: HearthSpacing.x1,
+      horizontal: YahkSpacing.x3,
+      vertical: YahkSpacing.x1,
     ),
     decoration: BoxDecoration(
       color: CalendarColors.of(context).accent,
@@ -248,19 +248,19 @@ class CalendarDayList extends StatelessWidget {
     final list = eventsOnDay(events, day);
     return ListView(
       shrinkWrap: shrinkWrap,
-      padding: HearthSpacing.allX3,
+      padding: YahkSpacing.allX3,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(
-            HearthSpacing.x2,
-            HearthSpacing.x1,
-            HearthSpacing.x2,
-            HearthSpacing.x3,
+            YahkSpacing.x2,
+            YahkSpacing.x1,
+            YahkSpacing.x2,
+            YahkSpacing.x3,
           ),
           child: Text(
             formatDateLong(day),
             style: TextStyle(
-              fontSize: HearthFont.titleLg,
+              fontSize: YahkFont.titleLg,
               fontWeight: FontWeight.w600,
               color: CalendarColors.of(context).text,
             ),
@@ -292,10 +292,10 @@ class CalendarAgenda extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(
-        HearthSpacing.x3,
+        YahkSpacing.x3,
         0,
-        HearthSpacing.x4,
-        HearthSpacing.x3,
+        YahkSpacing.x4,
+        YahkSpacing.x3,
       ),
       children: [for (var i = 0; i < days; i++) ..._day(context, addDays(start, i))],
     );
@@ -308,10 +308,10 @@ class CalendarAgenda extends StatelessWidget {
     return [
       Padding(
         padding: const EdgeInsets.fromLTRB(
-          HearthSpacing.x2,
-          HearthSpacing.x5,
-          HearthSpacing.x2,
-          HearthSpacing.x3,
+          YahkSpacing.x2,
+          YahkSpacing.x5,
+          YahkSpacing.x2,
+          YahkSpacing.x3,
         ),
         child: Text(
           isToday ? 'TODAY · $date' : date,
@@ -337,15 +337,15 @@ class _NoEvents extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(
-      HearthSpacing.x6,
-      HearthSpacing.x2,
-      HearthSpacing.x2,
-      HearthSpacing.x4,
+      YahkSpacing.x6,
+      YahkSpacing.x2,
+      YahkSpacing.x2,
+      YahkSpacing.x4,
     ),
     child: Text(
       'No events',
       style: TextStyle(
-        fontSize: HearthFont.bodyLg,
+        fontSize: YahkFont.bodyLg,
         color: CalendarColors.of(context).textDim,
       ),
     ),
@@ -405,16 +405,16 @@ Future<void> showCalendarEventSheet(
       : '${formatDateShort(days.first)} · ${eventTimeLabel(event, ctx.use24h)}';
 
   Widget row(IconData icon, String text, {bool secondary = false}) => Padding(
-    padding: const EdgeInsets.only(top: HearthSpacing.x1),
+    padding: const EdgeInsets.only(top: YahkSpacing.x1),
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: CalendarSizes.sheetRow),
       child: Row(
         children: [
-          Icon(icon, size: HearthIcon.md, color: CalendarColors.of(context).sheetIcon),
-          const SizedBox(width: HearthSpacing.x4),
+          Icon(icon, size: YahkIcon.md, color: CalendarColors.of(context).sheetIcon),
+          const SizedBox(width: YahkSpacing.x4),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: HearthSpacing.x3),
+              padding: const EdgeInsets.symmetric(vertical: YahkSpacing.x3),
               child: Text(
                 text,
                 style: TextStyle(
@@ -437,10 +437,10 @@ Future<void> showCalendarEventSheet(
     (sheet) => SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
-          HearthSpacing.x8,
+          YahkSpacing.x8,
           0,
-          HearthSpacing.x6,
-          HearthSpacing.x8,
+          YahkSpacing.x6,
+          YahkSpacing.x8,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -451,13 +451,13 @@ Future<void> showCalendarEventSheet(
                 Container(
                   width: CalendarSizes.sheetDot,
                   height: CalendarSizes.sheetDot,
-                  margin: const EdgeInsets.only(top: HearthSpacing.x3),
+                  margin: const EdgeInsets.only(top: YahkSpacing.x3),
                   decoration: BoxDecoration(
                     color: ctx.fillOf(event.sourceId),
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: HearthSpacing.x4),
+                const SizedBox(width: YahkSpacing.x4),
                 Expanded(
                   child: Text(
                     event.summary,
@@ -469,10 +469,10 @@ Future<void> showCalendarEventSheet(
                     ),
                   ),
                 ),
-                const SizedBox(width: HearthSpacing.x3),
+                const SizedBox(width: YahkSpacing.x3),
                 IconButton(
                   tooltip: 'Close',
-                  iconSize: HearthIcon.md,
+                  iconSize: YahkIcon.md,
                   style: IconButton.styleFrom(
                     backgroundColor: CalendarColors.of(context).control,
                     foregroundColor: CalendarColors.of(context).text,
@@ -483,7 +483,7 @@ Future<void> showCalendarEventSheet(
                 ),
               ],
             ),
-            const SizedBox(height: HearthSpacing.x3),
+            const SizedBox(height: YahkSpacing.x3),
             row(Icons.schedule, event.tentative ? '$when (tentative)' : when),
             if (event.location != null && event.location!.isNotEmpty)
               row(Icons.place_outlined, event.location!),

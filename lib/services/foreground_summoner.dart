@@ -8,7 +8,7 @@ import 'plex/livetv/plex_livetv_service.dart';
 import 'plex/livetv/plex_livetv_state.dart';
 import 'plex/plex_service.dart';
 
-/// What would wake Hearth right now: the conditions the five full-screen
+/// What would wake YAHK right now: the conditions the five full-screen
 /// overlays in `HubShell` render on.
 class WakeSnapshot {
   const WakeSnapshot({
@@ -36,12 +36,12 @@ bool shouldSummon(WakeSnapshot before, WakeSnapshot after) =>
     (after.plex && !before.plex) ||
     (after.liveTv && !before.liveTv);
 
-/// Brings Hearth forward over a launched app whenever something would wake
+/// Brings YAHK forward over a launched app whenever something would wake
 /// it. Read once at boot on Android.
 ///
-/// Listens to the sources directly rather than through a widget: with Hearth
+/// Listens to the sources directly rather than through a widget: with YAHK
 /// in the background Flutter draws no frames, so the overlays never build.
-/// Native decides whether `bringToFront` does anything (Hearth already in
+/// Native decides whether `bringToFront` does anything (YAHK already in
 /// front, or no "Display over other apps").
 final foregroundSummonerProvider = Provider<void>((ref) {
   WakeSnapshot read() {

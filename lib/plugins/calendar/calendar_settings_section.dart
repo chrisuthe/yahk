@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/hub_config.dart';
 import '../../config/person.dart';
 import '../../models/ha_entity.dart';
@@ -132,7 +132,7 @@ class _SourceStatusLine extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     // Watching a disabled source would start it.
     final status = source.enabled
         ? ref.watch(calendarSourceEventsProvider(source.id)).valueOrNull
@@ -159,7 +159,7 @@ class _KindDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return SimpleDialog(
         backgroundColor: c.menu,
         title: Text('Add calendar', style: TextStyle(color: c.text)),
@@ -213,7 +213,7 @@ class CalendarColorPicker extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(
                     color: c == selected
-                        ? context.hearthColors.ink
+                        ? context.yahkColors.ink
                         : Colors.transparent,
                     width: 2),
               ),
@@ -224,7 +224,7 @@ class CalendarColorPicker extends StatelessWidget {
   }
 }
 
-Widget _nameField(HearthColors c, TextEditingController controller) =>
+Widget _nameField(YahkColors c, TextEditingController controller) =>
     TextField(
       key: const ValueKey('calendar-name'),
       controller: controller,
@@ -234,7 +234,7 @@ Widget _nameField(HearthColors c, TextEditingController controller) =>
     );
 
 Widget _colorRow(
-        HearthColors c, int selected, ValueChanged<int> onChanged) =>
+        YahkColors c, int selected, ValueChanged<int> onChanged) =>
     Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -247,7 +247,7 @@ Widget _colorRow(
 
 /// The optional owner, from the People registry.
 Widget _ownerRow(
-        HearthColors c, List<Person> people, String personId, ValueChanged<String> onChanged) =>
+        YahkColors c, List<Person> people, String personId, ValueChanged<String> onChanged) =>
     Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -282,7 +282,7 @@ AlertDialog _dialog(
   required String action,
   required VoidCallback? onAction,
 }) {
-  final c = context.hearthColors;
+  final c = context.yahkColors;
   return AlertDialog(
       backgroundColor: c.menu,
       title: Text(title, style: TextStyle(color: c.text)),
@@ -352,7 +352,7 @@ class _AddHaDialogState extends ConsumerState<_AddHaDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final added = {
       for (final s in ref.read(hubConfigProvider).calendarSources) s.entityId
     };
@@ -506,7 +506,7 @@ class _AddIcsDialogState extends ConsumerState<_AddIcsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final tested = _tested != null && _tested == _url.text.trim();
     final people = ref.watch(hubConfigProvider.select((c) => c.people));
     return _dialog(
@@ -578,7 +578,7 @@ class _EditSourceDialogState extends ConsumerState<_EditSourceDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final source = widget.source;
     final people = ref.watch(hubConfigProvider.select((c) => c.people));
     return _dialog(

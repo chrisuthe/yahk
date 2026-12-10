@@ -43,9 +43,9 @@ class PlayerRow extends StatelessWidget {
                 checked: inGroup,
                 onTap: () => onMembershipToggle(!inGroup),
               ),
-              const SizedBox(width: HearthSpacing.x3),
+              const SizedBox(width: YahkSpacing.x3),
               Expanded(child: _NameAndStatus(player: player)),
-              const SizedBox(width: HearthSpacing.x3),
+              const SizedBox(width: YahkSpacing.x3),
               _MutePill(
                 muted: player.muted,
                 onTap: () => onMuteToggle(!player.muted),
@@ -53,7 +53,7 @@ class PlayerRow extends StatelessWidget {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.only(top: HearthSpacing.x2, left: 34),
+            padding: const EdgeInsets.only(top: YahkSpacing.x2, left: 34),
             child: Row(
               children: [
                 Icon(
@@ -63,7 +63,7 @@ class PlayerRow extends StatelessWidget {
                   size: 12,
                   color: const Color.fromRGBO(255, 255, 255, MediaTextOpacity.tertiary),
                 ),
-                const SizedBox(width: HearthSpacing.x2),
+                const SizedBox(width: YahkSpacing.x2),
                 Expanded(
                   child: _ThinSlider(
                     value: player.muted ? 0.0 : player.volume,
@@ -71,14 +71,14 @@ class PlayerRow extends StatelessWidget {
                     onChanged: onVolumeChanged,
                   ),
                 ),
-                const SizedBox(width: HearthSpacing.x2),
+                const SizedBox(width: YahkSpacing.x2),
                 SizedBox(
-                  width: HearthSpacing.x6,
+                  width: YahkSpacing.x6,
                   child: Text(
                     '${(player.volume * 100).round()}',
                     textAlign: TextAlign.right,
                     style: MediaTextStyles.tabular(
-                      HearthFont.caption,
+                      YahkFont.caption,
                       color: const Color.fromRGBO(255, 255, 255, MediaTextOpacity.tertiary),
                     ),
                   ),
@@ -160,7 +160,7 @@ class _NameAndStatus extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: HearthFont.label,
+                  fontSize: YahkFont.label,
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
                 ),
@@ -206,7 +206,7 @@ class _NameAndStatus extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: HearthFont.caption,
+            fontSize: YahkFont.caption,
             fontWeight: FontWeight.w400,
             color: player.isSyncLeader
                 ? MediaColors.sendspinGreen
@@ -235,7 +235,7 @@ class _MutePill extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(MediaRadii.pill),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: HearthSpacing.x1),
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: YahkSpacing.x1),
           decoration: BoxDecoration(
             border: Border.all(
               color: muted
@@ -248,7 +248,7 @@ class _MutePill extends StatelessWidget {
           child: Text(
             muted ? 'Muted' : 'Mute',
             style: TextStyle(
-              fontSize: HearthFont.caption,
+              fontSize: YahkFont.caption,
               fontWeight: FontWeight.w600,
               color: muted
                   ? MediaColors.muteActiveText

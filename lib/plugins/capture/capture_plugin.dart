@@ -4,13 +4,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/hub_config.dart';
 import '../../services/capture_service.dart';
 import '../../services/capture_service_android.dart';
 import '../framework/plugin_router.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// Capture plugin — screenshots, screen recordings, and the touch-indicator
 /// overlay used for marketing captures.
@@ -28,12 +28,12 @@ import '../hearth_plugin.dart';
 ///   * On-device: settings only — the touch-indicator controls plus a note
 ///     pointing to the web portal for screenshots/recordings/gallery.
 ///
-/// Backend routes are registered under `/api/plugin/hearth.capture/*` and each
+/// Backend routes are registered under `/api/plugin/yahk.capture/*` and each
 /// enforces the [HubConfig.captureToolsEnabled] gate itself (returning 404 when
 /// off) — plugin routes are not auto-gated by [isVisible].
-class CapturePlugin extends HearthPlugin {
+class CapturePlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.capture';
+  String get id => 'yahk.capture';
 
   @override
   String get name => 'Capture';
@@ -285,7 +285,7 @@ class _CapturePanelState extends ConsumerState<_CapturePanel> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final indicator = ref.watch(hubConfigProvider).touchIndicator;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -302,7 +302,7 @@ class _CapturePanelState extends ConsumerState<_CapturePanel> {
         Text(
           'Touch indicator',
           style: TextStyle(
-            color: context.hearthColors.textMuted,
+            color: context.yahkColors.textMuted,
             fontSize: 11,
             letterSpacing: 1.2,
             fontWeight: FontWeight.w600,
@@ -383,7 +383,7 @@ class _ProjectionConsent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final granted = ref.watch(captureConsentProvider).valueOrNull ?? false;
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -420,7 +420,7 @@ class _ProjectionConsent extends ConsumerWidget {
 /// scoped under `#capture-panel` so it doesn't clobber the settings shell, and
 /// every fetch is repointed from `/api/capture/*` to this plugin's route
 /// prefix. The bearer token and prefix are read at DOMContentLoaded — the page
-/// sets `window.__HEARTH_BEARER__` / `window.__HEARTH_PLUGIN_PREFIX__` in a
+/// sets `window.__YAHK_BEARER__` / `window.__YAHK_PLUGIN_PREFIX__` in a
 /// script that runs *after* this fragment, so reading them eagerly would race.
 const _captureHtml = r'''
 <style>
@@ -486,8 +486,8 @@ const _captureHtml = r'''
 <script>
 (function () {
   function init() {
-    var API_KEY = window.__HEARTH_BEARER__;
-    var PREFIX = window.__HEARTH_PLUGIN_PREFIX__;
+    var API_KEY = window.__YAHK_BEARER__;
+    var PREFIX = window.__YAHK_PLUGIN_PREFIX__;
     var recStart = null;
     var recTimer = null;
 

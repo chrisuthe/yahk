@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/screen_navigator.dart';
-import 'package:hearth/config/hub_config.dart';
+import 'package:yahk/app/screen_navigator.dart';
+import 'package:yahk/config/hub_config.dart';
 
 class _MemoryConfigNotifier extends HubConfigNotifier {
   _MemoryConfigNotifier(HubConfig c) {

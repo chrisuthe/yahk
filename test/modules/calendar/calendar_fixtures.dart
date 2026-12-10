@@ -1,6 +1,6 @@
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/modules/calendar/calendar_providers.dart';
-import 'package:hearth/modules/calendar/models.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/modules/calendar/calendar_providers.dart';
+import 'package:yahk/modules/calendar/models.dart';
 
 const kFamily = CalendarSource(
   id: 'ha:calendar.family',

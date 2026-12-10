@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/calendar/ics/ics_expand.dart';
-import 'package:hearth/modules/calendar/ics/ics_parser.dart';
-import 'package:hearth/modules/calendar/models.dart';
+import 'package:yahk/modules/calendar/ics/ics_expand.dart';
+import 'package:yahk/modules/calendar/ics/ics_parser.dart';
+import 'package:yahk/modules/calendar/models.dart';
 
 const _id = 'ics:test';
 
@@ -44,7 +44,7 @@ void main() {
     expect(moved.location, 'Y pool');
     // The override carries the id of the instance it replaced.
     expect(moved.recurrenceId, '20261012T220000Z');
-    expect(events.every((e) => e.uid == 'swim@hearth'), isTrue);
+    expect(events.every((e) => e.uid == 'swim@yahk'), isTrue);
     expect(events.map((e) => e.key).toSet(), hasLength(3));
   });
 
@@ -53,7 +53,7 @@ void main() {
       'ics_tzid',
       _utc(DateTime.utc(2026, 10, 25), DateTime.utc(2026, 11, 10)),
     );
-    final standup = events.where((e) => e.uid == 'standup@hearth').toList();
+    final standup = events.where((e) => e.uid == 'standup@yahk').toList();
 
     // 09:00 Chicago: CDT (-05:00), then CST (-06:00).
     expect(standup.map((e) => e.start), [
@@ -70,12 +70,12 @@ void main() {
       'ics_tzid',
       _utc(DateTime.utc(2026, 10, 25), DateTime.utc(2026, 11, 10)),
     );
-    final call = events.singleWhere((e) => e.uid == 'call@hearth');
+    final call = events.singleWhere((e) => e.uid == 'call@yahk');
     expect(call.start, DateTime.utc(2026, 10, 28, 12));
     expect(call.end, DateTime.utc(2026, 10, 28, 13));
 
     // Floating: 08:00 wherever the kiosk is.
-    final walk = events.singleWhere((e) => e.uid == 'walk@hearth');
+    final walk = events.singleWhere((e) => e.uid == 'walk@yahk');
     expect(walk.start, DateTime(2026, 10, 29, 8).toUtc());
     expect(walk.start.toLocal().hour, 8);
   });
@@ -122,7 +122,7 @@ void main() {
 
     // COUNT=5, 19:00 CDT from Mon 5; the window starts mid-series, after
     // Tue 6's instance (00:00Z on the 7th).
-    final count = events.where((e) => e.uid == 'count@hearth');
+    final count = events.where((e) => e.uid == 'count@yahk');
     expect(count.map((e) => e.start), [
       DateTime.utc(2026, 10, 8, 0),
       DateTime.utc(2026, 10, 9, 0),
@@ -131,7 +131,7 @@ void main() {
 
     // UNTIL=20261019T060000Z is 08:00 CEST on the 19th, the last instance.
     // Read as wall time it would be 06:00 and drop that instance.
-    final until = events.where((e) => e.uid == 'until@hearth');
+    final until = events.where((e) => e.uid == 'until@yahk');
     expect(until.map((e) => e.start), [
       DateTime.utc(2026, 10, 12, 6),
       DateTime.utc(2026, 10, 19, 6),

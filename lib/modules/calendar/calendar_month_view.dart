@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/calendar_tokens.dart';
 import '../../app/tokens/tokens.dart';
 import 'calendar_layout.dart';
@@ -11,7 +11,7 @@ import 'models.dart';
 
 /// Top of the first chip: the day number and the space around it.
 const _chipsTop =
-    HearthSpacing.x1 +
+    YahkSpacing.x1 +
     CalendarSizes.monthDayNumber +
     CalendarSizes.monthChipGap;
 const _laneHeight = CalendarSizes.monthChip + CalendarSizes.monthChipGap;
@@ -177,10 +177,10 @@ class _WeekRow extends StatelessWidget {
             if (!dots)
               for (final item in items.where((i) => i.lane < shown))
                 Positioned(
-                  left: item.startCol * cellWidth + HearthSpacing.x1,
+                  left: item.startCol * cellWidth + YahkSpacing.x1,
                   width:
                       (item.endCol - item.startCol) * cellWidth -
-                      2 * HearthSpacing.x1,
+                      2 * YahkSpacing.x1,
                   top: _chipsTop + item.lane * _laneHeight,
                   height: CalendarSizes.monthChip,
                   child: _Chip(event: item.event, ctx: ctx),
@@ -266,20 +266,20 @@ class _DayCell extends StatelessWidget {
           child: Stack(
             children: [
               Positioned(
-                top: HearthSpacing.x1,
-                left: HearthSpacing.x1,
-                right: compact ? HearthSpacing.x1 : null,
+                top: YahkSpacing.x1,
+                left: YahkSpacing.x1,
+                right: compact ? YahkSpacing.x1 : null,
                 child: compact ? Center(child: number) : number,
               ),
               if (dots.isNotEmpty)
                 Positioned(
-                  top: HearthSpacing.x1 + size + HearthSpacing.x2,
-                  left: HearthSpacing.x1,
-                  right: HearthSpacing.x1,
+                  top: YahkSpacing.x1 + size + YahkSpacing.x2,
+                  left: YahkSpacing.x1,
+                  right: YahkSpacing.x1,
                   child: Wrap(
                     alignment: WrapAlignment.center,
-                    spacing: HearthSpacing.x1,
-                    runSpacing: HearthSpacing.x1,
+                    spacing: YahkSpacing.x1,
+                    runSpacing: YahkSpacing.x1,
                     children: [
                       for (final c in dots.take(CalendarSizes.monthMaxDots))
                         Container(
@@ -295,9 +295,9 @@ class _DayCell extends StatelessWidget {
                 ),
               if (more > 0)
                 Positioned(
-                  left: HearthSpacing.x2,
-                  right: HearthSpacing.x1,
-                  bottom: HearthSpacing.x1,
+                  left: YahkSpacing.x2,
+                  right: YahkSpacing.x1,
+                  bottom: YahkSpacing.x1,
                   height: CalendarSizes.monthMore,
                   child: Text(
                     '+$more more',
@@ -332,10 +332,10 @@ class _Chip extends StatelessWidget {
     final Widget content;
     if (bar) {
       content = Container(
-        padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+        padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
         alignment: Alignment.centerLeft,
         decoration: BoxDecoration(
-          color: event.tentative ? context.hearthColors.canvas : fill,
+          color: event.tentative ? context.yahkColors.canvas : fill,
           border: event.tentative
               ? Border.all(color: fill, width: CalendarSizes.outline)
               : null,
@@ -358,7 +358,7 @@ class _Chip extends StatelessWidget {
       );
     } else {
       content = Padding(
-        padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x1),
+        padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x1),
         child: Row(
           children: [
             Container(
@@ -366,7 +366,7 @@ class _Chip extends StatelessWidget {
               height: CalendarSizes.monthChipDot,
               decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
             ),
-            const SizedBox(width: HearthSpacing.x2),
+            const SizedBox(width: YahkSpacing.x2),
             Expanded(
               child: Text(
                 '${compactTime(event.start.toLocal(), ctx.use24h)} '

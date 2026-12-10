@@ -5,9 +5,9 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/calendar/ha_calendar_source.dart';
-import 'package:hearth/modules/calendar/models.dart';
-import 'package:hearth/services/home_assistant_service.dart';
+import 'package:yahk/modules/calendar/ha_calendar_source.dart';
+import 'package:yahk/modules/calendar/models.dart';
+import 'package:yahk/services/home_assistant_service.dart';
 
 import '../../services/home_assistant_service_test.dart'
     show FakeWebSocketChannel;
@@ -58,7 +58,7 @@ void main() {
       expect(events, hasLength(3));
       expect(events.map((e) => e.recurrenceId),
           ['20261005T090000', '20261012T090000', '20261026T090000']);
-      expect(events.every((e) => e.uid == 'standup@hearth'), isTrue);
+      expect(events.every((e) => e.uid == 'standup@yahk'), isTrue);
       // The moved instance keeps its series identity at its new time.
       final moved = events[1];
       expect(moved.start, DateTime.utc(2026, 10, 13, 15));

@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/alarm_clock/alarm_audio.dart';
+import 'package:yahk/modules/alarm_clock/alarm_audio.dart';
 
 class _FakeProcess implements Process {
   final _exit = Completer<int>();
@@ -72,7 +72,7 @@ void main() {
       await player.play('birds', volume: 0.4);
       await settle();
       expect(starts.single.join(' '),
-          contains('location=/opt/hearth/bundle/assets/alarm_tones/birds.ogg'));
+          contains('location=/opt/yahk/bundle/assets/alarm_tones/birds.ogg'));
       expect(starts.single, contains('volume=0.40'));
     });
 

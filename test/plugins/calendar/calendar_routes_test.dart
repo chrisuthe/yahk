@@ -3,15 +3,15 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/config/person.dart';
-import 'package:hearth/modules/calendar/calendar_providers.dart';
-import 'package:hearth/modules/calendar/ics_calendar_source.dart';
-import 'package:hearth/modules/calendar/models.dart';
-import 'package:hearth/plugins/calendar/calendar_plugin.dart';
-import 'package:hearth/plugins/calendar/calendar_sources.dart';
-import 'package:hearth/services/display_mode_service.dart';
-import 'package:hearth/services/local_api_server.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/person.dart';
+import 'package:yahk/modules/calendar/calendar_providers.dart';
+import 'package:yahk/modules/calendar/ics_calendar_source.dart';
+import 'package:yahk/modules/calendar/models.dart';
+import 'package:yahk/plugins/calendar/calendar_plugin.dart';
+import 'package:yahk/plugins/calendar/calendar_sources.dart';
+import 'package:yahk/services/display_mode_service.dart';
+import 'package:yahk/services/local_api_server.dart';
 
 const _family = CalendarSource(
   id: 'ha:calendar.family',
@@ -43,7 +43,7 @@ void main() {
     final client = HttpClient();
     addTearDown(client.close);
     final request = await client.open(
-        method, 'localhost', port, '/api/plugin/hearth.calendar/$path');
+        method, 'localhost', port, '/api/plugin/yahk.calendar/$path');
     request.headers.add('Authorization', auth);
     if (body != null) {
       final bytes = utf8.encode(jsonEncode(body));

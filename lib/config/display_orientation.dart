@@ -32,7 +32,7 @@ enum DisplayOrientation {
       };
 
   /// Clockwise degrees for flutter-pi's `--rotation`. Must stay in step with
-  /// the table in `scripts/hearth-launch.sh`, which is what actually applies it.
+  /// the table in `scripts/yahk-launch.sh`, which is what actually applies it.
   int get piRotationDegrees => switch (this) {
         DisplayOrientation.auto => 0,
         DisplayOrientation.landscape => 0,

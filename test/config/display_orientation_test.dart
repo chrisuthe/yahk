@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/display_orientation.dart';
-import 'package:hearth/config/hub_config.dart';
+import 'package:yahk/config/display_orientation.dart';
+import 'package:yahk/config/hub_config.dart';
 
 void main() {
   group('DisplayOrientation', () {

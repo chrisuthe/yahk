@@ -1,14 +1,14 @@
-# Releasing Hearth
+# Releasing YAHK
 
-Hearth ships from **two remotes**, and Pi devices update from one or the other:
+YAHK ships from **two remotes**, and Pi devices update from one or the other:
 
 | Remote   | URL                                             | CI            |
 | -------- | ----------------------------------------------- | ------------- |
-| `origin` | `registry.home.chrisuthe.com/chris/Hearth`      | Gitea Actions |
-| `github` | `github.com/chrisuthe/Hearth-Home`              | GitHub Actions|
+| `origin` | `registry.home.chrisuthe.com/chris/yahk`      | Gitea Actions |
+| `github` | `github.com/chrisuthe/yahk`              | GitHub Actions|
 
 > **Note:** in this repo `origin` is Gitea and `github` is GitHub, but that
-> naming is **inverted in the other Hearth repos**. When in doubt, resolve
+> naming is **inverted in the other YAHK repos**. When in doubt, resolve
 > remotes by URL (`git remote -v`), not by name.
 
 Both platforms' `.gitea/` and `.github/` workflows build the flutter-pi bundle
@@ -29,8 +29,8 @@ to *both* remotes.
 | `scripts/sync-remotes.sh`           | Push the current branch to both remotes; warn if they diverge.      |
 | `scripts/release.sh`                | Bump (optional), tag `vX.Y.Z`, and push the tag to both remotes.    |
 | `scripts/publish-wiki.sh`           | Mirror `docs/wiki/` into both platforms' wiki repos.                |
-| `hearth-sync-remotes` skill         | Runbook wrapper around `sync-remotes.sh` (after a merge).           |
-| `hearth-release` skill              | Full release runbook: bump → tag → push → verify CI → publish wiki. |
+| `yahk-sync-remotes` skill         | Runbook wrapper around `sync-remotes.sh` (after a merge).           |
+| `yahk-release` skill              | Full release runbook: bump → tag → push → verify CI → publish wiki. |
 
 The scripts are safe primitives (they only do the git work); the skills add the
 version decision, CI verification, and wiki publishing around them.
@@ -90,16 +90,16 @@ rather than a blocking wait.
 **GitHub:**
 
 ```bash
-gh run list --repo chrisuthe/Hearth-Home --limit 5
-gh release view vX.Y.Z --repo chrisuthe/Hearth-Home --web   # once it publishes
+gh run list --repo chrisuthe/yahk --limit 5
+gh release view vX.Y.Z --repo chrisuthe/yahk --web   # once it publishes
 ```
 
 **Gitea** (`tea` has no runs subcommand — use `api` for status, `releases` to
 confirm the artifact published):
 
 ```bash
-tea api repos/chris/Hearth/actions/tasks
-tea release list --repo chris/Hearth
+tea api repos/chris/yahk/actions/tasks
+tea release list --repo chris/yahk
 ```
 
 ### 4. Publish the wiki if docs changed

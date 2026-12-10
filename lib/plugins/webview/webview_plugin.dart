@@ -8,7 +8,7 @@ import '../../services/ha_lovelace_service.dart';
 import '../framework/fields/bool_setting_field.dart';
 import '../framework/plugin_router.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// Webviews plugin.
 ///
@@ -25,9 +25,9 @@ import '../hearth_plugin.dart';
 ///
 /// Deferred for later sessions:
 ///   * Owning the PageView screens via [pageScreen]
-class WebviewPlugin extends HearthPlugin {
+class WebviewPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.webview';
+  String get id => 'yahk.webview';
 
   @override
   String get name => 'Webviews';
@@ -58,7 +58,7 @@ class WebviewPlugin extends HearthPlugin {
   // Web settings: an interactive HA dashboard toggle list + custom-URL
   // editor, driven by the `webviews` plugin routes below. The static HTML
   // render can't reach the live HA dashboard list, so the picker loads its
-  // data at runtime via `hearth.action` and persists the chosen webviews
+  // data at runtime via `yahk.action` and persists the chosen webviews
   // through the POST route.
   @override
   String buildSettingsHtml(WebContext ctx) {
@@ -160,7 +160,7 @@ class WebviewPlugin extends HearthPlugin {
 /// Self-contained HTML + JS for the web Webviews panel. No server-side
 /// interpolation: the panel fetches dashboards, the current webview list, and
 /// the editor icon choices from the `webviews` GET route, and persists the
-/// full list via the POST route — both reached through `hearth.action` (which
+/// full list via the POST route — both reached through `yahk.action` (which
 /// scopes to this plugin's prefix).
 ///
 /// The container's `data-config-path="webviews"` satisfies the web parity
@@ -237,7 +237,7 @@ const _webviewsHtml = r'''
   function save() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
-      hearth.action('webviews', { webviews: state }).catch(function (e) {
+      yahk.action('webviews', { webviews: state }).catch(function (e) {
         console.error('webviews save failed', e);
       });
     }, 400);
@@ -437,7 +437,7 @@ const _webviewsHtml = r'''
   }
 
   function load(isRefresh) {
-    hearth.action('webviews').then(function (data) {
+    yahk.action('webviews').then(function (data) {
       haConfigured = !!data.haConfigured;
       dashboards = data.dashboards || [];
       icons = data.icons || [];
@@ -453,8 +453,8 @@ const _webviewsHtml = r'''
     });
   }
 
-  // hearth.js is loaded after this panel fragment, so defer until the page is
-  // fully parsed (DOMContentLoaded) before reaching for window.hearth.
+  // yahk.js is loaded after this panel fragment, so defer until the page is
+  // fully parsed (DOMContentLoaded) before reaching for window.yahk.
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { load(false); });
   } else {

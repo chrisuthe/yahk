@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../app/theme/hearth_colors.dart';
+import '../app/theme/yahk_colors.dart';
 import '../app/tokens/tokens.dart';
 import '../config/hub_config.dart';
 import '../models/ha_entity.dart';
@@ -36,7 +36,7 @@ class _EntityPickerDialogState extends ConsumerState<EntityPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final ha = ref.read(homeAssistantServiceProvider);
     final allEntities = ha.entities.values
         .where((e) => const [
@@ -89,7 +89,7 @@ class _EntityPickerDialogState extends ConsumerState<EntityPickerDialog> {
               ),
               onChanged: (v) => setState(() => _search = v),
             ),
-            const SizedBox(height: HearthSpacing.x2),
+            const SizedBox(height: YahkSpacing.x2),
             Expanded(
               child: ListView.builder(
                 itemCount: filtered.length,
@@ -100,12 +100,12 @@ class _EntityPickerDialogState extends ConsumerState<EntityPickerDialog> {
                     dense: true,
                     title: Text(
                       entity.name,
-                      style: const TextStyle(fontSize: HearthFont.body),
+                      style: const TextStyle(fontSize: YahkFont.body),
                     ),
                     subtitle: Text(
                       entity.entityId,
                       style: TextStyle(
-                        fontSize: HearthFont.caption,
+                        fontSize: YahkFont.caption,
                         color: c.textMuted,
                       ),
                     ),

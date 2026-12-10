@@ -11,7 +11,7 @@ import '../calendar/calendar_sources.dart';
 import '../framework/fields/ha_entity_picker_field.dart';
 import '../framework/plugin_router.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 import 'people_settings_section.dart';
 
 /// People plugin: the household registry that calendars and chore lists
@@ -20,9 +20,9 @@ import 'people_settings_section.dart';
 ///
 /// The registry is edited on the portal through the routes below, since the
 /// `ListSection` HTML render is read-only. These routes change config only.
-class PeoplePlugin extends HearthPlugin {
+class PeoplePlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.people';
+  String get id => 'yahk.people';
 
   @override
   String get name => 'People';
@@ -330,7 +330,7 @@ String _peopleHtml(String haPicker) => '''
 
 const _peopleScript = r'''
 (function () {
-  var PREFIX = '/api/plugin/hearth.people';
+  var PREFIX = '/api/plugin/yahk.people';
   var panel = document.getElementById('people-panel');
   if (!panel) return;
   var palette = [];
@@ -352,7 +352,7 @@ const _peopleScript = r'''
     return fetch(PREFIX + '/' + path, {
       method: method,
       headers: {
-        'Authorization': 'Bearer ' + (window.__HEARTH_BEARER__ || ''),
+        'Authorization': 'Bearer ' + (window.__YAHK_BEARER__ || ''),
         'Content-Type': 'application/json',
       },
       body: body ? JSON.stringify(body) : undefined,

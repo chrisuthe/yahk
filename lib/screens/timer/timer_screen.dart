@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/tokens.dart';
 import '../../services/timer_service.dart';
 import '../../widgets/themed_background.dart';
@@ -54,13 +54,13 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
       _showPicker = true;
     }
 
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return ThemedBackground.screen(
       child: Column(
         children: [
           // Header with back button and add timer
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x4, vertical: HearthSpacing.x3),
+            padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x4, vertical: YahkSpacing.x3),
             child: Row(
               children: [
                 IconButton(
@@ -70,7 +70,7 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                 const Spacer(),
                 Text('Timers',
                     style: TextStyle(
-                        fontSize: HearthFont.bodyLg,
+                        fontSize: YahkFont.bodyLg,
                         fontWeight: FontWeight.w300,
                         color: c.text)),
                 const Spacer(),
@@ -81,7 +81,7 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                     onPressed: () => setState(() => _showPicker = true),
                   )
                 else
-                  const SizedBox(width: HearthSpacing.x12),
+                  const SizedBox(width: YahkSpacing.x12),
               ],
             ),
           ),
@@ -95,17 +95,17 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
   }
 
   Widget _buildPicker() {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text('Set a timer',
               style: TextStyle(
-                  fontSize: HearthFont.titleLg,
+                  fontSize: YahkFont.titleLg,
                   fontWeight: FontWeight.w200,
                   color: c.textSecondary)),
-          const SizedBox(height: HearthSpacing.x8),
+          const SizedBox(height: YahkSpacing.x8),
           SizedBox(
             height: 180,
             child: Row(
@@ -117,14 +117,14 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                   initialValue: _pickHours,
                   onChanged: (v) => _pickHours = v,
                 ),
-                const SizedBox(width: HearthSpacing.x4),
+                const SizedBox(width: YahkSpacing.x4),
                 _ScrollWheel(
                   label: 'min',
                   maxValue: 59,
                   initialValue: _pickMinutes,
                   onChanged: (v) => _pickMinutes = v,
                 ),
-                const SizedBox(width: HearthSpacing.x4),
+                const SizedBox(width: YahkSpacing.x4),
                 _ScrollWheel(
                   label: 'sec',
                   maxValue: 59,
@@ -134,7 +134,7 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
               ],
             ),
           ),
-          const SizedBox(height: HearthSpacing.x8),
+          const SizedBox(height: YahkSpacing.x8),
           Material(
             color: c.accentFill,
             borderRadius: BorderRadius.circular(28),
@@ -142,16 +142,16 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
               onTap: _startTimer,
               borderRadius: BorderRadius.circular(28),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x12, vertical: HearthSpacing.x3),
+                padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x12, vertical: YahkSpacing.x3),
                 child: Text('Start',
                     style: TextStyle(
-                        fontSize: HearthFont.bodyLg,
+                        fontSize: YahkFont.bodyLg,
                         fontWeight: FontWeight.w500,
                         color: c.onAccent)),
               ),
             ),
           ),
-          const SizedBox(height: HearthSpacing.x6),
+          const SizedBox(height: YahkSpacing.x6),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -159,17 +159,17 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                 _pickHours = 0; _pickMinutes = 1; _pickSeconds = 0;
                 _startTimer();
               }),
-              const SizedBox(width: HearthSpacing.x3),
+              const SizedBox(width: YahkSpacing.x3),
               _PresetChip(label: '5 min', onTap: () {
                 _pickHours = 0; _pickMinutes = 5; _pickSeconds = 0;
                 _startTimer();
               }),
-              const SizedBox(width: HearthSpacing.x3),
+              const SizedBox(width: YahkSpacing.x3),
               _PresetChip(label: '10 min', onTap: () {
                 _pickHours = 0; _pickMinutes = 10; _pickSeconds = 0;
                 _startTimer();
               }),
-              const SizedBox(width: HearthSpacing.x3),
+              const SizedBox(width: YahkSpacing.x3),
               _PresetChip(label: '15 min', onTap: () {
                 _pickHours = 0; _pickMinutes = 15; _pickSeconds = 0;
                 _startTimer();
@@ -194,11 +194,11 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
       );
     }
     return GridView.builder(
-      padding: HearthSpacing.allX6,
+      padding: YahkSpacing.allX6,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        crossAxisSpacing: HearthSpacing.x6,
-        mainAxisSpacing: HearthSpacing.x6,
+        crossAxisSpacing: YahkSpacing.x6,
+        mainAxisSpacing: YahkSpacing.x6,
       ),
       itemCount: timers.length,
       itemBuilder: (context, index) {
@@ -228,7 +228,7 @@ class TimerDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final isDone = timer.isDone;
 
     return GestureDetector(
@@ -258,7 +258,7 @@ class TimerDisplay extends StatelessWidget {
                 if (isDone) ...[
                   Icon(Icons.timer,
                       size: size * 0.15, color: c.warning),
-                  const SizedBox(height: HearthSpacing.x1),
+                  const SizedBox(height: YahkSpacing.x1),
                 ],
                 if (timer.name.isNotEmpty)
                   Padding(
@@ -300,7 +300,7 @@ class TimerDisplay extends StatelessWidget {
 class _RingPainter extends CustomPainter {
   final double progress;
   final bool isDone;
-  final HearthColors colors;
+  final YahkColors colors;
 
   _RingPainter(
       {required this.progress, required this.isDone, required this.colors});
@@ -383,15 +383,15 @@ class _ScrollWheelState extends State<_ScrollWheel> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(widget.label,
-            style: TextStyle(fontSize: HearthFont.caption, color: c.textMuted)),
-        const SizedBox(height: HearthSpacing.x1),
+            style: TextStyle(fontSize: YahkFont.caption, color: c.textMuted)),
+        const SizedBox(height: YahkSpacing.x1),
         SizedBox(
-          width: HearthSpacing.x16,
+          width: YahkSpacing.x16,
           height: 150,
           child: ListWheelScrollView.useDelegate(
             controller: _controller,
@@ -410,7 +410,7 @@ class _ScrollWheelState extends State<_ScrollWheel> {
                   child: Text(
                     index.toString().padLeft(2, '0'),
                     style: TextStyle(
-                      fontSize: HearthFont.display,
+                      fontSize: YahkFont.display,
                       fontWeight: FontWeight.w200,
                       color: index == _selectedIndex
                           ? c.text
@@ -436,7 +436,7 @@ class _PresetChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Material(
       color: c.inkAt(0.08),
       borderRadius: BorderRadius.circular(20),
@@ -444,9 +444,9 @@ class _PresetChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x4, vertical: HearthSpacing.x2),
+          padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x4, vertical: YahkSpacing.x2),
           child: Text(label,
-              style: TextStyle(fontSize: HearthFont.label, color: c.textSecondary)),
+              style: TextStyle(fontSize: YahkFont.label, color: c.textSecondary)),
         ),
       ),
     );

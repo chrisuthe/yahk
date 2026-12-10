@@ -6,7 +6,7 @@ import '../../config/hub_config.dart';
 import '../../models/immich_album.dart';
 import '../../models/immich_person.dart';
 import '../../services/immich_service.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/tokens.dart';
 
 /// Debounce delay before a smart-search query keystroke is persisted.
@@ -76,9 +76,9 @@ class _PhotoSourcesSectionState extends ConsumerState<PhotoSourcesSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Padding(
-          padding: EdgeInsets.symmetric(vertical: HearthSpacing.x2),
+          padding: EdgeInsets.symmetric(vertical: YahkSpacing.x2),
           child: Text('Photo sources',
-              style: TextStyle(fontSize: HearthFont.title, fontWeight: FontWeight.w500)),
+              style: TextStyle(fontSize: YahkFont.title, fontWeight: FontWeight.w500)),
         ),
         SwitchListTile(
           title: const Text('Memories ("On This Day")'),
@@ -92,14 +92,14 @@ class _PhotoSourcesSectionState extends ConsumerState<PhotoSourcesSection> {
           title: const Text('Album'),
           subtitle: config.albumEnabled && config.albumId.isEmpty
               ? Text('Pick an album below',
-                  style: TextStyle(color: context.hearthColors.warning))
+                  style: TextStyle(color: context.yahkColors.warning))
               : null,
           value: config.albumEnabled,
           onChanged: (v) => update(config.copyWith(albumEnabled: v)),
         ),
         if (config.albumEnabled)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x4),
+            padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x4),
             child: _AlbumDropdown(
               future: _albumsFuture!,
               selectedId: config.albumId,
@@ -113,14 +113,14 @@ class _PhotoSourcesSectionState extends ConsumerState<PhotoSourcesSection> {
           title: const Text('People'),
           subtitle: config.peopleEnabled && config.personIds.isEmpty
               ? Text('Pick at least one person below',
-                  style: TextStyle(color: context.hearthColors.warning))
+                  style: TextStyle(color: context.yahkColors.warning))
               : null,
           value: config.peopleEnabled,
           onChanged: (v) => update(config.copyWith(peopleEnabled: v)),
         ),
         if (config.peopleEnabled)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x4, vertical: HearthSpacing.x2),
+            padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x4, vertical: YahkSpacing.x2),
             child: _PeopleChips(
               future: _peopleFuture!,
               selectedIds: config.personIds,
@@ -134,7 +134,7 @@ class _PhotoSourcesSectionState extends ConsumerState<PhotoSourcesSection> {
           title: const Text('Smart search'),
           subtitle: config.smartSearchEnabled && config.smartSearchQuery.isEmpty
               ? Text('Enter a query below',
-                  style: TextStyle(color: context.hearthColors.warning))
+                  style: TextStyle(color: context.yahkColors.warning))
               : null,
           value: config.smartSearchEnabled,
           onChanged: (v) => update(config.copyWith(smartSearchEnabled: v)),
@@ -142,7 +142,7 @@ class _PhotoSourcesSectionState extends ConsumerState<PhotoSourcesSection> {
         if (config.smartSearchEnabled)
           Padding(
             padding: const EdgeInsets.symmetric(
-                horizontal: HearthSpacing.x4, vertical: HearthSpacing.x2),
+                horizontal: YahkSpacing.x4, vertical: YahkSpacing.x2),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -154,11 +154,11 @@ class _PhotoSourcesSectionState extends ConsumerState<PhotoSourcesSection> {
                   ),
                   onChanged: (value) => _onSmartSearchChanged(value, update),
                 ),
-                const SizedBox(height: HearthSpacing.x2),
+                const SizedBox(height: YahkSpacing.x2),
                 const Text(
                   "Works best for visual concepts like 'beach' or 'sunset' — "
                   'searches understand the image content, not filenames.',
-                  style: TextStyle(fontSize: HearthFont.caption),
+                  style: TextStyle(fontSize: YahkFont.caption),
                 ),
               ],
             ),
@@ -169,12 +169,12 @@ class _PhotoSourcesSectionState extends ConsumerState<PhotoSourcesSection> {
         if (showWeights)
           const Padding(
             padding: EdgeInsets.symmetric(
-                horizontal: HearthSpacing.x4, vertical: HearthSpacing.x2),
+                horizontal: YahkSpacing.x4, vertical: YahkSpacing.x2),
             child: Text(
               'Weights set how much of the rotation each source gets, '
               'relative to the others. A source with fewer photos than its '
               'share repeats to fill it.',
-              style: TextStyle(fontSize: HearthFont.caption),
+              style: TextStyle(fontSize: YahkFont.caption),
             ),
           ),
       ],
@@ -214,13 +214,13 @@ class _AlbumDropdown extends StatelessWidget {
       builder: (context, snap) {
         if (snap.connectionState == ConnectionState.waiting) {
           return const Padding(
-            padding: EdgeInsets.symmetric(vertical: HearthSpacing.x2),
+            padding: EdgeInsets.symmetric(vertical: YahkSpacing.x2),
             child: Text('Loading albums…'),
           );
         }
         if (snap.hasError) {
           return Padding(
-            padding: const EdgeInsets.symmetric(vertical: HearthSpacing.x2),
+            padding: const EdgeInsets.symmetric(vertical: YahkSpacing.x2),
             child: Text(
               "Couldn't load albums — check the Immich URL above.",
               style: TextStyle(color: Theme.of(context).colorScheme.error),
@@ -289,8 +289,8 @@ class _PeopleChips extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Tap to toggle. Showing ${people.length} named.',
-                style: const TextStyle(fontSize: HearthFont.caption)),
-            const SizedBox(height: HearthSpacing.x2),
+                style: const TextStyle(fontSize: YahkFont.caption)),
+            const SizedBox(height: YahkSpacing.x2),
             Wrap(
               spacing: 6,
               runSpacing: 6,
@@ -335,13 +335,13 @@ class _WeightSlider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(
-          horizontal: HearthSpacing.x4, vertical: HearthSpacing.x1),
+          horizontal: YahkSpacing.x4, vertical: YahkSpacing.x1),
       child: Row(
         children: [
           SizedBox(
             width: 120,
             child: Text('$label share',
-                style: const TextStyle(fontSize: HearthFont.caption)),
+                style: const TextStyle(fontSize: YahkFont.caption)),
           ),
           Expanded(
             child: Slider(
@@ -356,7 +356,7 @@ class _WeightSlider extends StatelessWidget {
           SizedBox(
             width: 24,
             child: Text('$value',
-                style: const TextStyle(fontSize: HearthFont.caption)),
+                style: const TextStyle(fontSize: YahkFont.caption)),
           ),
         ],
       ),

@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/config/person.dart';
-import 'package:hearth/models/ha_entity.dart';
-import 'package:hearth/modules/lists/models.dart';
-import 'package:hearth/plugins/calendar/calendar_sources.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/plugins/lists/lists_plugin.dart';
-import 'package:hearth/plugins/lists/todo_lists.dart';
-import 'package:hearth/plugins/plugin_registry.dart';
-import 'package:hearth/services/home_assistant_service.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/person.dart';
+import 'package:yahk/models/ha_entity.dart';
+import 'package:yahk/modules/lists/models.dart';
+import 'package:yahk/plugins/calendar/calendar_sources.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/plugins/lists/lists_plugin.dart';
+import 'package:yahk/plugins/lists/todo_lists.dart';
+import 'package:yahk/plugins/plugin_registry.dart';
+import 'package:yahk/services/home_assistant_service.dart';
 
 const _groceries = TodoListConfig(
   entityId: 'todo.groceries',
@@ -39,7 +39,7 @@ String _html(HubConfig config) => ListsPlugin().buildSettingsHtml(
   WebContext(
     config: config,
     apiBearerToken: 'test',
-    pluginActionPrefix: '/api/plugin/hearth.lists',
+    pluginActionPrefix: '/api/plugin/yahk.lists',
   ),
 );
 
@@ -54,7 +54,7 @@ void main() {
   group('ListsPlugin', () {
     test('identity and registration', () {
       final p = ListsPlugin();
-      expect(p.id, 'hearth.lists');
+      expect(p.id, 'yahk.lists');
       expect(p.name, 'Lists');
       expect(p.category, PluginCategory.feature);
       expect(p.isCommunity, isFalse);
@@ -150,7 +150,7 @@ void main() {
     test('the add form reuses the entity picker, filtered to todo and '
         'not auto-saved', () {
       final html = _html(const HubConfig());
-      expect(html, contains('/api/plugin/hearth.ha/entities?domains=todo'));
+      expect(html, contains('/api/plugin/yahk.ha/entities?domains=todo'));
       final input = RegExp(
         r'<input[^>]*id="haep-lists-entity-input"[^>]*>',
       ).firstMatch(html)!.group(0)!;

@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../config/hub_config.dart';
 import '../../../utils/logger.dart';
-import '../../video/hearth_video_player.dart';
+import '../../video/yahk_video_player.dart';
 import 'plex_livetv_state.dart';
 import 'plex_livetv_wire.dart';
 
@@ -32,23 +32,23 @@ const Duration kLiveTvPlaybackTimeout = Duration(seconds: 60);
 /// Unlike [PlexService] (a cast *sink*), this **initiates** playback: it resolves
 /// the owned server + DVR from the account token, lists channels, tunes a channel
 /// through the HDHomeRun grabber, plays the resulting HLS on the shared
-/// [HearthVideoPlayer], and — critically — **tears the grab down** on every exit
+/// [YahkVideoPlayer], and — critically — **tears the grab down** on every exit
 /// path so a tuner is never leaked.
 class PlexLiveTvService {
   final String _authToken;
   final String _clientId;
   final LiveTvHttp _http;
-  final HearthVideoPlayer Function() _createPlayer;
+  final YahkVideoPlayer Function() _createPlayer;
 
   PlexLiveTvService({
     required String authToken,
     required String clientId,
     LiveTvHttp? http,
-    HearthVideoPlayer Function()? playerFactory,
+    YahkVideoPlayer Function()? playerFactory,
   })  : _authToken = authToken,
         _clientId = clientId,
         _http = http ?? _defaultHttp,
-        _createPlayer = playerFactory ?? HearthVideoPlayer.create;
+        _createPlayer = playerFactory ?? YahkVideoPlayer.create;
 
   // Resolved server coordinates.
   String _base = '';
@@ -56,8 +56,8 @@ class PlexLiveTvService {
   PlexDvr? _dvr;
 
   // Active grab/playback.
-  HearthVideoPlayer? _player;
-  HearthVideoPlayer? get player => _player;
+  YahkVideoPlayer? _player;
+  YahkVideoPlayer? get player => _player;
   PlexGrab? _grab;
   Timer? _keepalive;
   int _channelIndex = -1;

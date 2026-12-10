@@ -4,7 +4,7 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/display_orientation.dart';
+import 'package:yahk/config/display_orientation.dart';
 
 /// Drives the Pi shell scripts with stubbed system commands. They are the only
 /// thing standing between a config value and the kiosk booting, so the
@@ -19,30 +19,30 @@ void main() {
   }
 
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('hearth_scripts_');
+    tmp = Directory.systemTemp.createTempSync('yahk_scripts_');
     stubBin = '${tmp.path}/bin';
     Directory(stubBin).createSync();
   });
 
   tearDown(() => tmp.deleteSync(recursive: true));
 
-  group('hearth-launch.sh', () {
+  group('yahk-launch.sh', () {
     String launch({String? config, bool configExists = true}) {
-      writeStub('flutter-pi', r'echo "$* applied=$HEARTH_APPLIED_ROTATION"');
+      writeStub('flutter-pi', r'echo "$* applied=$YAHK_APPLIED_ROTATION"');
       final configFile = File('${tmp.path}/hub_config.json');
       if (config != null) configFile.writeAsStringSync(config);
       final result = Process.runSync('sh', [
-        'scripts/hearth-launch.sh'
+        'scripts/yahk-launch.sh'
       ], environment: {
-        'HEARTH_FLUTTER_PI': '$stubBin/flutter-pi',
-        'HEARTH_CONFIG_FILE': configExists ? configFile.path : '',
+        'YAHK_FLUTTER_PI': '$stubBin/flutter-pi',
+        'YAHK_CONFIG_FILE': configExists ? configFile.path : '',
       });
       expect(result.exitCode, 0, reason: '${result.stderr}');
       return (result.stdout as String).trim();
     }
 
     String expected(int degrees) => '--release --rotation $degrees '
-        '--mirror-connector HDMI-A-2 /opt/hearth/bundle applied=$degrees';
+        '--mirror-connector HDMI-A-2 /opt/yahk/bundle applied=$degrees';
 
     test('passes the same rotation DisplayOrientation maps to', () {
       for (final o in DisplayOrientation.values) {
@@ -67,22 +67,22 @@ void main() {
     });
   });
 
-  group('hearth-updater.sh --migrate-only', () {
+  group('yahk-updater.sh --migrate-only', () {
     late String root;
     late String bundle;
     late File calls;
 
     const legacyUnit = '[Service]\n'
         'ExecStart=/usr/local/bin/flutter-pi --release --mirror-connector '
-        'HDMI-A-2 /opt/hearth/bundle\n';
+        'HDMI-A-2 /opt/yahk/bundle\n';
 
     ProcessResult migrate() => Process.runSync('sh', [
-          'scripts/hearth-updater.sh',
+          'scripts/yahk-updater.sh',
           '--migrate-only'
         ], environment: {
           'PATH': '$stubBin:${Platform.environment['PATH']}',
-          'HEARTH_SYSROOT': root,
-          'HEARTH_BUNDLE_DIR': bundle,
+          'YAHK_SYSROOT': root,
+          'YAHK_BUNDLE_DIR': bundle,
         });
 
     /// Every file under the fake root with its content and mode.
@@ -101,9 +101,9 @@ void main() {
       Directory('$root/etc/systemd/system').createSync(recursive: true);
       Directory('$root/etc/sudoers.d').createSync(recursive: true);
       Directory(bundle).createSync();
-      File('$root/etc/systemd/system/hearth.service')
+      File('$root/etc/systemd/system/yahk.service')
           .writeAsStringSync(legacyUnit);
-      File('scripts/hearth-launch.sh').copySync('$bundle/hearth-launch.sh');
+      File('scripts/yahk-launch.sh').copySync('$bundle/yahk-launch.sh');
       writeStub('logger', 'exit 0');
       writeStub('systemctl', 'echo "systemctl \$*" >> ${calls.path}');
       writeStub('visudo', 'exit 0');
@@ -113,24 +113,24 @@ void main() {
       final result = migrate();
       expect(result.exitCode, 0, reason: '${result.stderr}');
 
-      final launcher = File('$root/usr/local/bin/hearth-launch');
+      final launcher = File('$root/usr/local/bin/yahk-launch');
       expect(launcher.readAsStringSync(),
-          File('scripts/hearth-launch.sh').readAsStringSync());
+          File('scripts/yahk-launch.sh').readAsStringSync());
       expect(launcher.statSync().modeString(), 'rwxr-xr-x');
 
       expect(
-        File('$root/etc/systemd/system/hearth.service.d/10-launcher.conf')
+        File('$root/etc/systemd/system/yahk.service.d/10-launcher.conf')
             .readAsStringSync(),
-        '[Service]\nExecStart=\nExecStart=/usr/local/bin/hearth-launch\n',
+        '[Service]\nExecStart=\nExecStart=/usr/local/bin/yahk-launch\n',
       );
       // The unit itself is left alone — removing the drop-in undoes the move.
       expect(
-          File('$root/etc/systemd/system/hearth.service').readAsStringSync(),
+          File('$root/etc/systemd/system/yahk.service').readAsStringSync(),
           legacyUnit);
 
-      final sudoers = File('$root/etc/sudoers.d/hearth-restart');
+      final sudoers = File('$root/etc/sudoers.d/yahk-restart');
       expect(sudoers.readAsStringSync(),
-          'hearth ALL=(root) NOPASSWD: /usr/bin/systemctl restart hearth.service\n');
+          'yahk ALL=(root) NOPASSWD: /usr/bin/systemctl restart yahk.service\n');
       expect(sudoers.statSync().modeString(), 'r--r-----');
       expect(calls.readAsStringSync(), 'systemctl daemon-reload\n');
     });
@@ -146,20 +146,20 @@ void main() {
     });
 
     test('adds no drop-in when the unit already execs the launcher', () {
-      File('$root/etc/systemd/system/hearth.service').writeAsStringSync(
-          '[Service]\nExecStart=/usr/local/bin/hearth-launch\n');
+      File('$root/etc/systemd/system/yahk.service').writeAsStringSync(
+          '[Service]\nExecStart=/usr/local/bin/yahk-launch\n');
       expect(migrate().exitCode, 0);
-      expect(Directory('$root/etc/systemd/system/hearth.service.d').existsSync(),
+      expect(Directory('$root/etc/systemd/system/yahk.service.d').existsSync(),
           isFalse);
       expect(calls.existsSync(), isFalse);
     });
 
     test('leaves the unit alone when the bundle has no launcher', () {
-      File('$bundle/hearth-launch.sh').deleteSync();
+      File('$bundle/yahk-launch.sh').deleteSync();
       expect(migrate().exitCode, isNot(0));
-      expect(Directory('$root/etc/systemd/system/hearth.service.d').existsSync(),
+      expect(Directory('$root/etc/systemd/system/yahk.service.d').existsSync(),
           isFalse);
-      expect(File('$root/etc/sudoers.d/hearth-restart').existsSync(), isFalse);
+      expect(File('$root/etc/sudoers.d/yahk-restart').existsSync(), isFalse);
     });
 
     test('does not install a sudoers rule visudo rejects', () {

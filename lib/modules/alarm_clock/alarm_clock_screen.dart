@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/tokens.dart';
 import 'alarm_editor_screen.dart';
 import 'alarm_models.dart';
@@ -19,7 +19,7 @@ class AlarmClockScreen extends ConsumerWidget {
     final service = ref.watch(alarmServiceProvider);
     final alarms = service.alarms;
     final nextAlarmRecord = service.nextAlarm;
-    final c = context.hearthColors;
+    final c = context.yahkColors;
 
     return ThemedBackground.photo(
       strength: TintStrength.heavy,
@@ -29,7 +29,7 @@ class AlarmClockScreen extends ConsumerWidget {
             children: [
               // Header
               Padding(
-                padding: const EdgeInsets.all(HearthSpacing.x4),
+                padding: const EdgeInsets.all(YahkSpacing.x4),
                 child: _buildHeader(c, nextAlarmRecord),
               ),
               // Alarm list
@@ -38,9 +38,9 @@ class AlarmClockScreen extends ConsumerWidget {
                     ? _buildEmptyState(c)
                     : ListView.separated(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: HearthSpacing.x4, vertical: HearthSpacing.x2),
+                            horizontal: YahkSpacing.x4, vertical: YahkSpacing.x2),
                         itemCount: alarms.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: HearthSpacing.x2),
+                        separatorBuilder: (_, _) => const SizedBox(height: YahkSpacing.x2),
                         itemBuilder: (context, index) {
                           return _AlarmCard(
                             alarm: alarms[index],
@@ -55,8 +55,8 @@ class AlarmClockScreen extends ConsumerWidget {
           ),
           // FAB
           Positioned(
-            right: HearthSpacing.x6,
-            bottom: HearthSpacing.x6,
+            right: YahkSpacing.x6,
+            bottom: YahkSpacing.x6,
             child: FloatingActionButton(
               backgroundColor: c.accentFill,
               onPressed: () => _addAlarm(context, ref),
@@ -68,7 +68,7 @@ class AlarmClockScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeader(HearthColors c, (Alarm, DateTime)? nextAlarmRecord) {
+  Widget _buildHeader(YahkColors c, (Alarm, DateTime)? nextAlarmRecord) {
     String subtitle;
     if (nextAlarmRecord != null) {
       final now = DateTime.now();
@@ -90,12 +90,12 @@ class AlarmClockScreen extends ConsumerWidget {
         Text(
           'Alarms',
           style: TextStyle(
-            fontSize: HearthFont.title,
+            fontSize: YahkFont.title,
             fontWeight: FontWeight.w300,
             color: c.text,
           ),
         ),
-        const SizedBox(height: HearthSpacing.x1),
+        const SizedBox(height: YahkSpacing.x1),
         Text(
           subtitle,
           style: TextStyle(
@@ -108,25 +108,25 @@ class AlarmClockScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildEmptyState(HearthColors c) {
+  Widget _buildEmptyState(YahkColors c) {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.alarm_off, size: HearthIcon.xl, color: c.inkAt(0.24)),
-          const SizedBox(height: HearthSpacing.x4),
+          Icon(Icons.alarm_off, size: YahkIcon.xl, color: c.inkAt(0.24)),
+          const SizedBox(height: YahkSpacing.x4),
           Text(
             'No alarms',
             style: TextStyle(
-              fontSize: HearthFont.bodyLg,
+              fontSize: YahkFont.bodyLg,
               fontWeight: FontWeight.w200,
               color: c.textMuted,
             ),
           ),
-          const SizedBox(height: HearthSpacing.x2),
+          const SizedBox(height: YahkSpacing.x2),
           Text(
             'Tap + to create one',
-            style: TextStyle(fontSize: HearthFont.label, color: c.textMuted),
+            style: TextStyle(fontSize: YahkFont.label, color: c.textMuted),
           ),
         ],
       ),
@@ -173,7 +173,7 @@ class _AlarmCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Material(
       color: c.raised,
       borderRadius: BorderRadius.circular(12),
@@ -181,7 +181,7 @@ class _AlarmCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x4, vertical: HearthSpacing.x3),
+          padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x4, vertical: YahkSpacing.x3),
           child: Row(
             children: [
               // Time and details
@@ -192,7 +192,7 @@ class _AlarmCard extends StatelessWidget {
                     Text(
                       alarm.time,
                       style: TextStyle(
-                        fontSize: HearthFont.display,
+                        fontSize: YahkFont.display,
                         fontWeight: FontWeight.w200,
                         color: alarm.enabled ? c.text : c.textFaint,
                       ),
@@ -207,29 +207,29 @@ class _AlarmCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: HearthFont.label,
+                                fontSize: YahkFont.label,
                                 color: alarm.enabled
                                     ? c.textSecondary
                                     : c.inkAt(0.3),
                               ),
                             ),
                           ),
-                          const SizedBox(width: HearthSpacing.x2),
+                          const SizedBox(width: YahkSpacing.x2),
                           Text(
                             '\u2022',
                             style: TextStyle(
-                              fontSize: HearthFont.label,
+                              fontSize: YahkFont.label,
                               color: alarm.enabled
                                   ? c.textFaint
                                   : c.inkAt(0.24),
                             ),
                           ),
-                          const SizedBox(width: HearthSpacing.x2),
+                          const SizedBox(width: YahkSpacing.x2),
                         ],
                         Text(
                           alarm.daySummary,
                           style: TextStyle(
-                            fontSize: HearthFont.label,
+                            fontSize: YahkFont.label,
                             color:
                                 alarm.enabled ? c.textMuted : c.inkAt(0.24),
                           ),

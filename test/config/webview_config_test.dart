@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/webview_config.dart';
+import 'package:yahk/config/webview_config.dart';
 
 void main() {
   group('WebviewConfig', () {

@@ -10,7 +10,7 @@ import 'page_visibility.dart';
 import 'page_indicator.dart';
 import 'screen_navigator.dart';
 import '../models/photo_memory.dart';
-import '../modules/hearth_module.dart';
+import '../modules/yahk_module.dart';
 import '../modules/module_registry.dart';
 import '../screens/ambient/ambient_screen.dart';
 import '../screens/timer/timer_screen.dart';
@@ -36,7 +36,7 @@ import '../services/sendspin/android_sendspin_service.dart';
 import '../services/sendspin/sendspin_service.dart';
 import '../services/toast_service.dart';
 import '../widgets/toast_overlay.dart';
-import 'theme/hearth_colors.dart';
+import 'theme/yahk_colors.dart';
 import '../widgets/voice_pill.dart';
 import '../services/voice_assistant_service.dart';
 import '../widgets/themed_background.dart';
@@ -128,7 +128,7 @@ class _HubShellState extends ConsumerState<HubShell> {
 
   /// Pushes [m]'s screen over the shell, named by its id so the page reads
   /// `route:<id>` while it is open (see [PageRouteObserver]).
-  void _openMenuModule(HearthModule m) {
+  void _openMenuModule(YahkModule m) {
     if (m is AndroidAppModule) {
       launchAndroidApp(ref, m.config);
       return;
@@ -254,8 +254,8 @@ class _HubShellState extends ConsumerState<HubShell> {
       // can hold more than that.
       child: Wrap(
         alignment: WrapAlignment.center,
-        spacing: HearthSpacing.x3,
-        runSpacing: HearthSpacing.x3,
+        spacing: YahkSpacing.x3,
+        runSpacing: YahkSpacing.x3,
         children: [
           _Menu1TimerAction(
             onTap: () {
@@ -299,15 +299,15 @@ class _HubShellState extends ConsumerState<HubShell> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Volume', style: TextStyle(fontSize: HearthFont.caption, color: context.hearthColors.textMuted)),
-          const SizedBox(height: HearthSpacing.x1),
+          Text('Volume', style: TextStyle(fontSize: YahkFont.caption, color: context.yahkColors.textMuted)),
+          const SizedBox(height: YahkSpacing.x1),
           const _SystemVolumeSlider(),
           if (menu2Items.isNotEmpty) ...[
-            const SizedBox(height: HearthSpacing.x3),
+            const SizedBox(height: YahkSpacing.x3),
             Wrap(
               alignment: WrapAlignment.center,
-              spacing: HearthSpacing.x3,
-              runSpacing: HearthSpacing.x3,
+              spacing: YahkSpacing.x3,
+              runSpacing: YahkSpacing.x3,
               children: menu2Items.map((m) => _QuickAction(
                 icon: m.icon,
                 label: m.name,
@@ -502,8 +502,8 @@ class _HubShellState extends ConsumerState<HubShell> {
             // The in-app satellite never reports an HA state, so it shows
             // `micMuted`, which the bridge keeps in step with HA.
             Positioned(
-              top: HearthSpacing.x6,
-              left: HearthSpacing.x6,
+              top: YahkSpacing.x6,
+              left: YahkSpacing.x6,
               child: Consumer(builder: (context, ref, _) {
                 // HA's switch state wins when known; until then fall back to
                 // the locally-stored intent.
@@ -517,9 +517,9 @@ class _HubShellState extends ConsumerState<HubShell> {
                   icon: Icon(
                     muted ? Icons.mic_off : Icons.mic,
                     color: muted
-                        ? context.hearthColors.danger
-                        : context.hearthColors.textMuted,
-                    size: HearthIcon.lg,
+                        ? context.yahkColors.danger
+                        : context.yahkColors.textMuted,
+                    size: YahkIcon.lg,
                   ),
                   onPressed: () {
                     final newValue = !muted;
@@ -650,7 +650,7 @@ class _QuickAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -679,7 +679,7 @@ class _QuickAction extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 label,
-                style: TextStyle(fontSize: HearthFont.caption, color: c.textSecondary),
+                style: TextStyle(fontSize: YahkFont.caption, color: c.textSecondary),
                 overflow: TextOverflow.ellipsis,
               ),
             ],
@@ -724,14 +724,14 @@ class _MenuTray extends StatelessWidget {
                 onTap: () {},
                 child: Container(
                   margin: EdgeInsets.only(
-                    top: fromTop ? HearthSpacing.x3 : 0,
-                    bottom: fromTop ? 0 : HearthSpacing.x3,
-                    left: HearthSpacing.x6,
-                    right: HearthSpacing.x6,
+                    top: fromTop ? YahkSpacing.x3 : 0,
+                    bottom: fromTop ? 0 : YahkSpacing.x3,
+                    left: YahkSpacing.x6,
+                    right: YahkSpacing.x6,
                   ),
-                  padding: const EdgeInsets.all(HearthSpacing.x4),
+                  padding: const EdgeInsets.all(YahkSpacing.x4),
                   decoration: BoxDecoration(
-                    color: context.hearthColors.menu,
+                    color: context.yahkColors.menu,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Column(
@@ -739,23 +739,23 @@ class _MenuTray extends StatelessWidget {
                     children: [
                       if (fromTop) ...[
                         child,
-                        const SizedBox(height: HearthSpacing.x2),
+                        const SizedBox(height: YahkSpacing.x2),
                         Container(
-                          width: HearthSpacing.x10, height: HearthSpacing.x1,
+                          width: YahkSpacing.x10, height: YahkSpacing.x1,
                           decoration: BoxDecoration(
-                            color: context.hearthColors.inkAt(0.3),
+                            color: context.yahkColors.inkAt(0.3),
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
                       ] else ...[
                         Container(
-                          width: HearthSpacing.x10, height: HearthSpacing.x1,
+                          width: YahkSpacing.x10, height: YahkSpacing.x1,
                           decoration: BoxDecoration(
-                            color: context.hearthColors.inkAt(0.3),
+                            color: context.yahkColors.inkAt(0.3),
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
-                        const SizedBox(height: HearthSpacing.x2),
+                        const SizedBox(height: YahkSpacing.x2),
                         child,
                       ],
                     ],
@@ -847,10 +847,10 @@ class _SystemVolumeSliderState extends ConsumerState<_SystemVolumeSlider> {
       }
     }
 
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Row(
       children: [
-        Icon(Icons.volume_down, color: c.textMuted, size: HearthIcon.sm),
+        Icon(Icons.volume_down, color: c.textMuted, size: YahkIcon.sm),
         Expanded(
           child: Slider(
             value: _volume,
@@ -859,7 +859,7 @@ class _SystemVolumeSliderState extends ConsumerState<_SystemVolumeSlider> {
             inactiveColor: c.inkAt(0.1),
           ),
         ),
-        Icon(Icons.volume_up, color: c.textMuted, size: HearthIcon.sm),
+        Icon(Icons.volume_up, color: c.textMuted, size: YahkIcon.sm),
       ],
     );
   }
@@ -878,14 +878,14 @@ class _MenuScreenWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return ThemedBackground.screen(
       child: Stack(
         children: [
           child,
           Positioned(
-            top: HearthSpacing.x3,
-            left: HearthSpacing.x3,
+            top: YahkSpacing.x3,
+            left: YahkSpacing.x3,
             child: IconButton(
               icon: Icon(Icons.close, color: c.textSecondary, size: 28),
               onPressed: () => Navigator.of(context).pop(),

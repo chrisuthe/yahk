@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../plugins/hearth_plugin.dart';
+import '../../plugins/yahk_plugin.dart';
 import '../../plugins/plugin_registry.dart';
 import '../../plugins/framework/plugin_sidebar.dart';
 import '../../plugins/framework/plugin_panel.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../widgets/themed_background.dart';
 
 /// Settings screen — sidebar of registered plugins on the left, the selected
@@ -47,9 +47,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildSelectedPanel(List<HearthPlugin> plugins, String selectedId) {
+  Widget _buildSelectedPanel(List<YahkPlugin> plugins, String selectedId) {
     if (plugins.isEmpty) return const SizedBox.shrink();
-    HearthPlugin plugin = plugins.first;
+    YahkPlugin plugin = plugins.first;
     for (final p in plugins) {
       if (p.id == selectedId) {
         plugin = p;

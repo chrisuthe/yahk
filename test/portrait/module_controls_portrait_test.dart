@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/models/ha_entity.dart';
-import 'package:hearth/services/home_assistant_service.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/models/ha_entity.dart';
+import 'package:yahk/services/home_assistant_service.dart';
 
 import 'module_support.dart';
 import 'portrait_harness.dart';

@@ -6,11 +6,11 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/app_updater.dart';
-import 'package:hearth/services/update_service.dart';
+import 'package:yahk/services/app_updater.dart';
+import 'package:yahk/services/update_service.dart';
 
-const _apkUrl = 'https://example.com/hearth-android-1.22.0.apk';
-const _sumUrl = 'https://example.com/hearth-android-1.22.0.sha256';
+const _apkUrl = 'https://example.com/yahk-android-1.22.0.apk';
+const _sumUrl = 'https://example.com/yahk-android-1.22.0.sha256';
 final _apk = utf8.encode('pretend this is an APK');
 final _apkSum = sha256.convert(_apk).toString();
 
@@ -29,11 +29,11 @@ void main() {
       );
 
   setUp(() {
-    cache = Directory.systemTemp.createTempSync('hearth_update_');
+    cache = Directory.systemTemp.createTempSync('yahk_update_');
     installer = _FakeInstaller();
     http = _FakeAdapter({
       _apkUrl: _apk,
-      _sumUrl: utf8.encode('$_apkSum  hearth-android-1.22.0.apk\n'),
+      _sumUrl: utf8.encode('$_apkSum  yahk-android-1.22.0.apk\n'),
     });
     latest = const UpdateInfo(
       version: '1.22.0',
@@ -148,7 +148,7 @@ void main() {
   });
 
   test('parseSha256 reads sha256sum output', () {
-    expect(parseSha256('$_apkSum  hearth-android-1.22.0.apk\n'), _apkSum);
+    expect(parseSha256('$_apkSum  yahk-android-1.22.0.apk\n'), _apkSum);
     expect(parseSha256(_apkSum.toUpperCase()), _apkSum);
     expect(parseSha256('not a hash'), isNull);
     expect(parseSha256(''), isNull);

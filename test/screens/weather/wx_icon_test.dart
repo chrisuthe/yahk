@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/screens/weather/icons/wx_icon.dart';
-import 'package:hearth/screens/weather/wx_cond.dart';
+import 'package:yahk/screens/weather/icons/wx_icon.dart';
+import 'package:yahk/screens/weather/wx_cond.dart';
 
 void main() {
   testWidgets('every WxCond renders without throwing', (tester) async {

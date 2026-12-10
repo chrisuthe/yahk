@@ -2,13 +2,13 @@
 // to match the existing pattern (raw HTML strings) — no separate static
 // file serving needed.
 
-/// The Hearth mark as the portal's favicon, inlined so it needs no route.
-/// Generated from branding/hearth-logo-dark.svg (the mark only).
-const hearthFaviconLink =
-    r'''<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='312.34 271.90 399.61 399.61'%3E%3Cpath fill='%23872711' d='M321.7 271.9H438.25V423.25A155.87 158.74 0 0 1 702.6 537.24V651.6H586.1V554.89A73.93 71.82 0 0 0 438.25 554.89V651.6H321.7Z'/%3E%3Ccircle cx='512.17' cy='628.85' r='42.66' fill='%23EA8C05' fill-opacity='0.164'/%3E%3Ccircle cx='512.17' cy='628.85' r='29.9' fill='%23EA8C05' fill-opacity='0.157'/%3E%3Ccircle cx='512.17' cy='628.85' r='18.88' fill='%23EA8C05'/%3E%3C/svg%3E">''';
+/// The YAHK mark as the portal's favicon, inlined so it needs no route.
+/// Generated from branding/yahk-favicon.svg (Concept C Y-horn monogram).
+const yahkFaviconLink =
+    r'''<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='32' y1='4' x2='32' y2='60' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23FBBF24'/%3E%3Cstop offset='55%25' stop-color='%23F59E0B'/%3E%3Cstop offset='100%25' stop-color='%23F97316'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='%2309090B'/%3E%3Crect x='4.5' y='4.5' width='55' height='55' rx='12' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3Cpath d='M15.5 15.5H24v4c0 5 5 7 8 10.5 3-3.5 8-5.5 8-10.5v-4h8.5v4c0 9-11.5 10.5-11.5 18V49H27V37.5c0-7.5-11.5-9-11.5-18Z' fill='url(%23g)'/%3E%3C/svg%3E">''';
 
 /// CSS served alongside plugin panels in the web portal.
-const hearthCss = r'''
+const yahkCss = r'''
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 /* Self-hosted Material Icons font, served by LocalApiServer from the bundled
@@ -134,14 +134,14 @@ body {
 }
 ''';
 
-/// Inline JS helpers. Plugins emit `hearth.field(...)` calls that bind
-/// auto-save behavior. Plugins emit `hearth.action(...)` to call their
+/// Inline JS helpers. Plugins emit `yahk.field(...)` calls that bind
+/// auto-save behavior. Plugins emit `yahk.action(...)` to call their
 /// backend routes.
-const hearthJs = r'''
-window.hearth = (function () {
+const yahkJs = r'''
+window.yahk = (function () {
   // Bearer token injected by the server at render time.
-  const BEARER = window.__HEARTH_BEARER__;
-  const PLUGIN_PREFIX = window.__HEARTH_PLUGIN_PREFIX__ || '';
+  const BEARER = window.__YAHK_BEARER__;
+  const PLUGIN_PREFIX = window.__YAHK_PLUGIN_PREFIX__ || '';
   let debounceTimers = {};
 
   function field(configPath, opts) {

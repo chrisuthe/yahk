@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../app/tokens/notification_tokens.dart';
 import '../app/tokens/tokens.dart';
-import '../models/hearth_notification.dart';
+import '../models/yahk_notification.dart';
 import '../services/notification_service.dart' show kTransientNotificationLifetime;
 import 'notification_picture.dart';
 
@@ -22,7 +22,7 @@ import 'notification_picture.dart';
 /// is a visual indicator only — `NotificationService`'s Dart timer owns the
 /// actual auto-dismiss.
 class NotificationCard extends StatefulWidget {
-  final HearthNotification notification;
+  final YahkNotification notification;
   final VoidCallback onDismiss;
 
   /// Makes the card tappable, called with its latest picture if it has one.
@@ -131,7 +131,7 @@ class _NotificationCardState extends State<NotificationCard>
     );
   }
 
-  Widget _buildCard(HearthNotification n, Color accent) {
+  Widget _buildCard(YahkNotification n, Color accent) {
     final onOpenFeed = widget.onOpenFeed;
     final card = _buildSurface(n, accent);
     if (onOpenFeed == null) return card;
@@ -141,26 +141,26 @@ class _NotificationCardState extends State<NotificationCard>
     );
   }
 
-  Widget _buildSurface(HearthNotification n, Color accent) {
+  Widget _buildSurface(YahkNotification n, Color accent) {
     final image = n.image;
     final content = Padding(
       padding: const EdgeInsets.fromLTRB(
-        HearthSpacing.x6,
-        HearthSpacing.x5,
-        HearthSpacing.x5,
-        HearthSpacing.x5,
+        YahkSpacing.x6,
+        YahkSpacing.x5,
+        YahkSpacing.x5,
+        YahkSpacing.x5,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _metaRow(n, accent),
-          const SizedBox(height: HearthSpacing.x3),
+          const SizedBox(height: YahkSpacing.x3),
           _content(n),
-          const SizedBox(height: HearthSpacing.x4),
+          const SizedBox(height: YahkSpacing.x4),
           _chimeRow(n),
           if (!n.sticky) ...[
-            const SizedBox(height: HearthSpacing.x3),
+            const SizedBox(height: YahkSpacing.x3),
             const _CountdownBar(),
           ],
         ],
@@ -229,11 +229,11 @@ class _NotificationCardState extends State<NotificationCard>
   }
 
   // Row 1 — source chip · priority dot + label · spacer · time · dismiss ✕
-  Widget _metaRow(HearthNotification n, Color accent) {
+  Widget _metaRow(YahkNotification n, Color accent) {
     return Row(
       children: [
         Flexible(child: _sourceChip(n.sourceLabel)),
-        const SizedBox(width: HearthSpacing.x3),
+        const SizedBox(width: YahkSpacing.x3),
         Container(
           width: 9,
           height: 9,
@@ -245,11 +245,11 @@ class _NotificationCardState extends State<NotificationCard>
             ],
           ),
         ),
-        const SizedBox(width: HearthSpacing.x2),
+        const SizedBox(width: YahkSpacing.x2),
         Text(
           _isAlert ? 'ALERT' : 'INFO',
           style: const TextStyle(
-            fontSize: HearthFont.caption,
+            fontSize: YahkFont.caption,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.5,
             color: NotifColors.textMuted,
@@ -259,11 +259,11 @@ class _NotificationCardState extends State<NotificationCard>
         Text(
           _formatTime(n.timestamp),
           style: const TextStyle(
-            fontSize: HearthFont.label,
+            fontSize: YahkFont.label,
             color: NotifColors.textDim,
           ),
         ),
-        const SizedBox(width: HearthSpacing.x3),
+        const SizedBox(width: YahkSpacing.x3),
         _iconButton(Icons.close, widget.onDismiss),
       ],
     );
@@ -272,7 +272,7 @@ class _NotificationCardState extends State<NotificationCard>
   Widget _sourceChip(String label) {
     return Container(
       padding: const EdgeInsets.symmetric(
-          horizontal: HearthSpacing.x2, vertical: HearthSpacing.x1),
+          horizontal: YahkSpacing.x2, vertical: YahkSpacing.x1),
       decoration: BoxDecoration(
         color: NotifColors.fill,
         borderRadius: BorderRadius.circular(NotifRadii.chip),
@@ -282,7 +282,7 @@ class _NotificationCardState extends State<NotificationCard>
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(
-          fontSize: HearthFont.caption,
+          fontSize: YahkFont.caption,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.5,
           color: NotifColors.text,
@@ -292,7 +292,7 @@ class _NotificationCardState extends State<NotificationCard>
   }
 
   // Row 2 — title + body
-  Widget _content(HearthNotification n) {
+  Widget _content(YahkNotification n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -300,18 +300,18 @@ class _NotificationCardState extends State<NotificationCard>
         Text(
           n.title,
           style: const TextStyle(
-            fontSize: HearthFont.titleLg,
+            fontSize: YahkFont.titleLg,
             fontWeight: FontWeight.w700,
             height: 1.15,
             color: NotifColors.text,
           ),
         ),
         if (n.body.isNotEmpty) ...[
-          const SizedBox(height: HearthSpacing.x1),
+          const SizedBox(height: YahkSpacing.x1),
           Text(
             n.body,
             style: const TextStyle(
-              fontSize: HearthFont.bodyLg,
+              fontSize: YahkFont.bodyLg,
               color: NotifColors.textMuted,
             ),
           ),
@@ -321,24 +321,24 @@ class _NotificationCardState extends State<NotificationCard>
   }
 
   // Row 4 — equalizer + chime label · spacer · mute · sticky/transient tag
-  Widget _chimeRow(HearthNotification n) {
+  Widget _chimeRow(YahkNotification n) {
     final chimeLabel = _muted ? 'Muted' : n.chimeLabel;
     return Row(
       children: [
         if (_chiming && !_muted) ...[
           _Equalizer(controller: _eqController),
-          const SizedBox(width: HearthSpacing.x2),
+          const SizedBox(width: YahkSpacing.x2),
         ],
         Text(
           chimeLabel,
           style: const TextStyle(
-            fontSize: HearthFont.label,
+            fontSize: YahkFont.label,
             color: NotifColors.textMuted,
           ),
         ),
         const Spacer(),
         _ghostButton(_muted ? 'Unmute' : 'Mute', _toggleMute),
-        const SizedBox(width: HearthSpacing.x2),
+        const SizedBox(width: YahkSpacing.x2),
         _tagPill(widget.onOpenFeed != null
             ? 'Tap for live view'
             : n.sticky
@@ -351,7 +351,7 @@ class _NotificationCardState extends State<NotificationCard>
   Widget _tagPill(String label) {
     return Container(
       padding: const EdgeInsets.symmetric(
-          horizontal: HearthSpacing.x2, vertical: 3),
+          horizontal: YahkSpacing.x2, vertical: 3),
       decoration: BoxDecoration(
         color: NotifColors.fill,
         borderRadius: BorderRadius.circular(9),
@@ -359,7 +359,7 @@ class _NotificationCardState extends State<NotificationCard>
       child: Text(
         label,
         style: const TextStyle(
-          fontSize: HearthFont.caption,
+          fontSize: YahkFont.caption,
           color: NotifColors.textDim,
         ),
       ),
@@ -374,11 +374,11 @@ class _NotificationCardState extends State<NotificationCard>
         borderRadius: BorderRadius.circular(NotifRadii.chip),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-              horizontal: HearthSpacing.x3, vertical: HearthSpacing.x1),
+              horizontal: YahkSpacing.x3, vertical: YahkSpacing.x1),
           child: Text(
             label,
             style: const TextStyle(
-              fontSize: HearthFont.label,
+              fontSize: YahkFont.label,
               color: NotifColors.textMuted,
             ),
           ),
@@ -397,8 +397,8 @@ class _NotificationCardState extends State<NotificationCard>
         onTap: onTap,
         customBorder: const CircleBorder(),
         child: Padding(
-          padding: const EdgeInsets.all(HearthSpacing.x2),
-          child: Icon(icon, size: HearthIcon.sm, color: NotifColors.text),
+          padding: const EdgeInsets.all(YahkSpacing.x2),
+          child: Icon(icon, size: YahkIcon.sm, color: NotifColors.text),
         ),
       ),
     );

@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/hub_config.dart';
 import '../../config/webview_config.dart';
 
@@ -55,7 +55,7 @@ class CustomUrlList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final config = ref.watch(hubConfigProvider);
     final customs = config.webviews
         .where((w) => w.source == WebviewSource.customUrl)
@@ -167,7 +167,7 @@ class _UrlEditorDialogState extends State<_UrlEditorDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final isEdit = widget.existing != null;
     return AlertDialog(
       backgroundColor: c.menu,

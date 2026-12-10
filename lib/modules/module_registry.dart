@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/hub_config.dart';
-import 'hearth_module.dart';
+import 'yahk_module.dart';
 import 'alarm_clock/alarm_clock_module.dart';
 import 'calendar/calendar_module.dart';
 import 'lists/lists_module.dart';
@@ -15,7 +15,7 @@ import 'android_app/android_app_module.dart';
 import '../services/android_apps.dart';
 
 /// Static, app-lifetime modules. These don't depend on config.
-final List<HearthModule> _staticModules = <HearthModule>[
+final List<YahkModule> _staticModules = <YahkModule>[
   AlarmClockModule(),
   MediaModule(),
   CalendarModule(),
@@ -31,7 +31,7 @@ final List<HearthModule> _staticModules = <HearthModule>[
 /// their configured order. Plain (non-Riverpod) accessor so code without a
 /// [WidgetRef] — e.g. the Screens & Order web panel render — can enumerate
 /// modules. Widget code should prefer [allModulesProvider].
-List<HearthModule> modulesForConfig(HubConfig config) => [
+List<YahkModule> modulesForConfig(HubConfig config) => [
   ..._staticModules,
   ...config.webviews.map((w) => WebviewModule(config: w)),
   if (androidAppsSupported) ...config.androidApps.map(AndroidAppModule.new),
@@ -40,12 +40,12 @@ List<HearthModule> modulesForConfig(HubConfig config) => [
 /// All modules available in the app, including dynamic ones derived from
 /// the user's webview configuration. Static modules come first; webviews
 /// follow in their configured order.
-final allModulesProvider = Provider<List<HearthModule>>((ref) {
+final allModulesProvider = Provider<List<YahkModule>>((ref) {
   return modulesForConfig(ref.watch(hubConfigProvider));
 });
 
 /// Modules placed in the swipe PageView, sorted by order.
-final swipeModulesProvider = Provider<List<HearthModule>>((ref) {
+final swipeModulesProvider = Provider<List<YahkModule>>((ref) {
   final config = ref.watch(hubConfigProvider);
   final all = ref.watch(allModulesProvider);
   final placements = config.modulePlacements;
@@ -69,7 +69,7 @@ final swipeModulesProvider = Provider<List<HearthModule>>((ref) {
 });
 
 /// Modules placed in the given menu, sorted by order.
-List<HearthModule> menuModules(WidgetRef ref, String menuId) {
+List<YahkModule> menuModules(WidgetRef ref, String menuId) {
   final config = ref.watch(hubConfigProvider);
   final all = ref.watch(allModulesProvider);
   final placements = config.modulePlacements;

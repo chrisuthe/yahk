@@ -1,4 +1,4 @@
-// Hearth codec factory with FLAC support via platform-conditional export.
+// YAHK codec factory with FLAC support via platform-conditional export.
 //
 // Re-exports the library's base types and adds the platform-specific
 // createCodec factory that includes FLAC (native) or a stub (web).

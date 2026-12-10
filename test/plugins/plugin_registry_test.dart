@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/plugin_registry.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/plugin_registry.dart';
 
-class _Fake extends HearthPlugin {
+class _Fake extends YahkPlugin {
   @override final String id;
   @override final String name;
   @override final IconData icon = Icons.extension;
@@ -41,10 +41,10 @@ void main() {
     test('within same category and order, community comes after first-party', () {
       final plugins = [
         _Fake(id: 'community.x', name: 'CX', category: PluginCategory.feature, order: 10, isCommunity: true),
-        _Fake(id: 'hearth.y', name: 'HY', category: PluginCategory.feature, order: 10, isCommunity: false),
+        _Fake(id: 'yahk.y', name: 'HY', category: PluginCategory.feature, order: 10, isCommunity: false),
       ];
       final sorted = sortPlugins(plugins);
-      expect(sorted.map((p) => p.id), ['hearth.y', 'community.x']);
+      expect(sorted.map((p) => p.id), ['yahk.y', 'community.x']);
     });
   });
 }

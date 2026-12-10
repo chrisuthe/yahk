@@ -1,15 +1,15 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/installed_version.dart';
+import 'package:yahk/services/installed_version.dart';
 
 void main() {
   late Directory dir;
   late String versionFile;
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('hearth_version_');
-    versionFile = '${dir.path}/hearth-version';
+    dir = Directory.systemTemp.createTempSync('yahk_version_');
+    versionFile = '${dir.path}/yahk-version';
     File(versionFile).writeAsStringSync('1.21.0\n');
   });
 

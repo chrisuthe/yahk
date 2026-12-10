@@ -4,12 +4,12 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/android_app_config.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/apps/apps_plugin.dart';
-import 'package:hearth/services/android_apps.dart';
-import 'package:hearth/services/display_mode_service.dart';
-import 'package:hearth/services/local_api_server.dart';
+import 'package:yahk/config/android_app_config.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/apps/apps_plugin.dart';
+import 'package:yahk/services/android_apps.dart';
+import 'package:yahk/services/display_mode_service.dart';
+import 'package:yahk/services/local_api_server.dart';
 
 class _FakeBridge extends AndroidAppsBridge {
   _FakeBridge();
@@ -71,7 +71,7 @@ void main() {
         method,
         'localhost',
         port,
-        '/api/plugin/hearth.apps/apps',
+        '/api/plugin/yahk.apps/apps',
       );
       req.headers.add('Authorization', 'Bearer $key');
       if (body != null) {

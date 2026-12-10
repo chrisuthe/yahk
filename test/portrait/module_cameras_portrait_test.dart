@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/frigate_event.dart';
-import 'package:hearth/modules/cameras/frigate_service.dart';
+import 'package:yahk/models/frigate_event.dart';
+import 'package:yahk/modules/cameras/frigate_service.dart';
 
 import 'module_support.dart';
 import 'portrait_harness.dart';
@@ -55,7 +55,7 @@ void main() {
               of: find.byIcon(Icons.play_circle_outline).first,
               matching: find.byType(ClipRRect))
           .first);
-      // Full canvases keep 360; Hearth's half of a split screen is narrower.
+      // Full canvases keep 360; YAHK's half of a split screen is narrower.
       final minTile = kSplitHalfCanvases.containsValue(canvas)
           ? canvas.width * 0.3
           : 360.0;

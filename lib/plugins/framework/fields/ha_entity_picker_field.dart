@@ -5,8 +5,8 @@ import '../web_context.dart';
 /// reached from any panel — the night-mode picker lives on the Display panel,
 /// whose own plugin prefix can't see this route, so the field fetches the
 /// absolute path with the page-global bearer token rather than the
-/// prefix-scoped `hearth.action` helper.
-const _haEntitiesRoute = '/api/plugin/hearth.ha/entities';
+/// prefix-scoped `yahk.action` helper.
+const _haEntitiesRoute = '/api/plugin/yahk.ha/entities';
 
 /// Web-only searchable single-select picker for a Home Assistant entity id,
 /// bound to a string [configPath] on HubConfig.
@@ -74,7 +74,7 @@ class HaEntityPickerField {
 <div class="field">
   <label>$escapedLabel</label>
   <input type="text"
-         class="hearth-field"
+         class="yahk-field"
          id="$slug-input"
          $binding
          value="$escapedValue"
@@ -143,7 +143,7 @@ String _pickerScript(String slug, String url) => '''
     search.addEventListener('input', render);
     status.textContent = 'Loading entities…';
     fetch('$url', {
-      headers: { 'Authorization': 'Bearer ' + (window.__HEARTH_BEARER__ || '') },
+      headers: { 'Authorization': 'Bearer ' + (window.__YAHK_BEARER__ || '') },
     }).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
       return r.json();

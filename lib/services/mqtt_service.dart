@@ -34,7 +34,7 @@ class MqttDiscoveryEntry {
   const MqttDiscoveryEntry(this.topic, this.config);
 }
 
-/// Exposes Hearth to Home Assistant as a single MQTT device via the
+/// Exposes YAHK to Home Assistant as a single MQTT device via the
 /// [HA MQTT discovery](https://www.home-assistant.io/integrations/mqtt/#mqtt-discovery)
 /// protocol.
 ///
@@ -43,9 +43,9 @@ class MqttDiscoveryEntry {
 /// and reconnects with exponential backoff on an unexpected drop. When no
 /// broker is configured it is a complete no-op.
 ///
-/// On connect it publishes retained discovery payloads (one shared Hearth
+/// On connect it publishes retained discovery payloads (one shared YAHK
 /// device-identity block across every entity), publishes current state for
-/// each read entity, and subscribes to the command topics that drive Hearth
+/// each read entity, and subscribes to the command topics that drive YAHK
 /// from HA (volume, timers, alarms, the screen select). State is republished whenever the
 /// underlying service reports a change.
 class MqttService extends ChangeNotifier {
@@ -96,7 +96,7 @@ class MqttService extends ChangeNotifier {
 
   // Device identity sent with discovery, refreshed on each connect.
   String _swVersion = '';
-  String _defaultDeviceName = 'Hearth';
+  String _defaultDeviceName = 'YAHK';
   String? _configurationUrl;
 
   // Screen select options last sent with discovery; a layout change only
@@ -314,7 +314,7 @@ class MqttService extends ChangeNotifier {
 
   // --- Topics ---------------------------------------------------------------
 
-  String get _baseTopic => 'hearth/$_clientId';
+  String get _baseTopic => 'yahk/$_clientId';
   String _stateTopic(String entity) => '$_baseTopic/$entity/state';
   String _attrTopic(String entity) => '$_baseTopic/$entity/attributes';
 
@@ -575,7 +575,7 @@ class MqttService extends ChangeNotifier {
     }
   }
 
-  /// Dispatch one inbound command to the relevant Hearth service. Split out
+  /// Dispatch one inbound command to the relevant YAHK service. Split out
   /// (and `@visibleForTesting`) so command handling can be exercised against
   /// real TimerService/AlarmService instances without a live broker.
   @visibleForTesting
@@ -680,7 +680,7 @@ class MqttService extends ChangeNotifier {
   }
 
   /// Normalize an inbound notification payload and surface it as a deck card.
-  /// HA publishes JSON to `hearth/<clientId>/notify`. Shares the normalize path
+  /// HA publishes JSON to `yahk/<clientId>/notify`. Shares the normalize path
   /// (`NotificationService.ingestPayload`) with `POST /api/notify`.
   ///
   /// Payload schema (all optional except one of title/message):
@@ -702,8 +702,8 @@ class MqttService extends ChangeNotifier {
   /// ```yaml
   /// mqtt:
   ///   - notify:
-  ///       name: Hearth
-  ///       command_topic: "hearth/<clientId>/notify"
+  ///       name: YAHK
+  ///       command_topic: "yahk/<clientId>/notify"
   ///       command_template: '{"message": {{ value | to_json }}}'
   /// ```
   ///
@@ -712,7 +712,7 @@ class MqttService extends ChangeNotifier {
   /// ```yaml
   /// action: mqtt.publish
   /// data:
-  ///   topic: "hearth/<clientId>/notify"
+  ///   topic: "yahk/<clientId>/notify"
   ///   payload: >-
   ///     {"title": "Laundry", "message": "Cycle finished",
   ///      "priority": "info", "sticky": false}
@@ -758,30 +758,30 @@ class MqttService extends ChangeNotifier {
 
   /// Build the HA discovery config entries for every entity this integration
   /// exposes. All entries share one device-identity block so HA groups them
-  /// under a single "Hearth" device.
+  /// under a single "YAHK" device.
   @visibleForTesting
   static List<MqttDiscoveryEntry> buildDiscoveryEntries({
     required String clientId,
     required String discoveryPrefix,
     required String swVersion,
     required String? configurationUrl,
-    String deviceName = 'Hearth',
+    String deviceName = 'YAHK',
     bool includeVolume = true,
     List<String> screenOptions = const ['Home', 'Settings'],
   }) {
-    final base = 'hearth/$clientId';
+    final base = 'yahk/$clientId';
     final device = <String, dynamic>{
-      'identifiers': ['hearth_$clientId'],
+      'identifiers': ['yahk_$clientId'],
       'name': deviceName,
-      'model': 'Hearth Kiosk',
-      'manufacturer': 'Hearth',
+      'model': 'YAHK Kiosk',
+      'manufacturer': 'YAHK',
       'sw_version': swVersion.isEmpty ? 'unknown' : swVersion,
       'configuration_url': ?configurationUrl,
     };
 
     String topic(String component, String entity) =>
-        '$discoveryPrefix/$component/hearth_$clientId/$entity/config';
-    String uid(String entity) => 'hearth_${clientId}_$entity';
+        '$discoveryPrefix/$component/yahk_$clientId/$entity/config';
+    String uid(String entity) => 'yahk_${clientId}_$entity';
 
     MqttDiscoveryEntry sensor(
       String entity,
@@ -837,7 +837,7 @@ class MqttService extends ChangeNotifier {
 
   @visibleForTesting
   static String volumeDiscoveryTopic(String discoveryPrefix, String clientId) =>
-      '$discoveryPrefix/number/hearth_$clientId/volume/config';
+      '$discoveryPrefix/number/yahk_$clientId/volume/config';
 
   /// Parse a broker URL into host/port/secure. Accepts bare `host`,
   /// `host:port`, and scheme-prefixed forms (`mqtt://`, `mqtts://`,
@@ -873,7 +873,7 @@ class MqttService extends ChangeNotifier {
   /// A real hostname keeps the sanitized hostname, the id every install used
   /// before ids were stored, so an existing HA device survives. Android
   /// reports `localhost`, which every tablet shares, so it and a failed lookup
-  /// get a generated `hearth_<hex>`; [legacyId] is then `localhost` when that
+  /// get a generated `yahk_<hex>`; [legacyId] is then `localhost` when that
   /// is what the install published under before.
   @visibleForTesting
   static ({String id, String? legacyId}) resolveDeviceId({
@@ -895,7 +895,7 @@ class MqttService extends ChangeNotifier {
       (_) => random.nextInt(16).toRadixString(16),
     ).join();
     return (
-      id: 'hearth_$hex',
+      id: 'yahk_$hex',
       legacyId: sanitized == 'localhost' ? 'localhost' : null,
     );
   }
@@ -905,12 +905,12 @@ class MqttService extends ChangeNotifier {
   @visibleForTesting
   static String defaultDeviceName({String? hostname, String model = ''}) {
     if (hostname != null) {
-      return hostname.toLowerCase() == 'hearth'
-          ? 'Hearth'
-          : 'Hearth ($hostname)';
+      return hostname.toLowerCase() == 'yahk'
+          ? 'YAHK'
+          : 'YAHK ($hostname)';
     }
     final m = model.trim();
-    return m.isEmpty ? 'Hearth' : 'Hearth ($m)';
+    return m.isEmpty ? 'YAHK' : 'YAHK ($m)';
   }
 
   static String _sanitizeId(String raw) =>

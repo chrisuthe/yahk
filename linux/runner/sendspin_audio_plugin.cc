@@ -104,10 +104,10 @@ static void handle_initialize(FlMethodCall* method_call) {
   int pa_error = 0;
   pa_simple* pa = pa_simple_new(
       nullptr,             // Use default server
-      "Hearth",            // Application name
+      "YAHK",            // Application name
       PA_STREAM_PLAYBACK,
       nullptr,             // Use default device
-      "Hearth Sendspin",   // Stream description
+      "YAHK Sendspin",   // Stream description
       &spec,
       nullptr,             // Default channel map
       nullptr,             // Default buffering attributes
@@ -306,7 +306,7 @@ void sendspin_audio_plugin_register(FlPluginRegistry* registry) {
 
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   FlMethodChannel* channel = fl_method_channel_new(
-      messenger, "com.hearth/sendspin_audio", FL_METHOD_CODEC(codec));
+      messenger, "io.yahk.app/sendspin_audio", FL_METHOD_CODEC(codec));
   fl_method_channel_set_method_call_handler(
       channel, method_call_handler, nullptr, nullptr);
 }

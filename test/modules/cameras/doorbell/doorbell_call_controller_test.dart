@@ -1,20 +1,20 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/hearth_notification.dart';
-import 'package:hearth/modules/cameras/doorbell/doorbell_call_controller.dart';
-import 'package:hearth/modules/cameras/doorbell/doorbell_call_session.dart';
-import 'package:hearth/modules/cameras/doorbell/rtc_client.dart';
+import 'package:yahk/models/yahk_notification.dart';
+import 'package:yahk/modules/cameras/doorbell/doorbell_call_controller.dart';
+import 'package:yahk/modules/cameras/doorbell/doorbell_call_session.dart';
+import 'package:yahk/modules/cameras/doorbell/rtc_client.dart';
 
 import 'doorbell_fakes.dart';
 
-HearthNotification _ring({
+YahkNotification _ring({
   String camera = 'FrontDoorbell',
   String tag = 'front_doorbell',
   String title = 'Doorbell rang at Front Door',
   int? timeout = 180,
 }) =>
-    HearthNotification.fromIngest({
+    YahkNotification.fromIngest({
       'tag': tag,
       'title': title,
       'camera': camera,
@@ -31,7 +31,7 @@ class _Rig {
           signaling: Uri.parse('ws://10.0.2.2:1984/api/ws?src=$camera'),
           rtc: rtc,
           platform: platform,
-          muteHearthPlayback: (active) => playbackMuted = active,
+          muteYahkPlayback: (active) => playbackMuted = active,
           onLost: onLost,
           onTalkLost: onTalkLost,
         );
@@ -136,7 +136,7 @@ void main() {
   test('a picture ring without a timeout still closes at 3 min', () {
     fakeAsync((async) {
       final rig = _Rig(async);
-      rig.controller.ring(HearthNotification.fromIngest({
+      rig.controller.ring(YahkNotification.fromIngest({
         'tag': 'front_doorbell',
         'title': 'Doorbell rang at Front Door',
         'camera': 'FrontDoorbell',
@@ -434,7 +434,7 @@ void main() {
   test('a ring without a camera is ignored', () {
     fakeAsync((async) {
       final rig = _Rig(async);
-      rig.controller.ring(HearthNotification.fromIngest(
+      rig.controller.ring(YahkNotification.fromIngest(
           {'tag': 't', 'title': 'x', 'ring': true})!);
       async.flushMicrotasks();
       expect(rig.call, isNull);

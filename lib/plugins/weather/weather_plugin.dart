@@ -4,16 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/hub_config.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// First migrated plugin — the canary that proves the framework end-to-end.
 ///
 /// Surfaces a single field (`weatherEntityId`) mapping to the existing
 /// HubConfig field of the same name. No PageView screen, no HTTP routes,
 /// no dependencies — the smallest possible plugin.
-class WeatherPlugin extends HearthPlugin {
+class WeatherPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.weather';
+  String get id => 'yahk.weather';
 
   @override
   String get name => 'Weather';

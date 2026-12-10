@@ -5,15 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/services/display_mode_service.dart';
-import 'package:hearth/services/local_api_server.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/services/display_mode_service.dart';
+import 'package:yahk/services/local_api_server.dart';
 
 /// Regression coverage for the OTA update source persisting to disk.
 ///
 /// Field reports showed a kiosk whose running app had `updateSource: gitea`
 /// in memory while `hub_config.json` carried neither `updateSource` nor
-/// `giteaApiToken`, so `hearth-updater.sh` (which greps the file) fell back to
+/// `giteaApiToken`, so `yahk-updater.sh` (which greps the file) fell back to
 /// GitHub. The cause was a stale deployed binary that predated these fields
 /// being serialised — the write paths themselves were correct. Every prior
 /// config test stubbed out disk I/O via `_MemoryHubConfigNotifier`, so nothing
@@ -39,7 +39,7 @@ void main() {
   late Directory tempDir;
 
   setUp(() async {
-    tempDir = await Directory.systemTemp.createTemp('hearth_update_source_');
+    tempDir = await Directory.systemTemp.createTemp('yahk_update_source_');
     PathProviderPlatform.instance = _FakePathProvider(tempDir.path);
   });
 
@@ -92,7 +92,7 @@ void main() {
       }
 
       try {
-        // The web select + password fields post one key at a time (hearth.js).
+        // The web select + password fields post one key at a time (yahk.js).
         expect(await postConfig({'updateSource': 'gitea'}), 200);
         expect(await postConfig({'giteaApiToken': 'web-tok'}), 200);
 
@@ -105,9 +105,9 @@ void main() {
       }
     });
 
-    test('on-disk format matches the compact pattern hearth-updater.sh greps',
+    test('on-disk format matches the compact pattern yahk-updater.sh greps',
         () async {
-      // hearth-updater.sh reads values with grep -o "\"key\":\"[^\"]*\"",
+      // yahk-updater.sh reads values with grep -o "\"key\":\"[^\"]*\"",
       // which only matches Flutter jsonEncode's compact "key":"value" form.
       final notifier = HubConfigNotifier();
       await notifier.update(

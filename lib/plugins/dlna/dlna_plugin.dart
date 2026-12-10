@@ -5,16 +5,16 @@ import '../../config/hub_config.dart';
 import '../framework/fields/bool_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// DLNA / UPnP MediaRenderer integration.
 ///
-/// Advertises Hearth on the LAN as a standard MediaRenderer so a UPnP/DLNA
+/// Advertises YAHK on the LAN as a standard MediaRenderer so a UPnP/DLNA
 /// *control point* can push a video URL and have it play full-screen on the
 /// kiosk. Working control points: BubbleUPnP (Android), Windows "Cast to
 /// Device" (Play To), Hi-Fi Cast, mconnect, Home Assistant's DLNA DMR.
 ///
-/// NOT control points (they will never list Hearth): Plex — a DLNA *server*,
+/// NOT control points (they will never list YAHK): Plex — a DLNA *server*,
 /// it exposes a library to players but can't cast to a renderer; and VLC —
 /// its "Renderer" menu discovers Chromecast only, not UPnP renderers.
 ///
@@ -29,9 +29,9 @@ import '../hearth_plugin.dart';
 /// Web caveat (matches Sendspin): the web portal's enable checkbox posts
 /// `dlnaEnabled` directly and does NOT seed `dlnaUuid` — users must toggle once
 /// on-device to seed the uuid. (`dlnaUuid` is web read-only in `/api/config`.)
-class DlnaPlugin extends HearthPlugin {
+class DlnaPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.dlna';
+  String get id => 'yahk.dlna';
 
   @override
   String get name => 'DLNA Cast';
@@ -83,7 +83,7 @@ class DlnaPlugin extends HearthPlugin {
         const TextSettingField(
           configPath: 'dlnaRendererName',
           label: 'Renderer Name',
-          hint: 'Hearth',
+          hint: 'YAHK',
         ).buildWidget(ref),
       ],
     );
@@ -102,7 +102,7 @@ class DlnaPlugin extends HearthPlugin {
     const rendererName = TextSettingField(
       configPath: 'dlnaRendererName',
       label: 'Renderer Name',
-      hint: 'Hearth',
+      hint: 'YAHK',
     );
     return enable.buildHtml(ctx) + rendererName.buildHtml(ctx);
   }

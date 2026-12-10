@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/hearth_notification.dart';
-import 'package:hearth/services/notification_service.dart';
-import 'package:hearth/services/timer_service.dart';
+import 'package:yahk/models/yahk_notification.dart';
+import 'package:yahk/services/notification_service.dart';
+import 'package:yahk/services/timer_service.dart';
 
 void main() {
   group('TimerService', () {

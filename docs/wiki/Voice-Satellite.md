@@ -1,12 +1,12 @@
 # Voice Satellite
 
-Hearth works with **Home Assistant Assist**. It shows a **voice-activity pill** while you're
+YAHK works with **Home Assistant Assist**. It shows a **voice-activity pill** while you're
 talking to Assist and lets you mute the microphone from the kiosk. How the listening itself
 happens depends on the platform:
 
-- **Raspberry Pi** — a separate voice service on the Pi is the Assist satellite. Hearth
+- **Raspberry Pi** — a separate voice service on the Pi is the Assist satellite. YAHK
   follows its state and drives its mute switch.
-- **Android tablet** — Hearth **is** the satellite. It listens for the wake word itself and
+- **Android tablet** — YAHK **is** the satellite. It listens for the wake word itself and
   Home Assistant adds the tablet as a voice device.
 
 Both need your [[Home Assistant connection|Home Assistant Controls]].
@@ -22,15 +22,15 @@ The **Voice** panel (a *Device* panel in Settings and the [[web portal|The Web P
   default).
 
 The satellite entity the pill follows is the **Voice Assistant Satellite** picker on the
-**[[Home Assistant|Home Assistant Controls]]** panel. Leave it blank to **auto-detect** — Hearth
+**[[Home Assistant|Home Assistant Controls]]** panel. Leave it blank to **auto-detect** — YAHK
 finds the satellite whose MAC address matches the kiosk. That's fine for one kiosk; pick the
 entity explicitly if auto-detect picks the wrong one.
 
 ## On the Raspberry Pi
 
-The Pi setup script installs **Linux Voice Assistant**, which runs alongside Hearth with the
+The Pi setup script installs **Linux Voice Assistant**, which runs alongside YAHK with the
 `okay_nabu` ("Okay Nabu") wake word. Home Assistant discovers it as an ESPHome device — add it
-under **Settings → Devices & services**. Hearth itself doesn't listen; it mirrors that
+under **Settings → Devices & services**. YAHK itself doesn't listen; it mirrors that
 satellite.
 
 - **Muting is on-device only on the Pi.** The kiosk's **Microphone** toggle flips the
@@ -39,7 +39,7 @@ satellite.
 
 ## On an Android tablet
 
-On a tablet, Hearth runs a voice satellite inside the app. Turn it on in the **Voice** panel;
+On a tablet, YAHK runs a voice satellite inside the app. Turn it on in the **Voice** panel;
 an extra **Voice satellite** group appears there (and in the portal) only on Android:
 
 | Setting | Default | What it does |
@@ -60,7 +60,7 @@ connection state, and the **Last health event**.
 
 With the satellite on, Home Assistant discovers it as an **ESPHome** device. Add it under
 **Settings → Devices & services**, then pick its Assist pipeline as you would for any voice
-satellite. You don't need to choose the satellite entity in Hearth — auto-detect matches the
+satellite. You don't need to choose the satellite entity in YAHK — auto-detect matches the
 tablet's own satellite.
 
 ### What it does
@@ -71,16 +71,16 @@ tablet's own satellite.
   step. Unlike the Pi, the portal checkbox works here.
 - **Announcements** — Home Assistant announcements play on the tablet.
 - **Volume** — the satellite's volume is set from Home Assistant.
-- **Audio steps aside while you talk** — a cast playing on Hearth turns down while the
+- **Audio steps aside while you talk** — a cast playing on YAHK turns down while the
   satellite listens and responds, and the [[Sendspin|Multi-Room Audio (Sendspin)]] player
   mutes on this tablet only (other rooms in the group keep playing).
-- **Voice timers** — a timer you set through Assist on this satellite appears in Hearth's
-  timer screen and rings on the tablet. Because Hearth's own timer sounds don't play on
+- **Voice timers** — a timer you set through Assist on this satellite appears in YAHK's
+  timer screen and rings on the tablet. Because YAHK's own timer sounds don't play on
   Android yet, local timers ring through the satellite too while it's on. See
   [[Alarms & Timers]].
 
 Wake word, sensitivity and volume changes made from Home Assistant are saved back into
-Hearth's settings.
+YAHK's settings.
 
 Android shows an ongoing notification while the satellite runs; that's what keeps it
 listening.

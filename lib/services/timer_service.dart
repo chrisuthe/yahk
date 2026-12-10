@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/hearth_notification.dart';
+import '../models/yahk_notification.dart';
 import '../utils/logger.dart';
 import 'android_sounds.dart';
 import 'notification_service.dart';
@@ -19,7 +19,7 @@ import 'voice_satellite_bridge.dart';
 class HubTimer {
   final int id;
 
-  /// Home Assistant's id for a voice timer; null for a timer set on Hearth.
+  /// Home Assistant's id for a voice timer; null for a timer set on YAHK.
   final String? remoteId;
 
   String _name = '';
@@ -284,7 +284,7 @@ class TimerService extends ChangeNotifier {
   /// `onDismiss` maps back to [dismissTimer] so swiping/closing the card also
   /// dismisses the timer (and stops the looping beep once the last one clears).
   void _ingestTimerCard(HubTimer timer) {
-    _notificationService?.ingest(HearthNotification(
+    _notificationService?.ingest(YahkNotification(
       id: _cardId(timer.id),
       source: NotificationSource.timer,
       sourceLabel: defaultSourceLabel(NotificationSource.timer),

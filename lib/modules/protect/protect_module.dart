@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../config/hub_config.dart';
-import '../hearth_module.dart';
+import '../yahk_module.dart';
 import 'protect_screen.dart';
 
 /// UniFi Protect camera screen module. Separate from the Frigate Cameras
 /// module — the two coexist as distinct screens. Placed just right of Cameras
 /// (order 25) by default; users move it via Screens & Order.
-class ProtectModule implements HearthModule {
+class ProtectModule implements YahkModule {
   @override String get id => 'protect';
   @override String get name => 'Protect';
   @override IconData get icon => Icons.security;

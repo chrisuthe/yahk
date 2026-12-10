@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../app/theme/hearth_colors.dart';
+import '../app/theme/yahk_colors.dart';
 import '../app/tokens/tokens.dart';
 import '../config/hub_config.dart';
-import '../modules/hearth_module.dart';
+import '../modules/yahk_module.dart';
 
 /// Reorderable list for customizing screen order in the PageView.
 ///
@@ -11,7 +11,7 @@ import '../modules/hearth_module.dart';
 /// `_ModuleReorderList` widget inside `settings_screen.dart`.
 class ModuleReorderList extends StatefulWidget {
   final HubConfig config;
-  final List<HearthModule> modules;
+  final List<YahkModule> modules;
   final ValueChanged<List<String>> onReorder;
   final VoidCallback onReset;
 
@@ -76,14 +76,14 @@ class _ModuleReorderListState extends State<ModuleReorderList> {
     if (_order.isEmpty) return const SizedBox.shrink();
 
     final hasCustomOrder = widget.config.moduleOrder.isNotEmpty;
-    final c = context.hearthColors;
+    final c = context.yahkColors;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(
-              left: HearthSpacing.x2, bottom: HearthSpacing.x1),
+              left: YahkSpacing.x2, bottom: YahkSpacing.x1),
           child: Row(
             children: [
               Expanded(
@@ -91,7 +91,7 @@ class _ModuleReorderListState extends State<ModuleReorderList> {
                   'Screen Order',
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: HearthFont.caption,
+                    fontSize: YahkFont.caption,
                     fontWeight: FontWeight.w500,
                     color: c.textMuted,
                   ),
@@ -102,12 +102,12 @@ class _ModuleReorderListState extends State<ModuleReorderList> {
                   onTap: widget.onReset,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: HearthSpacing.x2,
-                        vertical: HearthSpacing.x3),
+                        horizontal: YahkSpacing.x2,
+                        vertical: YahkSpacing.x3),
                     child: Text(
                       'Reset to Default',
                       style: TextStyle(
-                        fontSize: HearthFont.caption,
+                        fontSize: YahkFont.caption,
                         color: c.textMuted,
                       ),
                     ),
@@ -151,17 +151,17 @@ class _ModuleReorderListState extends State<ModuleReorderList> {
                 key: ValueKey(moduleId),
                 dense: true,
                 leading: Icon(module.icon,
-                    color: c.textFaint, size: HearthIcon.sm),
+                    color: c.textFaint, size: YahkIcon.sm),
                 title: Text(
                   module.name,
-                  style: const TextStyle(fontSize: HearthFont.body),
+                  style: const TextStyle(fontSize: YahkFont.body),
                 ),
                 trailing: ReorderableDragStartListener(
                   index: index,
                   child: Icon(Icons.drag_handle, color: c.inkAt(0.24)),
                 ),
                 contentPadding: const EdgeInsets.symmetric(
-                    horizontal: HearthSpacing.x3),
+                    horizontal: YahkSpacing.x3),
               );
             },
           ),

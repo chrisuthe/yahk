@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/immich_sources.dart';
+import 'package:yahk/services/immich_sources.dart';
 
 /// Fake Dio interceptor that models Immich's real `/api/search/metadata`
 /// semantics: `personIds` is **AND-combined**, so a request returns only the

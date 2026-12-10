@@ -145,15 +145,15 @@ class _PhotoCarouselState extends State<PhotoCarousel>
         children: [
           Icon(
             Icons.photo_library_outlined,
-            size: HearthIcon.xl,
+            size: YahkIcon.xl,
             color: Color(0xFF333333),
           ),
-          SizedBox(height: HearthSpacing.x3),
+          SizedBox(height: YahkSpacing.x3),
           Text(
             'Photos unavailable',
             style: TextStyle(
               color: Color(0xFF444444),
-              fontSize: HearthFont.body,
+              fontSize: YahkFont.body,
               fontWeight: FontWeight.w300,
               letterSpacing: 0.5,
             ),

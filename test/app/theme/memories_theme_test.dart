@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/page_visibility.dart';
-import 'package:hearth/app/theme/classic_theme_scope.dart';
-import 'package:hearth/app/theme/hearth_colors.dart';
-import 'package:hearth/app/theme/hearth_theme.dart';
-import 'package:hearth/app/theme/memories_accent_scope.dart';
-import 'package:hearth/app/theme/memories_accent_scope_widget.dart';
-import 'package:hearth/app/theme/theme_providers.dart';
-import 'package:hearth/app/tokens/calendar_tokens.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/screens/ambient/photo_carousel.dart' show PhotoFrame;
-import 'package:hearth/services/immich_service.dart' show kCenterFocalPoint;
-import 'package:hearth/services/memories_accent.dart';
-import 'package:hearth/services/photo_providers.dart';
+import 'package:yahk/app/page_visibility.dart';
+import 'package:yahk/app/theme/classic_theme_scope.dart';
+import 'package:yahk/app/theme/yahk_colors.dart';
+import 'package:yahk/app/theme/yahk_theme.dart';
+import 'package:yahk/app/theme/memories_accent_scope.dart';
+import 'package:yahk/app/theme/memories_accent_scope_widget.dart';
+import 'package:yahk/app/theme/theme_providers.dart';
+import 'package:yahk/app/tokens/calendar_tokens.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/screens/ambient/photo_carousel.dart' show PhotoFrame;
+import 'package:yahk/services/immich_service.dart' show kCenterFocalPoint;
+import 'package:yahk/services/memories_accent.dart';
+import 'package:yahk/services/photo_providers.dart';
 
 import '../../portrait/module_support.dart';
 
@@ -68,14 +68,14 @@ Future<void> _show(
   await tester.pump();
 }
 
-/// Mirrors `HearthApp`: the theme from the provider, the host in the builder.
+/// Mirrors `YahkApp`: the theme from the provider, the host in the builder.
 class _App extends ConsumerWidget {
   const _App();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
-      theme: buildHearthTheme(ref.watch(hearthColorsProvider)),
+      theme: buildYahkTheme(ref.watch(yahkColorsProvider)),
       themeAnimationDuration: Duration.zero,
       builder: (context, child) => MemoriesAccentHost(child: child!),
       home: const Column(children: [
@@ -95,7 +95,7 @@ class _AccentProbe extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     _accentBuilds++;
-    _accent = context.hearthColors.accent;
+    _accent = context.yahkColors.accent;
     _calendar = CalendarColors.of(context);
     return const SizedBox.shrink();
   }
@@ -112,7 +112,7 @@ class _PlainProbe extends StatelessWidget {
   }
 }
 
-/// Reads the Material theme but not HearthColors: it rebuilds only if the
+/// Reads the Material theme but not YahkColors: it rebuilds only if the
 /// app's ThemeData does.
 class _ThemeProbe extends StatelessWidget {
   const _ThemeProbe();
@@ -131,7 +131,7 @@ class _ClassicProbe extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     _classicBuilds++;
-    _classicAccent = context.hearthColors.accent;
+    _classicAccent = context.yahkColors.accent;
     return const SizedBox.shrink();
   }
 }
@@ -255,12 +255,12 @@ void main() {
 
   testWidgets('home stays classic under memories', (tester) async {
     final c = await _pump(tester);
-    expect(_classicAccent, HearthColors.classic.accent);
+    expect(_classicAccent, YahkColors.classic.accent);
 
     await _show(tester, c, _red);
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 200));
-      expect(_classicAccent, HearthColors.classic.accent);
+      expect(_classicAccent, YahkColors.classic.accent);
     }
     expect(_accent, _redAccent.accent);
     // Pinned Classic never depends on the scope, so the fade never rebuilds it.
@@ -308,7 +308,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(_accent, HearthColors.classic.accent);
+    expect(_accent, YahkColors.classic.accent);
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 

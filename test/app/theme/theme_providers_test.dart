@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/theme/hearth_colors.dart';
-import 'package:hearth/app/theme/hearth_theme.dart';
-import 'package:hearth/app/theme/theme_providers.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/config/screen_background.dart';
+import 'package:yahk/app/theme/yahk_colors.dart';
+import 'package:yahk/app/theme/yahk_theme.dart';
+import 'package:yahk/app/theme/theme_providers.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/screen_background.dart';
 
 import '../../portrait/module_support.dart';
 
@@ -18,15 +18,15 @@ ProviderContainer _container(HubConfig config) {
 }
 
 void main() {
-  test('hearthColorsProvider follows the configured theme', () {
+  test('yahkColorsProvider follows the configured theme', () {
     final c = _container(const HubConfig(theme: 'bright'));
-    expect(identical(c.read(hearthColorsProvider), HearthColors.bright), isTrue);
+    expect(identical(c.read(yahkColorsProvider), YahkColors.bright), isTrue);
   });
 
   test('an unknown theme falls back to Classic', () {
     final c = _container(const HubConfig(theme: 'garbage'));
     expect(
-        identical(c.read(hearthColorsProvider), HearthColors.classic), isTrue);
+        identical(c.read(yahkColorsProvider), YahkColors.classic), isTrue);
   });
 
   test('screenBackgroundProvider follows the configured background', () {
@@ -41,7 +41,7 @@ void main() {
       container: container,
       child: Consumer(builder: (context, ref, _) {
         return MaterialApp(
-          theme: buildHearthTheme(ref.watch(hearthColorsProvider)),
+          theme: buildYahkTheme(ref.watch(yahkColorsProvider)),
           home: Builder(builder: (context) {
             appContext = context;
             return const SizedBox();
@@ -54,7 +54,7 @@ void main() {
       builder: (context) => Dialog(
         child: ColoredBox(
           key: const Key('box'),
-          color: context.hearthColors.raised,
+          color: context.yahkColors.raised,
           child: const SizedBox(width: 50, height: 50),
         ),
       ),
@@ -62,7 +62,7 @@ void main() {
     await tester.pumpAndSettle();
     Color boxColor() =>
         tester.widget<ColoredBox>(find.byKey(const Key('box'))).color;
-    expect(boxColor(), HearthColors.classic.raised);
+    expect(boxColor(), YahkColors.classic.raised);
 
     await container
         .read(hubConfigProvider.notifier)

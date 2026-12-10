@@ -74,26 +74,26 @@ jobs:
             exit 1
           fi
           # Ship the OTA updater inside the bundle so devices self-refresh
-          # /usr/bin/hearth-updater on the next run (see scripts/hearth-updater.sh).
-          cp scripts/hearth-updater.sh "$SRC_DIR/hearth-updater.sh"
-          # The updater installs this to /usr/local/bin/hearth-launch; the unit
+          # /usr/bin/yahk-updater on the next run (see scripts/yahk-updater.sh).
+          cp scripts/yahk-updater.sh "$SRC_DIR/yahk-updater.sh"
+          # The updater installs this to /usr/local/bin/yahk-launch; the unit
           # execs that copy, never the one in the bundle.
-          cp scripts/hearth-launch.sh "$SRC_DIR/hearth-launch.sh"
+          cp scripts/yahk-launch.sh "$SRC_DIR/yahk-launch.sh"
           # Package the full flutterpi_tool output as-is (default layout).
           # Includes flutter-pi binary, libflutter_engine.so, app.so, and assets.
-          tar czf "hearth-bundle-${VERSION}.tar.gz" -C "$SRC_DIR" .
+          tar czf "yahk-bundle-${VERSION}.tar.gz" -C "$SRC_DIR" .
 
       - name: Generate checksum
         run: |
-          sha256sum hearth-bundle-*.tar.gz > hearth-bundle-${VERSION:-dev}.sha256
+          sha256sum yahk-bundle-*.tar.gz > yahk-bundle-${VERSION:-dev}.sha256
 
       - name: Upload bundle artifact
         uses: actions/upload-artifact@v7
         with:
-          name: hearth-bundle
+          name: yahk-bundle
           path: |
-            hearth-bundle-*.tar.gz
-            hearth-bundle-*.sha256
+            yahk-bundle-*.tar.gz
+            yahk-bundle-*.sha256
 
   build-apk:
     # Experimental target. Rides the same triggers as the bundle so every
@@ -138,10 +138,10 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
-          name: hearth-apk
+          name: yahk-apk
           path: |
-            hearth-android-*.apk
-            hearth-android-*.sha256
+            yahk-android-*.apk
+            yahk-android-*.sha256
 
   release:
     name: Publish to GitHub Release
@@ -161,15 +161,15 @@ jobs:
       - name: Download bundle artifact
         uses: actions/download-artifact@v8
         with:
-          name: hearth-bundle
-          path: hearth-bundle
+          name: yahk-bundle
+          path: yahk-bundle
 
       - name: Create release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           files: |
-            hearth-bundle/hearth-bundle-*.tar.gz
-            hearth-bundle/hearth-bundle-*.sha256
+            yahk-bundle/yahk-bundle-*.tar.gz
+            yahk-bundle/yahk-bundle-*.sha256
           # Without this an unmatched glob is only a warning, so the job goes
           # green having published a release with nothing attached — which is
           # exactly how v1.18.1 shipped a bundle-less release and broke OTA for
@@ -181,14 +181,14 @@ jobs:
         if: needs.build-apk.result == 'success'
         uses: actions/download-artifact@v8
         with:
-          name: hearth-apk
-          path: hearth-apk
+          name: yahk-apk
+          path: yahk-apk
 
       - name: Attach APK to release
         if: needs.build-apk.result == 'success'
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           files: |
-            hearth-apk/hearth-android-*.apk
-            hearth-apk/hearth-android-*.sha256
+            yahk-apk/yahk-android-*.apk
+            yahk-apk/yahk-android-*.sha256
           fail_on_unmatched_files: true

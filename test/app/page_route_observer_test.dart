@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/page_visibility.dart';
+import 'package:yahk/app/page_visibility.dart';
 
 final _navigator = GlobalKey<NavigatorState>();
 
-/// A MaterialApp wired like `HearthApp`: the observer from the provider.
+/// A MaterialApp wired like `YahkApp`: the observer from the provider.
 Future<ProviderContainer> _pump(WidgetTester tester) async {
   final c = ProviderContainer();
   addTearDown(c.dispose);

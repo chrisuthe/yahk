@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/sendspin/sendspin_service.dart';
+import 'package:yahk/services/sendspin/sendspin_service.dart';
 import 'package:sendspin_dart/sendspin_dart.dart';
 
 class _MemoryIdentityStore implements SendspinIdentityStore {

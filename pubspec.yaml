@@ -1,5 +1,5 @@
-name: hearth
-description: Smart home kiosk — Immich photos, HA controls, Music Assistant, Frigate cameras.
+name: yahk
+description: Yet Another Home Kiosk — Immich photos, HA controls, Music Assistant, Frigate cameras.
 publish_to: 'none'
 version: 2.7.0
 

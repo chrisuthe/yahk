@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../config/hub_config.dart';
-import '../hearth_module.dart';
+import '../yahk_module.dart';
 import 'calendar_screen.dart';
 
-class CalendarModule implements HearthModule {
+class CalendarModule implements YahkModule {
   @override String get id => 'calendar';
   @override String get name => 'Calendar';
   @override IconData get icon => Icons.calendar_month;

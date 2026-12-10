@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/hub_config.dart';
 import '../../config/person.dart';
 import '../../models/ha_entity.dart';
@@ -20,7 +20,7 @@ class PeopleSettingsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final people = ref.watch(hubConfigProvider.select((c) => c.people));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -72,7 +72,7 @@ class _PersonStatusLine extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final view = ref.watch(personViewProvider(personId));
     if (view == null) return const SizedBox.shrink();
     final config = ref.watch(hubConfigProvider);
@@ -127,7 +127,7 @@ class _ImportButtonState extends ConsumerState<_ImportButton> {
   @override
   // A Wrap, so the result drops under the button on a narrow panel.
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 8,
@@ -208,7 +208,7 @@ class _PersonDialogState extends ConsumerState<_PersonDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final editing = widget.person;
     final linkedElsewhere = {
       for (final p in ref.read(hubConfigProvider).people)

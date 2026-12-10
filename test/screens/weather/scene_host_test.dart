@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/screens/weather/scenes/scene_host.dart';
-import 'package:hearth/screens/weather/wx_cond.dart';
+import 'package:yahk/screens/weather/scenes/scene_host.dart';
+import 'package:yahk/screens/weather/wx_cond.dart';
 
 void main() {
   for (final cond in WxCond.values) {

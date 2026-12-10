@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/config/person.dart';
-import 'package:hearth/models/ha_entity.dart';
-import 'package:hearth/services/home_assistant_service.dart';
-import 'package:hearth/services/people.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/person.dart';
+import 'package:yahk/models/ha_entity.dart';
+import 'package:yahk/services/home_assistant_service.dart';
+import 'package:yahk/services/people.dart';
 
 const _sam = Person(
   id: 'person:0011223344556677',

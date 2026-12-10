@@ -4,13 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/hub_config.dart';
 import '../app/theme/osk_themes.dart';
-import '../packages/hearth_osk/hearth_osk.dart';
+import '../packages/yahk_osk/yahk_osk.dart';
 import '../utils/logger.dart';
 
-/// Hearth-side glue for the `hearth_osk` package.
+/// YAHK-side glue for the `yahk_osk` package.
 ///
 /// Keeps all host-app concerns (HubConfig, Riverpod, Linux-specific keyboard
-/// detection, theming to match hearth's palette) out of the package so the
+/// detection, theming to match yahk's palette) out of the package so the
 /// package can later be extracted to a standalone Dart package with no
 /// code changes.
 
@@ -49,9 +49,9 @@ enum OnScreenKeyboardMode {
       };
 }
 
-/// Hearth's dark AMOLED theme for the OSK (Classic's value; the active theme
-/// supplies it through `HearthColors.osk`).
-const hearthOskTheme = classicOskTheme;
+/// YAHK's dark AMOLED theme for the OSK (Classic's value; the active theme
+/// supplies it through `YahkColors.osk`).
+const yahkOskTheme = classicOskTheme;
 
 /// Scans `/proc/bus/input/devices` for an attached USB keyboard.
 ///
@@ -100,11 +100,11 @@ bool resolveOskEnabled(OnScreenKeyboardMode mode) {
 }
 
 /// Riverpod provider that watches HubConfig and keeps the installed
-/// [HearthOskControl] in sync with the user's preference.
+/// [YahkOskControl] in sync with the user's preference.
 final oskEnabledProvider = Provider<bool>((ref) {
   final modeWire = ref.watch(
       hubConfigProvider.select((c) => c.onScreenKeyboardMode));
   final enabled = resolveOskEnabled(OnScreenKeyboardMode.fromWire(modeWire));
-  HearthOskControl.instance?.enabled = enabled;
+  YahkOskControl.instance?.enabled = enabled;
   return enabled;
 });

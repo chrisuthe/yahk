@@ -5,31 +5,31 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/models/hearth_notification.dart';
-import 'package:hearth/modules/alarm_clock/alarm_alert_overlay.dart';
-import 'package:hearth/modules/alarm_clock/alarm_models.dart';
-import 'package:hearth/modules/alarm_clock/alarm_service.dart';
-import 'package:hearth/modules/alarm_clock/sunrise_controller.dart';
-import 'package:hearth/modules/cameras/camera_feed_overlay.dart';
-import 'package:hearth/modules/cameras/doorbell/doorbell_call_controller.dart';
-import 'package:hearth/modules/cameras/doorbell/doorbell_call_overlay.dart';
-import 'package:hearth/modules/cameras/frigate_service.dart';
-import 'package:hearth/modules/livetv/live_tv_overlay.dart';
-import 'package:hearth/services/dlna/dlna_cast_overlay.dart';
-import 'package:hearth/services/dlna/dlna_renderer_state.dart';
-import 'package:hearth/services/dlna/dlna_service.dart';
-import 'package:hearth/services/notification_image_loader.dart';
-import 'package:hearth/services/notification_service.dart';
-import 'package:hearth/services/plex/livetv/plex_livetv_service.dart';
-import 'package:hearth/services/plex/livetv/plex_livetv_state.dart';
-import 'package:hearth/services/plex/livetv/plex_livetv_wire.dart';
-import 'package:hearth/services/plex/plex_cast_overlay.dart';
-import 'package:hearth/services/plex/plex_player_state.dart';
-import 'package:hearth/services/plex/plex_service.dart';
-import 'package:hearth/services/video/hearth_video_player.dart';
-import 'package:hearth/widgets/notification_deck_overlay.dart';
-import 'package:hearth/widgets/notification_picture.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/models/yahk_notification.dart';
+import 'package:yahk/modules/alarm_clock/alarm_alert_overlay.dart';
+import 'package:yahk/modules/alarm_clock/alarm_models.dart';
+import 'package:yahk/modules/alarm_clock/alarm_service.dart';
+import 'package:yahk/modules/alarm_clock/sunrise_controller.dart';
+import 'package:yahk/modules/cameras/camera_feed_overlay.dart';
+import 'package:yahk/modules/cameras/doorbell/doorbell_call_controller.dart';
+import 'package:yahk/modules/cameras/doorbell/doorbell_call_overlay.dart';
+import 'package:yahk/modules/cameras/frigate_service.dart';
+import 'package:yahk/modules/livetv/live_tv_overlay.dart';
+import 'package:yahk/services/dlna/dlna_cast_overlay.dart';
+import 'package:yahk/services/dlna/dlna_renderer_state.dart';
+import 'package:yahk/services/dlna/dlna_service.dart';
+import 'package:yahk/services/notification_image_loader.dart';
+import 'package:yahk/services/notification_service.dart';
+import 'package:yahk/services/plex/livetv/plex_livetv_service.dart';
+import 'package:yahk/services/plex/livetv/plex_livetv_state.dart';
+import 'package:yahk/services/plex/livetv/plex_livetv_wire.dart';
+import 'package:yahk/services/plex/plex_cast_overlay.dart';
+import 'package:yahk/services/plex/plex_player_state.dart';
+import 'package:yahk/services/plex/plex_service.dart';
+import 'package:yahk/services/video/yahk_video_player.dart';
+import 'package:yahk/widgets/notification_deck_overlay.dart';
+import 'package:yahk/widgets/notification_picture.dart';
 
 import '../modules/cameras/doorbell/doorbell_fakes.dart';
 import 'module_support.dart' show FakeHomeAssistant;
@@ -57,7 +57,7 @@ class _FixedPictureLoader extends NotificationImageLoader {
 }
 
 /// A stream that never starts, so the feed stays on its placeholder.
-class _PendingPlayer implements HearthVideoPlayer {
+class _PendingPlayer implements YahkVideoPlayer {
   @override
   ValueListenable<Size?> get videoSize => ValueNotifier<Size?>(null);
 

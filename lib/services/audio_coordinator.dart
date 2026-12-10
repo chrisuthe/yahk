@@ -4,10 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../utils/logger.dart';
-import 'video/hearth_video_player.dart';
+import 'video/yahk_video_player.dart';
 import 'voice_satellite_bridge.dart';
 
-/// Gets Hearth's own playback out of the way of the in-app voice satellite,
+/// Gets YAHK's own playback out of the way of the in-app voice satellite,
 /// per the "Echo and ducking" table in
 /// `docs/specs/2026-10-13-android-native-voice-satellite-design.md`.
 ///
@@ -54,7 +54,7 @@ class AudioCoordinator {
     _statusSub = status.listen(_onStatus);
   }
 
-  /// A doorbell call is open: Hearth's own playback goes silent, whatever
+  /// A doorbell call is open: YAHK's own playback goes silent, whatever
   /// the voice satellite is doing, so it neither leaks into the call's
   /// microphone nor drowns out the visitor.
   void setCallActive(bool active) {

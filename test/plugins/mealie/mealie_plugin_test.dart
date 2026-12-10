@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/mealie/mealie_plugin.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/mealie/mealie_plugin.dart';
 
 void main() {
   group('MealiePlugin', () {
     test('id and category are correct', () {
       final p = MealiePlugin();
-      expect(p.id, 'hearth.mealie');
+      expect(p.id, 'yahk.mealie');
       expect(p.category, PluginCategory.feature);
       expect(p.isCommunity, isFalse);
     });
@@ -48,7 +48,7 @@ void main() {
           mealieToken: 'tok-value',
         ),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.mealie',
+        pluginActionPrefix: '/api/plugin/yahk.mealie',
       ));
       expect(html, contains('Mealie URL'));
       expect(html, contains('value="https://mealie.example"'));

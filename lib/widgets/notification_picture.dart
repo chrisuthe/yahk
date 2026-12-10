@@ -126,7 +126,7 @@ class _NotificationPictureState extends ConsumerState<NotificationPicture> {
                 const Center(
                   child: Icon(
                     Icons.play_circle_outline,
-                    size: HearthIcon.xxl,
+                    size: YahkIcon.xxl,
                     color: NotifColors.text,
                   ),
                 ),

@@ -33,10 +33,10 @@ class HeroBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = palettes[cond]!;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(HearthSpacing.x10, HearthSpacing.x16, HearthSpacing.x10, HearthSpacing.x20),
+      padding: const EdgeInsets.fromLTRB(YahkSpacing.x10, YahkSpacing.x16, YahkSpacing.x10, YahkSpacing.x20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _eyebrow(pal),
-        const SizedBox(height: HearthSpacing.x6),
+        const SizedBox(height: YahkSpacing.x6),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${weather.temperature.round()}°',
@@ -52,26 +52,26 @@ class HeroBlock extends StatelessWidget {
             Text(conditionLabel,
               style: TextStyle(
                 fontFamily: 'Inter', fontWeight: FontWeight.w500,
-                fontSize: HearthFont.displayLg, letterSpacing: -0.6, color: pal.ink,
+                fontSize: YahkFont.displayLg, letterSpacing: -0.6, color: pal.ink,
               )),
             if (_hiLoLine.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(_hiLoLine,
                 style: TextStyle(
                   fontFamily: 'Inter', fontWeight: FontWeight.w500,
-                  fontSize: HearthFont.titleLg, color: pal.ink.withValues(alpha: 0.85),
+                  fontSize: YahkFont.titleLg, color: pal.ink.withValues(alpha: 0.85),
                   fontFeatures: const [FontFeature.tabularFigures()],
                 )),
             ],
           ])),
-          const SizedBox(width: HearthSpacing.x5),
-          Padding(padding: const EdgeInsets.only(top: HearthSpacing.x5), child: Column(
+          const SizedBox(width: YahkSpacing.x5),
+          Padding(padding: const EdgeInsets.only(top: YahkSpacing.x5), child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               if (weather.humidity != null) ...[
                 StatChip(icon: WeatherIcons.humidity, label: 'Humidity',
                     value: '${weather.humidity!.round()}%', palette: pal),
-                const SizedBox(height: HearthSpacing.x3),
+                const SizedBox(height: YahkSpacing.x3),
               ],
               if (weather.windSpeed != null) ...[
                 StatChip(icon: WeatherIcons.strong_wind, label: 'Wind',
@@ -86,13 +86,13 @@ class HeroBlock extends StatelessWidget {
 
   Widget _eyebrow(ScenePalette pal) {
     return Row(children: [
-      Container(width: HearthSpacing.x2, height: HearthSpacing.x2, decoration: const BoxDecoration(
+      Container(width: YahkSpacing.x2, height: YahkSpacing.x2, decoration: const BoxDecoration(
         shape: BoxShape.circle, color: Color(0xFF4ADE80),
         boxShadow: [BoxShadow(color: Color(0xFF4ADE80), blurRadius: 8)],
       )),
-      const SizedBox(width: HearthSpacing.x3),
+      const SizedBox(width: YahkSpacing.x3),
       Text('NOW', style: TextStyle(
-        fontFamily: 'Inter', fontSize: HearthFont.title, fontWeight: FontWeight.w600,
+        fontFamily: 'Inter', fontSize: YahkFont.title, fontWeight: FontWeight.w600,
         letterSpacing: 1.5, color: pal.ink.withValues(alpha: 0.75),
       )),
     ]);

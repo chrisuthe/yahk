@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/immich/immich_plugin.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/immich/immich_plugin.dart';
 
 void main() {
   group('ImmichPlugin', () {
     test('id and category are correct', () {
       final p = ImmichPlugin();
-      expect(p.id, 'hearth.immich');
+      expect(p.id, 'yahk.immich');
       expect(p.category, PluginCategory.feature);
       expect(p.isCommunity, isFalse);
     });
@@ -48,7 +48,7 @@ void main() {
           immichApiKey: 'key-value',
         ),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.immich',
+        pluginActionPrefix: '/api/plugin/yahk.immich',
       ));
       expect(html, contains('Immich URL'));
       expect(html, contains('value="https://immich.example"'));
@@ -63,10 +63,10 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.immich',
+        pluginActionPrefix: '/api/plugin/yahk.immich',
       ));
       // The picker is backed by the photo-sources plugin route...
-      expect(html, contains("hearth.action('photo-sources'"));
+      expect(html, contains("yahk.action('photo-sources'"));
       // ...and carries the drift-guard marker (opted out of scalar auto-save
       // since the object is saved through the plugin route).
       expect(html, contains('data-config-path="photoSources"'));

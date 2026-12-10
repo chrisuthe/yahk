@@ -1,6 +1,6 @@
 # Navigation & Gestures
 
-Hearth has no back buttons — you **swipe** between full-screen screens, and the **Home**
+YAHK has no back buttons — you **swipe** between full-screen screens, and the **Home**
 screen (your photos) sits near the middle. This page covers moving around, choosing and
 reordering screens, and the edge-swipe menus.
 
@@ -87,14 +87,14 @@ If neither edge is set to a menu, that menu (and anything placed in it) can't be
 ## Idle & waking
 
 After a period of no touch (the **Idle Timeout**, default 120 s — set under
-**[[Display|Display & Night Mode]]**), Hearth returns to Home, closes any screen opened from a
+**[[Display|Display & Night Mode]]**), YAHK returns to Home, closes any screen opened from a
 menu, fades in the ambient clock and weather, and pauses any web dashboards to save
 resources. Touch the screen to wake it.
 
 Some things hold off the idle return so they aren't interrupted: a
 **[[Frigate|Cameras (Frigate)]]** or **[[Protect|Cameras (UniFi Protect)]]** camera opened
 full-screen, a **[[notification|Notifications]]** card or ringing
-**[[alarm|Alarms & Timers]]** on screen, a **[[DLNA|Cast to Hearth (DLNA)]]** or
+**[[alarm|Alarms & Timers]]** on screen, a **[[DLNA|Cast to YAHK (DLNA)]]** or
 **[[Plex|Plex Cast]]** cast, and **[[Live TV|Live TV (Plex)]]** playback. The casts, alarms
 and notifications also *wake* the kiosk when they start, so they surface over the ambient
 screen on their own.
@@ -103,10 +103,10 @@ screen on their own.
 
 Home Assistant can switch the kiosk to any screen in the swipe row, plus Home and Settings —
 for example, Cameras when the doorbell rings. With **[[MQTT|Home Assistant Device (MQTT)]]**
-set up, use the **Screen** select on the Hearth device. Without it, call the local API:
+set up, use the **Screen** select on the YAHK device. Without it, call the local API:
 
 ```
-POST http://<hearth-ip>:8090/api/screen
+POST http://<yahk-ip>:8090/api/screen
 Authorization: Bearer <API key>
 Content-Type: application/json
 
@@ -124,5 +124,5 @@ opened this way.
 ## On Android
 
 Everything on this page works the same on an [[Android Tablet]]. The **Volume** slider in
-Menu 2 sets the tablet's media volume. Hearth hides Android's status and navigation bars, but
+Menu 2 sets the tablet's media volume. YAHK hides Android's status and navigation bars, but
 a swipe from the very edge can still show them briefly.

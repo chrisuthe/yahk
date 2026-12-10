@@ -19,7 +19,7 @@ bool? debugCaptureUsesProjectionOverride;
 bool get captureUsesProjection =>
     debugCaptureUsesProjectionOverride ?? (!kIsWeb && Platform.isAndroid);
 
-/// Dart side of `com.hearth/capture`.
+/// Dart side of `io.yahk.app/capture`.
 ///
 /// The native side keeps one MediaProjection for the session. A capture made
 /// without one opens Android's consent dialog and fails straight away with a
@@ -27,7 +27,7 @@ bool get captureUsesProjection =>
 /// reaching the tablet.
 class AndroidCaptureBridge {
   AndroidCaptureBridge({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel('com.hearth/capture') {
+      : _channel = channel ?? const MethodChannel('io.yahk.app/capture') {
     _channel.setMethodCallHandler(_onCall);
   }
 

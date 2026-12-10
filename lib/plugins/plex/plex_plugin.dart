@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/hub_config.dart';
 import '../../services/plex/plex_tv_auth.dart';
 import '../framework/fields/bool_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// Plex Companion player integration.
 ///
-/// Advertises Hearth on the LAN as a Plex player (via GDM) so Plex apps
+/// Advertises YAHK on the LAN as a Plex player (via GDM) so Plex apps
 /// (phone / web / desktop) show a native "Cast" entry for the kiosk and drive
-/// full-screen video playback via the shared [HearthVideoPlayer]. See
+/// full-screen video playback via the shared [YahkVideoPlayer]. See
 /// `docs/specs/2026-06-30-plex-companion-client-design.md`.
 ///
 /// Owns:
@@ -29,9 +29,9 @@ import '../hearth_plugin.dart';
 /// toggle and player-name field. The enable checkbox posts `plexEnabled`
 /// directly and does NOT seed `plexClientId`, and pairing is on-device only —
 /// toggle once on-device to seed the client id and pair from the kiosk.
-class PlexPlugin extends HearthPlugin {
+class PlexPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.plex';
+  String get id => 'yahk.plex';
 
   @override
   String get name => 'Plex Cast';
@@ -88,7 +88,7 @@ class PlexPlugin extends HearthPlugin {
         const TextSettingField(
           configPath: 'plexPlayerName',
           label: 'Player Name',
-          hint: 'Hearth',
+          hint: 'YAHK',
         ).buildWidget(ref),
         const SizedBox(height: 12),
         const PlexPairingSection(),
@@ -110,7 +110,7 @@ class PlexPlugin extends HearthPlugin {
     const playerName = TextSettingField(
       configPath: 'plexPlayerName',
       label: 'Player Name',
-      hint: 'Hearth',
+      hint: 'YAHK',
     );
     return enable.buildHtml(ctx) + playerName.buildHtml(ctx);
   }
@@ -200,7 +200,7 @@ class _PlexPairingSectionState extends ConsumerState<PlexPairingSection> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final config = ref.watch(hubConfigProvider);
     final paired = config.plexAuthToken.isNotEmpty;
 

@@ -2,8 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/protect_camera.dart';
-import 'package:hearth/modules/protect/protect_service.dart';
+import 'package:yahk/models/protect_camera.dart';
+import 'package:yahk/modules/protect/protect_service.dart';
 
 import 'module_support.dart';
 import 'portrait_harness.dart';

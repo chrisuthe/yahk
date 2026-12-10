@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/audio_coordinator.dart';
-import 'package:hearth/services/voice_satellite_bridge.dart';
+import 'package:yahk/services/audio_coordinator.dart';
+import 'package:yahk/services/voice_satellite_bridge.dart';
 
 const _duckLevel = AudioCoordinator.duckFactor;
 

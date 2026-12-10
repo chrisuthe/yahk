@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/hub_config.dart';
 import '../../services/sendspin/android_sendspin_service.dart';
 import '../../services/sendspin/sendspin_service.dart';
@@ -10,7 +10,7 @@ import '../framework/fields/bool_setting_field.dart';
 import '../framework/fields/select_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// Sendspin music streaming integration.
 ///
@@ -32,9 +32,9 @@ import '../hearth_plugin.dart';
 ///
 /// Web caveat: the pairing token is shown on the device only, like Plex
 /// pairing. It carries the pairing key, so it stays off the network.
-class SendspinPlugin extends HearthPlugin {
+class SendspinPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.sendspin';
+  String get id => 'yahk.sendspin';
 
   @override
   String get name => 'Sendspin';
@@ -167,7 +167,7 @@ class SendspinHealthNote extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     if (!ref.watch(hubConfigProvider.select((c) => c.sendspinEnabled))) {
       return const SizedBox.shrink();
     }
@@ -202,7 +202,7 @@ class SendspinPairingSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     if (!ref.watch(hubConfigProvider.select((c) => c.sendspinEnabled))) {
       return const SizedBox.shrink();
     }

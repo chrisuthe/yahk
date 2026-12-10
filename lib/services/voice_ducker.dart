@@ -12,8 +12,8 @@ import 'voice_assistant_service.dart';
 /// The duck is local-only — it goes to the AlsaAudioSink's per-stream
 /// software volume, NOT to the Sendspin server's reported volume.
 /// Reporting it would also dim other rooms in a multi-room group, which
-/// is the opposite of what we want — only THIS Hearth's voice exchange
-/// should dim THIS Hearth's playback.
+/// is the opposite of what we want — only THIS YAHK's voice exchange
+/// should dim THIS YAHK's playback.
 class VoiceDucker {
   final SendspinService _sendspin;
   StreamSubscription<VoiceAssistantState>? _sub;

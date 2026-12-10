@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/capture_service.dart';
-import 'package:hearth/services/capture_service_android.dart';
+import 'package:yahk/services/capture_service.dart';
+import 'package:yahk/services/capture_service_android.dart';
 
 /// A fake [RecordingProcess] that records stop/kill calls and lets tests
 /// control when exitCode completes.
@@ -33,23 +33,23 @@ void main() {
 
   group('CaptureService filename rules', () {
     test('isValidCaptureFilename accepts well-formed png', () {
-      expect(CaptureService.isValidCaptureFilename('hearth-20260421-143022.png'),
+      expect(CaptureService.isValidCaptureFilename('yahk-20260421-143022.png'),
           true);
     });
 
     test('isValidCaptureFilename accepts well-formed mp4', () {
-      expect(CaptureService.isValidCaptureFilename('hearth-20260421-143022.mp4'),
+      expect(CaptureService.isValidCaptureFilename('yahk-20260421-143022.mp4'),
           true);
     });
 
     test('isValidCaptureFilename rejects path traversal', () {
       expect(CaptureService.isValidCaptureFilename('../etc/passwd'), false);
-      expect(CaptureService.isValidCaptureFilename('hearth-../../x.png'),
+      expect(CaptureService.isValidCaptureFilename('yahk-../../x.png'),
           false);
     });
 
     test('isValidCaptureFilename rejects wrong extension', () {
-      expect(CaptureService.isValidCaptureFilename('hearth-20260421-143022.exe'),
+      expect(CaptureService.isValidCaptureFilename('yahk-20260421-143022.exe'),
           false);
     });
 
@@ -61,7 +61,7 @@ void main() {
     test('generateFilename produces matching pattern', () {
       final name = CaptureService.generateFilename(
           extension: 'png', now: DateTime(2026, 4, 21, 14, 30, 22));
-      expect(name, 'hearth-20260421-143022.png');
+      expect(name, 'yahk-20260421-143022.png');
       expect(CaptureService.isValidCaptureFilename(name), true);
     });
   });
@@ -72,7 +72,7 @@ void main() {
     late CaptureService service;
 
     setUp(() async {
-      tempDir = await Directory.systemTemp.createTemp('hearth_capture_test_');
+      tempDir = await Directory.systemTemp.createTemp('yahk_capture_test_');
       screenshotPaths = [];
       service = CaptureService(
         capturesDir: tempDir,
@@ -95,8 +95,8 @@ void main() {
       final meta = await service.takeScreenshot();
       expect(screenshotPaths, hasLength(1));
       expect(screenshotPaths.single,
-          '${tempDir.path}/hearth-20260421-143022.png');
-      expect(meta.filename, 'hearth-20260421-143022.png');
+          '${tempDir.path}/yahk-20260421-143022.png');
+      expect(meta.filename, 'yahk-20260421-143022.png');
       expect(meta.sizeBytes, 1);
       expect(await File(meta.path).exists(), true);
     });
@@ -120,7 +120,7 @@ void main() {
         now: () => times[tick++],
       );
       final meta = await localService.takeScreenshot();
-      expect(meta.filename, 'hearth-20260421-143022.png');
+      expect(meta.filename, 'yahk-20260421-143022.png');
       expect(meta.createdAt, DateTime(2026, 4, 21, 14, 30, 22));
       // If _now() were called twice, createdAt would be 14:30:23 or tick would advance to 2.
       expect(tick, 1);
@@ -134,7 +134,7 @@ void main() {
     late CaptureService service;
 
     setUp(() async {
-      tempDir = await Directory.systemTemp.createTemp('hearth_capture_rec_');
+      tempDir = await Directory.systemTemp.createTemp('yahk_capture_rec_');
       recordingPaths = [];
       activeFake = null;
       service = CaptureService(
@@ -158,12 +158,12 @@ void main() {
 
     test('startRecording spawns subprocess with captures-dir path', () async {
       final started = await service.startRecording();
-      expect(started.filename, 'hearth-20260421-143022.mp4');
+      expect(started.filename, 'yahk-20260421-143022.mp4');
       expect(recordingPaths.single,
-          '${tempDir.path}/hearth-20260421-143022.mp4');
+          '${tempDir.path}/yahk-20260421-143022.mp4');
       expect(service.isRecording, true);
       expect(service.activeRecordingFilename,
-          'hearth-20260421-143022.mp4');
+          'yahk-20260421-143022.mp4');
     });
 
     test('second startRecording throws StateError', () async {
@@ -177,7 +177,7 @@ void main() {
       // FakeRecordingProcess completes exitCode synchronously on stop().
       final finished = await stopFuture;
       expect(activeFake!.stopped, true);
-      expect(finished.filename, 'hearth-20260421-143022.mp4');
+      expect(finished.filename, 'yahk-20260421-143022.mp4');
       expect(finished.sizeBytes, 1);
       expect(service.isRecording, false);
     });
@@ -202,7 +202,7 @@ void main() {
       );
       await service.startRecording();
       final meta = await service.stopRecording();
-      expect(meta.filename, 'hearth-20260421-143022.mp4');
+      expect(meta.filename, 'yahk-20260421-143022.mp4');
       expect(service.isRecording, false);
       expect(stubborn!.killed, true,
           reason: 'SIGKILL escalation path must invoke kill() when SIGINT is ignored');
@@ -210,7 +210,7 @@ void main() {
   });
 
   group('Android MediaProjection pipeline', () {
-    const channel = MethodChannel('com.hearth/capture');
+    const channel = MethodChannel('io.yahk.app/capture');
     late Directory tempDir;
     late List<MethodCall> calls;
     // Per-method behaviour of the fake native side.
@@ -230,7 +230,7 @@ void main() {
     }
 
     setUp(() async {
-      tempDir = await Directory.systemTemp.createTemp('hearth_capture_android_');
+      tempDir = await Directory.systemTemp.createTemp('yahk_capture_android_');
       calls = [];
       native = {
         'screenshot': (call) async {
@@ -260,7 +260,7 @@ void main() {
       await tempDir.delete(recursive: true);
     });
 
-    test('screenshot is taken over com.hearth/capture into the captures dir',
+    test('screenshot is taken over io.yahk.app/capture into the captures dir',
         () async {
       final meta = await service.takeScreenshot();
       expect(calls.single.method, 'screenshot');

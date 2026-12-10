@@ -1,15 +1,15 @@
 // lib/app/tokens/spacing.dart
 import 'package:flutter/widgets.dart';
 
-/// Spacing scale used across Hearth. Values are *unscaled* logical pixels —
-/// the [HearthScaleScope] at the app root applies the global scale uniformly,
+/// Spacing scale used across YAHK. Values are *unscaled* logical pixels —
+/// the [YahkScaleScope] at the app root applies the global scale uniformly,
 /// so callers should not multiply by any factor here.
 ///
 /// Step naming maps roughly to multiples of 4 (`x1 = 4`, `x2 = 8`, ...) but
 /// is curated, not exhaustive — large jumps mid-scale are intentional to
 /// discourage one-off values.
-class HearthSpacing {
-  HearthSpacing._();
+class YahkSpacing {
+  YahkSpacing._();
 
   static const double x0 = 0;
   static const double x1 = 4;

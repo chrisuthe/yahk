@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../config/hub_config.dart';
-import '../hearth_module.dart';
+import '../yahk_module.dart';
 import 'cameras_screen.dart';
 
-class CamerasModule implements HearthModule {
+class CamerasModule implements YahkModule {
   @override String get id => 'cameras';
   @override String get name => 'Cameras';
   @override IconData get icon => Icons.videocam;

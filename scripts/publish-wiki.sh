@@ -1,12 +1,12 @@
 #!/bin/bash
-# Publish the Hearth end-user wiki: mirror docs/wiki/ into BOTH wiki repos so
+# Publish the YAHK end-user wiki: mirror docs/wiki/ into BOTH wiki repos so
 # the GitHub and Gitea wikis stay identical.
 #
 # The wiki pages live in this repo under docs/wiki/ (one source of truth,
 # reviewed in normal PRs). Each hosting platform serves its wiki from a
 # SEPARATE git repo — a sibling of the code repo with a `.wiki.git` suffix:
-#   - GitHub -> github.com/chrisuthe/Hearth-Home.wiki.git
-#   - Gitea  -> registry.home.chrisuthe.com/chris/Hearth.wiki.git
+#   - GitHub -> github.com/chrisuthe/yahk.wiki.git
+#   - Gitea  -> registry.home.chrisuthe.com/chris/yahk.wiki.git
 #
 # Those repos are never pushed to by CI or a PR. This script is the manual
 # publish step: run it after wiki changes merge to main. It clones each wiki,
@@ -27,8 +27,8 @@
 
 set -e
 
-GITHUB_WIKI_URL="${GITHUB_WIKI_URL:-https://github.com/chrisuthe/Hearth-Home.wiki.git}"
-GITEA_WIKI_URL="${GITEA_WIKI_URL:-https://registry.home.chrisuthe.com/chris/Hearth.wiki.git}"
+GITHUB_WIKI_URL="${GITHUB_WIKI_URL:-https://github.com/chrisuthe/yahk.wiki.git}"
+GITEA_WIKI_URL="${GITEA_WIKI_URL:-https://registry.home.chrisuthe.com/chris/yahk.wiki.git}"
 
 # Resolve the repo root from this script's location so it works from anywhere.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

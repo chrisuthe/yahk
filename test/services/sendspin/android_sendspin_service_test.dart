@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/services/sendspin/android_sendspin_service.dart';
-import 'package:hearth/services/sendspin/sendspin_service.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/services/sendspin/android_sendspin_service.dart';
+import 'package:yahk/services/sendspin/sendspin_service.dart';
 import 'package:sendspin_dart/sendspin_dart.dart';
 
 class _MemoryHubConfigNotifier extends HubConfigNotifier {
@@ -19,8 +19,8 @@ class _MemoryHubConfigNotifier extends HubConfigNotifier {
   }
 }
 
-const _methods = MethodChannel('com.hearth/sendspin');
-const _eventsName = 'com.hearth/sendspin/events';
+const _methods = MethodChannel('io.yahk.app/sendspin');
+const _eventsName = 'io.yahk.app/sendspin/events';
 
 const _streaming = {
   'event': 'state',

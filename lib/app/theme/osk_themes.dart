@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../packages/hearth_osk/hearth_osk.dart';
+import '../../packages/yahk_osk/yahk_osk.dart';
 
 /// Classic on-screen keyboard palette. Matches the indigo `0xFF646CFF`
 /// accent and true-black backgrounds used elsewhere in the app.
-const classicOskTheme = HearthOskTheme(
+const classicOskTheme = YahkOskTheme(
   background: Color(0xFF0A0A0A),
   keyFill: Color(0xFF1E1E1E),
   modifierFill: Color(0xFF262626),
@@ -16,7 +16,7 @@ const classicOskTheme = HearthOskTheme(
 );
 
 /// Bright: white keys on the pale canvas, green accent.
-const brightOskTheme = HearthOskTheme(
+const brightOskTheme = YahkOskTheme(
   background: Color(0xFFF6F8F2),
   keyFill: Color(0xFFFFFFFF),
   modifierFill: Color(0xFFE6ECE0),
@@ -28,7 +28,7 @@ const brightOskTheme = HearthOskTheme(
 );
 
 /// Warm: cream keys on the paper canvas, rust accent.
-const warmOskTheme = HearthOskTheme(
+const warmOskTheme = YahkOskTheme(
   background: Color(0xFFF2E7D7),
   keyFill: Color(0xFFFBF5EC),
   modifierFill: Color(0xFFE4D3BC),

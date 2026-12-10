@@ -1,13 +1,13 @@
 // Design tokens for the Calendar screen and the Home calendar glance.
 //
-// From the approved "Hearth Calendar redesign" canvas: solid source fills
+// From the approved "YAHK Calendar redesign" canvas: solid source fills
 // with dark text, name pills, and kiosk-sized touch targets. Values are
-// unscaled logical pixels on the 1184x864 canvas; [HearthScaleScope] scales
+// unscaled logical pixels on the 1184x864 canvas; [YahkScaleScope] scales
 // them like every other token.
 
 import 'package:flutter/widgets.dart';
 
-import '../theme/hearth_colors.dart';
+import '../theme/yahk_colors.dart';
 
 class CalendarColors {
   const CalendarColors({
@@ -172,7 +172,7 @@ class CalendarColors {
 
   /// Builds a palette from a theme's roles. The Home glance and the fixed
   /// pairings keep their Classic values.
-  factory CalendarColors.derive(HearthColors base) {
+  factory CalendarColors.derive(YahkColors base) {
     const c = classic;
     return CalendarColors(
       accent: base.accent,
@@ -260,7 +260,7 @@ class CalendarColors {
       );
 
   static CalendarColors of(BuildContext context) =>
-      HearthColors.of(context).calendar;
+      YahkColors.of(context).calendar;
 
   /// Events that have ended.
   static const double pastOpacity = 0.55;
@@ -366,7 +366,7 @@ class CalendarRadii {
   static const double glance = 24;
 }
 
-/// Type sizes the shared [HearthFont] ramp has no step for.
+/// Type sizes the shared [YahkFont] ramp has no step for.
 class CalendarType {
   CalendarType._();
 

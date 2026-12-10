@@ -72,18 +72,18 @@ class WeatherScreen extends ConsumerWidget {
                   ),
                 ),
                 if (weather.hourlyForecast.isNotEmpty) Padding(
-                  padding: const EdgeInsets.fromLTRB(HearthSpacing.x10, 0, HearthSpacing.x10, HearthSpacing.x8),
+                  padding: const EdgeInsets.fromLTRB(YahkSpacing.x10, 0, YahkSpacing.x10, YahkSpacing.x8),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     _sectionLabel('HOURLY · NEXT 24H'),
-                    const SizedBox(height: HearthSpacing.x3),
+                    const SizedBox(height: YahkSpacing.x3),
                     HourlyStrip(hours: weather.hourlyForecast, palette: pal, use24h: use24h),
                   ]),
                 ),
                 if (weather.dailyForecast.isNotEmpty) Padding(
-                  padding: const EdgeInsets.fromLTRB(HearthSpacing.x10, 0, HearthSpacing.x10, HearthSpacing.x10),
+                  padding: const EdgeInsets.fromLTRB(YahkSpacing.x10, 0, YahkSpacing.x10, YahkSpacing.x10),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     _sectionLabel('8-DAY FORECAST'),
-                    const SizedBox(height: HearthSpacing.x3),
+                    const SizedBox(height: YahkSpacing.x3),
                     _forecastRow(context, weather, weather.dailyForecast, use24h),
                   ]),
                 ),
@@ -96,7 +96,7 @@ class WeatherScreen extends ConsumerWidget {
   }
 
   Widget _sectionLabel(String t) => Text(t, style: const TextStyle(
-    fontFamily: 'Inter', fontSize: HearthFont.bodyLg, fontWeight: FontWeight.w700,
+    fontFamily: 'Inter', fontSize: YahkFont.bodyLg, fontWeight: FontWeight.w700,
     letterSpacing: 1.5, color: Colors.white,
     // Heavy multi-layer shadow acts as an outline so the label stays
     // readable when it lands over the bright top of any scene.
@@ -131,12 +131,12 @@ class WeatherScreen extends ConsumerWidget {
           children: [
             for (int i = start; i < start + slots; i++) ...[
               Expanded(child: i < take.length ? card(i) : const SizedBox.shrink()),
-              if (i != start + slots - 1) const SizedBox(width: HearthSpacing.x3),
+              if (i != start + slots - 1) const SizedBox(width: YahkSpacing.x3),
             ],
           ],
         );
     return LayoutBuilder(builder: (context, constraints) {
-      final gaps = HearthSpacing.x3 * (take.length - 1);
+      final gaps = YahkSpacing.x3 * (take.length - 1);
       final cardWidth = (constraints.maxWidth - gaps) / take.length;
       // A portrait panel leaves each of eight cards under 90px — too narrow
       // for the metric rows — so split the week over two rows there.
@@ -144,14 +144,14 @@ class WeatherScreen extends ConsumerWidget {
         return Row(children: [
           for (int i = 0; i < take.length; i++) ...[
             Expanded(child: card(i)),
-            if (i != take.length - 1) const SizedBox(width: HearthSpacing.x3),
+            if (i != take.length - 1) const SizedBox(width: YahkSpacing.x3),
           ],
         ]);
       }
       final perRow = (take.length / 2).ceil();
       return Column(children: [
         row(0, perRow),
-        const SizedBox(height: HearthSpacing.x3),
+        const SizedBox(height: YahkSpacing.x3),
         row(perRow, perRow),
       ]);
     });

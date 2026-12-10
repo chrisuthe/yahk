@@ -6,12 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/hub_config.dart';
 import '../utils/logger.dart';
 
-/// Describes a Hearth release available on GitHub.
+/// Describes a YAHK release available on GitHub.
 class UpdateInfo {
   final String version;
 
-  /// The asset this platform installs: the `hearth-bundle-*.tar.gz` on the
-  /// Pi, the `hearth-android-*.apk` on Android.
+  /// The asset this platform installs: the `yahk-bundle-*.tar.gz` on the
+  /// Pi, the `yahk-android-*.apk` on Android.
   final String bundleUrl;
 
   /// The asset's sibling `.sha256`, or null when the release has none.
@@ -42,8 +42,8 @@ class UpdateInfo {
   /// Parses a GitHub or Gitea Releases API response.
   ///
   /// Returns null if the release is a prerelease, a draft, or has no asset
-  /// for this platform: `hearth-android-*.apk` when [android], else
-  /// `hearth-bundle-*.tar.gz`. Works with both GitHub and Gitea API formats
+  /// for this platform: `yahk-android-*.apk` when [android], else
+  /// `yahk-bundle-*.tar.gz`. Works with both GitHub and Gitea API formats
   /// (Gitea uses the same field names).
   static UpdateInfo? fromRelease(Map<String, dynamic> json,
       {bool android = false}) {
@@ -52,7 +52,7 @@ class UpdateInfo {
     final tagName = json['tag_name'] as String? ?? '';
     final version = tagName.startsWith('v') ? tagName.substring(1) : tagName;
 
-    final prefix = android ? 'hearth-android-' : 'hearth-bundle-';
+    final prefix = android ? 'yahk-android-' : 'yahk-bundle-';
     final suffix = android ? '.apk' : '.tar.gz';
     final assets = (json['assets'] as List<dynamic>? ?? [])
         .cast<Map<String, dynamic>>();
@@ -111,12 +111,12 @@ List<int> _parseSemver(String v) {
   });
 }
 
-/// Checks GitHub or Gitea Releases for the latest Hearth update.
+/// Checks GitHub or Gitea Releases for the latest YAHK update.
 class UpdateService {
   static const _githubUrl =
-      'https://api.github.com/repos/chrisuthe/Hearth-Home/releases/latest';
+      'https://api.github.com/repos/chrisuthe/yahk/releases/latest';
   static const _giteaUrl =
-      'https://registry.home.chrisuthe.com/api/v1/repos/chris/Hearth/releases?limit=1';
+      'https://registry.home.chrisuthe.com/api/v1/repos/chris/yahk/releases?limit=1';
 
   final String _source;
   final String _giteaToken;
@@ -129,7 +129,7 @@ class UpdateService {
     String giteaToken = '',
     bool? android,
   })  : _dio = dio ?? Dio(BaseOptions(
-          headers: {'User-Agent': 'Hearth-Home-Updater'},
+          headers: {'User-Agent': 'yahk-Updater'},
         )),
         _source = source,
         _giteaToken = giteaToken,
@@ -164,7 +164,7 @@ class UpdateService {
   String get source => _source;
 
   /// Headers a release asset download needs: the Gitea token, as
-  /// `hearth-updater.sh` sends it, when Gitea is the source.
+  /// `yahk-updater.sh` sends it, when Gitea is the source.
   Map<String, String> get downloadHeaders =>
       _source == 'gitea' && _giteaToken.isNotEmpty
           ? {'Authorization': 'token $_giteaToken'}

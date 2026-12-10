@@ -87,7 +87,7 @@ class CaptureFile {
 /// Subprocess invocations are injected so tests can replace them with
 /// deterministic fakes. Real Pi execution uses GStreamer via [Process.start].
 class CaptureService {
-  static final _nameRe = RegExp(r'^hearth-\d{8}-\d{6}\.(png|mp4)$');
+  static final _nameRe = RegExp(r'^yahk-\d{8}-\d{6}\.(png|mp4)$');
 
   final Directory _capturesDir;
   final ScreenshotFn _takeScreenshotFn;
@@ -120,7 +120,7 @@ class CaptureService {
     String pad(int n, [int w = 2]) => n.toString().padLeft(w, '0');
     final stamp = '${t.year}${pad(t.month)}${pad(t.day)}-'
         '${pad(t.hour)}${pad(t.minute)}${pad(t.second)}';
-    return 'hearth-$stamp.$extension';
+    return 'yahk-$stamp.$extension';
   }
 
   Directory get capturesDir => _capturesDir;
@@ -262,7 +262,7 @@ const _kPiDrmDevice = '/dev/dri/card1';
 /// Production Pi screenshot pipeline.
 ///
 /// Uses `ffmpeg -f kmsgrab` via sudo because DRM plane capture requires
-/// CAP_SYS_ADMIN. Hearth's Pi setup (scripts/setup-pi.sh) configures a
+/// CAP_SYS_ADMIN. YAHK's Pi setup (scripts/setup-pi.sh) configures a
 /// NOPASSWD sudoers rule for /usr/bin/ffmpeg.
 ///
 /// On Pi OS Lite, GStreamer's `kmssrc` element is not shipped with

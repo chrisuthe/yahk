@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/theme/theme_providers.dart';
-import '../config/hearth_theme_id.dart';
+import '../config/yahk_theme_id.dart';
 import '../config/screen_background.dart';
 import '../screens/ambient/photo_carousel.dart';
 import 'photo_blur.dart';
@@ -33,7 +33,7 @@ final photoSampleProvider = FutureProvider<ui.Image?>((ref) async {
   final blurred =
       ref.watch(screenBackgroundProvider) == ScreenBackground.blurred;
   final memories = ref.watch(
-    hearthThemeIdProvider.select((id) => id == HearthThemeId.memories),
+    yahkThemeIdProvider.select((id) => id == YahkThemeId.memories),
   );
   if (!blurred && !memories) return null;
   final frame = ref.watch(currentPhotoProvider);

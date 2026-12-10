@@ -1,10 +1,10 @@
 #!/bin/bash
-# Push the current branch to BOTH of Hearth's release homes so neither platform's
+# Push the current branch to BOTH of YAHK's release homes so neither platform's
 # CI — and neither platform's devices — fall behind after a merge.
 #
-# Hearth lives in two places and devices update from one or the other:
-#   - origin  -> registry.home.chrisuthe.com/chris/Hearth   (Gitea Actions)
-#   - github  -> github.com/chrisuthe/Hearth-Home            (GitHub Actions)
+# YAHK lives in two places and devices update from one or the other:
+#   - origin  -> registry.home.chrisuthe.com/chris/yahk   (Gitea Actions)
+#   - github  -> github.com/chrisuthe/yahk            (GitHub Actions)
 #
 # Both .gitea/ and .github/ workflows trigger on `push: branches: [main]`, but a
 # push only fires the CI on the remote it landed on. Pushing main to a single

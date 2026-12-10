@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/plugins/system/system_plugin.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/plugins/system/system_plugin.dart';
 
 void main() {
   group('SystemPlugin', () {
     test('id, name, category, and order are correct', () {
       final p = SystemPlugin();
-      expect(p.id, 'hearth.system');
+      expect(p.id, 'yahk.system');
       expect(p.name, 'System');
       expect(p.category, PluginCategory.device);
       expect(p.order, 70);
@@ -30,7 +30,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.system',
+        pluginActionPrefix: '/api/plugin/yahk.system',
       ));
       expect(html, contains('data-config-path="autoUpdate"'));
       expect(html, contains('data-config-path="giteaApiToken"'));
@@ -41,10 +41,10 @@ void main() {
       final html = SystemPlugin().buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.system',
+        pluginActionPrefix: '/api/plugin/yahk.system',
       ));
       expect(html, contains('id="backup-download"'));
-      expect(html, contains('href="/api/plugin/hearth.system/backup"'));
+      expect(html, contains('href="/api/plugin/yahk.system/backup"'));
       expect(html, contains('id="restore-file"'));
       expect(html, contains('contains every password and token'));
     });
@@ -54,7 +54,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.system',
+        pluginActionPrefix: '/api/plugin/yahk.system',
       ));
       expect(html, contains('check-updates-btn'));
       expect(html, contains('apply-update-btn'));
@@ -67,7 +67,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.system',
+        pluginActionPrefix: '/api/plugin/yahk.system',
       ));
       expect(html, contains('data-config-path="updateSource"'));
       expect(html, contains('<select'));
@@ -81,7 +81,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(updateSource: 'gitea'),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.system',
+        pluginActionPrefix: '/api/plugin/yahk.system',
       ));
       expect(html, contains('value="gitea" selected'));
     });
@@ -91,7 +91,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.system',
+        pluginActionPrefix: '/api/plugin/yahk.system',
       ));
       expect(html, contains('force-update-btn'));
       expect(html, contains('/api/update/apply'));
@@ -102,7 +102,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.system',
+        pluginActionPrefix: '/api/plugin/yahk.system',
       ));
       expect(html, contains('data-config-path="devBundleUrl"'));
       expect(html, contains('data-config-path="devBundleEnabled"'));
@@ -113,7 +113,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(devBundleUrl: 'https://ci.example/b.tar.gz'),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.system',
+        pluginActionPrefix: '/api/plugin/yahk.system',
       ));
       expect(html, contains('value="https://ci.example/b.tar.gz"'));
     });

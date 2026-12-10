@@ -6,12 +6,12 @@ import '../../app/idle_controller.dart';
 import '../../app/tokens/tokens.dart';
 import '../../models/protect_camera.dart';
 import '../../services/toast_service.dart';
-import '../../services/video/hearth_video_player.dart';
+import '../../services/video/yahk_video_player.dart';
 import '../../utils/logger.dart';
 import '../cameras/camera_feed_overlay.dart';
 import '../cameras/cameras_screen.dart' show cameraGridColumns;
 import 'protect_service.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../widgets/themed_background.dart';
 
 /// UniFi Protect camera grid with live video expansion.
@@ -33,7 +33,7 @@ class _ProtectScreenState extends ConsumerState<ProtectScreen> {
   /// Which camera is currently expanded for full-screen video, or null for grid.
   ProtectCamera? _expandedCamera;
 
-  HearthVideoPlayer? _videoPlayer;
+  YahkVideoPlayer? _videoPlayer;
 
   @override
   void didUpdateWidget(covariant ProtectScreen oldWidget) {
@@ -74,7 +74,7 @@ class _ProtectScreenState extends ConsumerState<ProtectScreen> {
       return; // Snapshot placeholder stays visible.
     }
     try {
-      final player = HearthVideoPlayer.create();
+      final player = YahkVideoPlayer.create();
       player.play(url);
       setState(() => _videoPlayer = player);
     } catch (e) {
@@ -106,21 +106,21 @@ class _ProtectScreenState extends ConsumerState<ProtectScreen> {
 
     // --- Empty state ---
     if (cameras.isEmpty) {
-      final c = context.hearthColors;
+      final c = context.yahkColors;
       return ThemedBackground.photo(
         strength: TintStrength.medium,
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.videocam_off, size: HearthIcon.xxl,
+              Icon(Icons.videocam_off, size: YahkIcon.xxl,
                   color: c.inkAt(0.2)),
-              const SizedBox(height: HearthSpacing.x4),
+              const SizedBox(height: YahkSpacing.x4),
               Text('No cameras',
                   style: TextStyle(
-                      fontSize: HearthFont.bodyLg,
+                      fontSize: YahkFont.bodyLg,
                       color: c.textMuted)),
-              const SizedBox(height: HearthSpacing.x2),
+              const SizedBox(height: YahkSpacing.x2),
               Text('Connect UniFi Protect in settings',
                   style: TextStyle(
                       fontSize: 14,
@@ -151,11 +151,11 @@ class _ProtectScreenState extends ConsumerState<ProtectScreen> {
                 _videoPlayer!.buildView(fit: BoxFit.contain),
               // Camera name + back hint overlay.
               Positioned(
-                top: HearthSpacing.x4,
-                left: HearthSpacing.x4,
+                top: YahkSpacing.x4,
+                left: YahkSpacing.x4,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: HearthSpacing.x3, vertical: 6),
+                      horizontal: YahkSpacing.x3, vertical: 6),
                   decoration: BoxDecoration(
                     color: Colors.black54, // theme-exempt: video
                     borderRadius: BorderRadius.circular(8),
@@ -164,7 +164,7 @@ class _ProtectScreenState extends ConsumerState<ProtectScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(Icons.arrow_back,
-                          size: HearthIcon.xs, color: Colors.white70), // theme-exempt: video
+                          size: YahkIcon.xs, color: Colors.white70), // theme-exempt: video
                       const SizedBox(width: 6),
                       Text(_expandedCamera!.name,
                           style: const TextStyle(
@@ -176,11 +176,11 @@ class _ProtectScreenState extends ConsumerState<ProtectScreen> {
               // Live indicator (only once video is actually playing).
               if (_videoPlayer != null)
                 Positioned(
-                  top: HearthSpacing.x4,
-                  right: HearthSpacing.x4,
+                  top: YahkSpacing.x4,
+                  right: YahkSpacing.x4,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: HearthSpacing.x2, vertical: HearthSpacing.x1),
+                        horizontal: YahkSpacing.x2, vertical: YahkSpacing.x1),
                     decoration: BoxDecoration(
                       color: Colors.red.withValues(alpha: 0.8), // theme-exempt: video
                       borderRadius: BorderRadius.circular(4),
@@ -189,10 +189,10 @@ class _ProtectScreenState extends ConsumerState<ProtectScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.circle, size: 8, color: Colors.white), // theme-exempt: video
-                        SizedBox(width: HearthSpacing.x1),
+                        SizedBox(width: YahkSpacing.x1),
                         Text('LIVE',
                             style: TextStyle(
-                                fontSize: HearthFont.caption,
+                                fontSize: YahkFont.caption,
                                 fontWeight: FontWeight.w600,
                                 color: Colors.white)), // theme-exempt: video
                       ],
@@ -206,15 +206,15 @@ class _ProtectScreenState extends ConsumerState<ProtectScreen> {
     }
 
     // --- Grid view: auto-refreshing snapshot tiles ---
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return ThemedBackground.photo(
       strength: TintStrength.medium,
       child: LayoutBuilder(builder: (context, constraints) => GridView.builder(
-        padding: const EdgeInsets.all(HearthSpacing.x4),
+        padding: const EdgeInsets.all(YahkSpacing.x4),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: cameraGridColumns(cameras.length, constraints.biggest),
-          crossAxisSpacing: HearthSpacing.x3,
-          mainAxisSpacing: HearthSpacing.x3,
+          crossAxisSpacing: YahkSpacing.x3,
+          mainAxisSpacing: YahkSpacing.x3,
           childAspectRatio: 16 / 9,
         ),
         itemCount: cameras.length,
@@ -346,7 +346,7 @@ class _ProtectSnapshotTileState extends ConsumerState<_ProtectSnapshotTile> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final bytes = _bytes;
     if (bytes == null) {
       return Container(color: c.inkAt(0.05));

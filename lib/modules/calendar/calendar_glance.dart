@@ -134,7 +134,7 @@ class _CalendarGlanceState extends ConsumerState<CalendarGlance> {
       behavior: HitTestBehavior.opaque,
       onTap: widget.onTap,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: HearthSpacing.x5),
+        padding: const EdgeInsets.only(bottom: YahkSpacing.x5),
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minWidth: CalendarSizes.glanceMinWidth,
@@ -154,10 +154,10 @@ class _CalendarGlanceState extends ConsumerState<CalendarGlance> {
                 ),
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(
-                    HearthSpacing.x3,
-                    HearthSpacing.x3,
-                    HearthSpacing.x3,
-                    HearthSpacing.x2,
+                    YahkSpacing.x3,
+                    YahkSpacing.x3,
+                    YahkSpacing.x3,
+                    YahkSpacing.x2,
                   ),
                   decoration: BoxDecoration(
                     color: CalendarColors.classic.glanceCard,
@@ -192,12 +192,12 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    margin: EdgeInsets.only(top: divided ? HearthSpacing.x2 : 0),
+    margin: EdgeInsets.only(top: divided ? YahkSpacing.x2 : 0),
     padding: EdgeInsets.fromLTRB(
-      HearthSpacing.x3,
-      divided ? HearthSpacing.x3 : 0,
-      HearthSpacing.x3,
-      HearthSpacing.x1,
+      YahkSpacing.x3,
+      divided ? YahkSpacing.x3 : 0,
+      YahkSpacing.x3,
+      YahkSpacing.x1,
     ),
     decoration: divided
         ? BoxDecoration(
@@ -236,7 +236,7 @@ class _GlanceRow extends StatelessWidget {
     return SizedBox(
       height: CalendarSizes.glanceRow,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x3),
+        padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x3),
         child: Row(
           children: [
             Container(
@@ -244,7 +244,7 @@ class _GlanceRow extends StatelessWidget {
               height: CalendarSizes.glanceDot,
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
-            const SizedBox(width: HearthSpacing.x3),
+            const SizedBox(width: YahkSpacing.x3),
             SizedBox(
               width: CalendarSizes.glanceTimeWidth,
               child: Align(
@@ -262,7 +262,7 @@ class _GlanceRow extends StatelessWidget {
                       ),
               ),
             ),
-            const SizedBox(width: HearthSpacing.x3),
+            const SizedBox(width: YahkSpacing.x3),
             Expanded(
               child: Text(
                 event.summary,
@@ -276,7 +276,7 @@ class _GlanceRow extends StatelessWidget {
               ),
             ),
             if (until != null) ...[
-              const SizedBox(width: HearthSpacing.x3),
+              const SizedBox(width: YahkSpacing.x3),
               Text(
                 until!,
                 maxLines: 1,

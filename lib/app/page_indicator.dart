@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'theme/hearth_colors.dart';
+import 'theme/yahk_colors.dart';
 
 /// A row of small dots indicating the current page in a PageView.
 ///
@@ -87,8 +87,8 @@ class _PageIndicatorState extends State<PageIndicator>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: isActive
-                      ? context.hearthColors.accent
-                      : context.hearthColors.inkAt(0.3),
+                      ? context.yahkColors.accent
+                      : context.yahkColors.inkAt(0.3),
                 ),
               ),
             );

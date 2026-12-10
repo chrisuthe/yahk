@@ -5,11 +5,11 @@ import '../../models/frigate_event.dart';
 import '../../app/idle_controller.dart';
 import '../../app/tokens/tokens.dart';
 import '../../services/toast_service.dart';
-import '../../services/video/hearth_video_player.dart';
+import '../../services/video/yahk_video_player.dart';
 import '../../utils/logger.dart';
 import 'camera_feed_overlay.dart';
 import 'frigate_service.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../widgets/themed_background.dart';
 
 /// Columns for a grid of 16:9 camera tiles in a [box]-sized area.
@@ -41,7 +41,7 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
   /// Which camera is currently expanded for full-screen video, or null for grid.
   FrigateCamera? _expandedCamera;
 
-  HearthVideoPlayer? _videoPlayer;
+  YahkVideoPlayer? _videoPlayer;
 
   // --- Source-side stall detection ---
   // Polls Frigate's /api/stats for the expanded camera's `camera_fps` every
@@ -86,7 +86,7 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
     _disposePlayer();
     try {
       ref.read(idleControllerProvider).suppress();
-      final player = HearthVideoPlayer.create();
+      final player = YahkVideoPlayer.create();
       player.play(camera.rtspUrl);
       setState(() {
         _expandedCamera = camera;
@@ -163,21 +163,21 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
 
     // --- Empty state ---
     if (cameras.isEmpty) {
-      final c = context.hearthColors;
+      final c = context.yahkColors;
       return ThemedBackground.photo(
         strength: TintStrength.medium,
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.videocam_off, size: HearthIcon.xxl,
+              Icon(Icons.videocam_off, size: YahkIcon.xxl,
                   color: c.inkAt(0.2)),
-              const SizedBox(height: HearthSpacing.x4),
+              const SizedBox(height: YahkSpacing.x4),
               Text('No cameras',
                   style: TextStyle(
-                      fontSize: HearthFont.bodyLg,
+                      fontSize: YahkFont.bodyLg,
                       color: c.textMuted)),
-              const SizedBox(height: HearthSpacing.x2),
+              const SizedBox(height: YahkSpacing.x2),
               Text('Connect Frigate NVR in settings',
                   style: TextStyle(
                       fontSize: 14,
@@ -208,11 +208,11 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
                 _videoPlayer!.buildView(fit: BoxFit.contain),
               // Camera name + back hint overlay
               Positioned(
-                top: HearthSpacing.x4,
-                left: HearthSpacing.x4,
+                top: YahkSpacing.x4,
+                left: YahkSpacing.x4,
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: HearthSpacing.x3, vertical: 6),
+                      const EdgeInsets.symmetric(horizontal: YahkSpacing.x3, vertical: 6),
                   decoration: BoxDecoration(
                     color: Colors.black54, // theme-exempt: video
                     borderRadius: BorderRadius.circular(8),
@@ -221,7 +221,7 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(Icons.arrow_back,
-                          size: HearthIcon.xs, color: Colors.white70), // theme-exempt: video
+                          size: YahkIcon.xs, color: Colors.white70), // theme-exempt: video
                       const SizedBox(width: 6),
                       Text(_expandedCamera!.name,
                           style: const TextStyle(
@@ -232,11 +232,11 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
               ),
               // Live indicator
               Positioned(
-                top: HearthSpacing.x4,
-                right: HearthSpacing.x4,
+                top: YahkSpacing.x4,
+                right: YahkSpacing.x4,
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: HearthSpacing.x2, vertical: HearthSpacing.x1),
+                      const EdgeInsets.symmetric(horizontal: YahkSpacing.x2, vertical: YahkSpacing.x1),
                   decoration: BoxDecoration(
                     color: Colors.red.withValues(alpha: 0.8), // theme-exempt: video
                     borderRadius: BorderRadius.circular(4),
@@ -245,10 +245,10 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.circle, size: 8, color: Colors.white), // theme-exempt: video
-                      SizedBox(width: HearthSpacing.x1),
+                      SizedBox(width: YahkSpacing.x1),
                       Text('LIVE',
                           style: TextStyle(
-                              fontSize: HearthFont.caption,
+                              fontSize: YahkFont.caption,
                               fontWeight: FontWeight.w600,
                               color: Colors.white)), // theme-exempt: video
                     ],
@@ -262,15 +262,15 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
     }
 
     // --- Grid view: auto-refreshing snapshot tiles ---
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return ThemedBackground.photo(
       strength: TintStrength.medium,
       child: LayoutBuilder(builder: (context, constraints) => GridView.builder(
-        padding: const EdgeInsets.all(HearthSpacing.x4),
+        padding: const EdgeInsets.all(YahkSpacing.x4),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: cameraGridColumns(cameras.length, constraints.biggest),
-          crossAxisSpacing: HearthSpacing.x3,
-          mainAxisSpacing: HearthSpacing.x3,
+          crossAxisSpacing: YahkSpacing.x3,
+          mainAxisSpacing: YahkSpacing.x3,
           childAspectRatio: 16 / 9,
         ),
         itemCount: cameras.length,
@@ -409,9 +409,9 @@ class _CameraSnapshotTileState extends State<_CameraSnapshotTile> {
       // Cap decoded texture size to tile display resolution (~300px wide)
       cacheWidth: 300,
       errorBuilder: (_, __, ___) => Container(
-        color: context.hearthColors.inkAt(0.05),
+        color: context.yahkColors.inkAt(0.05),
         child: Center(
-          child: Icon(Icons.videocam_off, color: context.hearthColors.inkAt(0.24)),
+          child: Icon(Icons.videocam_off, color: context.yahkColors.inkAt(0.24)),
         ),
       ),
     );

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../app/tokens/tokens.dart';
-import '../app/theme/hearth_colors.dart';
+import '../app/theme/yahk_colors.dart';
 import '../config/hub_config.dart';
 import '../services/voice_assistant_service.dart';
 
@@ -79,9 +79,9 @@ class _VoicePillOverlayState extends ConsumerState<VoicePillOverlay>
     final displayState = isIdle ? _lastActiveState : voiceState;
 
     return Positioned(
-      bottom: HearthSpacing.x20,
-      left: HearthSpacing.x6,
-      right: HearthSpacing.x6,
+      bottom: YahkSpacing.x20,
+      left: YahkSpacing.x6,
+      right: YahkSpacing.x6,
       child: Center(
         child: IgnorePointer(
           ignoring: isIdle || !_visible,
@@ -119,10 +119,10 @@ class _PillContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Container(
       constraints: const BoxConstraints(maxWidth: 720),
-      padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x5, vertical: HearthSpacing.x3),
+      padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x5, vertical: YahkSpacing.x3),
       decoration: BoxDecoration(
         color: c.canvasAt(0.7),
         borderRadius: BorderRadius.circular(24),
@@ -137,21 +137,21 @@ class _PillContent extends StatelessWidget {
     );
   }
 
-  List<Widget> _buildContent(HearthColors c) {
+  List<Widget> _buildContent(YahkColors c) {
     switch (state.state) {
       case VoiceState.listening:
         return [
           FadeTransition(
             opacity: Tween<double>(begin: 0.4, end: 1.0)
                 .animate(pulseAnimation),
-            child: Icon(Icons.mic, color: c.accentText, size: HearthIcon.xl),
+            child: Icon(Icons.mic, color: c.accentText, size: YahkIcon.xl),
           ),
-          const SizedBox(width: HearthSpacing.x2),
+          const SizedBox(width: YahkSpacing.x2),
           Text(
             'Listening...',
             style: TextStyle(
               color: c.text,
-              fontSize: HearthFont.headline,
+              fontSize: YahkFont.headline,
               fontWeight: FontWeight.w400,
             ),
           ),
@@ -164,17 +164,17 @@ class _PillContent extends StatelessWidget {
               state.transcription ?? 'Processing...',
               style: TextStyle(
                 color: c.text,
-                fontSize: HearthFont.headline,
+                fontSize: YahkFont.headline,
                 fontWeight: FontWeight.w400,
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(width: HearthSpacing.x2),
+          const SizedBox(width: YahkSpacing.x2),
           SizedBox(
-            width: HearthIcon.lg,
-            height: HearthIcon.lg,
+            width: YahkIcon.lg,
+            height: YahkIcon.lg,
             child: CircularProgressIndicator(
               strokeWidth: 4,
               color: c.accent,
@@ -184,14 +184,14 @@ class _PillContent extends StatelessWidget {
 
       case VoiceState.responding:
         return [
-          Icon(Icons.volume_up, color: c.accentText, size: HearthIcon.xl),
-          const SizedBox(width: HearthSpacing.x2),
+          Icon(Icons.volume_up, color: c.accentText, size: YahkIcon.xl),
+          const SizedBox(width: YahkSpacing.x2),
           Flexible(
             child: Text(
               state.responseText ?? '',
               style: TextStyle(
                 color: c.text,
-                fontSize: HearthFont.headline,
+                fontSize: YahkFont.headline,
                 fontWeight: FontWeight.w400,
               ),
               maxLines: 2,
@@ -202,14 +202,14 @@ class _PillContent extends StatelessWidget {
 
       case VoiceState.error:
         return [
-          Icon(Icons.error_outline, color: c.danger, size: HearthIcon.xl),
-          const SizedBox(width: HearthSpacing.x2),
+          Icon(Icons.error_outline, color: c.danger, size: YahkIcon.xl),
+          const SizedBox(width: YahkSpacing.x2),
           Flexible(
             child: Text(
               state.errorMessage ?? 'An error occurred',
               style: TextStyle(
                 color: c.danger,
-                fontSize: HearthFont.headline,
+                fontSize: YahkFont.headline,
                 fontWeight: FontWeight.w400,
               ),
               maxLines: 2,
@@ -222,7 +222,7 @@ class _PillContent extends StatelessWidget {
         return [
           const Text(
             '',
-            style: TextStyle(fontSize: HearthFont.label),
+            style: TextStyle(fontSize: YahkFont.label),
           ),
         ];
     }

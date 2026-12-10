@@ -24,7 +24,7 @@ class StatChip extends StatelessWidget {
       alpha: (palette.chipBg.a + 0.06).clamp(0.0, 1.0),
     );
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x5, vertical: HearthSpacing.x3),
+      padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x5, vertical: YahkSpacing.x3),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: const BorderRadius.all(Radius.circular(999)),
@@ -33,17 +33,17 @@ class StatChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: HearthIcon.sm, color: palette.chipText.withValues(alpha: 0.7)),
-          const SizedBox(width: HearthSpacing.x3),
+          Icon(icon, size: YahkIcon.sm, color: palette.chipText.withValues(alpha: 0.7)),
+          const SizedBox(width: YahkSpacing.x3),
           Text(label, style: TextStyle(
             color: palette.chipText.withValues(alpha: 0.75),
-            fontSize: HearthFont.title, fontWeight: FontWeight.w500,
+            fontSize: YahkFont.title, fontWeight: FontWeight.w500,
             fontFamily: 'Inter',
           )),
-          const SizedBox(width: HearthSpacing.x2),
+          const SizedBox(width: YahkSpacing.x2),
           Text(value, style: TextStyle(
             color: palette.chipText,
-            fontSize: HearthFont.title, fontWeight: FontWeight.w600,
+            fontSize: YahkFont.title, fontWeight: FontWeight.w600,
             fontFamily: 'Inter',
             fontFeatures: const [FontFeature.tabularFigures()],
           )),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/tokens.dart';
 import '../../services/plex/livetv/plex_livetv_service.dart';
 import '../../services/plex/livetv/plex_livetv_state.dart';
@@ -47,13 +47,13 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
 
     return ThemedBackground.screen(
       child: Padding(
-        padding: const EdgeInsets.all(HearthSpacing.x4),
+        padding: const EdgeInsets.all(YahkSpacing.x4),
         child: GridView.builder(
           gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 200,
             childAspectRatio: 1.6,
-            crossAxisSpacing: HearthSpacing.x3,
-            mainAxisSpacing: HearthSpacing.x3,
+            crossAxisSpacing: YahkSpacing.x3,
+            mainAxisSpacing: YahkSpacing.x3,
           ),
           itemCount: state.channels.length,
           itemBuilder: (context, i) {
@@ -76,7 +76,7 @@ class _ChannelTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Material(
       color: c.card,
       borderRadius: const BorderRadius.all(Radius.circular(10)),
@@ -84,7 +84,7 @@ class _ChannelTile extends StatelessWidget {
         borderRadius: const BorderRadius.all(Radius.circular(10)),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(HearthSpacing.x3),
+          padding: const EdgeInsets.all(YahkSpacing.x3),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -92,18 +92,18 @@ class _ChannelTile extends StatelessWidget {
                 channel.number,
                 style: TextStyle(
                   color: c.accentText,
-                  fontSize: HearthFont.title,
+                  fontSize: YahkFont.title,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: HearthSpacing.x1),
+              const SizedBox(height: YahkSpacing.x1),
               Text(
                 channel.callSign,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: c.textSecondary,
-                  fontSize: HearthFont.label,
+                  fontSize: YahkFont.label,
                 ),
               ),
             ],
@@ -121,17 +121,17 @@ class _Centered extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return ThemedBackground.screen(
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: c.inkAt(0.24), size: HearthIcon.xl),
-            const SizedBox(height: HearthSpacing.x4),
+            Icon(icon, color: c.inkAt(0.24), size: YahkIcon.xl),
+            const SizedBox(height: YahkSpacing.x4),
             Text(
               text,
-              style: TextStyle(color: c.textMuted, fontSize: HearthFont.body),
+              style: TextStyle(color: c.textMuted, fontSize: YahkFont.body),
             ),
           ],
         ),

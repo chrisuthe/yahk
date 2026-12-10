@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../config/hub_config.dart';
 import '../web_context.dart';
 import 'setting_field.dart';
-import '../../../app/theme/hearth_colors.dart';
+import '../../../app/theme/yahk_colors.dart';
 
 /// Dropdown selection field. Maps 1:1 to a string field on HubConfig via
 /// configPath by default, but accepts optional [readOverride] /
@@ -61,7 +61,7 @@ class SelectSettingField extends SettingField<String> {
     final config = ref.watch(hubConfigProvider);
     final current = readValue(config) ?? options.keys.first;
     return Builder(builder: (context) {
-      final c = context.hearthColors;
+      final c = context.yahkColors;
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(
@@ -109,7 +109,7 @@ class SelectSettingField extends SettingField<String> {
     return '''
 <div class="field">
   <label>${_escapeHtml(label)}</label>
-  <select class="hearth-field"
+  <select class="yahk-field"
           data-config-path="${configPath ?? ''}"
           style="width:100%;padding:10px 12px;background:#161618;border:1px solid #333;border-radius:6px;color:#e0e0e0;font-size:14px;outline:none">
     $optionsHtml

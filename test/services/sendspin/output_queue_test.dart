@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/sendspin/output_queue.dart';
+import 'package:yahk/services/sendspin/output_queue.dart';
 
 void main() {
   group('OutputQueue without reports', () {

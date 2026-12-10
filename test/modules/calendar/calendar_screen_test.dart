@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/tokens/calendar_tokens.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/modules/calendar/calendar_layout.dart';
-import 'package:hearth/modules/calendar/calendar_providers.dart';
-import 'package:hearth/modules/calendar/calendar_screen.dart';
-import 'package:hearth/modules/calendar/models.dart';
-import 'package:hearth/modules/module_registry.dart';
-import 'package:hearth/utils/time_format.dart';
+import 'package:yahk/app/tokens/calendar_tokens.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/modules/calendar/calendar_layout.dart';
+import 'package:yahk/modules/calendar/calendar_providers.dart';
+import 'package:yahk/modules/calendar/calendar_screen.dart';
+import 'package:yahk/modules/calendar/models.dart';
+import 'package:yahk/modules/module_registry.dart';
+import 'package:yahk/utils/time_format.dart';
 
 import '../../portrait/module_support.dart';
 import '../../portrait/portrait_harness.dart';

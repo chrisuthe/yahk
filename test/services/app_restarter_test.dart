@@ -2,13 +2,13 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/app_restarter.dart';
-import 'package:hearth/services/display_rotation_service.dart';
+import 'package:yahk/services/app_restarter.dart';
+import 'package:yahk/services/display_rotation_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('Linux restarts hearth.service', () async {
+  test('Linux restarts yahk.service', () async {
     final calls = <List<String>>[];
     final restarter = AppRestarter(
       android: false,
@@ -25,7 +25,7 @@ void main() {
     expect(restarter.canRestart, isTrue);
     expect(await restarter.restart(), isTrue);
     expect(calls, [
-      ['sudo', '-n', 'systemctl', 'restart', 'hearth.service']
+      ['sudo', '-n', 'systemctl', 'restart', 'yahk.service']
     ]);
   });
 

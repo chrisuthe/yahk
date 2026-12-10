@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/config/webview_config.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/plugins/webview/webview_plugin.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/webview_config.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/plugins/webview/webview_plugin.dart';
 
 void main() {
   group('WebviewPlugin', () {
     test('id, name, category, and order are correct', () {
       final p = WebviewPlugin();
-      expect(p.id, 'hearth.webview');
+      expect(p.id, 'yahk.webview');
       expect(p.name, 'Webviews');
       expect(p.category, PluginCategory.feature);
       expect(p.order, 90);
@@ -43,7 +43,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.webview',
+        pluginActionPrefix: '/api/plugin/yahk.webview',
       ));
       // Parity-ledger marker (see web_parity_guard_test) on the container.
       // The list is loaded/persisted client-side via the plugin route, so the
@@ -54,7 +54,7 @@ void main() {
       expect(html, contains('Home Assistant dashboards'));
       expect(html, contains('Custom URLs'));
       // Route wiring: loads + persists through the `webviews` plugin route.
-      expect(html, contains("hearth.action('webviews'"));
+      expect(html, contains("yahk.action('webviews'"));
     });
 
     test('customEditorIcons mirrors the on-device editor icon set', () {

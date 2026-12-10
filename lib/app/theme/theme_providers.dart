@@ -1,19 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../config/hearth_theme_id.dart';
+import '../../config/yahk_theme_id.dart';
 import '../../config/hub_config.dart';
 import '../../config/screen_background.dart';
-import 'hearth_colors.dart';
+import 'yahk_colors.dart';
 
 /// The theme the config selects, following `HubConfig.theme` live.
-final hearthThemeIdProvider = Provider<HearthThemeId>((ref) {
+final yahkThemeIdProvider = Provider<YahkThemeId>((ref) {
   final wire = ref.watch(hubConfigProvider.select((c) => c.theme));
-  return HearthThemeId.fromWire(wire);
+  return YahkThemeId.fromWire(wire);
 });
 
 /// The palette the app wears, following `HubConfig.theme` live.
-final hearthColorsProvider = Provider<HearthColors>((ref) {
-  return HearthColors.forTheme(ref.watch(hearthThemeIdProvider));
+final yahkColorsProvider = Provider<YahkColors>((ref) {
+  return YahkColors.forTheme(ref.watch(yahkThemeIdProvider));
 });
 
 /// What sits behind the active screens, following `HubConfig.screenBackground`.

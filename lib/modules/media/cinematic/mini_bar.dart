@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/media_tokens.dart';
-import '../../../app/theme/hearth_colors.dart';
+import '../../../app/theme/yahk_colors.dart';
 import '../../../app/tokens/tokens.dart';
 import '../../../models/music_state.dart';
 import '../../../widgets/glass_panel.dart';
@@ -30,7 +30,7 @@ class MiniBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final track = state.currentTrack;
     final duration = track?.duration ?? Duration.zero;
     final progress = duration.inSeconds > 0
@@ -53,29 +53,29 @@ class MiniBar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 _Art(track: track, onTap: onExpand),
-                const SizedBox(width: HearthSpacing.x3),
+                const SizedBox(width: YahkSpacing.x3),
                 Expanded(
                   child: _TitleAndProgress(
                     track: track,
                     progress: progress,
                   ),
                 ),
-                const SizedBox(width: HearthSpacing.x4),
+                const SizedBox(width: YahkSpacing.x4),
                 _Controls(
                   isPlaying: state.isPlaying,
                   onPlayPause: onPlayPause,
                   onNext: onNext,
                   onPrev: onPrev,
                 ),
-                const SizedBox(width: HearthSpacing.x3),
+                const SizedBox(width: YahkSpacing.x3),
                 Container(
                   width: 1,
                   height: 20,
                   color: c.inkAt(0.15),
                 ),
-                const SizedBox(width: HearthSpacing.x3),
+                const SizedBox(width: YahkSpacing.x3),
                 IconButton(
-                  icon: Icon(Icons.speaker_group, size: HearthIcon.sm, color: c.text),
+                  icon: Icon(Icons.speaker_group, size: YahkIcon.sm, color: c.text),
                   onPressed: onPlayersTap,
                   visualDensity: VisualDensity.compact,
                   constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
@@ -98,13 +98,13 @@ class _Art extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(MediaRadii.smallArt),
       child: Container(
-        width: HearthSpacing.x12,
-        height: HearthSpacing.x12,
+        width: YahkSpacing.x12,
+        height: YahkSpacing.x12,
         decoration: BoxDecoration(
           color: c.inkAt(0.04),
           borderRadius: BorderRadius.circular(MediaRadii.smallArt),
@@ -114,7 +114,7 @@ class _Art extends StatelessWidget {
             ? Center(
                 child: Icon(
                   Icons.music_note,
-                  size: HearthIcon.sm,
+                  size: YahkIcon.sm,
                   color: c.textMuted,
                 ),
               )
@@ -124,7 +124,7 @@ class _Art extends StatelessWidget {
                 cacheWidth: 96,
                 errorBuilder: (_, _, _) => Icon(
                   Icons.broken_image,
-                  size: HearthIcon.sm,
+                  size: YahkIcon.sm,
                   color: c.textMuted,
                 ),
               ),
@@ -141,7 +141,7 @@ class _TitleAndProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -151,7 +151,7 @@ class _TitleAndProgress extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: HearthFont.label,
+            fontSize: YahkFont.label,
             fontWeight: FontWeight.w600,
             color: c.text,
           ),
@@ -162,7 +162,7 @@ class _TitleAndProgress extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: HearthFont.caption,
+            fontSize: YahkFont.caption,
             fontWeight: FontWeight.w400,
             color: c.textMuted,
           ),
@@ -211,15 +211,15 @@ class _Controls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
-          icon: Icon(Icons.skip_previous, size: HearthIcon.sm, color: c.text),
+          icon: Icon(Icons.skip_previous, size: YahkIcon.sm, color: c.text),
           onPressed: onPrev,
           visualDensity: VisualDensity.compact,
-          constraints: const BoxConstraints(minWidth: HearthSpacing.x10, minHeight: HearthSpacing.x10),
+          constraints: const BoxConstraints(minWidth: YahkSpacing.x10, minHeight: YahkSpacing.x10),
           padding: EdgeInsets.zero,
         ),
         Material(
@@ -229,25 +229,25 @@ class _Controls extends StatelessWidget {
             customBorder: const CircleBorder(),
             onTap: onPlayPause,
             child: Ink(
-              width: HearthSpacing.x10,
-              height: HearthSpacing.x10,
+              width: YahkSpacing.x10,
+              height: YahkSpacing.x10,
               decoration: BoxDecoration(
                 color: c.ink,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 isPlaying ? Icons.pause : Icons.play_arrow,
-                size: HearthIcon.sm,
+                size: YahkIcon.sm,
                 color: c.canvas,
               ),
             ),
           ),
         ),
         IconButton(
-          icon: Icon(Icons.skip_next, size: HearthIcon.sm, color: c.text),
+          icon: Icon(Icons.skip_next, size: YahkIcon.sm, color: c.text),
           onPressed: onNext,
           visualDensity: VisualDensity.compact,
-          constraints: const BoxConstraints(minWidth: HearthSpacing.x10, minHeight: HearthSpacing.x10),
+          constraints: const BoxConstraints(minWidth: YahkSpacing.x10, minHeight: YahkSpacing.x10),
           padding: EdgeInsets.zero,
         ),
       ],

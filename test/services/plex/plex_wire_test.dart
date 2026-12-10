@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/plex/plex_wire.dart';
+import 'package:yahk/services/plex/plex_wire.dart';
 
 void main() {
   group('transcode routing + server token', () {
@@ -240,7 +240,7 @@ void main() {
       expect(q['state'], 'stopped');
       expect(q.containsKey('playQueueItemID'), isFalse);
       // Device name defaults to the product when not supplied.
-      expect(q['X-Plex-Device-Name'], 'Hearth');
+      expect(q['X-Plex-Device-Name'], 'YAHK');
     });
   });
 
@@ -468,7 +468,7 @@ void main() {
         base: 'http://192.168.1.50:32400',
         key: '/library/metadata/12345',
         token: 'srvtok',
-        clientId: 'hearth-client',
+        clientId: 'yahk-client',
         session: 'sess',
         sessionIdentifier: 'sid',
         profileExtra: buildClientProfileExtra(directPlayCodecs: {'h264'}),
@@ -501,7 +501,7 @@ void main() {
         session: 'sess-1',
         sessionIdentifier: 'sid-1',
         offsetMs: 5000,
-        deviceName: 'Hearth',
+        deviceName: 'YAHK',
         audioStreamID: '2',
         subtitleStreamID: '3',
       ));
@@ -513,7 +513,7 @@ void main() {
         session: 'sess-1',
         sessionIdentifier: 'sid-1',
         offsetMs: 5000,
-        deviceName: 'Hearth',
+        deviceName: 'YAHK',
         audioStreamID: '2',
         subtitleStreamID: '3',
       ));

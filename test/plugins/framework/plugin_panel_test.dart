@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/plugins/framework/plugin_panel.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/plugins/framework/plugin_panel.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
 
-class _DummyPlugin extends HearthPlugin {
-  @override String get id => 'hearth.dummy';
+class _DummyPlugin extends YahkPlugin {
+  @override String get id => 'yahk.dummy';
   @override String get name => 'Dummy';
   @override IconData get icon => Icons.bug_report;
   @override PluginCategory get category => PluginCategory.feature;

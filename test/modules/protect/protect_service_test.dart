@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/protect/protect_service.dart';
+import 'package:yahk/modules/protect/protect_service.dart';
 
 void main() {
   group('ProtectService', () {

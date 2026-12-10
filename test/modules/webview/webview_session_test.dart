@@ -1,8 +1,8 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/webview/gst_webview_session.dart';
-import 'package:hearth/modules/webview/webview_session.dart';
+import 'package:yahk/modules/webview/gst_webview_session.dart';
+import 'package:yahk/modules/webview/webview_session.dart';
 
 void main() {
   group('WebviewSession state machine', () {

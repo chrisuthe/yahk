@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/modules/calendar/calendar_providers.dart';
-import 'package:hearth/modules/calendar/models.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/modules/calendar/calendar_providers.dart';
+import 'package:yahk/modules/calendar/models.dart';
 
 class _MemoryConfigNotifier extends HubConfigNotifier {
   _MemoryConfigNotifier(HubConfig config) {

@@ -18,7 +18,7 @@ enum WxCond {
 enum WxIntensity { light, moderate, heavy }
 
 /// Design reference: sunrise 7am, sunset 7pm. Fixed values until we wire a
-/// real solar-position source (see Hearth docs — open question).
+/// real solar-position source (see YAHK docs — open question).
 const int kSunriseHour = 7;
 const int kSunsetHour = 19;
 

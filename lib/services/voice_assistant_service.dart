@@ -61,7 +61,7 @@ class VoiceAssistantState {
 ///
 /// 1. **Pinned** ([pinnedEntityId] non-empty): only this exact entity ID is
 ///    tracked. Required when multiple satellites exist on the same HA
-///    (multiple Hearths, a Voice PE, additional LVAs) — otherwise this
+///    (multiple YAHKs, a Voice PE, additional LVAs) — otherwise this
 ///    service might lock onto a different kiosk's satellite and show its
 ///    state in the wrong voice pill. User configures via
 ///    `HubConfig.voiceAssistantEntityId` / Settings → Voice Assistant.
@@ -69,7 +69,7 @@ class VoiceAssistantState {
 /// 2. **Auto-pick** ([pinnedEntityId] empty): legacy behavior — picks the
 ///    first non-unavailable `assist_satellite.*` and switches to a healthy
 ///    alternative if the current selection goes unavailable. Fine for
-///    single-Hearth setups; risky as soon as a second satellite appears.
+///    single-YAHK setups; risky as soon as a second satellite appears.
 class VoiceAssistantService {
   final HomeAssistantService _ha;
   String _pinnedEntityId; // mutable so auto-detect can fill it in when empty
@@ -94,7 +94,7 @@ class VoiceAssistantService {
 
   /// Observed mute state from HA (`true` = muted). Null until the mute switch's
   /// state is first seen. HA is the source of truth, so this reflects mutes
-  /// triggered outside Hearth (HA automation, device button) too.
+  /// triggered outside YAHK (HA automation, device button) too.
   bool? _muted;
   final _mutedController = StreamController<bool?>.broadcast();
 
@@ -543,7 +543,7 @@ final voiceAssistantStateProvider = StreamProvider<VoiceAssistantState>((ref) {
 
 /// Observed mute state of the selected satellite (`true` = muted), or null
 /// until HA's mute switch state is known. HA is the source of truth, so this
-/// reflects mutes triggered outside Hearth too.
+/// reflects mutes triggered outside YAHK too.
 final voiceMutedProvider = StreamProvider<bool?>((ref) {
   final service = ref.watch(voiceAssistantServiceProvider);
   return service.mutedStream;

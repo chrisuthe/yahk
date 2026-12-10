@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../../packages/hearth_osk/hearth_osk.dart';
+import '../../../packages/yahk_osk/yahk_osk.dart';
 import '../../tokens/calendar_tokens.dart';
-import '../hearth_colors.dart';
+import '../yahk_colors.dart';
 
 /// The four Tokyo Night styles, from folke/tokyonight.nvim (Apache-2.0, see
 /// THIRD_PARTY_NOTICES.md). Canvas is bg, surface is bg_dark, cards and
 /// sheets are bg_highlight, and blue is the accent. Upstream `comment` is not
 /// used: it misses 4.5:1 on every style, so muted text is fg_dark.
 abstract final class TokyoNightPalettes {
-  static final HearthColors night = _build(
+  static final YahkColors night = _build(
     bg: const Color(0xFF1A1B26),
     bgDark: const Color(0xFF16161E),
     bgHighlight: const Color(0xFF292E42),
@@ -24,7 +24,7 @@ abstract final class TokyoNightPalettes {
     tintHeavyAlpha: 0.94,
   );
 
-  static final HearthColors storm = _build(
+  static final YahkColors storm = _build(
     bg: const Color(0xFF24283B),
     bgDark: const Color(0xFF1F2335),
     bgHighlight: const Color(0xFF292E42),
@@ -39,7 +39,7 @@ abstract final class TokyoNightPalettes {
     tintHeavyAlpha: 0.96,
   );
 
-  static final HearthColors moon = _build(
+  static final YahkColors moon = _build(
     bg: const Color(0xFF222436),
     bgDark: const Color(0xFF1E2030),
     bgHighlight: const Color(0xFF2F334D),
@@ -58,7 +58,7 @@ abstract final class TokyoNightPalettes {
     textMuted: const Color(0xFF969EC3),
   );
 
-  static final HearthColors day = _build(
+  static final YahkColors day = _build(
     bg: const Color(0xFFE1E2E7),
     bgDark: const Color(0xFFD0D5E3),
     bgHighlight: const Color(0xFFC4C8DA),
@@ -91,7 +91,7 @@ abstract final class TokyoNightPalettes {
     warning: const Color(0xFF834400),
   );
 
-  static HearthColors _build({
+  static YahkColors _build({
     required Color bg,
     required Color bgDark,
     required Color bgHighlight,
@@ -116,7 +116,7 @@ abstract final class TokyoNightPalettes {
   }) {
     final accentColor = accent ?? blue;
     final textColor = text ?? fg;
-    final colors = HearthColors(
+    final colors = YahkColors(
       ink: fg,
       canvas: bg,
       text: textColor,
@@ -138,7 +138,7 @@ abstract final class TokyoNightPalettes {
       danger: danger ?? red,
       success: success ?? green,
       warning: warning ?? yellow,
-      osk: HearthOskTheme(
+      osk: YahkOskTheme(
         background: bg,
         keyFill: bgHighlight,
         modifierFill: bgDark,

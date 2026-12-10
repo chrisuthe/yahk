@@ -4,14 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../utils/logger.dart';
 import 'doorbell_support.dart';
 
-/// Dart side of `com.hearth/doorbell` (`DoorbellChannel.kt`).
+/// Dart side of `io.yahk.app/doorbell` (`DoorbellChannel.kt`).
 ///
 /// [begin] pauses the voice satellite's capture, mutes Sendspin and keeps the
 /// screen on for an open call; [end] undoes all three. The satellite's mute
 /// setting is never touched. Off Android every method returns at once.
 class DoorbellPlatform {
   static const _tag = 'Doorbell';
-  static const _channel = MethodChannel('com.hearth/doorbell');
+  static const _channel = MethodChannel('io.yahk.app/doorbell');
 
   /// Throws if the hold could not be taken, so the call can fail cleanly.
   Future<void> begin() async {
@@ -29,8 +29,8 @@ class DoorbellPlatform {
     }
   }
 
-  /// Turns the screen on and brings Hearth forward for a ring. Native posts a
-  /// system notification with [title] when Hearth cannot come forward.
+  /// Turns the screen on and brings YAHK forward for a ring. Native posts a
+  /// system notification with [title] when YAHK cannot come forward.
   Future<void> summon(String title) async {
     if (!doorbellCallSupported) return;
     try {

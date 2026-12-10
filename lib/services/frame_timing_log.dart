@@ -7,11 +7,11 @@ import '../utils/logger.dart';
 const Duration _reportInterval = Duration(seconds: 10);
 
 /// Logs a build/raster frame-time summary every 10 s when the process runs
-/// with `HEARTH_FRAME_TIMING=1`. Off by default; used to check the blurred
+/// with `YAHK_FRAME_TIMING=1`. Off by default; used to check the blurred
 /// photo background for dropped frames on a real Pi. Returns whether it
 /// registered (the test's only way to tell, as the binding hides its callbacks).
 bool installFrameTimingLog({Map<String, String>? environment}) {
-  if ((environment ?? Platform.environment)['HEARTH_FRAME_TIMING'] != '1') {
+  if ((environment ?? Platform.environment)['YAHK_FRAME_TIMING'] != '1') {
     return false;
   }
   final batch = <FrameTiming>[];

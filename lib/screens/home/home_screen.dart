@@ -63,16 +63,16 @@ class HomeScreen extends ConsumerWidget {
         children: [
           // Now playing — top right with album art
           Positioned(
-            top: HearthSpacing.x4,
-            right: HearthSpacing.x4,
+            top: YahkSpacing.x4,
+            right: YahkSpacing.x4,
             child: _NowPlayingPill(onTap: onNowPlayingTap),
           ),
   
           // Bottom content — single Column so elements don't overlap
           Positioned(
-            left: HearthSpacing.x6,
-            right: HearthSpacing.x6,
-            bottom: HearthSpacing.x5,
+            left: YahkSpacing.x6,
+            right: YahkSpacing.x6,
+            bottom: YahkSpacing.x5,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -87,7 +87,7 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: HearthSpacing.x4),
+                const SizedBox(height: YahkSpacing.x4),
                 // Each draws nothing (and takes no space) when there is nothing
                 // to show.
                 ChoreGlance(onTap: onListsTap),
@@ -129,7 +129,7 @@ class _ClockWeatherPanel extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
-          horizontal: HearthSpacing.x5, vertical: HearthSpacing.x4),
+          horizontal: YahkSpacing.x5, vertical: YahkSpacing.x4),
       decoration: BoxDecoration(
         // Lighter than the calendar glance card it sits under.
         color: Colors.black.withValues(alpha: 0.3),
@@ -155,13 +155,13 @@ class _ClockWeatherPanel extends ConsumerWidget {
               ),
             ),
             if (faces != null && inline) ...[
-              const SizedBox(width: HearthSpacing.x4),
+              const SizedBox(width: YahkSpacing.x4),
               Padding(
-                padding: const EdgeInsets.only(bottom: HearthSpacing.x1),
+                padding: const EdgeInsets.only(bottom: YahkSpacing.x1),
                 child: faces,
               ),
             ],
-            const SizedBox(width: HearthSpacing.x4),
+            const SizedBox(width: YahkSpacing.x4),
             ConstrainedBox(
               constraints:
                   BoxConstraints(maxWidth: constraints.maxWidth * 0.45),
@@ -177,7 +177,7 @@ class _ClockWeatherPanel extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
-          children: [faces, const SizedBox(height: HearthSpacing.x4), row],
+          children: [faces, const SizedBox(height: YahkSpacing.x4), row],
         );
       }),
     );
@@ -185,7 +185,7 @@ class _ClockWeatherPanel extends ConsumerWidget {
 }
 
 const double _faceSize = 56;
-const double _faceGap = HearthSpacing.x3;
+const double _faceGap = YahkSpacing.x3;
 
 /// Everyone in People, with a badge for where HA says they are.
 class _PeopleRow extends StatelessWidget {
@@ -195,7 +195,7 @@ class _PeopleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Wrap(
         spacing: _faceGap,
-        runSpacing: HearthSpacing.x2,
+        runSpacing: YahkSpacing.x2,
         children: [for (final p in people) _PersonFace(person: p)],
       );
 }
@@ -261,22 +261,22 @@ class _ClockDisplayState extends ConsumerState<_ClockDisplay> {
             shadows: _textShadows,
           ),
         ),
-        const SizedBox(height: HearthSpacing.x1),
+        const SizedBox(height: YahkSpacing.x1),
         Text(
           dateStr,
           style: TextStyle(
-            fontSize: HearthFont.title,
+            fontSize: YahkFont.title,
             fontWeight: FontWeight.w500,
             color: Colors.white.withValues(alpha: 0.8),
             shadows: _textShadows,
           ),
         ),
         if (widget.dateLabel != null) ...[
-          const SizedBox(height: HearthSpacing.x1),
+          const SizedBox(height: YahkSpacing.x1),
           Text(
             widget.dateLabel!,
             style: TextStyle(
-              fontSize: HearthFont.body,
+              fontSize: YahkFont.body,
               fontWeight: FontWeight.w500,
               color: Colors.white.withValues(alpha: 0.7),
               shadows: _textShadows,
@@ -318,11 +318,11 @@ class _WeatherDisplay extends StatelessWidget {
             children: [
               Icon(
                 weatherIconForCondition(weather.condition),
-                size: HearthIcon.xl,
+                size: YahkIcon.xl,
                 color: Colors.white70,
                 shadows: _iconShadows,
               ),
-              const SizedBox(width: HearthSpacing.x4),
+              const SizedBox(width: YahkSpacing.x4),
               Text(
                 '${weather.temperature.round()}\u00B0',
                 style: const TextStyle(
@@ -337,7 +337,7 @@ class _WeatherDisplay extends StatelessWidget {
             Text(
               '${conditionLabel(weather.condition)} \u00B7 H:${weather.dailyForecast.first.high.round()}\u00B0 L:${weather.dailyForecast.first.low.round()}\u00B0',
               style: TextStyle(
-                fontSize: HearthFont.titleLg,
+                fontSize: YahkFont.titleLg,
                 fontWeight: FontWeight.w500,
                 color: Colors.white.withValues(alpha: 0.6),
                 shadows: _textShadows,
@@ -359,7 +359,7 @@ class _TimerPill extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x4, vertical: HearthSpacing.x3),
+            padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x4, vertical: YahkSpacing.x3),
             decoration: BoxDecoration(
               color: timerService.hasActiveTimers
                   ? const Color(0xFF646CFF).withValues(alpha: 0.3)
@@ -372,16 +372,16 @@ class _TimerPill extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.timer, size: HearthIcon.sm,
+                Icon(Icons.timer, size: YahkIcon.sm,
                     color: timerService.hasActiveTimers
                         ? const Color(0xFF646CFF)
                         : Colors.white70),
-                const SizedBox(width: HearthSpacing.x2),
+                const SizedBox(width: YahkSpacing.x2),
                 Text(
                   timerService.hasActiveTimers
                       ? timerService.statusLabel
                       : 'Set a timer',
-                  style: const TextStyle(fontSize: HearthFont.caption, color: Colors.white70),
+                  style: const TextStyle(fontSize: YahkFont.caption, color: Colors.white70),
                 ),
               ],
             ),
@@ -448,7 +448,7 @@ class _NowPlayingPillState extends ConsumerState<_NowPlayingPill> {
                 child: Padding(
                   padding: const EdgeInsets.only(left: 6, right: 2),
                   child: Center(
-                    child: Icon(Icons.chevron_left, size: HearthIcon.md,
+                    child: Icon(Icons.chevron_left, size: YahkIcon.md,
                         color: Colors.white.withValues(alpha: 0.4)),
                   ),
                 ),
@@ -459,7 +459,7 @@ class _NowPlayingPillState extends ConsumerState<_NowPlayingPill> {
               onTap: widget.onTap,
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
-                    multiPlayer ? HearthSpacing.x1 : HearthSpacing.x3, HearthSpacing.x3, multiPlayer ? HearthSpacing.x1 : HearthSpacing.x3, HearthSpacing.x3),
+                    multiPlayer ? YahkSpacing.x1 : YahkSpacing.x3, YahkSpacing.x3, multiPlayer ? YahkSpacing.x1 : YahkSpacing.x3, YahkSpacing.x3),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -469,26 +469,26 @@ class _NowPlayingPillState extends ConsumerState<_NowPlayingPill> {
                       child: track.imageUrl != null
                           ? Image.network(
                               track.imageUrl!,
-                              width: HearthSpacing.x20,
-                              height: HearthSpacing.x20,
+                              width: YahkSpacing.x20,
+                              height: YahkSpacing.x20,
                               fit: BoxFit.cover,
                               errorBuilder: (_, _, _) => Container(
-                                width: HearthSpacing.x20,
-                                height: HearthSpacing.x20,
+                                width: YahkSpacing.x20,
+                                height: YahkSpacing.x20,
                                 color: Colors.white.withValues(alpha: 0.1),
                                 child: const Icon(Icons.music_note,
-                                    color: Colors.white38, size: HearthSpacing.x10),
+                                    color: Colors.white38, size: YahkSpacing.x10),
                               ),
                             )
                           : Container(
-                              width: HearthSpacing.x20,
-                              height: HearthSpacing.x20,
+                              width: YahkSpacing.x20,
+                              height: YahkSpacing.x20,
                               color: Colors.white.withValues(alpha: 0.1),
                               child: const Icon(Icons.music_note,
-                                  color: Colors.white38, size: HearthSpacing.x10),
+                                  color: Colors.white38, size: YahkSpacing.x10),
                             ),
                     ),
-                    const SizedBox(width: HearthSpacing.x4),
+                    const SizedBox(width: YahkSpacing.x4),
                     // Track info
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 240),
@@ -499,24 +499,24 @@ class _NowPlayingPillState extends ConsumerState<_NowPlayingPill> {
                           Text(
                             state.activeZoneName ?? '',
                             style: TextStyle(
-                              fontSize: HearthFont.body,
+                              fontSize: YahkFont.body,
                               color: Colors.white.withValues(alpha: 0.5),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: HearthSpacing.x1),
+                          const SizedBox(height: YahkSpacing.x1),
                           Text(
                             track.title,
                             style: const TextStyle(
-                                fontSize: HearthFont.title, fontWeight: FontWeight.w500),
+                                fontSize: YahkFont.title, fontWeight: FontWeight.w500),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                           Text(
                             track.artist,
                             style: TextStyle(
-                              fontSize: HearthFont.bodyLg,
+                              fontSize: YahkFont.bodyLg,
                               color: Colors.white.withValues(alpha: 0.6),
                             ),
                             maxLines: 1,
@@ -541,7 +541,7 @@ class _NowPlayingPillState extends ConsumerState<_NowPlayingPill> {
                 child: Padding(
                   padding: const EdgeInsets.only(left: 2, right: 6),
                   child: Center(
-                    child: Icon(Icons.chevron_right, size: HearthIcon.md,
+                    child: Icon(Icons.chevron_right, size: YahkIcon.md,
                         color: Colors.white.withValues(alpha: 0.4)),
                   ),
                 ),
@@ -593,7 +593,7 @@ class _ChevronOverlayState extends State<_ChevronOverlay> {
       child: Stack(
         children: [
           Positioned(
-            left: HearthSpacing.x2,
+            left: YahkSpacing.x2,
             top: 0,
             bottom: 0,
             child: Center(
@@ -603,20 +603,20 @@ class _ChevronOverlayState extends State<_ChevronOverlay> {
                 child: GestureDetector(
                   onTap: widget.onSkipBack,
                   child: Container(
-                    padding: const EdgeInsets.all(HearthSpacing.x3),
+                    padding: const EdgeInsets.all(YahkSpacing.x3),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.25),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(Icons.chevron_left,
-                        color: Colors.white.withValues(alpha: 0.4), size: HearthIcon.lg),
+                        color: Colors.white.withValues(alpha: 0.4), size: YahkIcon.lg),
                   ),
                 ),
               ),
             ),
           ),
           Positioned(
-            right: HearthSpacing.x2,
+            right: YahkSpacing.x2,
             top: 0,
             bottom: 0,
             child: Center(
@@ -626,13 +626,13 @@ class _ChevronOverlayState extends State<_ChevronOverlay> {
                 child: GestureDetector(
                   onTap: widget.onSkipForward,
                   child: Container(
-                    padding: const EdgeInsets.all(HearthSpacing.x3),
+                    padding: const EdgeInsets.all(YahkSpacing.x3),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.25),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(Icons.chevron_right,
-                        color: Colors.white.withValues(alpha: 0.4), size: HearthIcon.lg),
+                        color: Colors.white.withValues(alpha: 0.4), size: YahkIcon.lg),
                   ),
                 ),
               ),

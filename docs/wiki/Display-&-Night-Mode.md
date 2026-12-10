@@ -13,10 +13,10 @@ orientation, on-screen keyboard, night mode, and the edge-swipe actions.
 | **Idle Timeout** | 120 s | Seconds of no touch before the kiosk returns to Home and fades in the ambient overlays (30–600 s, in 10 s steps). |
 | **UI Scale** | 100% | Scales all UI elements from 75% to 150% in 5% steps. The change shows as you drag. On the kiosk, **Reset to 100%** puts it back. |
 | **Screen Orientation** | Auto | Which way up the screen is mounted — see [Screen orientation](#screen-orientation). |
-| **On-Screen Keyboard** | Auto | When Hearth's touch keyboard appears: **Auto (detect physical keyboard)**, **Always on**, or **Off**. |
+| **On-Screen Keyboard** | Auto | When YAHK's touch keyboard appears: **Auto (detect physical keyboard)**, **Always on**, or **Off**. |
 
 > **Display Profile** appears only in the **on-device** Settings (the portal points you there).
-> Its choices are Auto-detect, 11" AMOLED, RPi 7" Touchscreen and HDMI Monitor. Hearth sizes
+> Its choices are Auto-detect, 11" AMOLED, RPi 7" Touchscreen and HDMI Monitor. YAHK sizes
 > its screens from the display it finds, so you can leave it on **Auto-detect**.
 
 ## Screen orientation
@@ -31,9 +31,9 @@ Use this when the panel is mounted portrait or upside-down.
 | **Landscape (flipped)** | Rotated 180° | Locked landscape, the other way up |
 | **Portrait (flipped)** | Rotated 270° clockwise | Locked portrait, upside-down |
 
-On the **Pi** the rotation is applied when Hearth starts. After you change it, the note
-*"Hearth must restart to turn the screen."* and a **Restart to apply** button appear under
-the setting (on the kiosk and in the web portal). Hearth restarts — a few seconds of black
+On the **Pi** the rotation is applied when YAHK starts. After you change it, the note
+*"YAHK must restart to turn the screen."* and a **Restart to apply** button appear under
+the setting (on the kiosk and in the web portal). YAHK restarts — a few seconds of black
 screen — and comes back turned, with touch following the picture. The Pi has no rotation
 sensor, so **Auto** there simply means "don't rotate".
 
@@ -44,10 +44,10 @@ Things to know:
 
 - **Picked the wrong one and can't read the screen?** Change it back from the
   [[web portal|The Web Portal]] and press **Restart to apply** there.
-- **"Rotation on the Pi needs the Hearth launcher…"** — your Pi was installed before this
+- **"Rotation on the Pi needs the YAHK launcher…"** — your Pi was installed before this
   feature. The piece that applies the rotation is installed by the updater, one update
   *after* the release that introduced it. Either wait for the next update, or run
-  `sudo hearth-updater --migrate-only && sudo systemctl restart hearth.service` on the Pi (or
+  `sudo yahk-updater --migrate-only && sudo systemctl restart yahk.service` on the Pi (or
   re-run the setup script) to get it now.
 - **Portrait layouts** are the landscape screens made to fit, not redesigned: nothing is cut
   off, but some screens scroll where they didn't before.
@@ -81,7 +81,7 @@ off until you've actually saved a Start and an End time.
 With **External API** selected, send:
 
 ```
-POST http://<hearth-ip>:8090/api/display-mode
+POST http://<yahk-ip>:8090/api/display-mode
 Authorization: Bearer <API key>
 Content-Type: application/json
 
@@ -107,13 +107,13 @@ Screen**. A menu that neither edge opens can't be reached.
 
 - **Screen Orientation** applies straight away — no restart, no **Restart to apply** button.
   With **Auto**, the tablet's own rotation lock still applies.
-- **Timezone** is ignored: Hearth follows the tablet's timezone. Set it in Android's settings.
-- **On-Screen Keyboard** — **Auto** always shows Hearth's keyboard; the tablet's own keyboard
+- **Timezone** is ignored: YAHK follows the tablet's timezone. Set it in Android's settings.
+- **On-Screen Keyboard** — **Auto** always shows YAHK's keyboard; the tablet's own keyboard
   isn't used.
 - **Night mode** works the same way, but notification chimes are silent on Android anyway, so
   it has no visible effect yet.
 - **Display Profile** has no effect.
-- Hearth doesn't keep the tablet's screen on — see **[[Android Tablet]]**.
+- YAHK doesn't keep the tablet's screen on — see **[[Android Tablet]]**.
 
 ## Troubleshooting
 

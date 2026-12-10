@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Files already moved onto `HearthColors` roles. Later tasks append to it.
+/// Files already moved onto `YahkColors` roles. Later tasks append to it.
 const kThemedFiles = <String>[
   'lib/app/hub_shell.dart',
   'lib/app/page_indicator.dart',

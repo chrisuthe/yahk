@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/weather_state.dart';
+import 'package:yahk/models/weather_state.dart';
 
 void main() {
   group('WeatherState.fromHaEntity', () {

@@ -1,4 +1,4 @@
-/// How a launched Android app shares the screen with Hearth.
+/// How a launched Android app shares the screen with YAHK.
 enum AndroidAppLayout {
   split,
   fullscreen;
@@ -8,7 +8,7 @@ enum AndroidAppLayout {
       .firstWhere((v) => v.name == s, orElse: () => AndroidAppLayout.split);
 }
 
-/// An installed Android app the user chose to launch from Hearth.
+/// An installed Android app the user chose to launch from YAHK.
 class AndroidAppConfig {
   final String packageName;
   final String name;

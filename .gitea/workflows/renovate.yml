@@ -43,7 +43,7 @@ jobs:
           RENOVATE_PLATFORM: gitea
           RENOVATE_ENDPOINT: https://registry.home.chrisuthe.com/api/v1
           RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
-          RENOVATE_REPOSITORIES: chris/Hearth
+          RENOVATE_REPOSITORIES: chris/yahk
           RENOVATE_GIT_AUTHOR: 'Renovate <renovate@chrisuthe.com>'
           RENOVATE_ONBOARDING: 'false'
           RENOVATE_REQUIRE_CONFIG: 'required'

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/tokens.dart';
 import '../../config/person.dart';
 import '../../services/people.dart';
@@ -108,11 +108,11 @@ class _ChoresViewState extends State<ChoresView> {
           columns.length,
         );
         return ListView(
-          padding: const EdgeInsets.only(bottom: HearthSpacing.x8),
+          padding: const EdgeInsets.only(bottom: YahkSpacing.x8),
           children: [
             for (var start = 0; start < columns.length; start += across) ...[
               if (start > 0)
-                Divider(height: 1, color: context.hearthColors.inkAt(0.12)),
+                Divider(height: 1, color: context.yahkColors.inkAt(0.12)),
               IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -123,7 +123,7 @@ class _ChoresViewState extends State<ChoresView> {
                       i++
                     ) ...[
                       if (i > start)
-                        VerticalDivider(width: 1, color: context.hearthColors.inkAt(0.12)),
+                        VerticalDivider(width: 1, color: context.yahkColors.inkAt(0.12)),
                       Expanded(child: _column(columns[i])),
                     ],
                   ],
@@ -137,7 +137,7 @@ class _ChoresViewState extends State<ChoresView> {
   }
 
   Widget _column(ChoreColumn column) {
-    final hc = context.hearthColors;
+    final hc = context.yahkColors;
     final muted = hc.textMuted;
     final id = column.person.id;
     final open = _expanded.contains(id);
@@ -146,31 +146,31 @@ class _ChoresViewState extends State<ChoresView> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(
-            HearthSpacing.x4,
-            HearthSpacing.x3,
-            HearthSpacing.x4,
-            HearthSpacing.x1,
+            YahkSpacing.x4,
+            YahkSpacing.x3,
+            YahkSpacing.x4,
+            YahkSpacing.x1,
           ),
           child: Row(
             children: [
               ChorePersonMark(person: column.person, size: 28),
-              const SizedBox(width: HearthSpacing.x3),
+              const SizedBox(width: YahkSpacing.x3),
               Expanded(
                 child: Text(
                   column.person.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: HearthFont.bodyLg,
+                    fontSize: YahkFont.bodyLg,
                     fontWeight: FontWeight.w600,
                     color: hc.text,
                   ),
                 ),
               ),
-              const SizedBox(width: HearthSpacing.x2),
+              const SizedBox(width: YahkSpacing.x2),
               Text(
                 '${column.doneToday.length}/${column.total}',
-                style: TextStyle(fontSize: HearthFont.body, color: muted),
+                style: TextStyle(fontSize: YahkFont.body, color: muted),
               ),
             ],
           ),
@@ -180,10 +180,10 @@ class _ChoresViewState extends State<ChoresView> {
         for (final line in column.doneToday) widget.row(line),
         if (column.total == 0)
           Padding(
-            padding: const EdgeInsets.all(HearthSpacing.x4),
+            padding: const EdgeInsets.all(YahkSpacing.x4),
             child: Text(
               'Nothing for today',
-              style: TextStyle(fontSize: HearthFont.body, color: muted),
+              style: TextStyle(fontSize: YahkFont.body, color: muted),
             ),
           ),
         if (column.upcoming.isNotEmpty) ...[
@@ -194,18 +194,18 @@ class _ChoresViewState extends State<ChoresView> {
                   : _expanded.add(id),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(HearthSpacing.x3),
+              padding: const EdgeInsets.all(YahkSpacing.x3),
               child: Row(
                 children: [
                   Icon(
                     open ? Icons.expand_more : Icons.chevron_right,
                     color: hc.textMuted,
                   ),
-                  const SizedBox(width: HearthSpacing.x2),
+                  const SizedBox(width: YahkSpacing.x2),
                   Text(
                     'Upcoming (${column.upcoming.length})',
                     style: TextStyle(
-                      fontSize: HearthFont.body,
+                      fontSize: YahkFont.body,
                       color: hc.textSecondary,
                     ),
                   ),

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/home_assistant_service.dart';
-import 'package:hearth/services/music_assistant_service.dart';
+import 'package:yahk/services/home_assistant_service.dart';
+import 'package:yahk/services/music_assistant_service.dart';
 
 void main() {
   group('HomeAssistantService.buildWsUri', () {

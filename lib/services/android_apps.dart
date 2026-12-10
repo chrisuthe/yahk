@@ -25,10 +25,10 @@ class InstalledApp {
   final String label;
 }
 
-/// Dart side of `com.hearth/apps`. Every call degrades to an empty or false
+/// Dart side of `io.yahk.app/apps`. Every call degrades to an empty or false
 /// result, so a missing channel (non-Android) never throws.
 class AndroidAppsBridge {
-  static const _channel = MethodChannel('com.hearth/apps');
+  static const _channel = MethodChannel('io.yahk.app/apps');
 
   Future<T?> _call<T>(String method, [Object? args]) async {
     try {
@@ -41,7 +41,7 @@ class AndroidAppsBridge {
     return null;
   }
 
-  /// Launchable apps sorted by label, Hearth excluded.
+  /// Launchable apps sorted by label, YAHK excluded.
   Future<List<InstalledApp>> listApps() async {
     final raw = await _call<List<Object?>>('listApps');
     if (raw == null) return const [];
@@ -73,7 +73,7 @@ class AndroidAppsBridge {
 
   Future<void> openOverlaySettings() => _call<void>('openOverlaySettings');
 
-  /// Brings Hearth forward over a running app.
+  /// Brings YAHK forward over a running app.
   Future<void> bringToFront() => _call<void>('bringToFront');
 }
 
@@ -87,7 +87,7 @@ final androidAppIconProvider = FutureProvider.family<Uint8List?, String>(
 );
 
 /// Launchable apps on the tablet. Auto-disposed, so each time a card mounts
-/// it asks again and an app installed after Hearth started is picked up.
+/// it asks again and an app installed after YAHK started is picked up.
 final installedAndroidAppsProvider =
     FutureProvider.autoDispose<List<InstalledApp>>(
       (ref) => ref.watch(androidAppsBridgeProvider).listApps(),

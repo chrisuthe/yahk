@@ -1,6 +1,6 @@
 import com.android.build.api.dsl.ApplicationExtension
 
-// Hearth's build of SendspinDroid's :shared, the protocol layer. Sources are
+// YAHK's build of SendspinDroid's :shared, the protocol layer. Sources are
 // in the submodule; the dependency list mirrors SendspinDroid's
 // shared/build.gradle.kts, which has no version catalog to read from.
 // expect/actual declarations rule out a plain Android library, so this stays
@@ -32,7 +32,7 @@ kotlin {
     sourceSets {
         commonMain.get().kotlin.srcDir(sharedSrc.resolve("commonMain/kotlin"))
         // Upstream shares the BouncyCastle crypto between Android and a desktop
-        // JVM target through this group. Hearth builds only Android.
+        // JVM target through this group. YAHK builds only Android.
         val jvmShared = create("jvmShared") {
             dependsOn(commonMain.get())
             kotlin.srcDir(sharedSrc.resolve("jvmShared/kotlin"))

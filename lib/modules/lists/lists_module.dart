@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../config/hub_config.dart';
-import '../hearth_module.dart';
+import '../yahk_module.dart';
 import 'lists_screen.dart';
 
-class ListsModule implements HearthModule {
+class ListsModule implements YahkModule {
   @override String get id => 'lists';
   @override String get name => 'Lists';
   @override IconData get icon => Icons.checklist;

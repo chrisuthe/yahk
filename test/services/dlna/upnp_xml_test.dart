@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/dlna/upnp_xml.dart';
+import 'package:yahk/services/dlna/upnp_xml.dart';
 
 void main() {
   group('time formatting', () {
@@ -28,10 +28,10 @@ void main() {
 
   group('deviceDescription', () {
     test('declares MediaRenderer device type and the three services', () {
-      final xml = deviceDescription(uuid: 'abc-123', friendlyName: 'Hearth');
+      final xml = deviceDescription(uuid: 'abc-123', friendlyName: 'YAHK');
       expect(xml, contains(kMediaRendererDeviceType));
       expect(xml, contains('<UDN>uuid:abc-123</UDN>'));
-      expect(xml, contains('<friendlyName>Hearth</friendlyName>'));
+      expect(xml, contains('<friendlyName>YAHK</friendlyName>'));
       expect(xml, contains(kAvTransportType));
       expect(xml, contains(kRenderingControlType));
       expect(xml, contains(kConnectionManagerType));

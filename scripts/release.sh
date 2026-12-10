@@ -1,10 +1,10 @@
 #!/bin/bash
-# Cut a Hearth release: tag the current commit and push the tag to BOTH
+# Cut a YAHK release: tag the current commit and push the tag to BOTH
 # release homes so each platform's CI builds and publishes a release.
 #
-# Hearth lives in two places and devices update from one or the other:
-#   - origin  -> registry.home.chrisuthe.com/chris/Hearth   (Gitea Actions)
-#   - github  -> github.com/chrisuthe/Hearth-Home            (GitHub Actions)
+# YAHK lives in two places and devices update from one or the other:
+#   - origin  -> registry.home.chrisuthe.com/chris/yahk   (Gitea Actions)
+#   - github  -> github.com/chrisuthe/yahk            (GitHub Actions)
 #
 # Both .gitea/ and .github/ workflows trigger on `push: tags: ['v*']`, but a tag
 # only fires the CI on the remote it was pushed to. Pushing a tag to a single
@@ -101,7 +101,7 @@ if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
   echo "Tag $TAG already exists locally — pushing it as-is."
 else
   echo "Creating tag $TAG on $(git rev-parse --short HEAD)."
-  git tag -a "$TAG" -m "Hearth $TAG"
+  git tag -a "$TAG" -m "YAHK $TAG"
 fi
 
 for REMOTE in $REMOTES; do

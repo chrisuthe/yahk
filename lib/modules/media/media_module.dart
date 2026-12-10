@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../config/hub_config.dart';
-import '../hearth_module.dart';
+import '../yahk_module.dart';
 import 'cinematic/cinematic_screen.dart';
 
-class MediaModule implements HearthModule {
+class MediaModule implements YahkModule {
   @override String get id => 'media';
   @override String get name => 'Music';
   @override IconData get icon => Icons.music_note;

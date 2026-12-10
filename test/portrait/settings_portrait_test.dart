@@ -4,37 +4,37 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/scale/hearth_scale.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/config/person.dart';
-import 'package:hearth/config/webview_config.dart';
-import 'package:hearth/models/ha_entity.dart';
-import 'package:hearth/models/immich_album.dart';
-import 'package:hearth/models/immich_person.dart';
-import 'package:hearth/modules/alarm_clock/alarm_models.dart';
-import 'package:hearth/modules/alarm_clock/alarm_service.dart';
-import 'package:hearth/modules/calendar/models.dart';
-import 'package:hearth/modules/lists/models.dart';
-import 'package:hearth/modules/webview/custom_url_editor.dart';
-import 'package:hearth/plugins/framework/plugin_panel.dart';
-import 'package:hearth/plugins/framework/plugin_sidebar.dart';
-import 'package:hearth/plugins/network/network_plugin.dart';
-import 'package:hearth/plugins/people/people_plugin.dart';
-import 'package:hearth/plugins/plugin_registry.dart';
-import 'package:hearth/screens/settings/settings_screen.dart';
-import 'package:hearth/screens/settings/update_settings.dart';
-import 'package:hearth/services/display_rotation_service.dart';
-import 'package:hearth/services/home_assistant_service.dart';
-import 'package:hearth/services/immich_service.dart';
-import 'package:hearth/services/local_api_server.dart';
-import 'package:hearth/services/mqtt_service.dart';
-import 'package:hearth/services/timezone_service.dart';
-import 'package:hearth/services/update_service.dart';
-import 'package:hearth/services/android_apps.dart';
-import 'package:hearth/services/voice_satellite_bridge.dart';
-import 'package:hearth/services/wifi_service.dart';
-import 'package:hearth/widgets/entity_picker_dialog.dart';
-import 'package:hearth/widgets/timezone_picker_dialog.dart';
+import 'package:yahk/app/scale/yahk_scale.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/person.dart';
+import 'package:yahk/config/webview_config.dart';
+import 'package:yahk/models/ha_entity.dart';
+import 'package:yahk/models/immich_album.dart';
+import 'package:yahk/models/immich_person.dart';
+import 'package:yahk/modules/alarm_clock/alarm_models.dart';
+import 'package:yahk/modules/alarm_clock/alarm_service.dart';
+import 'package:yahk/modules/calendar/models.dart';
+import 'package:yahk/modules/lists/models.dart';
+import 'package:yahk/modules/webview/custom_url_editor.dart';
+import 'package:yahk/plugins/framework/plugin_panel.dart';
+import 'package:yahk/plugins/framework/plugin_sidebar.dart';
+import 'package:yahk/plugins/network/network_plugin.dart';
+import 'package:yahk/plugins/people/people_plugin.dart';
+import 'package:yahk/plugins/plugin_registry.dart';
+import 'package:yahk/screens/settings/settings_screen.dart';
+import 'package:yahk/screens/settings/update_settings.dart';
+import 'package:yahk/services/display_rotation_service.dart';
+import 'package:yahk/services/home_assistant_service.dart';
+import 'package:yahk/services/immich_service.dart';
+import 'package:yahk/services/local_api_server.dart';
+import 'package:yahk/services/mqtt_service.dart';
+import 'package:yahk/services/timezone_service.dart';
+import 'package:yahk/services/update_service.dart';
+import 'package:yahk/services/android_apps.dart';
+import 'package:yahk/services/voice_satellite_bridge.dart';
+import 'package:yahk/services/wifi_service.dart';
+import 'package:yahk/widgets/entity_picker_dialog.dart';
+import 'package:yahk/widgets/timezone_picker_dialog.dart';
 
 import 'portrait_harness.dart';
 
@@ -72,11 +72,11 @@ final _config = HubConfig.fromJson({
     for (var i = 0; i < 8; i++) 'light.a_long_pinned_light_entity_name_$i',
   ],
   'sendspinEnabled': true,
-  'sendspinPlayerName': 'Kitchen Hearth with a long player name',
+  'sendspinPlayerName': 'Kitchen YAHK with a long player name',
   'sendspinServerUrl': 'ws://a-rather-long-hostname.internal.example.org:8927',
   'dlnaEnabled': true,
   'plexEnabled': true,
-  'plexPlayerName': 'Kitchen Hearth with a long player name',
+  'plexPlayerName': 'Kitchen YAHK with a long player name',
   'nightModeSource': 'clock',
   'nightModeClockStart': '22:00',
   'nightModeClockEnd': '07:00',
@@ -84,7 +84,7 @@ final _config = HubConfig.fromJson({
   'displayOrientation': 'portrait',
   'captureToolsEnabled': true,
   'devBundleEnabled': true,
-  'devBundleUrl': '$_longUrl/hearth-bundle-dev.tar.gz',
+  'devBundleUrl': '$_longUrl/yahk-bundle-dev.tar.gz',
   'updateSource': 'gitea',
   'giteaApiToken': _longToken,
   'moduleOrder': ['media', 'controls', 'cameras'],
@@ -256,7 +256,7 @@ List<Override> _overrides({HubConfig? config}) => [
       installedVersionProvider.overrideWith((ref) => '1.42.17-a-long-dev-suffix'),
       latestUpdateProvider.overrideWith((ref) async => const UpdateInfo(
             version: '1.43.0',
-            bundleUrl: '$_longUrl/hearth-bundle-1.43.0.tar.gz',
+            bundleUrl: '$_longUrl/yahk-bundle-1.43.0.tar.gz',
             tagName: 'v1.43.0',
           )),
       // A Pi running landscape while portrait is configured: the Display panel
@@ -388,8 +388,8 @@ void main() {
     debugVoiceSatelliteSupportedOverride = true;
     addTearDown(() => debugVoiceSatelliteSupportedOverride = null);
 
-    const methods = MethodChannel('com.hearth/voice');
-    const events = 'com.hearth/voice/events';
+    const methods = MethodChannel('io.yahk.app/voice');
+    const events = 'io.yahk.app/voice/events';
     const codec = StandardMethodCodec();
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
@@ -412,7 +412,7 @@ void main() {
 
     final config = _config.copyWith(
       voiceSatelliteEnabled: true,
-      voiceSatelliteName: 'Kitchen Hearth with a long satellite name',
+      voiceSatelliteName: 'Kitchen YAHK with a long satellite name',
       voiceSatelliteMac: '0a:1b:2c:3d:4e:5f',
       voiceWakeWords: ['wake_word_3', 'wake_word_7'],
     );
@@ -454,7 +454,7 @@ void main() {
     await tester.tap(row);
     await _settle(tester);
     expect(tester.widget<PluginPanel>(find.byType(PluginPanel)).plugin.id,
-        'hearth.voice');
+        'yahk.voice');
     await _scrollPanelToEnd(tester);
 
     expect(find.text('Satellite MAC'), findsOneWidget);
@@ -462,7 +462,7 @@ void main() {
         findsOneWidget);
   });
 
-  // HearthScaleScope divides the canvas by uiScale, so the largest scale on a
+  // YahkScaleScope divides the canvas by uiScale, so the largest scale on a
   // portrait panel is the tightest layout Settings ever sees (576x789).
   for (final entry in {
     'portrait 864x1184': kPortraitCanvas,
@@ -473,7 +473,7 @@ void main() {
       await useCanvas(tester, entry.value);
       await tester.pumpWidget(ProviderScope(
         overrides: _overrides(config: _config.copyWith(uiScale: 1.5)),
-        child: hostScreen(const HearthScaleScope(child: SettingsScreen())),
+        child: hostScreen(const YahkScaleScope(child: SettingsScreen())),
       ));
       await _settle(tester);
       expect(await _walkPanels(tester), isEmpty);

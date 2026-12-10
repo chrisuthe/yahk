@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/android_app_config.dart';
-import 'package:hearth/config/hub_config.dart';
+import 'package:yahk/config/android_app_config.dart';
+import 'package:yahk/config/hub_config.dart';
 
 void main() {
   test('round-trips through json', () {

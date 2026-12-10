@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 /// (`assets/fonts/weathericons-regular-webfont.ttf`, registered in pubspec as
 /// family `WeatherIcons`).
 ///
-/// Only the glyphs Hearth actually uses are declared here; add more code points
+/// Only the glyphs YAHK actually uses are declared here; add more code points
 /// from https://erikflowers.github.io/weather-icons/ as needed.
 ///
 /// Font: Weather Icons by Erik Flowers — SIL OFL 1.1.

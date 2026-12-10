@@ -10,7 +10,7 @@ import '../../app/tokens/tokens.dart';
 ///
 /// After connecting to WiFi (or skipping), marks setup complete and
 /// transitions to the main app. Service configuration (HA, Immich, etc.)
-/// is done via the web portal at hearth.local:8090.
+/// is done via the web portal at yahk.local:8090.
 ///
 /// Where the OS owns Wi-Fi ([wifiManagedBySystem]) the Wi-Fi step is
 /// skipped: the device is already on the network, so the wizard shows only
@@ -144,31 +144,31 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
       color: Colors.black,
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x12),
+          padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: HearthSpacing.x12),
+              const SizedBox(height: YahkSpacing.x12),
               const Text(
-                'Welcome to Hearth',
-                style: TextStyle(fontSize: HearthFont.display, fontWeight: FontWeight.w300),
+                'Welcome to YAHK',
+                style: TextStyle(fontSize: YahkFont.display, fontWeight: FontWeight.w300),
               ),
-              const SizedBox(height: HearthSpacing.x2),
+              const SizedBox(height: YahkSpacing.x2),
               Text(
                 _connectedSsid != null
                     ? 'Connected to $_connectedSsid'
                     : 'Connect to WiFi to get started',
                 style: TextStyle(
-                  fontSize: HearthFont.bodyLg,
+                  fontSize: YahkFont.bodyLg,
                   color: Colors.white.withValues(alpha: 0.5),
                 ),
               ),
               if (_error != null) ...[
-                const SizedBox(height: HearthSpacing.x2),
+                const SizedBox(height: YahkSpacing.x2),
                 Text(_error!,
                     style: const TextStyle(color: Colors.redAccent)),
               ],
-              const SizedBox(height: HearthSpacing.x6),
+              const SizedBox(height: YahkSpacing.x6),
               if (_scanning)
                 const Center(child: CircularProgressIndicator())
               else
@@ -196,7 +196,7 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
                                 color: Color(0xFF646CFF))
                             : network.isSecured
                                 ? const Icon(Icons.lock,
-                                    color: Colors.white24, size: HearthIcon.xs)
+                                    color: Colors.white24, size: YahkIcon.xs)
                                 : null,
                         onTap:
                             isConnected ? null : () => _connect(network),
@@ -204,10 +204,10 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
                     },
                   ),
                 ),
-              const SizedBox(height: HearthSpacing.x4),
+              const SizedBox(height: YahkSpacing.x4),
               if (_connectedSsid != null) ...[
                 _portalAddress(),
-                const SizedBox(height: HearthSpacing.x4),
+                const SizedBox(height: YahkSpacing.x4),
               ],
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -222,7 +222,7 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
                         onPressed: _scanning ? null : _scan,
                         child: const Text('Rescan'),
                       ),
-                      const SizedBox(width: HearthSpacing.x3),
+                      const SizedBox(width: YahkSpacing.x3),
                       if (_connectedSsid != null)
                         FilledButton(
                           onPressed: _finishSetup,
@@ -232,7 +232,7 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
                   ),
                 ],
               ),
-              const SizedBox(height: HearthSpacing.x6),
+              const SizedBox(height: YahkSpacing.x6),
             ],
           ),
         ),
@@ -245,26 +245,26 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
       color: Colors.black,
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x12),
+          padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: HearthSpacing.x12),
+              const SizedBox(height: YahkSpacing.x12),
               const Text(
-                'Welcome to Hearth',
-                style: TextStyle(fontSize: HearthFont.display, fontWeight: FontWeight.w300),
+                'Welcome to YAHK',
+                style: TextStyle(fontSize: YahkFont.display, fontWeight: FontWeight.w300),
               ),
-              const SizedBox(height: HearthSpacing.x2),
+              const SizedBox(height: YahkSpacing.x2),
               Text(
-                "Hearth uses this device's Wi-Fi connection",
+                "YAHK uses this device's Wi-Fi connection",
                 style: TextStyle(
-                  fontSize: HearthFont.bodyLg,
+                  fontSize: YahkFont.bodyLg,
                   color: Colors.white.withValues(alpha: 0.5),
                 ),
               ),
               const Spacer(),
               _portalAddress(),
-              const SizedBox(height: HearthSpacing.x4),
+              const SizedBox(height: YahkSpacing.x4),
               Align(
                 alignment: Alignment.centerRight,
                 child: FilledButton(
@@ -272,7 +272,7 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
                   child: const Text('Continue'),
                 ),
               ),
-              const SizedBox(height: HearthSpacing.x6),
+              const SizedBox(height: YahkSpacing.x6),
             ],
           ),
         ),
@@ -282,7 +282,7 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
 
   Widget _portalAddress() {
     return Container(
-      padding: HearthSpacing.allX4,
+      padding: YahkSpacing.allX4,
       decoration: BoxDecoration(
         color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(8),
@@ -292,15 +292,15 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
         children: [
           const Text(
             'Continue setup from a browser:',
-            style: TextStyle(fontSize: HearthFont.body, color: Colors.white70),
+            style: TextStyle(fontSize: YahkFont.body, color: Colors.white70),
           ),
-          const SizedBox(height: HearthSpacing.x2),
+          const SizedBox(height: YahkSpacing.x2),
           Text(
             _ipAddress != null
                 ? 'http://$_ipAddress:8090'
-                : 'http://hearth.local:8090',
+                : 'http://yahk.local:8090',
             style: const TextStyle(
-              fontSize: HearthFont.title,
+              fontSize: YahkFont.title,
               fontWeight: FontWeight.w500,
               color: Color(0xFF646CFF),
             ),

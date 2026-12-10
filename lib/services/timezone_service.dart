@@ -39,9 +39,9 @@ class TimezoneService {
     if (kIsWeb || !Platform.isLinux || timezone.isEmpty) return false;
 
     try {
-      // Hearth runs as a non-root user; timedatectl set-timezone requires
+      // YAHK runs as a non-root user; timedatectl set-timezone requires
       // privilege. setup-pi.sh provisions a NOPASSWD sudoers entry for this
-      // exact command — see /etc/sudoers.d/hearth-timezone. The -n flag
+      // exact command — see /etc/sudoers.d/yahk-timezone. The -n flag
       // fails fast if the rule isn't in place instead of blocking on a
       // password prompt that would never be answered.
       final result = await Process.run(

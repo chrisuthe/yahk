@@ -15,18 +15,18 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <!-- Capture tools: holds the MediaProjection a consent grant returns. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
-    <!-- App launcher: keeps Hearth alive behind a launched app. -->
+    <!-- App launcher: keeps YAHK alive behind a launched app. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <!-- Self-update: hands the release APK to PackageInstaller. The user
          still grants "Install unknown apps" and confirms each install. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
-    <!-- App launcher: Hearth brings itself back to the front over a launched
+    <!-- App launcher: YAHK brings itself back to the front over a launched
          app, which Android only allows with "Display over other apps". -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
     <!-- usesCleartextTraffic: HA, Immich, Frigate and Plex are commonly
          plain-HTTP hosts on the LAN, and :8090 is served over HTTP. -->
     <application
-        android:label="Hearth"
+        android:label="YAHK"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">
@@ -52,14 +52,14 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Lets the system offer Hearth as the home app on a kiosk tablet. -->
+            <!-- Lets the system offer YAHK as the home app on a kiosk tablet. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.HOME"/>
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
         </activity>
-        <!-- Relaunches Hearth after a restore. Its own process, so it outlives
+        <!-- Relaunches YAHK after a restore. Its own process, so it outlives
              the one it restarts. -->
         <activity
             android:name=".RestartActivity"
@@ -68,22 +68,22 @@
             android:noHistory="true"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-        <!-- Started only by Dart over com.hearth/voice or com.hearth/sendspin,
+        <!-- Started only by Dart over io.yahk.app/voice or io.yahk.app/sendspin,
              from the visible activity. No boot receiver: the HOME role
-             relaunches Hearth. -->
+             relaunches YAHK. -->
         <service
-            android:name=".voice.HearthAudioService"
+            android:name=".voice.YahkAudioService"
             android:exported="false"
             android:foregroundServiceType="microphone|mediaPlayback" />
         <!-- Started from the consent result, before getMediaProjection, as
-             Android 14 requires. Stopped on revoke or when Hearth exits. -->
+             Android 14 requires. Stopped on revoke or when YAHK exits. -->
         <service
             android:name=".capture.ScreenCaptureService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
-        <!-- Started by the first app launch, stopped when Hearth exits. Keeps
+        <!-- Started by the first app launch, stopped when YAHK exits. Keeps
              the process from being frozen while another app is in front, and
-             owns the floating Hearth button. -->
+             owns the floating YAHK button. -->
         <service
             android:name=".apps.AppSessionService"
             android:exported="false"

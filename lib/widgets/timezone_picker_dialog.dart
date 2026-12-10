@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../app/theme/hearth_colors.dart';
+import '../app/theme/yahk_colors.dart';
 import '../app/tokens/tokens.dart';
 import '../services/timezone_service.dart';
 
@@ -38,7 +38,7 @@ class _TimezonePickerDialogState extends State<TimezonePickerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     // Build filtered list: common timezones first, then the rest.
     final lowerFilter = _filter.toLowerCase();
     final common = TimezoneService.commonTimezones
@@ -61,13 +61,13 @@ class _TimezonePickerDialogState extends State<TimezonePickerDialog> {
               controller: _searchController,
               decoration: const InputDecoration(
                 hintText: 'Search timezones...',
-                prefixIcon: Icon(Icons.search, size: HearthIcon.sm),
+                prefixIcon: Icon(Icons.search, size: YahkIcon.sm),
                 isDense: true,
               ),
               autofocus: true,
               onChanged: (v) => setState(() => _filter = v),
             ),
-            const SizedBox(height: HearthSpacing.x2),
+            const SizedBox(height: YahkSpacing.x2),
             Expanded(
               child: ListView(
                 children: [
@@ -76,11 +76,11 @@ class _TimezonePickerDialogState extends State<TimezonePickerDialog> {
                     _buildTile('', 'System default'),
                   if (common.isNotEmpty && lowerFilter.isEmpty) ...[
                     Padding(
-                      padding: const EdgeInsets.only(left: HearthSpacing.x1, top: HearthSpacing.x2, bottom: HearthSpacing.x1),
+                      padding: const EdgeInsets.only(left: YahkSpacing.x1, top: YahkSpacing.x2, bottom: YahkSpacing.x1),
                       child: Text(
                         'Common',
                         style: TextStyle(
-                          fontSize: HearthFont.caption,
+                          fontSize: YahkFont.caption,
                           fontWeight: FontWeight.w500,
                           color: c.textMuted,
                         ),
@@ -90,11 +90,11 @@ class _TimezonePickerDialogState extends State<TimezonePickerDialog> {
                   ...common.map((tz) => _buildTile(tz, tz)),
                   if (rest.isNotEmpty && lowerFilter.isEmpty) ...[
                     Padding(
-                      padding: const EdgeInsets.only(left: HearthSpacing.x1, top: HearthSpacing.x3, bottom: HearthSpacing.x1),
+                      padding: const EdgeInsets.only(left: YahkSpacing.x1, top: YahkSpacing.x3, bottom: YahkSpacing.x1),
                       child: Text(
                         'All timezones',
                         style: TextStyle(
-                          fontSize: HearthFont.caption,
+                          fontSize: YahkFont.caption,
                           fontWeight: FontWeight.w500,
                           color: c.textMuted,
                         ),
@@ -123,9 +123,9 @@ class _TimezonePickerDialogState extends State<TimezonePickerDialog> {
       dense: true,
       visualDensity: VisualDensity.compact,
       leading: isSelected
-          ? Icon(Icons.check, size: HearthIcon.xs, color: context.hearthColors.accentText)
-          : const SizedBox(width: HearthIcon.xs),
-      title: Text(label, style: const TextStyle(fontSize: HearthFont.body)),
+          ? Icon(Icons.check, size: YahkIcon.xs, color: context.yahkColors.accentText)
+          : const SizedBox(width: YahkIcon.xs),
+      title: Text(label, style: const TextStyle(fontSize: YahkFont.body)),
       onTap: () => Navigator.pop(context, value),
     );
   }

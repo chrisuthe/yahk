@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/music_assistant/music_assistant_plugin.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/music_assistant/music_assistant_plugin.dart';
 
 void main() {
   group('MusicAssistantPlugin', () {
     test('id and category are correct', () {
       final p = MusicAssistantPlugin();
-      expect(p.id, 'hearth.music_assistant');
+      expect(p.id, 'yahk.music_assistant');
       expect(p.category, PluginCategory.feature);
       expect(p.isCommunity, isFalse);
     });
@@ -79,7 +79,7 @@ void main() {
           defaultMusicZone: 'media_player.living_room',
         ),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.music_assistant',
+        pluginActionPrefix: '/api/plugin/yahk.music_assistant',
       ));
       expect(html, contains('Music Assistant URL'));
       expect(html, contains('value="http://192.168.1.5:8095"'));

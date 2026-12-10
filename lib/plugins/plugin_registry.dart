@@ -8,7 +8,7 @@ import 'capture/capture_plugin.dart';
 import 'display/display_plugin.dart';
 import 'dlna/dlna_plugin.dart';
 import 'frigate/frigate_plugin.dart';
-import 'hearth_plugin.dart';
+import 'yahk_plugin.dart';
 import 'home_assistant/home_assistant_plugin.dart';
 import 'immich/immich_plugin.dart';
 import 'lists/lists_plugin.dart';
@@ -27,8 +27,8 @@ import 'weather/weather_plugin.dart';
 import 'webview/webview_plugin.dart';
 
 /// First-party plugins. Community contributors add entries here via PR.
-/// Order within a category is determined by [HearthPlugin.order].
-List<HearthPlugin> _firstPartyPlugins = [
+/// Order within a category is determined by [YahkPlugin.order].
+List<YahkPlugin> _firstPartyPlugins = [
   WeatherPlugin(),
   HomeAssistantPlugin(),
   MealiePlugin(),
@@ -58,16 +58,16 @@ List<HearthPlugin> _firstPartyPlugins = [
 /// after first-party plugins within the same `(category, order)` bucket.
 ///
 /// This is the full registry — conditionally-hidden plugins (those whose
-/// [HearthPlugin.isVisible] returns false for the current config) are still
+/// [YahkPlugin.isVisible] returns false for the current config) are still
 /// included. Sidebar surfaces should watch [visiblePluginsProvider] instead.
-final allPluginsProvider = Provider<List<HearthPlugin>>((ref) {
+final allPluginsProvider = Provider<List<YahkPlugin>>((ref) {
   return sortPlugins(_firstPartyPlugins);
 });
 
 /// Plugins to show as sidebar entries for the current config — [allPlugins]
-/// minus any whose [HearthPlugin.isVisible] is false. Watches the config so
+/// minus any whose [YahkPlugin.isVisible] is false. Watches the config so
 /// a plugin appears/disappears live as its gating flag toggles.
-final visiblePluginsProvider = Provider<List<HearthPlugin>>((ref) {
+final visiblePluginsProvider = Provider<List<YahkPlugin>>((ref) {
   final config = ref.watch(hubConfigProvider);
   return ref
       .watch(allPluginsProvider)
@@ -77,7 +77,7 @@ final visiblePluginsProvider = Provider<List<HearthPlugin>>((ref) {
 
 /// Stable sort: category (feature first), then order ascending, then
 /// first-party-before-community as the tiebreaker.
-List<HearthPlugin> sortPlugins(List<HearthPlugin> plugins) {
+List<YahkPlugin> sortPlugins(List<YahkPlugin> plugins) {
   final list = [...plugins];
   list.sort((a, b) {
     final byCategory = a.category.index.compareTo(b.category.index);
@@ -94,4 +94,4 @@ List<HearthPlugin> sortPlugins(List<HearthPlugin> plugins) {
 /// Direct accessor for the registered first-party plugins. Used by
 /// non-Riverpod code paths (e.g. [LocalApiServer]) that don't have a
 /// [WidgetRef]. Widget code should prefer [allPluginsProvider].
-List<HearthPlugin> get firstPartyPlugins => _firstPartyPlugins;
+List<YahkPlugin> get firstPartyPlugins => _firstPartyPlugins;

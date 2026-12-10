@@ -12,7 +12,7 @@ import 'sendspin_service.dart';
 @visibleForTesting
 bool? debugSendspinNativeOverride;
 
-/// Whether Sendspin plays through the native player in `HearthAudioService`
+/// Whether Sendspin plays through the native player in `YahkAudioService`
 /// rather than the Dart client. True on Android only.
 ///
 /// `dart:io`, not `defaultTargetPlatform`: the latter reports Android under
@@ -39,8 +39,8 @@ class SendspinHealth {
       };
 }
 
-/// The Android backend: SendspinDroid's player in `HearthAudioService`,
-/// driven over `com.hearth/sendspin`.
+/// The Android backend: SendspinDroid's player in `YahkAudioService`,
+/// driven over `io.yahk.app/sendspin`.
 ///
 /// The native side persists only the pairing secrets, so this is where its
 /// settings meet `hub_config.json`: [configure] hands them over, and the
@@ -49,9 +49,9 @@ class SendspinHealth {
 /// sink, FLAC library or mDNS plugin is constructed here.
 class AndroidSendspinService implements SendspinService {
   static const _tag = 'Sendspin';
-  static const _defaultMethods = MethodChannel('com.hearth/sendspin');
+  static const _defaultMethods = MethodChannel('io.yahk.app/sendspin');
   // A MethodChannel and an EventChannel cannot share a name.
-  static const _defaultEvents = EventChannel('com.hearth/sendspin/events');
+  static const _defaultEvents = EventChannel('io.yahk.app/sendspin/events');
 
   /// One stream for every instance: the provider replaces the service on a
   /// settings change, and the old one's cancel must not race the new

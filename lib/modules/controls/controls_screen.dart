@@ -6,7 +6,7 @@ import '../../models/ha_entity.dart';
 import '../../services/home_assistant_service.dart';
 import 'light_card.dart';
 import 'climate_card.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../widgets/themed_background.dart';
 
 class ControlsScreen extends ConsumerWidget {
@@ -55,13 +55,13 @@ class ControlsScreen extends ConsumerWidget {
       child: ListView(
         // Top padding clears the always-visible mic mute icon at top:24,
         // size 33 + IconButton chrome (≈y0–70). 80 gives a small buffer.
-        padding: const EdgeInsets.fromLTRB(HearthSpacing.x6, HearthSpacing.x20, HearthSpacing.x6, HearthSpacing.x6),
+        padding: const EdgeInsets.fromLTRB(YahkSpacing.x6, YahkSpacing.x20, YahkSpacing.x6, YahkSpacing.x6),
         children: [
           if (lights.isNotEmpty) ...[
             const _SectionHeader(title: 'Lights'),
-            const SizedBox(height: HearthSpacing.x2),
+            const SizedBox(height: YahkSpacing.x2),
             ...lights.map((entity) => Padding(
-                  padding: const EdgeInsets.only(bottom: HearthSpacing.x3),
+                  padding: const EdgeInsets.only(bottom: YahkSpacing.x3),
                   child: LightCard(
                     entity: entity,
                     onToggle: (value) => ha.callService(
@@ -77,13 +77,13 @@ class ControlsScreen extends ConsumerWidget {
                     ),
                   ),
                 )),
-            const SizedBox(height: HearthSpacing.x4),
+            const SizedBox(height: YahkSpacing.x4),
           ],
           if (climates.isNotEmpty) ...[
             const _SectionHeader(title: 'Climate'),
-            const SizedBox(height: HearthSpacing.x2),
+            const SizedBox(height: YahkSpacing.x2),
             ...climates.map((entity) => Padding(
-                  padding: const EdgeInsets.only(bottom: HearthSpacing.x3),
+                  padding: const EdgeInsets.only(bottom: YahkSpacing.x3),
                   child: ClimateCard(
                     entity: entity,
                     onTemperatureChanged: (value) => ha.callService(
@@ -100,13 +100,13 @@ class ControlsScreen extends ConsumerWidget {
                     ),
                   ),
                 )),
-            const SizedBox(height: HearthSpacing.x4),
+            const SizedBox(height: YahkSpacing.x4),
           ],
           if (switches.isNotEmpty) ...[
             const _SectionHeader(title: 'Switches'),
-            const SizedBox(height: HearthSpacing.x2),
+            const SizedBox(height: YahkSpacing.x2),
             ...switches.map((entity) => Padding(
-                  padding: const EdgeInsets.only(bottom: HearthSpacing.x3),
+                  padding: const EdgeInsets.only(bottom: YahkSpacing.x3),
                   child: _ToggleCard(
                     entity: entity,
                     onToggle: (value) => ha.callService(
@@ -116,13 +116,13 @@ class ControlsScreen extends ConsumerWidget {
                     ),
                   ),
                 )),
-            const SizedBox(height: HearthSpacing.x4),
+            const SizedBox(height: YahkSpacing.x4),
           ],
           if (others.isNotEmpty) ...[
             const _SectionHeader(title: 'Other'),
-            const SizedBox(height: HearthSpacing.x2),
+            const SizedBox(height: YahkSpacing.x2),
             ...others.map((entity) => Padding(
-                  padding: const EdgeInsets.only(bottom: HearthSpacing.x3),
+                  padding: const EdgeInsets.only(bottom: YahkSpacing.x3),
                   child: _ToggleCard(
                     entity: entity,
                     onToggle: (value) => ha.callService(
@@ -147,17 +147,17 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return ThemedBackground.photo(
       strength: TintStrength.medium,
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: HearthIcon.xxl, color: c.inkAt(0.2)),
-            const SizedBox(height: HearthSpacing.x4),
-            Text(title, style: TextStyle(fontSize: HearthFont.title, color: c.textMuted)),
-            const SizedBox(height: HearthSpacing.x2),
+            Icon(icon, size: YahkIcon.xxl, color: c.inkAt(0.2)),
+            const SizedBox(height: YahkSpacing.x4),
+            Text(title, style: TextStyle(fontSize: YahkFont.title, color: c.textMuted)),
+            const SizedBox(height: YahkSpacing.x2),
             Text(subtitle, style: TextStyle(fontSize: 14, color: c.textMuted)),
           ],
         ),
@@ -175,8 +175,8 @@ class _SectionHeader extends StatelessWidget {
     return Text(
       title,
       style: TextStyle(
-        fontSize: HearthFont.title, fontWeight: FontWeight.w500,
-        color: context.hearthColors.textSecondary,
+        fontSize: YahkFont.title, fontWeight: FontWeight.w500,
+        color: context.yahkColors.textSecondary,
       ),
     );
   }
@@ -190,9 +190,9 @@ class _ToggleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Container(
-      padding: const EdgeInsets.all(HearthSpacing.x4),
+      padding: const EdgeInsets.all(YahkSpacing.x4),
       decoration: BoxDecoration(
         color: entity.isOn
             ? c.accent.withValues(alpha: 0.12)
@@ -202,8 +202,8 @@ class _ToggleCard extends StatelessWidget {
       child: Row(
         children: [
           Icon(Icons.power_settings_new,
-              color: entity.isOn ? c.accentText : c.textFaint, size: HearthIcon.sm),
-          const SizedBox(width: HearthSpacing.x2),
+              color: entity.isOn ? c.accentText : c.textFaint, size: YahkIcon.sm),
+          const SizedBox(width: YahkSpacing.x2),
           Expanded(
             child: Text(entity.name,
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),

@@ -6,7 +6,7 @@ class Person {
   /// `person:<16 hex>`; see [newPersonId].
   final String id;
 
-  /// Always what Hearth shows. Linking to HA only pre-fills it.
+  /// Always what YAHK shows. Linking to HA only pre-fills it.
   final String name;
 
   /// ARGB.

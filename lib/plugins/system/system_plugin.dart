@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/tokens.dart';
 import '../../config/hub_config.dart';
 import '../../screens/settings/update_settings.dart';
@@ -18,7 +18,7 @@ import '../framework/fields/password_setting_field.dart';
 import '../framework/fields/select_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// System plugin — fourth device-category plugin.
 ///
@@ -30,7 +30,7 @@ import '../hearth_plugin.dart';
 ///     (screenshots + recording)
 ///   * `devBundleEnabled` / `devBundleUrl` — developer OTA override. The URL is
 ///     web-only (OSK-hostile); the toggle is on both surfaces. The updater
-///     honors these in scripts/hearth-updater.sh, and `AppUpdater` on Android
+///     honors these in scripts/yahk-updater.sh, and `AppUpdater` on Android
 ///     when the URL is an `.apk`.
 ///   * Update check / install actions — reuse the existing
 ///     `/api/update/check` and `/api/update/apply` HTTP routes
@@ -52,7 +52,7 @@ import '../hearth_plugin.dart';
 ///
 /// Status: always [PluginConfigStatus.configured] — every field has a sane
 /// default and update controls are runtime actions, not setup state.
-class SystemPlugin extends HearthPlugin {
+class SystemPlugin extends YahkPlugin {
   /// How long a restore waits after its response before restarting, so the
   /// portal hears the answer first.
   final Duration restartDelay;
@@ -60,7 +60,7 @@ class SystemPlugin extends HearthPlugin {
   SystemPlugin({this.restartDelay = const Duration(milliseconds: 500)});
 
   @override
-  String get id => 'hearth.system';
+  String get id => 'yahk.system';
 
   @override
   String get name => 'System';
@@ -178,7 +178,7 @@ class SystemPlugin extends HearthPlugin {
         const TextSettingField(
           label: 'Dev bundle URL',
           configPath: 'devBundleUrl',
-          hint: 'https://…/hearth-bundle-x.y.z.tar.gz',
+          hint: 'https://…/yahk-bundle-x.y.z.tar.gz',
         ).buildHtml(ctx) +
         const BoolSettingField(
           label: 'Dev bundle',
@@ -193,7 +193,7 @@ class SystemPlugin extends HearthPlugin {
   static const _licensesHtml = '''
 <div class="field">
   <label>Open-source licences</label>
-  <div class="hint"><a href="/licenses" target="_blank" style="color:#646CFF">View the licences for the code and content Hearth ships</a></div>
+  <div class="hint"><a href="/licenses" target="_blank" style="color:#646CFF">View the licences for the code and content YAHK ships</a></div>
 </div>
 ''';
 
@@ -204,8 +204,8 @@ class SystemPlugin extends HearthPlugin {
   static const _backupHtml = '''
 <div class="field">
   <label>Backup &amp; Restore</label>
-  <div class="hint">The file contains every password and token Hearth uses. Keep it somewhere safe.</div>
-  <a id="backup-download" href="/api/plugin/hearth.system/backup" style="display:block;text-align:center;text-decoration:none;margin-top:8px;$_buttonStyle">Download backup</a>
+  <div class="hint">The file contains every password and token YAHK uses. Keep it somewhere safe.</div>
+  <a id="backup-download" href="/api/plugin/yahk.system/backup" style="display:block;text-align:center;text-decoration:none;margin-top:8px;$_buttonStyle">Download backup</a>
   <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
     <input type="file" id="restore-file" accept=".json,application/json" style="flex:1;font-size:13px;color:#e0e0e0">
     <button type="button" id="restore-btn" style="$_buttonStyle" disabled>Restore</button>
@@ -230,7 +230,7 @@ class SystemPlugin extends HearthPlugin {
         if (res.status === 401) { location.reload(); return; }
       } catch (_) {}
     }
-    status.textContent = 'The kiosk did not come back. Check it and restart Hearth by hand.';
+    status.textContent = 'The kiosk did not come back. Check it and restart YAHK by hand.';
   }
 
   btn.addEventListener('click', async () => {
@@ -240,7 +240,7 @@ class SystemPlugin extends HearthPlugin {
     btn.disabled = true;
     status.textContent = 'Restoring...';
     try {
-      const res = await fetch('/api/plugin/hearth.system/restore', {
+      const res = await fetch('/api/plugin/yahk.system/restore', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
@@ -260,7 +260,7 @@ class SystemPlugin extends HearthPlugin {
         status.textContent = 'Restored — restarting…' + note;
         awaitRestart();
       } else {
-        status.textContent = 'Restored. Restart Hearth to finish.' + note;
+        status.textContent = 'Restored. Restart YAHK to finish.' + note;
       }
     } catch (e) {
       status.textContent = 'Restore error: ' + e.message;
@@ -285,7 +285,7 @@ class SystemPlugin extends HearthPlugin {
 
 <script>
 (function() {
-  const TOKEN = window.__HEARTH_BEARER__;
+  const TOKEN = window.__YAHK_BEARER__;
   const checkBtn = document.getElementById('check-updates-btn');
   const applyBtn = document.getElementById('apply-update-btn');
   const forceBtn = document.getElementById('force-update-btn');
@@ -376,18 +376,18 @@ class _LicensesTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final version = ref.watch(installedVersionProvider).valueOrNull ?? '';
     return ListTile(
       leading: Icon(Icons.gavel_outlined,
-          color: c.textMuted, size: HearthIcon.md),
+          color: c.textMuted, size: YahkIcon.md),
       title: const Text('Open-source licences',
-          style: TextStyle(fontSize: HearthFont.body)),
+          style: TextStyle(fontSize: YahkFont.body)),
       trailing: Icon(Icons.chevron_right, color: c.textMuted),
-      contentPadding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+      contentPadding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
       onTap: () => showLicensePage(
         context: context,
-        applicationName: 'Hearth',
+        applicationName: 'YAHK',
         applicationVersion: version,
         applicationLegalese: 'MIT License',
       ),

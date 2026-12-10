@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/hub_config.dart';
-import '../../../models/hearth_notification.dart';
+import '../../../models/yahk_notification.dart';
 import '../../../services/audio_coordinator.dart';
 import '../../../services/notification_service.dart';
 import '../camera_feed_overlay.dart';
@@ -17,8 +17,8 @@ import 'rtc_client.dart';
 /// carried no `timeout`.
 const kDoorbellQuietTimeout = Duration(minutes: 3);
 
-/// How long a ring that arrived with Hearth in the background waits for
-/// Hearth to come forward.
+/// How long a ring that arrived with YAHK in the background waits for
+/// YAHK to come forward.
 const kRingSummonWindow = Duration(seconds: 15);
 
 /// How long a notice shows in the call view. The toast layer sits below the
@@ -84,14 +84,14 @@ class DoorbellCall {
 
 /// The lifetime rules of the doorbell call view (issue #315).
 ///
-/// - A ring opens the view at once while Hearth is visible. Otherwise it
-///   summons Hearth and waits [kRingSummonWindow] for it.
+/// - A ring opens the view at once while YAHK is visible. Otherwise it
+///   summons YAHK and waits [kRingSummonWindow] for it.
 /// - Without Talk, the view closes after the ring's `timeout` (or
 ///   [kDoorbellQuietTimeout]), or on a `clear` for its tag. Once Talk has
 ///   been used, it closes [kCameraFeedMaxDuration] after it opened.
 /// - A ring for another camera replaces the view unless Talk is on. A repeat
 ///   ring for the same camera leaves it alone.
-/// - Hang up, or Hearth leaving the screen, closes it.
+/// - Hang up, or YAHK leaving the screen, closes it.
 ///
 /// Every close disposes the session, which releases the satellite and
 /// playback holds.
@@ -121,7 +121,7 @@ class DoorbellCallController extends StateNotifier<DoorbellCall?> {
   Timer? _deadline;
   DateTime? _closeAt;
   Timer? _noticeTimer;
-  HearthNotification? _pending;
+  YahkNotification? _pending;
   Timer? _pendingTimer;
 
   /// Completes when every closed session has released its hold. The native
@@ -129,7 +129,7 @@ class DoorbellCallController extends StateNotifier<DoorbellCall?> {
   /// take them before the old call's release lands.
   Future<void>? _released;
 
-  void ring(HearthNotification ring) {
+  void ring(YahkNotification ring) {
     if (ring.camera == null) return;
     if (!_isForeground()) {
       _pending = ring;
@@ -141,7 +141,7 @@ class DoorbellCallController extends StateNotifier<DoorbellCall?> {
     _open(ring);
   }
 
-  void _open(HearthNotification ring) {
+  void _open(YahkNotification ring) {
     final camera = ring.camera!;
     final current = state;
     if (current != null) {
@@ -289,7 +289,7 @@ final doorbellCallProvider =
           go2rtcSignalingUri(ref.read(hubConfigProvider).frigateUrl, camera),
       rtc: ref.read(rtcClientProvider),
       platform: platform,
-      muteHearthPlayback: ref.read(audioCoordinatorProvider).setCallActive,
+      muteYahkPlayback: ref.read(audioCoordinatorProvider).setCallActive,
       onLost: onLost,
       onTalkLost: onTalkLost,
     ),

@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/cameras/doorbell/doorbell_call_controller.dart';
-import 'package:hearth/app/current_screen_provider.dart';
-import 'package:hearth/app/hub_shell.dart';
-import 'package:hearth/app/page_indicator.dart';
-import 'package:hearth/app/page_visibility.dart';
-import 'package:hearth/app/screen_navigator.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/config/webview_config.dart';
-import 'package:hearth/models/hearth_notification.dart';
-import 'package:hearth/modules/alarm_clock/sunrise_controller.dart';
-import 'package:hearth/screens/home/home_screen.dart';
-import 'package:hearth/services/music_assistant_service.dart';
-import 'package:hearth/services/notification_service.dart';
-import 'package:hearth/services/timer_service.dart';
-import 'package:hearth/services/voice_assistant_service.dart';
-import 'package:hearth/services/weather_service.dart';
+import 'package:yahk/modules/cameras/doorbell/doorbell_call_controller.dart';
+import 'package:yahk/app/current_screen_provider.dart';
+import 'package:yahk/app/hub_shell.dart';
+import 'package:yahk/app/page_indicator.dart';
+import 'package:yahk/app/page_visibility.dart';
+import 'package:yahk/app/screen_navigator.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/webview_config.dart';
+import 'package:yahk/models/yahk_notification.dart';
+import 'package:yahk/modules/alarm_clock/sunrise_controller.dart';
+import 'package:yahk/screens/home/home_screen.dart';
+import 'package:yahk/services/music_assistant_service.dart';
+import 'package:yahk/services/notification_service.dart';
+import 'package:yahk/services/timer_service.dart';
+import 'package:yahk/services/voice_assistant_service.dart';
+import 'package:yahk/services/weather_service.dart';
 
 import '../modules/cameras/doorbell/doorbell_fakes.dart';
 import 'portrait_fixtures.dart';
@@ -87,7 +87,7 @@ Future<void> _pumpShell(
         sunriseControllerProvider.overrideWith((ref) => sunrise),
       ...extra,
     ],
-    // The observer as HearthApp registers it, so pushed routes publish.
+    // The observer as YahkApp registers it, so pushed routes publish.
     child: Consumer(
       builder: (context, ref, _) => hostScreen(
         const HubShell(),
@@ -282,7 +282,7 @@ void main() {
             'closed it and turned the porch light on for you.',
       ),
     );
-    // Two cards fill Hearth's half of a split screen and cover the mic toggle,
+    // Two cards fill YAHK's half of a split screen and cover the mic toggle,
     // so clear them there first.
     final cramped = canvas.height < 800;
     if (cramped) {

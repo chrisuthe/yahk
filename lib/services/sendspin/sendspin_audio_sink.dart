@@ -4,7 +4,7 @@ import '../../utils/logger.dart';
 
 /// Platform channel interface to native audio output (WASAPI / PulseAudio).
 class SendspinAudioSink implements AudioSink {
-  static const _channel = MethodChannel('com.hearth/sendspin_audio');
+  static const _channel = MethodChannel('io.yahk.app/sendspin_audio');
 
   bool _initialized = false;
 

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/video/mpv_log_filter.dart';
-import 'package:hearth/utils/logger.dart';
+import 'package:yahk/services/video/mpv_log_filter.dart';
+import 'package:yahk/utils/logger.dart';
 
 void main() {
   late MpvLogFilter filter;

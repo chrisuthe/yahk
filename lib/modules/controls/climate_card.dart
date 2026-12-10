@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../app/tokens/tokens.dart';
 import '../../models/ha_entity.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 
 /// Card for controlling a climate/thermostat entity.
 ///
@@ -22,7 +22,7 @@ class ClimateCard extends StatelessWidget {
   });
 
   /// Maps HVAC mode strings to accent colors for visual feedback.
-  Color _modeColor(HearthColors c, String? mode) {
+  Color _modeColor(YahkColors c, String? mode) {
     switch (mode) {
       case 'heat':
         return c.danger;
@@ -38,14 +38,14 @@ class ClimateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final currentTemp = entity.currentTemperature;
     final targetTemp = entity.temperature ?? 72;
     final mode = entity.hvacMode ?? entity.state;
     final accentColor = _modeColor(c, mode);
 
     return Container(
-      padding: const EdgeInsets.all(HearthSpacing.x4),
+      padding: const EdgeInsets.all(YahkSpacing.x4),
       decoration: BoxDecoration(
         color: entity.isOff
             ? c.inkAt(0.05)
@@ -58,8 +58,8 @@ class ClimateCard extends StatelessWidget {
           // Header row: icon, name, current temperature reading
           Row(
             children: [
-              Icon(Icons.thermostat, color: accentColor, size: HearthIcon.sm),
-              const SizedBox(width: HearthSpacing.x2),
+              Icon(Icons.thermostat, color: accentColor, size: YahkIcon.sm),
+              const SizedBox(width: YahkSpacing.x2),
               Expanded(
                 child: Text(
                   entity.name,
@@ -79,7 +79,7 @@ class ClimateCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: HearthSpacing.x4),
+          const SizedBox(height: YahkSpacing.x4),
 
           // Target temperature with +/- buttons for quick adjustment
           Row(
@@ -95,7 +95,7 @@ class ClimateCard extends StatelessWidget {
               Text(
                 '${targetTemp.round()}\u00B0',
                 style: TextStyle(
-                  fontSize: HearthFont.display,
+                  fontSize: YahkFont.display,
                   fontWeight: FontWeight.w300,
                   color: accentColor,
                 ),
@@ -110,7 +110,7 @@ class ClimateCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: HearthSpacing.x3),
+          const SizedBox(height: YahkSpacing.x3),
 
           // HVAC mode selector chips
           Row(
@@ -118,12 +118,12 @@ class ClimateCard extends StatelessWidget {
             children: [
               for (final m in ['heat', 'cool', 'auto', 'off'])
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x1),
+                  padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x1),
                   child: ChoiceChip(
                     label: Text(
                       m[0].toUpperCase() + m.substring(1),
                       style: TextStyle(
-                        fontSize: HearthFont.caption,
+                        fontSize: YahkFont.caption,
                         color: mode == m ? c.canvas : c.textSecondary,
                       ),
                     ),
@@ -134,7 +134,7 @@ class ClimateCard extends StatelessWidget {
                     selectedColor: _modeColor(c, m),
                     backgroundColor: c.inkAt(0.08),
                     side: BorderSide.none,
-                    padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+                    padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
                   ),
                 ),
             ],

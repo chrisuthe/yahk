@@ -4,13 +4,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/config/webview_config.dart';
-import 'package:hearth/plugins/webview/webview_plugin.dart';
-import 'package:hearth/services/display_mode_service.dart';
-import 'package:hearth/services/ha_lovelace_service.dart';
-import 'package:hearth/services/home_assistant_service.dart';
-import 'package:hearth/services/local_api_server.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/webview_config.dart';
+import 'package:yahk/plugins/webview/webview_plugin.dart';
+import 'package:yahk/services/display_mode_service.dart';
+import 'package:yahk/services/ha_lovelace_service.dart';
+import 'package:yahk/services/home_assistant_service.dart';
+import 'package:yahk/services/local_api_server.dart';
 
 /// Fake lovelace service reached through the provider bridge. Returns a canned
 /// dashboard list so the route can be exercised without a live HA connection.
@@ -111,7 +111,7 @@ void main() {
         ],
       );
 
-      final r = await get('/api/plugin/hearth.webview/webviews');
+      final r = await get('/api/plugin/yahk.webview/webviews');
       expect(r.statusCode, 200);
       final json = await readJson(r);
 
@@ -132,7 +132,7 @@ void main() {
     test('GET reports HA unconfigured and skips dashboard discovery', () async {
       await startWith(config: const HubConfig(apiKey: testApiKey));
 
-      final r = await get('/api/plugin/hearth.webview/webviews');
+      final r = await get('/api/plugin/yahk.webview/webviews');
       expect(r.statusCode, 200);
       final json = await readJson(r);
 
@@ -144,7 +144,7 @@ void main() {
     test('POST replaces the webview list via updateConfig', () async {
       await startWith(config: const HubConfig(apiKey: testApiKey));
 
-      final r = await post('/api/plugin/hearth.webview/webviews',
+      final r = await post('/api/plugin/yahk.webview/webviews',
           body: jsonEncode({
             'webviews': [
               {
@@ -195,7 +195,7 @@ void main() {
         ),
       );
 
-      final r = await post('/api/plugin/hearth.webview/webviews',
+      final r = await post('/api/plugin/yahk.webview/webviews',
           body: jsonEncode({'webviews': <dynamic>[]}));
       expect(r.statusCode, 200);
       expect(configNotifier.state.webviews, isEmpty);

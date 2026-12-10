@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../app/media_tokens.dart';
-import '../../../app/theme/hearth_colors.dart';
+import '../../../app/theme/yahk_colors.dart';
 import '../../../app/tokens/tokens.dart';
 import '../../../models/music_state.dart';
 import 'drawer_state.dart';
@@ -185,7 +185,7 @@ class _ProgressAndTimes extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _ProgressBar(progress: progress),
-          const SizedBox(height: HearthSpacing.x1),
+          const SizedBox(height: YahkSpacing.x1),
           Row(
             children: [
               Expanded(
@@ -209,7 +209,7 @@ class _ProgressAndTimes extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _ProgressBar(progress: progress),
-        const SizedBox(height: HearthSpacing.x2),
+        const SizedBox(height: YahkSpacing.x2),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -223,9 +223,9 @@ class _ProgressAndTimes extends StatelessWidget {
 }
 
 TextStyle _timeStyle(BuildContext context) => MediaTextStyles.tabular(
-      HearthFont.caption,
+      YahkFont.caption,
       weight: FontWeight.w400,
-      color: context.hearthColors.textMuted,
+      color: context.yahkColors.textMuted,
       letterSpacing: 0.5,
     );
 
@@ -235,7 +235,7 @@ class _ProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return SizedBox(
       height: 11,
       child: LayoutBuilder(
@@ -315,7 +315,7 @@ class _Controls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final repeatActive = state.repeatMode != 'off';
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -329,9 +329,9 @@ class _Controls extends StatelessWidget {
           dim: !state.shuffle,
           onTap: onShuffle,
         ),
-        _CIconBtn(icon: Icons.skip_previous, size: HearthIcon.xl, onTap: onPrev),
+        _CIconBtn(icon: Icons.skip_previous, size: YahkIcon.xl, onTap: onPrev),
         _PlayPauseButton(playing: state.isPlaying, onTap: onPlayPause),
-        _CIconBtn(icon: Icons.skip_next, size: HearthIcon.xl, onTap: onNext),
+        _CIconBtn(icon: Icons.skip_next, size: YahkIcon.xl, onTap: onNext),
         _CIconBtn(
           icon: switch (state.repeatMode) {
             'one' => Icons.repeat_one,
@@ -343,15 +343,15 @@ class _Controls extends StatelessWidget {
         ),
         if (!compact)
           const _CIconBtn(icon: Icons.lyrics_outlined, size: 44, dim: true),
-        const SizedBox(width: HearthSpacing.x3),
+        const SizedBox(width: YahkSpacing.x3),
         Container(
           width: 1,
           height: 32,
           color: c.inkAt(0.15),
         ),
-        const SizedBox(width: HearthSpacing.x3),
+        const SizedBox(width: YahkSpacing.x3),
         _VolumeIcon(volume: state.volume, muted: state.muted),
-        const SizedBox(width: HearthSpacing.x3),
+        const SizedBox(width: YahkSpacing.x3),
         SizedBox(
           width: 100,
           child: _VolumeBar(
@@ -382,15 +382,15 @@ class _CIconBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final color = dim ? c.textMuted : c.text;
     return InkResponse(
       onTap: onTap,
       radius: 32,
       containedInkWell: true,
       child: SizedBox(
-        width: HearthSpacing.x16,
-        height: HearthSpacing.x16,
+        width: YahkSpacing.x16,
+        height: YahkSpacing.x16,
         child: Icon(icon, size: size, color: color),
       ),
     );
@@ -405,9 +405,9 @@ class _PlayPauseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x1),
+      padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x1),
       child: Material(
         color: c.ink,
         shape: const CircleBorder(),
@@ -416,8 +416,8 @@ class _PlayPauseButton extends StatelessWidget {
           customBorder: const CircleBorder(),
           onTap: onTap,
           child: Ink(
-            width: HearthSpacing.x20,
-            height: HearthSpacing.x20,
+            width: YahkSpacing.x20,
+            height: YahkSpacing.x20,
             decoration: BoxDecoration(
               color: c.ink,
               shape: BoxShape.circle,
@@ -453,7 +453,7 @@ class _VolumeIcon extends StatelessWidget {
     } else {
       icon = Icons.volume_up;
     }
-    return Icon(icon, size: 44, color: context.hearthColors.text);
+    return Icon(icon, size: 44, color: context.yahkColors.text);
   }
 }
 
@@ -475,7 +475,7 @@ class _VolumeBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;

@@ -1,11 +1,11 @@
 # Multi-Room Audio (Sendspin)
 
-**Sendspin** turns Hearth itself into a **Music Assistant audio player** — so the kiosk can
+**Sendspin** turns YAHK itself into a **Music Assistant audio player** — so the kiosk can
 join synchronized multi-room playback alongside your other speakers. This is different from
-the **[[Music Assistant]]** screen (which *controls* other players); Sendspin makes Hearth a
+the **[[Music Assistant]]** screen (which *controls* other players); Sendspin makes YAHK a
 *player* Music Assistant can send audio to.
 
-Hearth speaks **Sendspin 1.0**. Every connection is encrypted, and it only works with a
+YAHK speaks **Sendspin 1.0**. Every connection is encrypted, and it only works with a
 server that also speaks 1.0 — an older Music Assistant cannot connect to it.
 
 ## Enable Sendspin
@@ -40,7 +40,7 @@ recognises the kiosk by it.
 
 ## Using it
 
-Once enabled, Hearth appears as a player in Music Assistant. Add it to a group or send audio
+Once enabled, YAHK appears as a player in Music Assistant. Add it to a group or send audio
 to it like any other Music Assistant player.
 
 ## On Android
@@ -52,7 +52,7 @@ settings are the same, with three differences:
   a URL set the tablet doesn't announce itself, and the panel shows *"Server URL is not
   supported on Android yet"*. Let your server find the tablet instead.
 - **No Buffer Size** — the Android player manages its own buffer.
-- The player's **volume** follows the tablet's media volume, so Hearth's volume slider and
+- The player's **volume** follows the tablet's media volume, so YAHK's volume slider and
   Music Assistant's both move it.
 
 The **Pair with a server** section (QR code and token) is on the tablet's Settings, as on a
@@ -60,7 +60,7 @@ Pi. If something goes wrong, the panel shows the player's last problem under the
 the [[voice satellite|Voice Satellite]] is listening, the Sendspin player mutes on this tablet
 only. Android shows an ongoing notification while the player runs.
 
-## Upgrading from Hearth 1.20 or earlier
+## Upgrading from YAHK 1.20 or earlier
 
 The kiosk gets a **new identity** with this version, so Music Assistant sees it as a **new
 player**. Approve or pair it once, then remove the old entry and re-add the kiosk to any

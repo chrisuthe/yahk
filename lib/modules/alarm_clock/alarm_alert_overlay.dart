@@ -46,24 +46,24 @@ class AlarmAlertOverlay extends ConsumerWidget {
                 children: [
                   // Current time (large)
                   _CurrentTimeDisplay(color: ink),
-                  const SizedBox(height: HearthSpacing.x4),
+                  const SizedBox(height: YahkSpacing.x4),
                   // Alarm icon
                   Icon(Icons.alarm,
-                      size: HearthIcon.xl,
+                      size: YahkIcon.xl,
                       color: sunriseActive ? ink : const Color(0xFF646CFF)),
-                  const SizedBox(height: HearthSpacing.x3),
+                  const SizedBox(height: YahkSpacing.x3),
                   // Alarm label
                   if (firedAlarm.label.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: HearthSpacing.x6),
+                          horizontal: YahkSpacing.x6),
                       child: Text(
                         firedAlarm.label,
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: HearthFont.headline,
+                          fontSize: YahkFont.headline,
                           fontWeight: FontWeight.w300,
                           color: ink.withValues(alpha: 0.7),
                         ),
@@ -76,13 +76,13 @@ class AlarmAlertOverlay extends ConsumerWidget {
             Positioned(
               left: 0,
               right: 0,
-              bottom: HearthSpacing.x12,
+              bottom: YahkSpacing.x12,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   // Dismiss button (explicit tap target)
                   SizedBox(
-                    height: HearthSpacing.x16,
+                    height: YahkSpacing.x16,
                     width: 200,
                     child: Material(
                       color: ink.withValues(alpha: 0.15),
@@ -94,7 +94,7 @@ class AlarmAlertOverlay extends ConsumerWidget {
                           child: Text(
                             'Dismiss',
                             style: TextStyle(
-                              fontSize: HearthFont.bodyLg,
+                              fontSize: YahkFont.bodyLg,
                               fontWeight: FontWeight.w500,
                               color: ink,
                             ),
@@ -103,12 +103,12 @@ class AlarmAlertOverlay extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: HearthSpacing.x4),
+                  const SizedBox(height: YahkSpacing.x4),
                   // Snooze hint
                   Text(
                     'Tap anywhere to snooze',
                     style: TextStyle(
-                      fontSize: HearthFont.label,
+                      fontSize: YahkFont.label,
                       color: ink.withValues(alpha: sunriseActive ? 0.7 : 0.4),
                     ),
                   ),
@@ -162,7 +162,7 @@ class _CurrentTimeDisplayState extends State<_CurrentTimeDisplay> {
     return Text(
       '$hour:$minute',
       style: TextStyle(
-        fontSize: HearthFont.hero, // was 72; snapped to hero=64 (12.5% delta)
+        fontSize: YahkFont.hero, // was 72; snapped to hero=64 (12.5% delta)
         fontWeight: FontWeight.w200,
         color: widget.color,
       ),

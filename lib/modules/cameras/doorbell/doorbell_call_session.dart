@@ -25,13 +25,13 @@ class DoorbellCallSession {
     required Uri signaling,
     required RtcClient rtc,
     required DoorbellPlatform platform,
-    required void Function(bool active) muteHearthPlayback,
+    required void Function(bool active) muteYahkPlayback,
     void Function()? onLost,
     void Function()? onTalkLost,
   })  : _signaling = signaling,
         _rtc = rtc,
         _platform = platform,
-        _mute = muteHearthPlayback,
+        _mute = muteYahkPlayback,
         _onLost = onLost,
         _onTalkLost = onTalkLost;
 

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import 'hearth_video_player.dart';
+import 'yahk_video_player.dart';
 
 /// The most of the picture [BoxFit.cover] may crop before a full-screen video
 /// letterboxes instead. 16:9 on the Pi's 1184x864 panel crops 23%, so it still
@@ -30,7 +30,7 @@ BoxFit castVideoFit(Size? video, Size viewport) {
 class AspectAwareVideoView extends StatelessWidget {
   const AspectAwareVideoView({super.key, required this.player});
 
-  final HearthVideoPlayer player;
+  final YahkVideoPlayer player;
 
   @override
   Widget build(BuildContext context) {

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import 'hearth_colors.dart';
-import 'hearth_theme.dart';
+import 'yahk_colors.dart';
+import 'yahk_theme.dart';
 
 /// Pins its subtree to the Classic theme, whatever theme is active.
 ///
 /// Home stays Classic in every theme. The scope provides the whole Classic
-/// [ThemeData], not just [HearthColors], so text, icons and spinners that
+/// [ThemeData], not just [YahkColors], so text, icons and spinners that
 /// take their color from the theme stay light on the photo.
 ///
 /// Text with no color inherits [DefaultTextStyle], which the root Scaffold's
@@ -23,7 +23,7 @@ class ClassicThemeScope extends StatelessWidget {
   final Widget child;
   final bool pinned;
 
-  static final _classicTheme = buildHearthTheme(HearthColors.classic);
+  static final _classicTheme = buildYahkTheme(YahkColors.classic);
 
   @override
   Widget build(BuildContext context) {

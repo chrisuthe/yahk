@@ -1,15 +1,15 @@
 # Photos & Ambient Display
 
-The Home screen is transparent — your photos are *always* the background. Hearth pulls
+The Home screen is transparent — your photos are *always* the background. YAHK pulls
 them from [Immich](https://immich.app/), your self-hosted photo library, and rotates them
 behind a large clock, the weather, and a memory label. This page covers connecting Immich,
 the four photo sources, and what the Home screen shows over them.
 
-![Hearth home screen: ambient clock and weather over an Immich photo](images/home.png)
+![YAHK home screen: ambient clock and weather over an Immich photo](images/home.png)
 
 ## Connect Immich
 
-In the [[web portal|The Web Portal]] (`http://hearth.local:8090`) or on-device Settings,
+In the [[web portal|The Web Portal]] (`http://yahk.local:8090`) or on-device Settings,
 open **Immich** and enter:
 
 | Field | Example | Where to get it |
@@ -22,7 +22,7 @@ loads your albums and people.
 
 ## Photo sources
 
-Photo sources are independent toggles — enable as many as you like and Hearth **mixes and
+Photo sources are independent toggles — enable as many as you like and YAHK **mixes and
 shuffles** them into one carousel (each enabled source contributes up to 50 photos).
 
 ### Memories ("On This Day")
@@ -41,7 +41,7 @@ tagged, named people appear as chips (with a photo count each); tap to select on
 > name some faces in Immich, then reopen this panel.
 
 ### Smart search
-Toggle it on and type a free-text query — Hearth uses Immich's CLIP smart search to find
+Toggle it on and type a free-text query — YAHK uses Immich's CLIP smart search to find
 photos that *look like* your query. It searches image content, not filenames.
 
 - Placeholder: *"e.g. beach, sunset, autumn leaves"*
@@ -57,7 +57,7 @@ A source with fewer photos than its share repeats to fill it.
 ## How the photos rotate
 
 - A new photo crossfades in every **15 seconds**.
-- Hearth re-reads your sources from Immich every **5 minutes**, so new memories and album
+- YAHK re-reads your sources from Immich every **5 minutes**, so new memories and album
   additions show up without a restart.
 - On the Home screen, tap the **‹ ›** arrows at the left and right edges to step back or
   forward. Skipping restarts the 15-second count.
@@ -102,5 +102,5 @@ On a portrait screen the weather sits above the clock instead of beside it.
   valid. See [[Troubleshooting & FAQ]].
 - **A source is enabled but empty** — Settings shows a warning; make sure you picked an
   album / at least one person / entered a search query.
-- **Albums or people say *Couldn't load*** — Hearth can't reach Immich with that URL and key.
+- **Albums or people say *Couldn't load*** — YAHK can't reach Immich with that URL and key.
   Check both, then reopen the panel.

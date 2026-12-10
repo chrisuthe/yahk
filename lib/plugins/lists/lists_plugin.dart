@@ -8,18 +8,18 @@ import '../calendar/calendar_sources.dart';
 import '../framework/fields/ha_entity_picker_field.dart';
 import '../framework/plugin_router.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 import 'lists_settings_section.dart';
 import 'todo_lists.dart';
 
-/// Lists plugin: the Home Assistant to-do lists Hearth shows, who each
+/// Lists plugin: the Home Assistant to-do lists YAHK shows, who each
 /// belongs to (which makes it a chore list), and the idle chore glance.
 ///
 /// The list is edited on the portal through the routes below, since the
 /// `ListSection` HTML render is read-only. These routes change config only.
-class ListsPlugin extends HearthPlugin {
+class ListsPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.lists';
+  String get id => 'yahk.lists';
 
   @override
   String get name => 'Lists';
@@ -312,7 +312,7 @@ String _listsHtml(String haPicker) =>
 
 const _listsScript = r'''
 (function () {
-  var PREFIX = '/api/plugin/hearth.lists';
+  var PREFIX = '/api/plugin/yahk.lists';
   var panel = document.getElementById('lists-panel');
   if (!panel) return;
   var palette = [];
@@ -333,7 +333,7 @@ const _listsScript = r'''
     return fetch(PREFIX + '/' + path, {
       method: method,
       headers: {
-        'Authorization': 'Bearer ' + (window.__HEARTH_BEARER__ || ''),
+        'Authorization': 'Bearer ' + (window.__YAHK_BEARER__ || ''),
         'Content-Type': 'application/json',
       },
       body: body ? JSON.stringify(body) : undefined,

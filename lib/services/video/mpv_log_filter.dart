@@ -1,6 +1,6 @@
 import '../../utils/logger.dart';
 
-/// One line destined for the Hearth log.
+/// One line destined for the YAHK log.
 class MpvLogLine {
   final LogLevel level;
   final String message;
@@ -39,7 +39,7 @@ bool _isBenign(String text) =>
     _benign.any(text.contains) || _truncatedSei.hasMatch(text);
 
 /// Decides what media_kit's `stream.log` and `stream.error` events become in
-/// the Hearth log: level, wording, redaction, and whether to log at all.
+/// the YAHK log: level, wording, redaction, and whether to log at all.
 ///
 /// Holds no player, so it is testable without libmpv. One instance per opened
 /// stream — the duplicate tracking below is per-playback state.

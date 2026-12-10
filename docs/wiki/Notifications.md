@@ -1,8 +1,8 @@
 # Notifications
 
-Hearth can show **notification cards** on the kiosk — a doorbell press, a laundry
+YAHK can show **notification cards** on the kiosk — a doorbell press, a laundry
 cycle finishing, an "someone's at the gate" alert. Unlike most of this wiki,
-notifications are pushed *into* Hearth (usually from Home Assistant) rather than
+notifications are pushed *into* YAHK (usually from Home Assistant) rather than
 configured on the device. Each one surfaces as a card on the kiosk's **bottom
 deck**, with an arrival chime and a coloured source chip.
 
@@ -10,7 +10,7 @@ There are exactly **two ways to send** a notification, and both accept the same
 payload:
 
 - **MQTT** — publish JSON to the kiosk's `.../notify` topic. Best if you already
-  run **[[Home Assistant Device (MQTT)]]** (Hearth needs to be connected to your
+  run **[[Home Assistant Device (MQTT)]]** (YAHK needs to be connected to your
   broker for this).
 - **HTTP** — `POST` to the kiosk's local API. The fallback when you don't have
   an MQTT broker.
@@ -20,7 +20,7 @@ payload:
 Publish a JSON payload to:
 
 ```
-hearth/<device-id>/notify
+yahk/<device-id>/notify
 ```
 
 `<device-id>` is the kiosk's MQTT device ID (see
@@ -29,19 +29,19 @@ From Home Assistant there are two ways to publish to it.
 
 ### 1. The `notify.mqtt` entity (HA 2024.5+)
 
-The simplest path: define an MQTT notify entity whose command topic is Hearth's
+The simplest path: define an MQTT notify entity whose command topic is YAHK's
 notify topic. This sends a **message-only** card (the message becomes the card's
 heading; you don't get title/priority/sticky control this way):
 
 ```yaml
 mqtt:
   - notify:
-      name: Hearth
-      command_topic: "hearth/<device-id>/notify"
+      name: YAHK
+      command_topic: "yahk/<device-id>/notify"
       command_template: '{"message": {{ value | to_json }}}'
 ```
 
-Then call it like any notifier — e.g. `action: notify.hearth` with
+Then call it like any notifier — e.g. `action: notify.yahk` with
 `data.message: "Someone's at the door"`.
 
 ### 2. The `mqtt.publish` action (full control)
@@ -52,7 +52,7 @@ from an automation:
 ```yaml
 action: mqtt.publish
 data:
-  topic: "hearth/<device-id>/notify"
+  topic: "yahk/<device-id>/notify"
   payload: >-
     {"title": "Laundry", "message": "Cycle finished",
      "priority": "info", "sticky": false}
@@ -64,7 +64,7 @@ If you don't run an MQTT broker, `POST` the same JSON to the kiosk's local API o
 port **8090**:
 
 ```
-POST http://<hearth-ip>:8090/api/notify
+POST http://<yahk-ip>:8090/api/notify
 ```
 
 Like every `/api/*` endpoint, this needs the kiosk's **API key** as a bearer
@@ -75,7 +75,7 @@ A Home Assistant `rest_command` is the tidy way to wire it up:
 
 ```yaml
 rest_command:
-  hearth_notify:
+  yahk_notify:
     url: "http://192.168.1.50:8090/api/notify"
     method: POST
     headers:
@@ -84,7 +84,7 @@ rest_command:
     payload: '{"title": "{{ title }}", "message": "{{ message }}", "priority": "{{ priority | default(''info'') }}"}'
 ```
 
-Then call `action: rest_command.hearth_notify` with `data` for `title`,
+Then call `action: rest_command.yahk_notify` with `data` for `title`,
 `message`, and `priority`. A successful post returns `{"status": "ok", ...}`; a
 payload with neither a title nor a message is rejected with a `400`.
 
@@ -95,13 +95,13 @@ Both paths need to know *which* kiosk to reach:
 - **`<device-id>` (for MQTT)** — shown as **Device ID** in the **MQTT** panel,
   on the kiosk and in the portal. On a Pi it's the hostname, lowercased, with
   anything that isn't a letter, digit, or underscore replaced by `_` — a Pi
-  named `Hearth-Kitchen` becomes `hearth_kitchen`. On an Android tablet it's a
-  generated ID like `hearth_3f9a1c07`. It's fixed the first time you set a broker
-  URL, so renaming the device later doesn't change it. All the Hearth
-  device's MQTT topics in Home Assistant start with `hearth/<device-id>/`.
-- **`<hearth-ip>:8090` (for HTTP)** — the kiosk's IP and portal port. The
+  named `YAHK-Kitchen` becomes `yahk_kitchen`. On an Android tablet it's a
+  generated ID like `yahk_3f9a1c07`. It's fixed the first time you set a broker
+  URL, so renaming the device later doesn't change it. All the YAHK
+  device's MQTT topics in Home Assistant start with `yahk/<device-id>/`.
+- **`<yahk-ip>:8090` (for HTTP)** — the kiosk's IP and portal port. The
   **[[Network|Network & System]]** panel on the kiosk shows the exact address
-  (prefer the numeric IP, e.g. `192.168.1.50`, over `hearth.local`).
+  (prefer the numeric IP, e.g. `192.168.1.50`, over `yahk.local`).
 
 ## Payload fields
 
@@ -123,7 +123,7 @@ Every field is optional **except** that you must send at least one of `title` or
 | `tag` | string | Stable identity. Sending the same `tag` again updates the existing card instead of adding one. |
 | `clear` | `true` | With `tag`: closes that card. No title or message needed. |
 | `timeout` | seconds | Closes the card this long after its last update. Takes precedence over `sticky`. A card with `image_refresh` and no `timeout` gets 10 minutes. |
-| `ring` | `true` | A doorbell press. With `camera`, an Android Hearth opens the [doorbell call view](#doorbell-call-view-android) straight away, and shows the card even if it was dismissed. Ignored without `camera`, and everywhere except Android. |
+| `ring` | `true` | A doorbell press. With `camera`, an Android YAHK opens the [doorbell call view](#doorbell-call-view-android) straight away, and shows the card even if it was dismissed. Ignored without `camera`, and everywhere except Android. |
 
 ## Pictures and camera cards
 
@@ -141,15 +141,15 @@ alert shows who's at the door:
 ```
 
 **The picture.** A path starting with `/` is read from your Home Assistant, using
-the URL and token Hearth already has. So `/api/camera_proxy/<camera entity>` works
+the URL and token YAHK already has. So `/api/camera_proxy/<camera entity>` works
 for any camera in Home Assistant, whatever NVR is behind it. A full `http` or
-`https` URL also works. Hearth only sends your token to your Home Assistant's own
+`https` URL also works. YAHK only sends your token to your Home Assistant's own
 address, so a picture hosted anywhere else must be readable without one. If a
 refresh fails, the last good picture stays up. If no picture ever loads, you get a
 normal text card.
 
 **The live feed.** `camera` is the name of a camera in **Frigate**, which must be
-set up in Hearth. Tapping the card fills the screen with its latest picture straight
+set up in YAHK. Tapping the card fills the screen with its latest picture straight
 away, and live video takes over once it's playing. Tap again to return to what was
 showing. The feed also closes by itself after 5 minutes, or if the camera stops
 sending video. It keeps running if the card closes behind it.
@@ -159,7 +159,7 @@ card updates in place, with no second chime. Each message restarts `timeout`, so
 card has no time limit while the messages keep coming, and it still closes if they
 stop. Send `{"tag": "...", "clear": true}` when the person has gone.
 
-If you dismiss a tagged card that has a `timeout`, Hearth ignores further updates for
+If you dismiss a tagged card that has a `timeout`, YAHK ignores further updates for
 that tag until `clear` arrives or `timeout` passes with no update, so a repeat message
 can't bring it back. The next detection after that is a new card with a new chime.
 Each update replaces the whole card, so send every field each time.
@@ -170,7 +170,7 @@ Replace the sensor, camera and device ID with your own. Your person sensor's nam
 depends on your camera integration.
 
 ```yaml
-alias: Doorbell person → kitchen Hearth
+alias: Doorbell person → kitchen YAHK
 mode: queued
 triggers:
   - trigger: state
@@ -193,7 +193,7 @@ conditions:
 actions:
   - action: mqtt.publish
     data:
-      topic: "hearth/<device-id>/notify"
+      topic: "yahk/<device-id>/notify"
       payload: >-
         {% if trigger.id == 'gone' %}
         {{ {"tag": "front_door", "clear": true} | to_json }}
@@ -234,9 +234,9 @@ person-detected card, which it then updates.
 
 **What you see.** The view fills the screen with the live video and the camera's
 name, and plays the doorbell's sound from the tablet's speaker at the media volume.
-It turns the screen on and brings Hearth to the front if another app is open,
-which needs **Display over other apps** for Hearth. Without that, you get the card
-and a system notification, and no sound plays until you open Hearth.
+It turns the screen on and brings YAHK to the front if another app is open,
+which needs **Display over other apps** for YAHK. Without that, you get the card
+and a system notification, and no sound plays until you open YAHK.
 
 - **Talk** turns the tablet's microphone on and sends it to the doorbell. Tap it
   again to stop. The doorbell keeps playing while you talk. The microphone is
@@ -244,7 +244,7 @@ and a system notification, and no sound plays until you open Hearth.
 - **Hang up** closes the view and turns the microphone off. A tap on the video
   does not close it.
 
-**While the view is open**, Hearth's own music and casts are muted, and so are the
+**While the view is open**, YAHK's own music and casts are muted, and so are the
 voice satellite's replies and announcements. The satellite also stops listening for
 its wake word, so the doorbell can't wake it. Both come
 back when the view closes. Talk works even when the satellite's microphone is
@@ -254,14 +254,14 @@ doesn't change.
 **When it closes.** If nobody tapped Talk, it closes after the message's `timeout`
 (3 minutes without one), or when a `clear` for its `tag` arrives. Once Talk has been
 used, it stays up to 5 minutes from when it opened, and a `clear` no longer closes
-it. It also closes when Hearth leaves the screen. A press on another doorbell
+it. It also closes when YAHK leaves the screen. A press on another doorbell
 replaces the view, unless you're talking.
 
 **Requirements.** The camera must be a **Frigate** camera whose go2rtc stream has
 the same name, and go2rtc must be reachable from the tablet on ports `1984` (its
 API) and `8555` (WebRTC). Talk also needs the doorbell's two-way audio set up in
 go2rtc (a backchannel source); without it, Talk shows **Talk unavailable** and the
-view keeps listening. If the live connection can't be made within 5 seconds, Hearth
+view keeps listening. If the live connection can't be made within 5 seconds, YAHK
 falls back to the ordinary listen-only feed and shows **Talk unavailable**.
 
 On the Pi, `ring` changes nothing: the card works as described above, and
@@ -290,9 +290,9 @@ When a notification arrives:
 ## Troubleshooting
 
 - **No card appears** — for MQTT, check the topic's `<device-id>` matches the
-  **Device ID** in the kiosk's MQTT panel, and that the panel shows Hearth as
+  **Device ID** in the kiosk's MQTT panel, and that the panel shows YAHK as
   connected; for HTTP,
-  check the `<hearth-ip>:8090` address and that the `Authorization: Bearer` key
+  check the `<yahk-ip>:8090` address and that the `Authorization: Bearer` key
   is correct (a wrong key returns `401`). Confirm your payload has a `title` or
   `message`.
 - **Card appears but no sound** — the kiosk is likely in **night mode** (chimes
@@ -304,6 +304,6 @@ When a notification arrives:
 Cards and chimes behave the same on an [[Android Tablet]], over MQTT or HTTP. The
 chime plays on the tablet's media volume, over any music rather than pausing it.
 Use the tablet's IP address for HTTP —
-`hearth.local` doesn't reach a tablet.
+`yahk.local` doesn't reach a tablet.
 
 See [[Troubleshooting & FAQ]] for more.

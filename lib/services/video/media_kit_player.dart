@@ -5,11 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
-import 'hearth_video_player.dart';
+import 'yahk_video_player.dart';
 import 'mpv_log_filter.dart';
 import '../../utils/logger.dart';
 
-class MediaKitVideoPlayer implements HearthVideoPlayer {
+class MediaKitVideoPlayer implements YahkVideoPlayer {
   Player? _player;
   VideoController? _controller;
   bool _playing = false;

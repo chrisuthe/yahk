@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/hub_config.dart';
-import '../modules/hearth_module.dart';
+import '../modules/yahk_module.dart';
 import '../modules/module_registry.dart';
 import 'current_screen_provider.dart';
 
@@ -18,8 +18,8 @@ class ShellScreen {
 
 /// HubShell's page order: [left] modules, Home, [right] modules, Settings.
 class ShellLayout {
-  final List<HearthModule> left;
-  final List<HearthModule> right;
+  final List<YahkModule> left;
+  final List<YahkModule> right;
 
   const ShellLayout({required this.left, required this.right});
 

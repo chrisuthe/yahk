@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../config/hub_config.dart';
 import '../web_context.dart';
 import 'setting_field.dart';
-import '../../../app/theme/hearth_colors.dart';
+import '../../../app/theme/yahk_colors.dart';
 
 /// Password / token input. Maps 1:1 to a string field on HubConfig via
 /// configPath. Same auto-save semantics as [TextSettingField] but renders
@@ -53,7 +53,7 @@ class PasswordSettingField extends SettingField<String> {
   <label>${_escapeHtml(label)}</label>
   <div class="secret-wrap" style="position:relative">
     <input type="password"
-           class="hearth-field"
+           class="yahk-field"
            data-config-path="${configPath ?? ''}"
            value="$escaped"
            $placeholder>
@@ -107,7 +107,7 @@ class _PasswordFieldRowState extends ConsumerState<_PasswordFieldRow> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(

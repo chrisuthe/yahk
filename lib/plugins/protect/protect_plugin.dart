@@ -5,7 +5,7 @@ import '../../config/hub_config.dart';
 import '../framework/fields/password_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// UniFi Protect integration.
 ///
@@ -15,9 +15,9 @@ import '../hearth_plugin.dart';
 ///
 /// Both fields are required — Protect's local Integration API rejects every
 /// request without an `X-API-Key`, so a URL alone is not enough to connect.
-class ProtectPlugin extends HearthPlugin {
+class ProtectPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.protect';
+  String get id => 'yahk.protect';
 
   @override
   String get name => 'UniFi Protect';

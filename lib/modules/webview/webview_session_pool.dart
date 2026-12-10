@@ -156,7 +156,7 @@ class WebviewSessionPool {
     _sessions.clear();
   }
 
-  /// Pause every session in the pool. Used when Hearth's IdleController
+  /// Pause every session in the pool. Used when YAHK's IdleController
   /// reports idle.
   Future<void> pauseAll() async {
     for (final session in _sessions.values.toList()) {

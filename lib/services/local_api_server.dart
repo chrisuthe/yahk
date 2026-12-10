@@ -12,9 +12,9 @@ import '../utils/logger.dart';
 import '../config/hub_config.dart';
 import 'notification_service.dart';
 import '../plugins/plugin_registry.dart';
-import '../plugins/hearth_plugin.dart';
+import '../plugins/yahk_plugin.dart';
 import '../plugins/framework/plugin_router.dart';
-import '../plugins/framework/web_assets.dart' show hearthFaviconLink;
+import '../plugins/framework/web_assets.dart' show yahkFaviconLink;
 import '../plugins/framework/web_renderer.dart';
 import 'display_mode_service.dart';
 import 'third_party_licenses.dart';
@@ -58,7 +58,7 @@ class LocalApiServer {
   final ScreenNavigator? _screenNavigator;
 
   /// Android routes the update endpoints to [_appUpdater] instead of
-  /// `hearth-updater.service`.
+  /// `yahk-updater.service`.
   final bool _android;
   final AppUpdater? _appUpdater;
   final Future<String> Function() _installedVersion;
@@ -72,7 +72,7 @@ class LocalApiServer {
   /// Plugins whose HTTP routes are registered in [start]. Defaults to the
   /// first-party registry; overridable so tests can drive a bespoke route
   /// through the full request stack.
-  final List<HearthPlugin> _plugins;
+  final List<YahkPlugin> _plugins;
 
   HttpServer? _server;
 
@@ -90,13 +90,13 @@ class LocalApiServer {
   /// A whole backup (webviews, people, calendars, Sendspin trust records)
   /// can outgrow [_maxBodySize]; only the restore route gets this cap.
   static const int _maxRestoreBodySize = 4 * 1024 * 1024; // 4 MB
-  static const _restorePath = '/api/plugin/hearth.system/restore';
+  static const _restorePath = '/api/plugin/yahk.system/restore';
 
   /// Plugin routes that need the PIN session and refuse the bearer key. The
   /// key is handed to Home Assistant `rest_command`s, so it must not be able
   /// to download every secret or restore over the device's identity.
   static const _sessionOnlyPluginPaths = {
-    '/api/plugin/hearth.system/backup',
+    '/api/plugin/yahk.system/backup',
     _restorePath,
   };
 
@@ -126,7 +126,7 @@ class LocalApiServer {
     Future<String> Function()? installedVersion,
     Future<ProcessResult> Function(String, List<String>)? runProcess,
     ProviderReader? readProvider,
-    List<HearthPlugin>? plugins,
+    List<YahkPlugin>? plugins,
     String? webPin,
     Future<List<int>> Function()? loadIconFont,
   })  : _displayModeService = displayModeService,
@@ -172,8 +172,8 @@ class LocalApiServer {
     // Parse cookies: "name=value; name2=value2"
     for (final part in cookieHeader.split(';')) {
       final trimmed = part.trim();
-      if (trimmed.startsWith('hearth_session=')) {
-        final token = trimmed.substring('hearth_session='.length);
+      if (trimmed.startsWith('yahk_session=')) {
+        final token = trimmed.substring('yahk_session='.length);
         return _activeSessions.contains(token);
       }
     }
@@ -243,7 +243,7 @@ class LocalApiServer {
         // accept the web session cookie as well as a bearer token. The generic
         // plugin dispatch is bearer-only; every other plugin route stays that
         // way.
-        if (path == '/api/plugin/hearth.capture/file') {
+        if (path == '/api/plugin/yahk.capture/file') {
           if (!_checkAuthOrSession(request)) return;
         } else if (_sessionOnlyPluginPaths.contains(path)) {
           if (!_checkSession(request)) {
@@ -448,7 +448,7 @@ class LocalApiServer {
       request.response.headers.contentType = ContentType.json;
       request.response.headers.add(
         'Set-Cookie',
-        'hearth_session=$token; HttpOnly; SameSite=Strict; Max-Age=86400; Path=/',
+        'yahk_session=$token; HttpOnly; SameSite=Strict; Max-Age=86400; Path=/',
       );
       request.response.write(jsonEncode({'status': 'ok'}));
       await request.response.close();
@@ -539,7 +539,7 @@ class LocalApiServer {
   };
 
   /// Coerce an incoming JSON value to match the runtime type of the existing
-  /// config value. The web auto-save helper (`hearth.js`) posts numbers and
+  /// config value. The web auto-save helper (`yahk.js`) posts numbers and
   /// enum selections as strings (text / select / range inputs), so without
   /// this an int or double field would be silently dropped or corrupted on
   /// save. Booleans arrive as real bools from checkboxes. List/Map values and
@@ -811,7 +811,7 @@ class LocalApiServer {
     try {
       // Trigger the updater via systemd (runs as root with proper privileges)
       final result = await _runProcess('sudo', [
-        'systemctl', 'start', 'hearth-updater.service',
+        'systemctl', 'start', 'yahk-updater.service',
       ]).timeout(const Duration(seconds: 30));
       request.response
         ..statusCode = result.exitCode == 0 ? 200 : 500
@@ -944,7 +944,7 @@ class LocalApiServer {
     final lines = request.uri.queryParameters['lines'] ?? '100';
     try {
       final result = await Process.run('journalctl', [
-        '-u', 'hearth.service',
+        '-u', 'yahk.service',
         '--no-pager',
         '-n', lines,
         '--output', 'short-iso',
@@ -1205,8 +1205,8 @@ const _logsPageHtml = r'''
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hearth Logs</title>
-''' '$hearthFaviconLink' r'''
+<title>YAHK Logs</title>
+''' '$yahkFaviconLink' r'''
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -1248,7 +1248,7 @@ const _logsPageHtml = r'''
 </head>
 <body>
 <div class="header">
-  <h1>Hearth Logs</h1>
+  <h1>YAHK Logs</h1>
   <div class="controls">
     <a href="/">Settings</a>
     <select id="lineCount">
@@ -1342,8 +1342,8 @@ const _pinPageHtml = r'''
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hearth — Unlock</title>
-''' '$hearthFaviconLink' r'''
+<title>YAHK — Unlock</title>
+''' '$yahkFaviconLink' r'''
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -1378,7 +1378,7 @@ const _pinPageHtml = r'''
 </head>
 <body>
 <div class="card">
-  <h1>Hearth</h1>
+  <h1>YAHK</h1>
   <p>Enter the PIN shown on the kiosk display</p>
   <input type="text" id="pin" inputmode="numeric" maxlength="4" autofocus pattern="[0-9]*">
   <button onclick="unlock()">Unlock</button>

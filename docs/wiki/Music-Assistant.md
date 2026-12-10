@@ -25,19 +25,19 @@ menu, use **Screens & Order** — see [[Navigation & Gestures]].
 
 ## Options
 
-- **Default Music Zone** — the player Hearth controls by default, as its **Music Assistant
+- **Default Music Zone** — the player YAHK controls by default, as its **Music Assistant
   player ID**. For a player Music Assistant imports from Home Assistant, that's the entity ID
   (e.g. `media_player.living_room`). If you leave it blank, the connection still works but
   the plugin is marked *partial*.
 
 Which player the Music screen opens on, in order:
 
-1. Hearth's own [[Sendspin|Multi-Room Audio (Sendspin)]] player, when Sendspin is enabled.
+1. YAHK's own [[Sendspin|Multi-Room Audio (Sendspin)]] player, when Sendspin is enabled.
 2. The **Default Music Zone**.
 3. The first player that's playing.
 4. The first available player.
 
-Picking a player from the **Players** popover overrides this until Hearth restarts.
+Picking a player from the **Players** popover overrides this until YAHK restarts.
 
 ## Using the Music screen
 
@@ -115,5 +115,5 @@ the mini bar, to return to the player.
   ID, or pick one from the players popover. Players that Music Assistant reports as unavailable are
   filtered out.
 - **Multi-room out of sync** — that's a Music Assistant concern; also see
-  **[[Multi-Room Audio (Sendspin)]]** if you want Hearth itself to be a synced player.
-- **I want to cast video, not music** — see [[Cast to Hearth (DLNA)]] and [[Plex Cast]].
+  **[[Multi-Room Audio (Sendspin)]]** if you want YAHK itself to be a synced player.
+- **I want to cast video, not music** — see [[Cast to YAHK (DLNA)]] and [[Plex Cast]].

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/photo_memory.dart';
-import 'package:hearth/services/immich_weighted_merge.dart';
+import 'package:yahk/models/photo_memory.dart';
+import 'package:yahk/services/immich_weighted_merge.dart';
 
 PhotoMemory _photo(String id) => PhotoMemory(
       assetId: id,

@@ -5,7 +5,7 @@ packing, a list per person's chores. Tick things off, add, edit, reorder and del
 kiosk; the changes land in Home Assistant, and changes made anywhere else show up on the kiosk
 at once.
 
-Hearth keeps no lists of its own. Every item lives in Home Assistant, so the HA app, a voice
+YAHK keeps no lists of its own. Every item lives in Home Assistant, so the HA app, a voice
 assistant and the kiosk all see the same list.
 
 ![The Chores view with two people](images/chores.png)
@@ -29,7 +29,7 @@ one. Each list has a **name** (it defaults to HA's), a **colour**, and a **perso
   than one; their chores are shown together.
 
 The person list comes from [[People]], so add the household there first. A config from before
-People had the person typed as a name; Hearth turns each name into a person when it starts, so
+People had the person typed as a name; YAHK turns each name into a person when it starts, so
 nothing needs redoing.
 
 Each row says what the list can do (*add · edit · reorder · due dates*), read from Home
@@ -60,7 +60,7 @@ of Calendar unless you reorder it.
 - **Tap an item** to edit it: name, and — when the list supports them — description, due date and
   due time. **Delete** removes it straight away.
 
-Hearth only offers what the list supports. A Shopping List item has a name and nothing else, so
+YAHK only offers what the list supports. A Shopping List item has a name and nothing else, so
 its sheet has no date or description.
 
 ## The Chores view
@@ -129,7 +129,7 @@ A chore still open from yesterday stays, marked *late*, next to today's.
 - **A list says *List not found in Home Assistant*** — check the entity ID in HA (Developer Tools →
   States). It must start with `todo.`.
 - **A list says *Can't reach Home Assistant* or *Lost connection to Home Assistant*** — the HA
-  connection itself is down; see [[Home Assistant Controls]]. Hearth keeps showing the last items
+  connection itself is down; see [[Home Assistant Controls]]. YAHK keeps showing the last items
   and catches up when it reconnects.
 - **A list says *Home Assistant 2023.12 or newer is needed for lists*** — update Home Assistant.
 - **A change made in Google Tasks takes a while to appear** — HA polls Google Tasks every 30
@@ -138,5 +138,5 @@ A chore still open from yesterday stays, marked *late*, next to today's.
 
 ## On Android
 
-Lists and chores work the same on an [[Android Tablet]]. Hearth's timezone setting has no
+Lists and chores work the same on an [[Android Tablet]]. YAHK's timezone setting has no
 effect there, so "today" and *late* follow the tablet's own timezone.

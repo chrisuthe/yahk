@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/tokens.dart';
 import '../../services/home_assistant_service.dart';
 import '../../widgets/themed_background.dart';
@@ -106,14 +106,14 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return ThemedBackground.screen(
       child: SafeArea(
         child: Column(
           children: [
             // Top bar
             Padding(
-              padding: const EdgeInsets.all(HearthSpacing.x2),
+              padding: const EdgeInsets.all(YahkSpacing.x2),
               child: Row(
                 children: [
                   IconButton(
@@ -130,42 +130,42 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
                     ),
                   ),
                   const Spacer(),
-                  const SizedBox(width: HearthSpacing.x12),
+                  const SizedBox(width: YahkSpacing.x12),
                 ],
               ),
             ),
             // Scrollable content
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x6),
+                padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x6),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: HearthSpacing.x2),
+                    const SizedBox(height: YahkSpacing.x2),
                     // Time picker
                     _buildTimePicker(),
-                    const SizedBox(height: HearthSpacing.x6),
+                    const SizedBox(height: YahkSpacing.x6),
                     // Day-of-week toggles
                     _buildDayPicker(),
-                    const SizedBox(height: HearthSpacing.x6),
+                    const SizedBox(height: YahkSpacing.x6),
                     // Label
                     _buildLabelField(),
-                    const SizedBox(height: HearthSpacing.x6),
+                    const SizedBox(height: YahkSpacing.x6),
                     // Sunrise settings
                     _buildSunriseSection(),
-                    const SizedBox(height: HearthSpacing.x6),
+                    const SizedBox(height: YahkSpacing.x6),
                     // Sound picker
                     _buildSoundPicker(),
-                    const SizedBox(height: HearthSpacing.x6),
+                    const SizedBox(height: YahkSpacing.x6),
                     // Snooze duration
                     _buildSnoozeSection(),
-                    const SizedBox(height: HearthSpacing.x6),
+                    const SizedBox(height: YahkSpacing.x6),
                     // Volume
                     _buildVolumeSlider(),
-                    const SizedBox(height: HearthSpacing.x8),
+                    const SizedBox(height: YahkSpacing.x8),
                     // Action buttons
                     _buildActionButtons(),
-                    const SizedBox(height: HearthSpacing.x8),
+                    const SizedBox(height: YahkSpacing.x8),
                   ],
                 ),
               ),
@@ -177,7 +177,7 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
   }
 
   Widget _buildTimePicker() {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Center(
       child: SizedBox(
         height: 180,
@@ -191,11 +191,11 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
               onChanged: (v) => setState(() => _hour = v),
             ),
             Padding(
-              padding: const EdgeInsets.only(top: HearthSpacing.x5),
+              padding: const EdgeInsets.only(top: YahkSpacing.x5),
               child: Text(
                 ':',
                 style: TextStyle(
-                  fontSize: HearthFont.display,
+                  fontSize: YahkFont.display,
                   fontWeight: FontWeight.w200,
                   color: c.textFaint,
                 ),
@@ -214,7 +214,7 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
   }
 
   Widget _buildDayPicker() {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     const dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     // ISO weekdays: Mon=1 .. Sun=7
     return Column(
@@ -223,19 +223,19 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
         Text(
           'Repeat',
           style: TextStyle(
-            fontSize: HearthFont.label,
+            fontSize: YahkFont.label,
             fontWeight: FontWeight.w500,
             color: c.textMuted,
           ),
         ),
-        const SizedBox(height: HearthSpacing.x2),
+        const SizedBox(height: YahkSpacing.x2),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(7, (index) {
             final day = index + 1; // 1=Mon .. 7=Sun
             final selected = _days.contains(day);
             return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x1),
+              padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x1),
               child: GestureDetector(
                 onTap: () {
                   setState(() {
@@ -248,8 +248,8 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
                   });
                 },
                 child: Container(
-                  width: HearthSpacing.x10,
-                  height: HearthSpacing.x10,
+                  width: YahkSpacing.x10,
+                  height: YahkSpacing.x10,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: selected
@@ -275,27 +275,27 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
   }
 
   Widget _buildLabelField() {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return TextField(
       controller: _labelController,
       onChanged: (v) => _label = v,
-      style: TextStyle(color: c.text, fontSize: HearthFont.body),
+      style: TextStyle(color: c.text, fontSize: YahkFont.body),
       decoration: InputDecoration(
         labelText: 'Label',
-        labelStyle: TextStyle(color: c.textMuted, fontSize: HearthFont.label),
+        labelStyle: TextStyle(color: c.textMuted, fontSize: YahkFont.label),
         filled: true,
         fillColor: c.raised,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide.none,
         ),
-        contentPadding: const EdgeInsets.all(HearthSpacing.x3),
+        contentPadding: const EdgeInsets.all(YahkSpacing.x3),
       ),
     );
   }
 
   Widget _buildSunriseSection() {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -304,7 +304,7 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
             Text(
               'Sunrise effect',
               style: TextStyle(
-                fontSize: HearthFont.label,
+                fontSize: YahkFont.label,
                 fontWeight: FontWeight.w500,
                 color: c.textMuted,
               ),
@@ -319,14 +319,14 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
           ],
         ),
         if (_sunriseEnabled) ...[
-          const SizedBox(height: HearthSpacing.x2),
+          const SizedBox(height: YahkSpacing.x2),
           Text(
             'Duration',
             style: TextStyle(fontSize: 12, color: c.textMuted), // equidistant caption=11/label=13
           ),
           const SizedBox(height: 6), // equidistant x1=4/x2=8
           Wrap(
-            spacing: HearthSpacing.x2,
+            spacing: YahkSpacing.x2,
             children: [5, 10, 15, 20, 25, 30].map((minutes) {
               final selected = _sunriseDuration == minutes;
               return ChoiceChip(
@@ -345,7 +345,7 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
               );
             }).toList(),
           ),
-          const SizedBox(height: HearthSpacing.x3),
+          const SizedBox(height: YahkSpacing.x3),
           _buildSunriseLights(),
         ],
       ],
@@ -353,7 +353,7 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
   }
 
   Widget _buildSunriseLights() {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final entities = ref.watch(homeAssistantServiceProvider).entities;
     final offered = sunriseLightChoices(entities.values);
     final choices = [
@@ -374,12 +374,12 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
         if (choices.isEmpty)
           Text(
             'No dimmable lights found in Home Assistant',
-            style: TextStyle(fontSize: HearthFont.caption, color: c.textMuted),
+            style: TextStyle(fontSize: YahkFont.caption, color: c.textMuted),
           )
         else
           Wrap(
-            spacing: HearthSpacing.x2,
-            runSpacing: HearthSpacing.x1,
+            spacing: YahkSpacing.x2,
+            runSpacing: YahkSpacing.x1,
             children: choices.map((light) {
               final selected = _sunriseLights.contains(light.id);
               return FilterChip(
@@ -409,19 +409,19 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
   }
 
   Widget _buildSoundPicker() {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Alarm sound',
           style: TextStyle(
-            fontSize: HearthFont.label,
+            fontSize: YahkFont.label,
             fontWeight: FontWeight.w500,
             color: c.textMuted,
           ),
         ),
-        const SizedBox(height: HearthSpacing.x2),
+        const SizedBox(height: YahkSpacing.x2),
         ...builtinTones.entries.map((entry) {
           final selected = _soundId == entry.key;
           return Material(
@@ -431,7 +431,7 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
               borderRadius: BorderRadius.circular(8),
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: HearthSpacing.x3, vertical: 10), // vertical 10: equidistant x2=8/x3=12
+                    horizontal: YahkSpacing.x3, vertical: 10), // vertical 10: equidistant x2=8/x3=12
                 decoration: BoxDecoration(
                   color: selected
                       ? c.accent.withValues(alpha: 0.15)
@@ -449,7 +449,7 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
                           ? c.accentText
                           : c.textFaint,
                     ),
-                    const SizedBox(width: HearthSpacing.x3),
+                    const SizedBox(width: YahkSpacing.x3),
                     Text(
                       entry.value,
                       style: TextStyle(
@@ -468,21 +468,21 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
   }
 
   Widget _buildSnoozeSection() {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Snooze duration',
           style: TextStyle(
-            fontSize: HearthFont.label,
+            fontSize: YahkFont.label,
             fontWeight: FontWeight.w500,
             color: c.textMuted,
           ),
         ),
-        const SizedBox(height: HearthSpacing.x2),
+        const SizedBox(height: YahkSpacing.x2),
         Wrap(
-          spacing: HearthSpacing.x2,
+          spacing: YahkSpacing.x2,
           children: [5, 10, 15, 20].map((minutes) {
             final selected = _snoozeDuration == minutes;
             return ChoiceChip(
@@ -506,22 +506,22 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
   }
 
   Widget _buildVolumeSlider() {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Volume',
           style: TextStyle(
-            fontSize: HearthFont.label,
+            fontSize: YahkFont.label,
             fontWeight: FontWeight.w500,
             color: c.textMuted,
           ),
         ),
-        const SizedBox(height: HearthSpacing.x1),
+        const SizedBox(height: YahkSpacing.x1),
         Row(
           children: [
-            Icon(Icons.volume_down, color: c.textFaint, size: HearthIcon.sm),
+            Icon(Icons.volume_down, color: c.textFaint, size: YahkIcon.sm),
             Expanded(
               child: Slider(
                 value: _volume,
@@ -530,7 +530,7 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
                 inactiveColor: c.inkAt(0.1),
               ),
             ),
-            Icon(Icons.volume_up, color: c.textFaint, size: HearthIcon.sm),
+            Icon(Icons.volume_up, color: c.textFaint, size: YahkIcon.sm),
           ],
         ),
       ],
@@ -538,7 +538,7 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
   }
 
   Widget _buildActionButtons() {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Row(
       children: [
         if (_isEditing) ...[
@@ -557,7 +557,7 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
-                        color: context.hearthColors.danger,
+                        color: context.yahkColors.danger,
                       ),
                     ),
                   ),
@@ -565,7 +565,7 @@ class _AlarmEditorScreenState extends ConsumerState<AlarmEditorScreen> {
               ),
             ),
           ),
-          const SizedBox(width: HearthSpacing.x4),
+          const SizedBox(width: YahkSpacing.x4),
         ],
         Expanded(
           child: Material(
@@ -635,13 +635,13 @@ class _ScrollWheelState extends State<_ScrollWheel> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(widget.label,
             style: TextStyle(fontSize: 12, color: c.textMuted)), // equidistant caption=11/label=13
-        const SizedBox(height: HearthSpacing.x1),
+        const SizedBox(height: YahkSpacing.x1),
         SizedBox(
           width: 70, // scroll wheel width — functional layout constraint
           height: 150, // scroll wheel height — layout constraint far outside palette
@@ -662,7 +662,7 @@ class _ScrollWheelState extends State<_ScrollWheel> {
                   child: Text(
                     index.toString().padLeft(2, '0'),
                     style: TextStyle(
-                      fontSize: HearthFont.display,
+                      fontSize: YahkFont.display,
                       fontWeight: FontWeight.w200,
                       color: index == _selectedIndex
                           ? c.text

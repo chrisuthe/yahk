@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/hub_config.dart';
 import 'ha_dashboard_picker.dart';
 import 'custom_url_editor.dart';
@@ -12,7 +12,7 @@ class WebviewSettingsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final config = ref.watch(hubConfigProvider);
     final haConfigured = config.haUrl.isNotEmpty;
 
@@ -59,7 +59,7 @@ class _HaConfigPrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(

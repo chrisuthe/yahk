@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/ha_lovelace_service.dart';
+import 'package:yahk/services/ha_lovelace_service.dart';
 
 void main() {
   group('HaLovelaceService', () {

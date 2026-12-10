@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/frigate/frigate_plugin.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/frigate/frigate_plugin.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
 
 void main() {
   group('FrigatePlugin', () {
     test('id and category are correct', () {
       final p = FrigatePlugin();
-      expect(p.id, 'hearth.frigate');
+      expect(p.id, 'yahk.frigate');
       expect(p.category, PluginCategory.feature);
       expect(p.isCommunity, isFalse);
     });
@@ -74,7 +74,7 @@ void main() {
           frigatePassword: 'secret-value',
         ),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.frigate',
+        pluginActionPrefix: '/api/plugin/yahk.frigate',
       ));
       expect(html, contains('Frigate URL'));
       expect(html, contains('value="http://192.168.1.5:5000"'));

@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/immich_album.dart';
-import 'package:hearth/models/immich_person.dart';
-import 'package:hearth/models/photo_memory.dart';
-import 'package:hearth/services/immich_service.dart';
-import 'package:hearth/services/immich_sources.dart';
+import 'package:yahk/models/immich_album.dart';
+import 'package:yahk/models/immich_person.dart';
+import 'package:yahk/models/photo_memory.dart';
+import 'package:yahk/services/immich_service.dart';
+import 'package:yahk/services/immich_sources.dart';
 
 /// Fake Dio interceptor modeling Immich's people endpoints: `/api/people`
 /// returns the person list **without** asset counts (Immich's

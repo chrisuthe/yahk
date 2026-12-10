@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../config/android_app_config.dart';
 import '../../config/hub_config.dart';
-import '../hearth_module.dart';
+import '../yahk_module.dart';
 import 'android_app_launch_card.dart';
 
-/// A [HearthModule] for one installed Android app. Produced by
+/// A [YahkModule] for one installed Android app. Produced by
 /// `modulesForConfig` on Android only. Its screen is a launch card; in an
 /// edge menu `HubShell` launches the app directly.
-class AndroidAppModule implements HearthModule {
+class AndroidAppModule implements YahkModule {
   final AndroidAppConfig config;
 
   const AndroidAppModule(this.config);

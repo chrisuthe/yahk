@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the release ARM APK (arm64 and 32-bit armv7) and leave hearth-android-<version>.apk and its
+# Build the release ARM APK (arm64 and 32-bit armv7) and leave yahk-android-<version>.apk and its
 # .sha256 in the project root. Both build-pi-image workflows run this, so a
 # local run reproduces what CI ships.
 #
@@ -46,11 +46,11 @@ for VAR in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS A
 done
 if [ "$SET" -eq 4 ]; then
     # A self-hosted runner may keep its workspace between jobs.
-    trap 'rm -f android/hearth-release.jks android/key.properties' EXIT
-    echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/hearth-release.jks
+    trap 'rm -f android/yahk-release.jks android/key.properties' EXIT
+    echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/yahk-release.jks
     # Gradle resolves storeFile against android/.
     cat > android/key.properties <<PROPS
-storeFile=hearth-release.jks
+storeFile=yahk-release.jks
 storePassword=$ANDROID_KEYSTORE_PASSWORD
 keyAlias=$ANDROID_KEY_ALIAS
 keyPassword=$ANDROID_KEY_PASSWORD
@@ -69,12 +69,12 @@ fi
 # stored in config, which a release build otherwise rejects.
 # android-arm: 32-bit Android on a 64-bit CPU (e.g. LineageOS on an Echo
 # Show) only loads armeabi-v7a libraries. One APK carries both ABIs, because
-# UpdateService takes the first hearth-android-*.apk asset it finds.
+# UpdateService takes the first yahk-android-*.apk asset it finds.
 flutter build apk --release --target-platform android-arm,android-arm64 \
     --no-tree-shake-icons \
     --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 
-APK="hearth-android-${VERSION}.apk"
+APK="yahk-android-${VERSION}.apk"
 cp build/app/outputs/flutter-apk/app-release.apk "$APK"
-sha256sum "$APK" > "hearth-android-${VERSION}.sha256"
+sha256sum "$APK" > "yahk-android-${VERSION}.sha256"
 echo "Built $APK ($BUILD_NAME, versionCode $BUILD_NUMBER)"

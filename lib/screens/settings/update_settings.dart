@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/hub_config.dart';
 import '../../services/app_updater.dart';
 import '../../services/installed_version.dart';
@@ -10,7 +10,7 @@ import '../../services/toast_service.dart';
 import '../../services/update_service.dart';
 import '../../app/tokens/tokens.dart';
 
-/// The installed version: `/etc/hearth-version` on the Pi, the package
+/// The installed version: `/etc/yahk-version` on the Pi, the package
 /// version on Android.
 final installedVersionProvider =
     FutureProvider<String>((ref) => readInstalledVersion());
@@ -21,7 +21,7 @@ class UpdateSettingsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final config = ref.watch(hubConfigProvider);
     final installedVersion =
         ref.watch(installedVersionProvider).valueOrNull ?? '';
@@ -31,16 +31,16 @@ class UpdateSettingsSection extends ConsumerWidget {
       children: [
         // Current version tile.
         ListTile(
-          leading: Icon(Icons.info_outline, color: c.textMuted, size: HearthIcon.md),
-          title: const Text('Current Version', style: TextStyle(fontSize: HearthFont.body)),
+          leading: Icon(Icons.info_outline, color: c.textMuted, size: YahkIcon.md),
+          title: const Text('Current Version', style: TextStyle(fontSize: YahkFont.body)),
           subtitle: Text(
             installedVersion.isEmpty ? 'Unknown' : installedVersion,
             style: TextStyle(
-              fontSize: HearthFont.label,
+              fontSize: YahkFont.label,
               color: c.textMuted,
             ),
           ),
-          contentPadding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+          contentPadding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
         ),
 
         // Latest version tile with async state.
@@ -49,31 +49,31 @@ class UpdateSettingsSection extends ConsumerWidget {
             data: (info) {
               if (info == null) {
                 return Icon(Icons.check_circle_outline,
-                    color: c.success, size: HearthIcon.md);
+                    color: c.success, size: YahkIcon.md);
               }
               final isNewer = info.isNewerThan(installedVersion);
               return Icon(
                 isNewer ? Icons.system_update_alt : Icons.check_circle_outline,
                 color: isNewer ? c.warning : c.success,
-                size: HearthIcon.md,
+                size: YahkIcon.md,
               );
             },
             loading: () => const SizedBox(
-              width: HearthSpacing.x6,
-              height: HearthSpacing.x6,
+              width: YahkSpacing.x6,
+              height: YahkSpacing.x6,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
             error: (err, _) =>
-                Icon(Icons.error_outline, color: c.textMuted, size: HearthIcon.md),
+                Icon(Icons.error_outline, color: c.textMuted, size: YahkIcon.md),
           ),
-          title: const Text('Latest Version', style: TextStyle(fontSize: HearthFont.body)),
+          title: const Text('Latest Version', style: TextStyle(fontSize: YahkFont.body)),
           subtitle: latestAsync.when(
             data: (info) {
               if (info == null) {
                 return Text(
                   'Up to date',
                   style: TextStyle(
-                    fontSize: HearthFont.label,
+                    fontSize: YahkFont.label,
                     color: c.textMuted,
                   ),
                 );
@@ -82,7 +82,7 @@ class UpdateSettingsSection extends ConsumerWidget {
               return Text(
                 isNewer ? 'v${info.version} available' : 'Up to date',
                 style: TextStyle(
-                  fontSize: HearthFont.label,
+                  fontSize: YahkFont.label,
                   color: isNewer
                       ? c.warning
                       : c.textMuted,
@@ -92,19 +92,19 @@ class UpdateSettingsSection extends ConsumerWidget {
             loading: () => Text(
               'Checking…',
               style: TextStyle(
-                fontSize: HearthFont.label,
+                fontSize: YahkFont.label,
                 color: c.textMuted,
               ),
             ),
             error: (err, _) => Text(
               'Could not check',
               style: TextStyle(
-                fontSize: HearthFont.label,
+                fontSize: YahkFont.label,
                 color: c.textMuted,
               ),
             ),
           ),
-          contentPadding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+          contentPadding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
         ),
 
         // Force update button.
@@ -112,12 +112,12 @@ class UpdateSettingsSection extends ConsumerWidget {
 
         // Auto-update toggle.
         SwitchListTile(
-          secondary: Icon(Icons.autorenew, color: c.textMuted, size: HearthIcon.md),
-          title: const Text('Auto-Update', style: TextStyle(fontSize: HearthFont.body)),
+          secondary: Icon(Icons.autorenew, color: c.textMuted, size: YahkIcon.md),
+          title: const Text('Auto-Update', style: TextStyle(fontSize: YahkFont.body)),
           subtitle: Text(
             config.autoUpdate ? 'Install updates automatically' : 'Manual updates only',
             style: TextStyle(
-              fontSize: HearthFont.label,
+              fontSize: YahkFont.label,
               color: c.textMuted,
             ),
           ),
@@ -125,19 +125,19 @@ class UpdateSettingsSection extends ConsumerWidget {
           onChanged: (v) => ref
               .read(hubConfigProvider.notifier)
               .update((c) => c.copyWith(autoUpdate: v)),
-          contentPadding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+          contentPadding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
         ),
 
         // Update source toggle.
         SwitchListTile(
-          secondary: Icon(Icons.dns_outlined, color: c.textMuted, size: HearthIcon.md),
-          title: const Text('Use Gitea for Updates', style: TextStyle(fontSize: HearthFont.body)),
+          secondary: Icon(Icons.dns_outlined, color: c.textMuted, size: YahkIcon.md),
+          title: const Text('Use Gitea for Updates', style: TextStyle(fontSize: YahkFont.body)),
           subtitle: Text(
             config.updateSource == 'gitea'
                 ? 'Checking registry.home for releases'
                 : 'Checking GitHub for releases',
             style: TextStyle(
-              fontSize: HearthFont.label,
+              fontSize: YahkFont.label,
               color: c.textMuted,
             ),
           ),
@@ -145,18 +145,18 @@ class UpdateSettingsSection extends ConsumerWidget {
           onChanged: (v) => ref
               .read(hubConfigProvider.notifier)
               .update((c) => c.copyWith(updateSource: v ? 'gitea' : 'github')),
-          contentPadding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+          contentPadding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
         ),
 
         // Gitea API token (only when Gitea is selected).
         if (config.updateSource == 'gitea')
           ListTile(
-            leading: Icon(Icons.key, color: c.textMuted, size: HearthIcon.md),
-            title: const Text('Gitea API Token', style: TextStyle(fontSize: HearthFont.body)),
+            leading: Icon(Icons.key, color: c.textMuted, size: YahkIcon.md),
+            title: const Text('Gitea API Token', style: TextStyle(fontSize: YahkFont.body)),
             subtitle: Text(
               config.giteaApiToken.isEmpty ? 'Not set' : 'Configured',
               style: TextStyle(
-                fontSize: HearthFont.label,
+                fontSize: YahkFont.label,
                 color: c.textMuted,
               ),
             ),
@@ -165,7 +165,7 @@ class UpdateSettingsSection extends ConsumerWidget {
               final result = await showDialog<String>(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  backgroundColor: context.hearthColors.raised,
+                  backgroundColor: context.yahkColors.raised,
                   title: const Text('Gitea API Token'),
                   content: TextField(
                     controller: controller,
@@ -183,7 +183,7 @@ class UpdateSettingsSection extends ConsumerWidget {
                     .update((c) => c.copyWith(giteaApiToken: result));
               }
             },
-            contentPadding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+            contentPadding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
           ),
       ],
     );
@@ -208,7 +208,7 @@ class _ForceUpdateTileState extends ConsumerState<_ForceUpdateTile> {
     );
     try {
       final result = await Process.run(
-        'sudo', ['systemctl', 'start', 'hearth-updater.service'],
+        'sudo', ['systemctl', 'start', 'yahk-updater.service'],
       );
       if (!mounted) return;
       ref.read(toastProvider.notifier).show(
@@ -244,30 +244,30 @@ class _ForceUpdateTileState extends ConsumerState<_ForceUpdateTile> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     if (!kIsWeb && Platform.isAndroid) return _buildAndroid();
     return ListTile(
       leading: _updating
           ? const SizedBox(
-              width: HearthSpacing.x6, height: HearthSpacing.x6,
+              width: YahkSpacing.x6, height: YahkSpacing.x6,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : Icon(Icons.download, color: c.textMuted, size: HearthIcon.md),
-      title: const Text('Force Update', style: TextStyle(fontSize: HearthFont.body)),
+          : Icon(Icons.download, color: c.textMuted, size: YahkIcon.md),
+      title: const Text('Force Update', style: TextStyle(fontSize: YahkFont.body)),
       subtitle: Text(
         'Download and install the latest bundle',
         style: TextStyle(
-          fontSize: HearthFont.label,
+          fontSize: YahkFont.label,
           color: c.textMuted,
         ),
       ),
       onTap: _updating ? null : _triggerUpdate,
-      contentPadding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+      contentPadding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
     );
   }
 
   Widget _buildAndroid() {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final s = ref.watch(appUpdaterProvider);
     final busy = s.busy;
     final failed = s.phase == AppUpdatePhase.failed ||
@@ -275,25 +275,25 @@ class _ForceUpdateTileState extends ConsumerState<_ForceUpdateTile> {
     return ListTile(
       leading: busy
           ? SizedBox(
-              width: HearthSpacing.x6, height: HearthSpacing.x6,
+              width: YahkSpacing.x6, height: YahkSpacing.x6,
               child: CircularProgressIndicator(
                   strokeWidth: 2, value: s.progress),
             )
           : Icon(failed ? Icons.error_outline : Icons.download,
               color: failed ? c.warning : c.textMuted,
-              size: HearthIcon.md),
-      title: const Text('Install Update', style: TextStyle(fontSize: HearthFont.body)),
+              size: YahkIcon.md),
+      title: const Text('Install Update', style: TextStyle(fontSize: YahkFont.body)),
       subtitle: Text(
         s.message.isEmpty
             ? 'Download the latest APK and confirm the install'
             : s.message,
         style: TextStyle(
-          fontSize: HearthFont.label,
+          fontSize: YahkFont.label,
           color: failed ? c.warning : c.textMuted,
         ),
       ),
       onTap: busy ? null : _triggerAndroidUpdate,
-      contentPadding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+      contentPadding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
     );
   }
 }

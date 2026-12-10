@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/media_tokens.dart';
-import '../../../app/theme/hearth_colors.dart';
+import '../../../app/theme/yahk_colors.dart';
 import '../../../app/tokens/tokens.dart';
 import '../../../models/music_state.dart';
 import '../../../services/music_assistant_service.dart';
@@ -61,7 +61,7 @@ class _QueueLaneState extends ConsumerState<QueueLane> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     // Fixed-height content in a shelf whose height follows the finger: while
     // the drawer is partway open the lane is taller than its slot, so let the
     // viewport clip it instead of the column overflowing.
@@ -72,7 +72,7 @@ class _QueueLaneState extends ConsumerState<QueueLane> {
       mainAxisSize: MainAxisSize.min,
       children: [
         _Header(),
-        const SizedBox(height: HearthSpacing.x3),
+        const SizedBox(height: YahkSpacing.x3),
         SizedBox(
           height: 178,
           child: FutureBuilder<List<MaQueueItem>>(
@@ -97,7 +97,7 @@ class _QueueLaneState extends ConsumerState<QueueLane> {
                   child: Text(
                     'Nothing queued',
                     style: TextStyle(
-                      fontSize: HearthFont.caption,
+                      fontSize: YahkFont.caption,
                       color: c.textMuted,
                     ),
                   ),
@@ -143,10 +143,10 @@ class _Header extends StatelessWidget {
         Text(
           'UP NEXT',
           style: TextStyle(
-            fontSize: HearthFont.caption,
+            fontSize: YahkFont.caption,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.4,
-            color: context.hearthColors.textMuted,
+            color: context.yahkColors.textMuted,
           ),
         ),
       ],
@@ -162,7 +162,7 @@ class _QueueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(MediaRadii.smallArt),
@@ -184,7 +184,7 @@ class _QueueCard extends StatelessWidget {
                 ? Center(
                     child: Icon(
                       Icons.music_note,
-                      size: HearthSpacing.x8,
+                      size: YahkSpacing.x8,
                       color: c.textMuted,
                     ),
                   )
@@ -194,7 +194,7 @@ class _QueueCard extends StatelessWidget {
                     cacheWidth: 260,
                     errorBuilder: (_, _, _) => Icon(
                       Icons.broken_image,
-                      size: HearthSpacing.x8,
+                      size: YahkSpacing.x8,
                       color: c.textMuted,
                     ),
                   ),
@@ -205,7 +205,7 @@ class _QueueCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: HearthFont.label,
+              fontSize: YahkFont.label,
               fontWeight: FontWeight.w500,
               color: c.text,
             ),
@@ -216,7 +216,7 @@ class _QueueCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: HearthFont.caption,
+              fontSize: YahkFont.caption,
               fontWeight: FontWeight.w500,
               color: c.textMuted,
             ),

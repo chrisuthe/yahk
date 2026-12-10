@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/third_party_licenses.dart';
-import 'package:hearth/services/third_party_notices.dart';
+import 'package:yahk/services/third_party_licenses.dart';
+import 'package:yahk/services/third_party_notices.dart';
 
 /// Keeps the notices current: anything bundled, vendored or forked must have
 /// an entry in assets/licenses/notices.json. When one of these fails, add or
@@ -79,7 +79,7 @@ void main() {
     });
 
     test(
-        'every Ava and Sendspin module Hearth builds and every native module '
+        'every Ava and Sendspin module YAHK builds and every native module '
         'is credited', () {
       final modules = [
         ...dirsUnder('android/ava'),

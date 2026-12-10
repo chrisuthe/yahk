@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/toast_service.dart';
+import 'package:yahk/services/toast_service.dart';
 
 void main() {
   late ToastNotifier notifier;

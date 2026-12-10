@@ -4,12 +4,12 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/theme/theme_providers.dart';
-import 'package:hearth/config/hearth_theme_id.dart';
-import 'package:hearth/config/screen_background.dart';
-import 'package:hearth/services/immich_service.dart' show kCenterFocalPoint;
-import 'package:hearth/services/photo_blur.dart';
-import 'package:hearth/services/photo_providers.dart';
+import 'package:yahk/app/theme/theme_providers.dart';
+import 'package:yahk/config/yahk_theme_id.dart';
+import 'package:yahk/config/screen_background.dart';
+import 'package:yahk/services/immich_service.dart' show kCenterFocalPoint;
+import 'package:yahk/services/photo_blur.dart';
+import 'package:yahk/services/photo_providers.dart';
 
 import 'photo_fixture.dart';
 
@@ -52,7 +52,7 @@ void main() {
 
       final memories = ProviderContainer(overrides: [
         screenBackgroundProvider.overrideWithValue(ScreenBackground.solid),
-        hearthThemeIdProvider.overrideWithValue(HearthThemeId.memories),
+        yahkThemeIdProvider.overrideWithValue(YahkThemeId.memories),
       ]);
       addTearDown(memories.dispose);
       memories.read(currentPhotoProvider.notifier).state =

@@ -13,7 +13,7 @@ Set<String> currentNoticePlatforms() {
   if (Platform.isAndroid) return const {'android'};
   if (Platform.isWindows) return const {'windows'};
   if (Platform.isLinux) {
-    return Platform.environment.containsKey('HEARTH_NO_MEDIAKIT')
+    return Platform.environment.containsKey('YAHK_NO_MEDIAKIT')
         ? const {'pi'}
         : const {'linux'};
   }
@@ -56,7 +56,7 @@ Future<String> renderLicensesHtml(Stream<LicenseEntry> licenses) async {
   final b = StringBuffer('''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hearth — Open-source licences</title>
+<title>YAHK — Open-source licences</title>
 <style>
 body{background:#000;color:#e0e0e0;font-family:system-ui,sans-serif;max-width:860px;margin:0 auto;padding:16px}
 a{color:#646CFF}
@@ -66,7 +66,7 @@ ul{columns:2;font-size:13px}
 </style></head><body>
 <p><a href="/">← Settings</a></p>
 <h1>Open-source licences</h1>
-<p>Hearth is MIT-licensed and builds on the work below.</p>
+<p>YAHK is MIT-licensed and builds on the work below.</p>
 <ul>
 ''');
   for (var i = 0; i < packages.length; i++) {

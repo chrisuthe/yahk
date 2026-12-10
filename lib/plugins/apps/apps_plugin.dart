@@ -4,22 +4,22 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/android_app_config.dart';
 import '../../config/hub_config.dart';
 import '../../services/android_apps.dart';
 import '../framework/plugin_router.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// Apps plugin: which installed Android apps get a tile, and whether they open
-/// beside Hearth (split) or over it (full screen). Android only.
+/// beside YAHK (split) or over it (full screen). Android only.
 ///
 /// Routes enforce the platform gate themselves: plugin routes are not
 /// auto-gated by [isVisible].
-class AppsPlugin extends HearthPlugin {
+class AppsPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.apps';
+  String get id => 'yahk.apps';
 
   @override
   String get name => 'Apps';
@@ -153,7 +153,7 @@ class _AppsPanelState extends ConsumerState<_AppsPanel>
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.hearthColors;
+    final colors = context.yahkColors;
     final config = ref.watch(hubConfigProvider);
     final installed = ref.watch(installedAndroidAppsProvider);
     final selected = {for (final a in config.androidApps) a.packageName};
@@ -179,9 +179,9 @@ class _AppsPanelState extends ConsumerState<_AppsPanel>
         Padding(
           padding: const EdgeInsets.only(top: 8, bottom: 16),
           child: Text(
-            'Split keeps Hearth on screen beside the app. Full screen '
-            "opens the app over Hearth; Hearth's button and alerts bring "
-            'Hearth back.',
+            'Split keeps YAHK on screen beside the app. Full screen '
+            "opens the app over YAHK; YAHK's button and alerts bring "
+            'YAHK back.',
             style: TextStyle(color: colors.textMuted, fontSize: 12),
           ),
         ),
@@ -197,7 +197,7 @@ class _AppsPanelState extends ConsumerState<_AppsPanel>
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Allow Hearth to display over other apps so it can come '
+                      'Allow YAHK to display over other apps so it can come '
                       'forward during alarms and show its button over the app',
                       style: TextStyle(color: colors.textSecondary),
                     ),
@@ -311,7 +311,7 @@ const _appsHtml = r'''
       <option value="split">Split</option>
       <option value="fullscreen">Full screen</option>
     </select>
-    <div class="ap-hint">Split keeps Hearth on screen beside the app. Full screen opens the app over Hearth; Hearth's button and alerts bring Hearth back.</div>
+    <div class="ap-hint">Split keeps YAHK on screen beside the app. Full screen opens the app over YAHK; YAHK's button and alerts bring YAHK back.</div>
   </div>
   <div id="ap-perm"></div>
   <div class="field" data-config-path="androidApps">
@@ -337,7 +337,7 @@ const _appsHtml = r'''
     if (!loaded) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
-      hearth.action('apps', { selected: selected, layout: layoutSel.value })
+      yahk.action('apps', { selected: selected, layout: layoutSel.value })
         .catch(function (e) { console.error('apps save failed', e); });
     }, 400);
   }
@@ -395,7 +395,7 @@ const _appsHtml = r'''
     var box = document.createElement('div');
     box.className = 'ap-warn';
     var msg = document.createElement('span');
-    msg.textContent = 'Allow Hearth to display over other apps so it can come forward during alarms and show its button over the app. Grant it on the tablet under Settings, Apps, Hearth.';
+    msg.textContent = 'Allow YAHK to display over other apps so it can come forward during alarms and show its button over the app. Grant it on the tablet under Settings, Apps, YAHK.';
     box.appendChild(msg);
     perm.appendChild(box);
   }
@@ -403,7 +403,7 @@ const _appsHtml = r'''
   layoutSel.addEventListener('change', save);
 
   function load() {
-    hearth.action('apps').then(function (data) {
+    yahk.action('apps').then(function (data) {
       installed = data.installed || [];
       selected = data.selected || [];
       layoutSel.value = data.layout || 'split';

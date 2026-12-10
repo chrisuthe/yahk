@@ -3,9 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 import '../plugin_registry.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 
 /// Sidebar widget listing all registered plugins grouped by category.
 ///
@@ -26,7 +26,7 @@ class PluginSidebar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final plugins = ref.watch(visiblePluginsProvider);
     final features = plugins.where((p) => p.category == PluginCategory.feature).toList();
     final devices = plugins.where((p) => p.category == PluginCategory.device).toList();
@@ -71,7 +71,7 @@ class _CategoryHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       child: Text(
@@ -88,7 +88,7 @@ class _CategoryHeader extends StatelessWidget {
 }
 
 class _Row extends ConsumerWidget {
-  final HearthPlugin plugin;
+  final YahkPlugin plugin;
   final bool selected;
   final VoidCallback onTap;
 
@@ -96,7 +96,7 @@ class _Row extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return InkWell(
       onTap: onTap,
       child: Container(

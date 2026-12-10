@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/home_assistant/home_assistant_plugin.dart';
-import 'package:hearth/services/display_mode_service.dart';
-import 'package:hearth/services/home_assistant_service.dart';
-import 'package:hearth/services/local_api_server.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/home_assistant/home_assistant_plugin.dart';
+import 'package:yahk/services/display_mode_service.dart';
+import 'package:yahk/services/home_assistant_service.dart';
+import 'package:yahk/services/local_api_server.dart';
 
 /// End-to-end coverage for the Home Assistant plugin's pinned-device routes,
 /// driven through the full [LocalApiServer] HTTP stack. The HA service is
@@ -75,7 +75,7 @@ void main() {
     });
 
     test('GET entities reaches the HA service and echoes pinned ids', () async {
-      final r = await get('/api/plugin/hearth.ha/entities',
+      final r = await get('/api/plugin/yahk.ha/entities',
           headers: authHeaders);
       expect(r.statusCode, 200);
       final json = await readJson(r);
@@ -87,7 +87,7 @@ void main() {
 
     test('POST pinned persists the selected ids into pinnedEntityIds',
         () async {
-      final r = await post('/api/plugin/hearth.ha/pinned',
+      final r = await post('/api/plugin/yahk.ha/pinned',
           body: jsonEncode({
             'ids': ['light.kitchen', 'switch.lamp'],
           }),
@@ -101,7 +101,7 @@ void main() {
     });
 
     test('POST pinned with no ids clears the selection', () async {
-      final r = await post('/api/plugin/hearth.ha/pinned',
+      final r = await post('/api/plugin/yahk.ha/pinned',
           body: jsonEncode({'ids': <String>[]}), headers: authHeaders);
       expect(r.statusCode, 200);
       expect(configNotifier.state.pinnedEntityIds, isEmpty);

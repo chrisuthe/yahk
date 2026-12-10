@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/backup/sendspin_secret_files.dart';
+import 'package:yahk/services/backup/sendspin_secret_files.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -15,7 +15,7 @@ final RegExp _secretQueryParams = RegExp(
 String redactSecrets(String text) =>
     text.replaceAllMapped(_secretQueryParams, (m) => '${m[1]}REDACTED');
 
-/// Simple leveled logger for Hearth.
+/// Simple leveled logger for YAHK.
 ///
 /// Set [level] to control which messages are shown. Messages below the
 /// current level are silently dropped. Defaults to [LogLevel.info] in

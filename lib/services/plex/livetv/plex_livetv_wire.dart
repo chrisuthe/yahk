@@ -12,7 +12,7 @@ library;
 
 import 'dart:convert';
 
-/// The owned Plex server Hearth talks to as a client: its local base URL and
+/// The owned Plex server YAHK talks to as a client: its local base URL and
 /// access token.
 class PlexOwnedServer {
   final String base;

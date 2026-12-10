@@ -12,7 +12,7 @@ import '../video/video_fit.dart';
 /// renders nothing when idle, wakes the kiosk from idle via a post-frame
 /// callback when a cast starts, and sits at the top of HubShell's Stack.
 ///
-/// The [DlnaService] owns the single [HearthVideoPlayer]; this overlay only
+/// The [DlnaService] owns the single [YahkVideoPlayer]; this overlay only
 /// mounts its `buildView()`. Tapping the video toggles a transport bar; the
 /// dismiss button stops playback, which also reports STOPPED to the remote
 /// control point.
@@ -111,14 +111,14 @@ class _DlnaCastOverlayState extends ConsumerState<DlnaCastOverlay> {
 
               // Always-available dismiss affordance, top-right.
               Positioned(
-                top: HearthSpacing.x4,
-                right: HearthSpacing.x4,
+                top: YahkSpacing.x4,
+                right: YahkSpacing.x4,
                 child: Material(
                   color: Colors.black.withValues(alpha: 0.4),
                   shape: const CircleBorder(),
                   child: IconButton(
                     icon: const Icon(Icons.close, color: Colors.white),
-                    iconSize: HearthIcon.lg,
+                    iconSize: YahkIcon.lg,
                     onPressed: () => service.stopFromUi(),
                   ),
                 ),
@@ -157,10 +157,10 @@ class _TransportBar extends StatelessWidget {
         : 0.0;
     return Container(
       padding: const EdgeInsets.fromLTRB(
-        HearthSpacing.x6,
-        HearthSpacing.x4,
-        HearthSpacing.x6,
-        HearthSpacing.x6,
+        YahkSpacing.x6,
+        YahkSpacing.x4,
+        YahkSpacing.x6,
+        YahkSpacing.x6,
       ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -180,20 +180,20 @@ class _TransportBar extends StatelessWidget {
             backgroundColor: Colors.white24,
             valueColor: const AlwaysStoppedAnimation(Color(0xFF646CFF)),
           ),
-          const SizedBox(height: HearthSpacing.x2),
+          const SizedBox(height: YahkSpacing.x2),
           Row(
             children: [
               IconButton(
                 icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow),
                 color: Colors.white,
-                iconSize: HearthIcon.lg,
+                iconSize: YahkIcon.lg,
                 onPressed: onPlayPause,
               ),
               Text(
                 '$position / $duration',
                 style: const TextStyle(
                   color: Colors.white70,
-                  fontSize: HearthFont.label,
+                  fontSize: YahkFont.label,
                 ),
               ),
               const Spacer(),

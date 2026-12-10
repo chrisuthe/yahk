@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/calendar_tokens.dart';
 import '../../app/tokens/tokens.dart';
 import '../../utils/time_format.dart';
@@ -135,7 +135,7 @@ class _CalendarTimeGridState extends State<CalendarTimeGrid> {
             ),
           ),
         ),
-        const SizedBox(width: HearthSpacing.x2),
+        const SizedBox(width: YahkSpacing.x2),
         Container(
           width: CalendarSizes.dayNumber,
           height: CalendarSizes.dayNumber,
@@ -172,7 +172,7 @@ class _CalendarTimeGridState extends State<CalendarTimeGrid> {
     }
     const inset = (CalendarSizes.bandRow - CalendarSizes.bandBar) / 2;
     return SizedBox(
-      height: rows * CalendarSizes.bandRow + HearthSpacing.x2,
+      height: rows * CalendarSizes.bandRow + YahkSpacing.x2,
       child: Stack(
         children: [
           for (final item in items.where((i) => i.lane < shown))
@@ -199,7 +199,7 @@ class _CalendarTimeGridState extends State<CalendarTimeGrid> {
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: HearthSpacing.x2,
+                      horizontal: YahkSpacing.x2,
                     ),
                     child: Align(
                       alignment: Alignment.centerLeft,
@@ -306,7 +306,7 @@ class _CalendarTimeGridState extends State<CalendarTimeGrid> {
       ),
       Positioned(
         top: top - CalendarSizes.nowLabelHeight / 2,
-        left: HearthSpacing.x1,
+        left: YahkSpacing.x1,
         width: CalendarSizes.nowLabelWidth,
         height: CalendarSizes.nowLabelHeight,
         child: Container(
@@ -320,7 +320,7 @@ class _CalendarTimeGridState extends State<CalendarTimeGrid> {
           child: Text(
             time,
             style: TextStyle(
-              fontSize: HearthFont.label,
+              fontSize: YahkFont.label,
               fontWeight: FontWeight.w700,
               color: CalendarColors.of(context).text,
             ),
@@ -342,7 +342,7 @@ class _BandBar extends StatelessWidget {
     final bar = GestureDetector(
       onTap: () => ctx.openEvent(context, event),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x3),
+        padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x3),
         alignment: Alignment.centerLeft,
         decoration: _eventDecoration(context, event, ctx, CalendarRadii.bar),
         child: Text(
@@ -440,7 +440,7 @@ BoxDecoration _eventDecoration(
 ) {
   final fill = ctx.fillOf(event.sourceId);
   return BoxDecoration(
-    color: event.tentative ? context.hearthColors.canvas : fill,
+    color: event.tentative ? context.yahkColors.canvas : fill,
     border: event.tentative
         ? Border.all(color: fill, width: CalendarSizes.outline)
         : null,

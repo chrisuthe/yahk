@@ -1,10 +1,10 @@
 # Plex Cast
 
-Hearth can advertise itself on your network as a **Plex player**, so the Plex apps on your
+YAHK can advertise itself on your network as a **Plex player**, so the Plex apps on your
 phone, tablet, browser, or desktop show the kiosk as a cast target. Pick it, hit play, and the
 video takes over the screen full-bleed.
 
-This is the *cast-sink* side of Plex — Plex apps push to Hearth. If you want to browse and
+This is the *cast-sink* side of Plex — Plex apps push to YAHK. If you want to browse and
 start live channels **from** the kiosk instead, see **[[Live TV (Plex)]]**, which uses the same
 pairing.
 
@@ -16,13 +16,13 @@ Open **Plex Cast** in the [[web portal|The Web Portal]] or on-device Settings:
 
 | Field | Example | Notes |
 | --- | --- | --- |
-| **Player Name** | `Hearth` | Required. The name Plex apps show in their cast list. |
+| **Player Name** | `YAHK` | Required. The name Plex apps show in their cast list. |
 | **Enable Plex Player** | *(toggle)* | Disabled (*"Set a player name first"*) until you've set a Player Name. |
 
 > **First-time enable must be done on the kiosk.** Toggling *Enable* on-device generates the
 > stable client ID that Plex uses to identify this player. The web checkbox writes the toggle
 > but does **not** seed that ID, so enable it once from the device — after that either surface
-> is fine. This is the same caveat as [[Cast to Hearth (DLNA)]] and
+> is fine. This is the same caveat as [[Cast to YAHK (DLNA)]] and
 > [[Multi-Room Audio (Sendspin)]].
 
 ## Pair with your Plex account
@@ -46,7 +46,7 @@ which clears the stored token.
 | Named, enabled, **not** paired | Casting from Plex apps **on the same network**, but **direct-play only** — anything needing a transcode won't play (see below). The plugin shows as *partial*. |
 | Named, enabled, **paired** | Everything: transcoded content, reachability beyond the LAN, and **[[Live TV (Plex)]]**. |
 
-> **Pair it.** Transcoding requires your Plex *server* token, which Hearth only has once
+> **Pair it.** Transcoding requires your Plex *server* token, which YAHK only has once
 > you've paired — the short-lived token that arrives with a cast can't authorize a transcode.
 > So on an unpaired player, an HEVC or 4K or 1080i item fails to start rather than falling back.
 > Pairing takes about a minute and removes the whole class of problem.
@@ -54,7 +54,7 @@ which clears the stored token.
 ## Using it
 
 Start playback from any Plex app and pick your player name from its cast/player selector. The
-video goes full-screen on the kiosk and Hearth wakes from idle automatically. It fills the
+video goes full-screen on the kiosk and YAHK wakes from idle automatically. It fills the
 screen when that crops only a little of the picture, and letterboxes when it would crop a lot
 (a wide film, or 16:9 on a portrait screen).
 
@@ -75,7 +75,7 @@ video first.
 **Next Episode** — during the credits marker, and only when there's a next item in the queue,
 the same corner shows **Next Episode** to jump straight on.
 
-**Play queue** — when you cast a queue (a season, an album, a playlist), Hearth follows it:
+**Play queue** — when you cast a queue (a season, an album, a playlist), YAHK follows it:
 prev/next navigate it, and playback **auto-advances** to the next item when one finishes.
 
 **From the Plex app** — play, pause, stop, seek, skip forward 30 s / back 15 s, volume, and
@@ -83,7 +83,7 @@ next / previous in the queue all work.
 
 ## Direct play vs. transcode
 
-Hearth asks your Plex Media Server to make a playback decision, but keeps a **local guard**
+YAHK asks your Plex Media Server to make a playback decision, but keeps a **local guard**
 that the server's answer can't override: content the guard rejects is transcoded regardless of
 what the server says. In practice the Pi 5 **direct-plays progressive H.264 up to 1080p**, and
 **HEVC, 4K, and interlaced (1080i) sources are transcoded** — to H.264 1080p at 6 Mbps.
@@ -100,7 +100,7 @@ so the log checks below need a Pi.
 
 ## Troubleshooting
 
-- **Hearth doesn't appear in the Plex app's cast list** — confirm you enabled the player
+- **YAHK doesn't appear in the Plex app's cast list** — confirm you enabled the player
   **on the device** at least once (see the callout above), that the Player Name is set, and
   that the casting device is on the same network as the kiosk. Player discovery is LAN-local
   until you pair.
@@ -110,7 +110,7 @@ so the log checks below need a Pi.
 - **Some items won't start at all** — if they're HEVC, 4K, or 1080i, this is almost certainly
   the unpaired-transcode case above. Pair the player.
 - **Playback starts then freezes** — a warning is logged when a stream reports *playing* but
-  its position hasn't moved for ten seconds. That's diagnostic only; Hearth won't restart it
+  its position hasn't moved for ten seconds. That's diagnostic only; YAHK won't restart it
   for you. Stop and re-cast.
 - **Live TV is missing** — that module needs a **paired** account, not just an enabled player.
   See [[Live TV (Plex)]].

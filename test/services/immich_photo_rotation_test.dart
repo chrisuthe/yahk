@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/photo_memory.dart';
-import 'package:hearth/services/immich_service.dart';
+import 'package:yahk/models/photo_memory.dart';
+import 'package:yahk/services/immich_service.dart';
 
 void main() {
   group('ImmichService photo rotation', () {

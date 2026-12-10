@@ -6,7 +6,7 @@ import 'utils/logger.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/app.dart';
 import 'config/hub_config.dart';
-import 'packages/hearth_osk/hearth_osk.dart';
+import 'packages/yahk_osk/yahk_osk.dart';
 import 'services/android_apps.dart';
 import 'services/app_updater.dart';
 import 'services/capture_service.dart';
@@ -53,13 +53,13 @@ Future<void> main() async {
   // Initialize media_kit (libmpv) on desktop platforms only.
   // On Pi with flutter-pi, video is handled by GStreamer — libmpv is not available.
   // dart:io Platform.environment check avoids calling into FFI on unsupported platforms.
-  if (!kIsWeb && !Platform.environment.containsKey('HEARTH_NO_MEDIAKIT')) {
+  if (!kIsWeb && !Platform.environment.containsKey('YAHK_NO_MEDIAKIT')) {
     MediaKit.ensureInitialized();
   }
 
   // Register platform video player
   if (!kIsWeb) {
-    if (!Platform.environment.containsKey('HEARTH_NO_MEDIAKIT')) {
+    if (!Platform.environment.containsKey('YAHK_NO_MEDIAKIT')) {
       registerMediaKitPlayer();
     } else {
       registerGstreamerPlayer();
@@ -90,7 +90,7 @@ Future<void> main() async {
   // the very first TextField focus can surface the OSK. The control starts
   // enabled; oskEnabledProvider will reconcile it against user preference
   // once the widget tree comes up.
-  final oskControl = HearthOskControl.install();
+  final oskControl = YahkOskControl.install();
   final initialMode = OnScreenKeyboardMode.fromWire(
       container.read(hubConfigProvider).onScreenKeyboardMode);
   oskControl.enabled = resolveOskEnabled(initialMode);
@@ -136,7 +136,7 @@ Future<void> main() async {
     // Android only: start the in-app voice satellite when config enables it.
     // Reading the provider is what starts it; a no-op elsewhere.
     container.read(voiceSatelliteBridgeProvider);
-    // Lowers Hearth's media_kit playback while the satellite is active.
+    // Lowers YAHK's media_kit playback while the satellite is active.
     if (voiceSatelliteSupported) {
       container.read(audioCoordinatorProvider);
       // Voice timers arrive on a broadcast stream; listen before the first.
@@ -150,7 +150,7 @@ Future<void> main() async {
     container.read(plexServiceProvider);
     // Android self-update: eager read starts the daily auto-update check.
     if (Platform.isAndroid) container.read(appUpdaterProvider);
-    // App launcher: brings Hearth forward over a launched app when anything
+    // App launcher: brings YAHK forward over a launched app when anything
     // would wake it. Listens without frames, so it must start at boot.
     if (androidAppsSupported) container.read(foregroundSummonerProvider);
     // Doorbell call view: listens for rings without frames, so it must
@@ -163,7 +163,7 @@ Future<void> main() async {
   final alarmService = container.read(alarmServiceProvider);
   await alarmService.load();
 
-  // Eager-init the MQTT service so Hearth registers with Home Assistant as
+  // Eager-init the MQTT service so YAHK registers with Home Assistant as
   // soon as a broker is configured. A complete no-op when unconfigured.
   if (!kIsWeb) {
     container.read(mqttServiceProvider);
@@ -172,7 +172,7 @@ Future<void> main() async {
   runApp(
     UncontrolledProviderScope(
       container: container,
-      child: const HearthApp(),
+      child: const YahkApp(),
     ),
   );
 }

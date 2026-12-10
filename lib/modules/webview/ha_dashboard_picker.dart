@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/hub_config.dart';
 import '../../config/webview_config.dart';
 import '../../services/ha_lovelace_service.dart';
 
 /// Lists HA Lovelace dashboards discovered via the WebSocket API and lets
-/// the user toggle which ones appear as webview screens in Hearth.
+/// the user toggle which ones appear as webview screens in YAHK.
 ///
 /// Auto-fetches dashboards on first build. A manual "Refresh" button
 /// re-fetches.
@@ -77,7 +77,7 @@ class _HaDashboardPickerState extends ConsumerState<HaDashboardPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final config = ref.watch(hubConfigProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

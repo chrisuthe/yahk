@@ -4,13 +4,13 @@ import 'dart:ui' as ui;
 import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/theme/hearth_colors.dart';
-import 'package:hearth/app/theme/theme_providers.dart';
-import 'package:hearth/config/hearth_theme_id.dart';
-import 'package:hearth/config/screen_background.dart';
-import 'package:hearth/services/immich_service.dart' show kCenterFocalPoint;
-import 'package:hearth/services/memories_accent.dart';
-import 'package:hearth/services/photo_providers.dart';
+import 'package:yahk/app/theme/yahk_colors.dart';
+import 'package:yahk/app/theme/theme_providers.dart';
+import 'package:yahk/config/yahk_theme_id.dart';
+import 'package:yahk/config/screen_background.dart';
+import 'package:yahk/services/immich_service.dart' show kCenterFocalPoint;
+import 'package:yahk/services/memories_accent.dart';
+import 'package:yahk/services/photo_providers.dart';
 import 'package:material_color_utilities/material_color_utilities.dart';
 
 import '../app/theme/contrast_helpers.dart';
@@ -106,7 +106,7 @@ void main() {
   });
 
   test('the fallback matches the Classic accent set', () {
-    const c = HearthColors.classic;
+    const c = YahkColors.classic;
     expect(kMemoriesFallback, (
       accent: c.accent,
       accentText: c.accentText,
@@ -120,7 +120,7 @@ void main() {
   });
 
   test('sweep passes the readability rule', () {
-    const c = HearthColors.classic;
+    const c = YahkColors.classic;
     final solids = [c.canvas, c.surface, c.card, c.menu, c.raised];
     final tints = <Color>[
       for (final s in TintStrength.values) ...[
@@ -162,11 +162,11 @@ void main() {
     setUp(() => dir = Directory.systemTemp.createTempSync());
     tearDown(() => dir.deleteSync(recursive: true));
 
-    ProviderContainer container(HearthThemeId theme) {
+    ProviderContainer container(YahkThemeId theme) {
       final c = ProviderContainer(overrides: [
         // Blurred, so the sample exists whatever the theme.
         screenBackgroundProvider.overrideWithValue(ScreenBackground.blurred),
-        hearthThemeIdProvider.overrideWithValue(theme),
+        yahkThemeIdProvider.overrideWithValue(theme),
       ]);
       addTearDown(c.dispose);
       return c;
@@ -180,7 +180,7 @@ void main() {
 
     testWidgets('is null unless the theme is Memories', (tester) async {
       await tester.runAsync(() async {
-        final c = container(HearthThemeId.classic);
+        final c = container(YahkThemeId.classic);
         c.read(currentPhotoProvider.notifier).state =
             (path: await writePhoto(), focal: kCenterFocalPoint);
         expect(await c.read(memoriesSeedProvider.future), isNull);
@@ -190,7 +190,7 @@ void main() {
     testWidgets('seeds the current photo, tagged with its frame',
         (tester) async {
       await tester.runAsync(() async {
-        final c = container(HearthThemeId.memories);
+        final c = container(YahkThemeId.memories);
         final frame = (path: await writePhoto(), focal: kCenterFocalPoint);
         c.read(currentPhotoProvider.notifier).state = frame;
         final result = await c.read(memoriesSeedProvider.future);
@@ -201,7 +201,7 @@ void main() {
 
     testWidgets('a photo with no sample seeds the fallback', (tester) async {
       await tester.runAsync(() async {
-        final c = container(HearthThemeId.memories);
+        final c = container(YahkThemeId.memories);
         const frame = (path: 'http://x/a.jpg', focal: kCenterFocalPoint);
         c.read(currentPhotoProvider.notifier).state = frame;
         final result = await c.read(memoriesSeedProvider.future);

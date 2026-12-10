@@ -3,16 +3,16 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/config/person.dart';
-import 'package:hearth/models/ha_entity.dart';
-import 'package:hearth/modules/calendar/models.dart';
-import 'package:hearth/modules/lists/models.dart';
-import 'package:hearth/plugins/calendar/calendar_sources.dart';
-import 'package:hearth/plugins/people/people_plugin.dart';
-import 'package:hearth/services/display_mode_service.dart';
-import 'package:hearth/services/home_assistant_service.dart';
-import 'package:hearth/services/local_api_server.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/person.dart';
+import 'package:yahk/models/ha_entity.dart';
+import 'package:yahk/modules/calendar/models.dart';
+import 'package:yahk/modules/lists/models.dart';
+import 'package:yahk/plugins/calendar/calendar_sources.dart';
+import 'package:yahk/plugins/people/people_plugin.dart';
+import 'package:yahk/services/display_mode_service.dart';
+import 'package:yahk/services/home_assistant_service.dart';
+import 'package:yahk/services/local_api_server.dart';
 
 const _sam = Person(
   id: 'person:0011223344556677',
@@ -54,7 +54,7 @@ void main() {
     final client = HttpClient();
     addTearDown(client.close);
     final request = await client.open(
-        method, 'localhost', port, '/api/plugin/hearth.people/$path');
+        method, 'localhost', port, '/api/plugin/yahk.people/$path');
     request.headers.add('Authorization', auth);
     if (body != null) {
       final bytes = utf8.encode(jsonEncode(body));

@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/config/person.dart';
-import 'package:hearth/config/webview_config.dart';
-import 'package:hearth/modules/calendar/models.dart';
-import 'package:hearth/modules/lists/models.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/person.dart';
+import 'package:yahk/config/webview_config.dart';
+import 'package:yahk/modules/calendar/models.dart';
+import 'package:yahk/modules/lists/models.dart';
 
 void main() {
   _weightTests();
@@ -183,7 +183,7 @@ void main() {
     test('voice satellite fields round-trip through JSON', () {
       const config = HubConfig(
         voiceSatelliteEnabled: true,
-        voiceSatelliteName: 'Kitchen Hearth',
+        voiceSatelliteName: 'Kitchen YAHK',
         voiceSatelliteMac: '0a:1b:2c:3d:4e:5f',
         voiceWakeWords: ['hey_jarvis', 'okay_nabu'],
         voiceWakeSensitivity: 'very',
@@ -193,7 +193,7 @@ void main() {
       );
       final restored = HubConfig.fromJson(config.toJson());
       expect(restored.voiceSatelliteEnabled, true);
-      expect(restored.voiceSatelliteName, 'Kitchen Hearth');
+      expect(restored.voiceSatelliteName, 'Kitchen YAHK');
       expect(restored.voiceSatelliteMac, '0a:1b:2c:3d:4e:5f');
       expect(restored.voiceWakeWords, ['hey_jarvis', 'okay_nabu']);
       expect(restored.voiceWakeSensitivity, 'very');
@@ -287,12 +287,12 @@ void main() {
     test('dlna fields round-trip through JSON', () {
       final config = HubConfig(
         dlnaEnabled: true,
-        dlnaRendererName: 'Hearth',
+        dlnaRendererName: 'YAHK',
         dlnaUuid: '9ab0c000-f668-11de-9976-00a0de1b6a3f',
       );
       final restored = HubConfig.fromJson(config.toJson());
       expect(restored.dlnaEnabled, true);
-      expect(restored.dlnaRendererName, 'Hearth');
+      expect(restored.dlnaRendererName, 'YAHK');
       expect(restored.dlnaUuid, '9ab0c000-f668-11de-9976-00a0de1b6a3f');
     });
 
@@ -393,12 +393,12 @@ void main() {
 
     test('mqtt device identity round-trips through JSON and copyWith', () {
       const config =
-          HubConfig(mqttDeviceId: 'hearth_0a1b2c3d', mqttDeviceName: 'Kitchen');
+          HubConfig(mqttDeviceId: 'yahk_0a1b2c3d', mqttDeviceName: 'Kitchen');
       final restored = HubConfig.fromJson(config.toJson());
-      expect(restored.mqttDeviceId, 'hearth_0a1b2c3d');
+      expect(restored.mqttDeviceId, 'yahk_0a1b2c3d');
       expect(restored.mqttDeviceName, 'Kitchen');
       final renamed = restored.copyWith(mqttDeviceName: 'Hall');
-      expect(renamed.mqttDeviceId, 'hearth_0a1b2c3d');
+      expect(renamed.mqttDeviceId, 'yahk_0a1b2c3d');
       expect(renamed.mqttDeviceName, 'Hall');
       expect(HubConfig.fromJson(const {}).mqttDeviceId, '');
     });
@@ -406,14 +406,14 @@ void main() {
     test('mqtt fields round-trip through JSON', () {
       const config = HubConfig(
         mqttBrokerUrl: 'mqtt://192.168.1.10:1883',
-        mqttUsername: 'hearth',
+        mqttUsername: 'yahk',
         mqttPassword: 'secret',
         mqttDiscoveryPrefix: 'ha',
       );
       final json = config.toJson();
       final restored = HubConfig.fromJson(json);
       expect(restored.mqttBrokerUrl, 'mqtt://192.168.1.10:1883');
-      expect(restored.mqttUsername, 'hearth');
+      expect(restored.mqttUsername, 'yahk');
       expect(restored.mqttPassword, 'secret');
       expect(restored.mqttDiscoveryPrefix, 'ha');
     });
@@ -707,12 +707,12 @@ void main() {
     test('dev bundle fields round-trip through JSON', () {
       const config = HubConfig(
         devBundleEnabled: true,
-        devBundleUrl: 'https://ci.example/hearth-bundle-dev.tar.gz',
+        devBundleUrl: 'https://ci.example/yahk-bundle-dev.tar.gz',
       );
       final restored = HubConfig.fromJson(config.toJson());
       expect(restored.devBundleEnabled, true);
       expect(restored.devBundleUrl,
-          'https://ci.example/hearth-bundle-dev.tar.gz');
+          'https://ci.example/yahk-bundle-dev.tar.gz');
     });
 
     test('dev bundle fields fall back to defaults when missing from JSON', () {

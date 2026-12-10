@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../services/wifi_service.dart';
 import '../../app/tokens/tokens.dart';
 
 /// Displays the current WiFi connection and lets the user scan and connect.
 ///
-/// Where the OS owns Wi-Fi ([wifiManagedBySystem]) Hearth cannot read the
+/// Where the OS owns Wi-Fi ([wifiManagedBySystem]) YAHK cannot read the
 /// connection, so the tile opens the system Wi-Fi page instead.
 class WifiSettingsSection extends ConsumerStatefulWidget {
   const WifiSettingsSection({super.key});
@@ -50,21 +50,21 @@ class _WifiSettingsSectionState extends ConsumerState<WifiSettingsSection> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     if (wifiManagedBySystem) {
       return ListTile(
-        leading: Icon(Icons.wifi, color: c.textMuted, size: HearthIcon.md),
-        title: const Text('Wi-Fi', style: TextStyle(fontSize: HearthFont.body)),
+        leading: Icon(Icons.wifi, color: c.textMuted, size: YahkIcon.md),
+        title: const Text('Wi-Fi', style: TextStyle(fontSize: YahkFont.body)),
         subtitle: Text(
           'Open Android Wi-Fi settings',
           style: TextStyle(
-            fontSize: HearthFont.label,
+            fontSize: YahkFont.label,
             color: c.textMuted,
           ),
         ),
         trailing: Icon(Icons.open_in_new, color: c.inkAt(0.24)),
         onTap: () => ref.read(wifiServiceProvider).openSystemSettings(),
-        contentPadding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+        contentPadding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
       );
     }
     final connected = _connectedSsid != null && _connectedSsid!.isNotEmpty;
@@ -78,19 +78,19 @@ class _WifiSettingsSectionState extends ConsumerState<WifiSettingsSection> {
       leading: Icon(
         connected ? Icons.wifi : Icons.wifi_off,
         color: c.textMuted,
-        size: HearthIcon.md,
+        size: YahkIcon.md,
       ),
-      title: const Text('Wi-Fi', style: TextStyle(fontSize: HearthFont.body)),
+      title: const Text('Wi-Fi', style: TextStyle(fontSize: YahkFont.body)),
       subtitle: Text(
         subtitle,
         style: TextStyle(
-          fontSize: HearthFont.label,
+          fontSize: YahkFont.label,
           color: c.textMuted,
         ),
       ),
       trailing: Icon(Icons.chevron_right, color: c.inkAt(0.24)),
       onTap: _openPicker,
-      contentPadding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+      contentPadding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
     );
   }
 }
@@ -163,7 +163,7 @@ class _WifiPickerDialogState extends State<_WifiPickerDialog> {
     return showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: context.hearthColors.raised,
+        backgroundColor: context.yahkColors.raised,
         title: Text('Connect to $ssid'),
         content: TextField(
           controller: controller,
@@ -188,14 +188,14 @@ class _WifiPickerDialogState extends State<_WifiPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return AlertDialog(
       backgroundColor: c.raised,
       title: Row(
         children: [
           const Expanded(child: Text('Wi-Fi Networks')),
           IconButton(
-            icon: const Icon(Icons.refresh, size: HearthIcon.sm),
+            icon: const Icon(Icons.refresh, size: YahkIcon.sm),
             onPressed: _scanning ? null : _scan,
             tooltip: 'Rescan',
           ),
@@ -210,9 +210,9 @@ class _WifiPickerDialogState extends State<_WifiPickerDialog> {
             if (_statusMessage != null) ...[
               Text(
                 _statusMessage!,
-                style: TextStyle(fontSize: HearthFont.label, color: c.warning),
+                style: TextStyle(fontSize: YahkFont.label, color: c.warning),
               ),
-              const SizedBox(height: HearthSpacing.x2),
+              const SizedBox(height: YahkSpacing.x2),
             ],
             Expanded(
               child: _scanning
@@ -235,7 +235,7 @@ class _WifiPickerDialogState extends State<_WifiPickerDialog> {
                               dense: true,
                               leading: Icon(
                                 n.isSecured ? Icons.lock : Icons.wifi,
-                                size: HearthIcon.xs,
+                                size: YahkIcon.xs,
                                 color: isActive
                                     ? c.accentText
                                     : c.textMuted,
@@ -243,7 +243,7 @@ class _WifiPickerDialogState extends State<_WifiPickerDialog> {
                               title: Text(
                                 n.ssid,
                                 style: TextStyle(
-                                  fontSize: HearthFont.body,
+                                  fontSize: YahkFont.body,
                                   color: isActive
                                       ? c.accentText
                                       : c.text,
@@ -252,7 +252,7 @@ class _WifiPickerDialogState extends State<_WifiPickerDialog> {
                               subtitle: Text(
                                 '${n.signalStrength}%${n.isSecured ? '  \u{1F512}' : ''}',
                                 style: TextStyle(
-                                  fontSize: HearthFont.caption,
+                                  fontSize: YahkFont.caption,
                                   color: c.textMuted,
                                 ),
                               ),

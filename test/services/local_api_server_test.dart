@@ -3,19 +3,19 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/current_screen_provider.dart';
-import 'package:hearth/app/screen_navigator.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/modules/calendar/models.dart';
-import 'package:hearth/plugins/capture/capture_plugin.dart';
-import 'package:hearth/plugins/plugin_registry.dart';
-import 'package:hearth/services/local_api_server.dart';
-import 'package:hearth/services/display_mode_service.dart';
-import 'package:hearth/services/capture_service.dart';
-import 'package:hearth/services/notification_service.dart';
-import 'package:hearth/services/app_updater.dart';
-import 'package:hearth/services/update_service.dart';
-import 'package:hearth/models/hearth_notification.dart';
+import 'package:yahk/app/current_screen_provider.dart';
+import 'package:yahk/app/screen_navigator.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/modules/calendar/models.dart';
+import 'package:yahk/plugins/capture/capture_plugin.dart';
+import 'package:yahk/plugins/plugin_registry.dart';
+import 'package:yahk/services/local_api_server.dart';
+import 'package:yahk/services/display_mode_service.dart';
+import 'package:yahk/services/capture_service.dart';
+import 'package:yahk/services/notification_service.dart';
+import 'package:yahk/services/app_updater.dart';
+import 'package:yahk/services/update_service.dart';
+import 'package:yahk/models/yahk_notification.dart';
 
 void main() {
   group('LocalApiServer', () {
@@ -112,7 +112,7 @@ void main() {
       final setCookie = response.headers['set-cookie'];
       expect(setCookie, isNotNull);
       final cookieStr = setCookie!.first;
-      expect(cookieStr, contains('hearth_session='));
+      expect(cookieStr, contains('yahk_session='));
       expect(cookieStr, contains('HttpOnly'));
     });
 
@@ -128,8 +128,8 @@ void main() {
       final authResponse = await post('/auth/pin',
           body: jsonEncode({'pin': pin}));
       final setCookie = authResponse.headers['set-cookie']!.first;
-      final cookieMatch = RegExp(r'hearth_session=(\w+)').firstMatch(setCookie);
-      final sessionCookie = 'hearth_session=${cookieMatch!.group(1)}';
+      final cookieMatch = RegExp(r'yahk_session=(\w+)').firstMatch(setCookie);
+      final sessionCookie = 'yahk_session=${cookieMatch!.group(1)}';
 
       // Now access the config page with the session cookie
       final response = await get('/',
@@ -138,7 +138,7 @@ void main() {
       final body = await readBody(response);
       // WebRenderer-rendered settings shell: title + sidebar with a
       // plugin category header.
-      expect(body, contains('Hearth Settings'));
+      expect(body, contains('YAHK Settings'));
       expect(body, contains('FEATURES'));
     });
 
@@ -147,8 +147,8 @@ void main() {
       final authResponse = await post('/auth/pin',
           body: jsonEncode({'pin': pin}));
       final setCookie = authResponse.headers['set-cookie']!.first;
-      final cookieMatch = RegExp(r'hearth_session=(\w+)').firstMatch(setCookie);
-      final sessionCookie = 'hearth_session=${cookieMatch!.group(1)}';
+      final cookieMatch = RegExp(r'yahk_session=(\w+)').firstMatch(setCookie);
+      final sessionCookie = 'yahk_session=${cookieMatch!.group(1)}';
 
       final response = await get('/api/session/key',
           headers: {'Cookie': sessionCookie});
@@ -169,8 +169,8 @@ void main() {
       final authResp =
           await post('/auth/pin', body: jsonEncode({'pin': pin}));
       final setCookie = authResp.headers['set-cookie']!.first;
-      final match = RegExp(r'hearth_session=(\w+)').firstMatch(setCookie);
-      return 'hearth_session=${match!.group(1)}';
+      final match = RegExp(r'yahk_session=(\w+)').firstMatch(setCookie);
+      return 'yahk_session=${match!.group(1)}';
     }
 
     test('web settings HTML emits plugin icon codepoints for sidebar + header',
@@ -393,12 +393,12 @@ void main() {
 
     test('POST /api/config ignores read-only mqttDeviceId', () async {
       configNotifier.state =
-          const HubConfig(apiKey: testApiKey, mqttDeviceId: 'hearth_0a1b2c3d');
+          const HubConfig(apiKey: testApiKey, mqttDeviceId: 'yahk_0a1b2c3d');
       final r = await post('/api/config',
           body: jsonEncode({'mqttDeviceId': 'other', 'haUrl': 'http://m'}),
           headers: authHeaders);
       expect(r.statusCode, 200);
-      expect(configNotifier.state.mqttDeviceId, 'hearth_0a1b2c3d');
+      expect(configNotifier.state.mqttDeviceId, 'yahk_0a1b2c3d');
       expect(configNotifier.state.haUrl, 'http://m');
     });
 
@@ -638,7 +638,7 @@ void main() {
         expect(data, {'currentVersion': '1.21.0', 'autoUpdate': true});
       });
 
-      test('the Pi apply still starts hearth-updater.service', () async {
+      test('the Pi apply still starts yahk-updater.service', () async {
         final calls = <List<String>>[];
         await restart(android: false, calls: calls);
         final res =
@@ -647,7 +647,7 @@ void main() {
         final data = jsonDecode(await readBody(res)) as Map<String, dynamic>;
         expect(data, {'success': true, 'output': 'started', 'error': ''});
         expect(calls, [
-          ['sudo', 'systemctl', 'start', 'hearth-updater.service'],
+          ['sudo', 'systemctl', 'start', 'yahk-updater.service'],
         ]);
       });
 
@@ -780,7 +780,7 @@ void main() {
 
       setUp(() async {
         tempDir =
-            await Directory.systemTemp.createTemp('hearth_api_capture_');
+            await Directory.systemTemp.createTemp('yahk_api_capture_');
         nextNow = 0;
         captureService = CaptureService(
           capturesDir: tempDir,
@@ -821,27 +821,27 @@ void main() {
         container.dispose();
       });
 
-      test('POST /api/plugin/hearth.capture/screenshot creates a file', () async {
-        final r = await post('/api/plugin/hearth.capture/screenshot',
+      test('POST /api/plugin/yahk.capture/screenshot creates a file', () async {
+        final r = await post('/api/plugin/yahk.capture/screenshot',
             body: '', headers: authHeaders);
         expect(r.statusCode, 200);
         final json = jsonDecode(await readBody(r)) as Map<String, dynamic>;
         expect(json['filename'],
-            matches(RegExp(r'^hearth-\d{8}-\d{6}\.png$')));
+            matches(RegExp(r'^yahk-\d{8}-\d{6}\.png$')));
         expect(await File('${tempDir.path}/${json['filename']}').exists(),
             true);
       });
 
-      test('POST /api/plugin/hearth.capture/recording/start then /stop', () async {
-        final startResp = await post('/api/plugin/hearth.capture/recording/start',
+      test('POST /api/plugin/yahk.capture/recording/start then /stop', () async {
+        final startResp = await post('/api/plugin/yahk.capture/recording/start',
             body: '', headers: authHeaders);
         expect(startResp.statusCode, 200);
         final startJson =
             jsonDecode(await readBody(startResp)) as Map<String, dynamic>;
         expect(startJson['filename'],
-            matches(RegExp(r'^hearth-\d{8}-\d{6}\.mp4$')));
+            matches(RegExp(r'^yahk-\d{8}-\d{6}\.mp4$')));
 
-        final stopResp = await post('/api/plugin/hearth.capture/recording/stop',
+        final stopResp = await post('/api/plugin/yahk.capture/recording/stop',
             body: '', headers: authHeaders);
         expect(stopResp.statusCode, 200);
         final stopJson =
@@ -850,51 +850,51 @@ void main() {
         expect(stopJson['sizeBytes'], greaterThan(0));
       });
 
-      test('POST /api/plugin/hearth.capture/recording/start twice returns 409', () async {
-        final first = await post('/api/plugin/hearth.capture/recording/start',
+      test('POST /api/plugin/yahk.capture/recording/start twice returns 409', () async {
+        final first = await post('/api/plugin/yahk.capture/recording/start',
             body: '', headers: authHeaders);
         expect(first.statusCode, 200);
-        final second = await post('/api/plugin/hearth.capture/recording/start',
+        final second = await post('/api/plugin/yahk.capture/recording/start',
             body: '', headers: authHeaders);
         expect(second.statusCode, 409);
       });
 
-      test('POST /api/plugin/hearth.capture/recording/stop with no active returns 400',
+      test('POST /api/plugin/yahk.capture/recording/stop with no active returns 400',
           () async {
-        final r = await post('/api/plugin/hearth.capture/recording/stop',
+        final r = await post('/api/plugin/yahk.capture/recording/stop',
             body: '', headers: authHeaders);
         expect(r.statusCode, 400);
       });
 
-      test('GET /api/plugin/hearth.capture/list enumerates captures and ignores garbage',
+      test('GET /api/plugin/yahk.capture/list enumerates captures and ignores garbage',
           () async {
-        await post('/api/plugin/hearth.capture/screenshot',
+        await post('/api/plugin/yahk.capture/screenshot',
             body: '', headers: authHeaders);
-        await post('/api/plugin/hearth.capture/screenshot',
+        await post('/api/plugin/yahk.capture/screenshot',
             body: '', headers: authHeaders);
         // Drop a malformed file — must be ignored.
         await File('${tempDir.path}/garbage.png').writeAsBytes([0]);
 
-        final r = await get('/api/plugin/hearth.capture/list', headers: authHeaders);
+        final r = await get('/api/plugin/yahk.capture/list', headers: authHeaders);
         expect(r.statusCode, 200);
         final list = jsonDecode(await readBody(r)) as List<dynamic>;
         expect(list, hasLength(2));
         for (final entry in list) {
           final m = entry as Map<String, dynamic>;
           expect(m['filename'],
-              matches(RegExp(r'^hearth-\d{8}-\d{6}\.png$')));
+              matches(RegExp(r'^yahk-\d{8}-\d{6}\.png$')));
           expect(m['type'], 'png');
         }
       });
 
-      test('GET /api/plugin/hearth.capture/file?name=... streams the file bytes',
+      test('GET /api/plugin/yahk.capture/file?name=... streams the file bytes',
           () async {
-        final screenshotResp = await post('/api/plugin/hearth.capture/screenshot',
+        final screenshotResp = await post('/api/plugin/yahk.capture/screenshot',
             body: '', headers: authHeaders);
         final name = (jsonDecode(await readBody(screenshotResp))
             as Map<String, dynamic>)['filename'] as String;
 
-        final r = await get('/api/plugin/hearth.capture/file?name=$name',
+        final r = await get('/api/plugin/yahk.capture/file?name=$name',
             headers: authHeaders);
         expect(r.statusCode, 200);
         final bytes = await r.fold<List<int>>(
@@ -902,25 +902,25 @@ void main() {
         expect(bytes, [0x89, 0x50, 0x4E, 0x47]);
       });
 
-      test('GET /api/plugin/hearth.capture/file rejects invalid names with 400',
+      test('GET /api/plugin/yahk.capture/file rejects invalid names with 400',
           () async {
-        final r = await get('/api/plugin/hearth.capture/file?name=../etc/passwd',
+        final r = await get('/api/plugin/yahk.capture/file?name=../etc/passwd',
             headers: authHeaders);
         expect(r.statusCode, 400);
       });
 
-      test('GET /api/plugin/hearth.capture/file returns 404 when file missing', () async {
+      test('GET /api/plugin/yahk.capture/file returns 404 when file missing', () async {
         final r = await get(
-            '/api/plugin/hearth.capture/file?name=hearth-99999999-999999.png',
+            '/api/plugin/yahk.capture/file?name=yahk-99999999-999999.png',
             headers: authHeaders);
         expect(r.statusCode, 404);
       });
 
       test(
-          'GET /api/plugin/hearth.capture/file accepts session cookie instead of Bearer',
+          'GET /api/plugin/yahk.capture/file accepts session cookie instead of Bearer',
           () async {
         // First screenshot via Bearer.
-        final screenshotResp = await post('/api/plugin/hearth.capture/screenshot',
+        final screenshotResp = await post('/api/plugin/yahk.capture/screenshot',
             body: '', headers: authHeaders);
         final name = (jsonDecode(await readBody(screenshotResp))
             as Map<String, dynamic>)['filename'] as String;
@@ -931,30 +931,30 @@ void main() {
             await post('/auth/pin', body: jsonEncode({'pin': pin}));
         final setCookie = authResp.headers['set-cookie']!.first;
         final match =
-            RegExp(r'hearth_session=(\w+)').firstMatch(setCookie);
-        final cookie = 'hearth_session=${match!.group(1)}';
+            RegExp(r'yahk_session=(\w+)').firstMatch(setCookie);
+        final cookie = 'yahk_session=${match!.group(1)}';
 
-        final r = await get('/api/plugin/hearth.capture/file?name=$name',
+        final r = await get('/api/plugin/yahk.capture/file?name=$name',
             headers: {'Cookie': cookie});
         expect(r.statusCode, 200,
-            reason: 'Session cookie must be accepted on /api/plugin/hearth.capture/file');
+            reason: 'Session cookie must be accepted on /api/plugin/yahk.capture/file');
       });
 
-      test('DELETE /api/plugin/hearth.capture/file?name=... removes the file', () async {
-        final screenshotResp = await post('/api/plugin/hearth.capture/screenshot',
+      test('DELETE /api/plugin/yahk.capture/file?name=... removes the file', () async {
+        final screenshotResp = await post('/api/plugin/yahk.capture/screenshot',
             body: '', headers: authHeaders);
         final name = (jsonDecode(await readBody(screenshotResp))
             as Map<String, dynamic>)['filename'] as String;
 
-        final r = await delete('/api/plugin/hearth.capture/file?name=$name',
+        final r = await delete('/api/plugin/yahk.capture/file?name=$name',
             headers: authHeaders);
         expect(r.statusCode, 200);
         expect(await File('${tempDir.path}/$name').exists(), false);
       });
 
-      test('POST /api/plugin/hearth.capture/indicator-config updates HubConfig',
+      test('POST /api/plugin/yahk.capture/indicator-config updates HubConfig',
           () async {
-        final r = await post('/api/plugin/hearth.capture/indicator-config',
+        final r = await post('/api/plugin/yahk.capture/indicator-config',
             body: jsonEncode({
               'enabled': true,
               'radius': 55.0,
@@ -970,7 +970,7 @@ void main() {
         expect(configNotifier.state.touchIndicator.fadeMs, 600);
       });
 
-      test('GET /api/plugin/hearth.capture/indicator-config returns current state',
+      test('GET /api/plugin/yahk.capture/indicator-config returns current state',
           () async {
         configNotifier.state = const HubConfig(
           apiKey: testApiKey,
@@ -980,7 +980,7 @@ void main() {
             radius: 50.0,
           ),
         );
-        final r = await get('/api/plugin/hearth.capture/indicator-config',
+        final r = await get('/api/plugin/yahk.capture/indicator-config',
             headers: authHeaders);
         expect(r.statusCode, 200);
         final json = jsonDecode(await readBody(r)) as Map<String, dynamic>;
@@ -994,14 +994,14 @@ void main() {
         final authResp =
             await post('/auth/pin', body: jsonEncode({'pin': pin}));
         final setCookie = authResp.headers['set-cookie']!.first;
-        final match = RegExp(r'hearth_session=(\w+)').firstMatch(setCookie);
-        return 'hearth_session=${match!.group(1)}';
+        final match = RegExp(r'yahk_session=(\w+)').firstMatch(setCookie);
+        return 'yahk_session=${match!.group(1)}';
       }
 
       test('web portal renders the Capture panel when enabled', () async {
         final cookie = await sessionCookie();
         // The Capture panel is the full interactive tools.
-        final r = await get('/?panel=hearth.capture',
+        final r = await get('/?panel=yahk.capture',
             headers: {'Cookie': cookie});
         expect(r.statusCode, 200);
         final body = await readBody(r);
@@ -1023,7 +1023,7 @@ void main() {
         final cookie = await sessionCookie();
         // Asking for the hidden panel falls back to the first visible plugin —
         // none of the Capture panel chrome renders.
-        final r = await get('/?panel=hearth.capture',
+        final r = await get('/?panel=yahk.capture',
             headers: {'Cookie': cookie});
         expect(r.statusCode, 200);
         final body = await readBody(r);
@@ -1034,15 +1034,15 @@ void main() {
         await configNotifier
             .update((c) => c.copyWith(captureToolsEnabled: false));
 
-        final screenshot = await post('/api/plugin/hearth.capture/screenshot',
+        final screenshot = await post('/api/plugin/yahk.capture/screenshot',
             body: '', headers: authHeaders);
         expect(screenshot.statusCode, 404);
 
-        final list = await get('/api/plugin/hearth.capture/list', headers: authHeaders);
+        final list = await get('/api/plugin/yahk.capture/list', headers: authHeaders);
         expect(list.statusCode, 404);
 
         final indicator =
-            await get('/api/plugin/hearth.capture/indicator-config', headers: authHeaders);
+            await get('/api/plugin/yahk.capture/indicator-config', headers: authHeaders);
         expect(indicator.statusCode, 404);
       });
     });

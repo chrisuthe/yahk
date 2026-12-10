@@ -1,9 +1,9 @@
 # Weather
 
-Hearth shows weather in two places: a compact **ambient readout** on the Home screen, and a
+YAHK shows weather in two places: a compact **ambient readout** on the Home screen, and a
 **full-screen forecast** with animated weather scenes that you open by tapping it.
 
-Both are driven by a single Home Assistant **weather entity** — Hearth doesn't talk to any
+Both are driven by a single Home Assistant **weather entity** — YAHK doesn't talk to any
 weather service directly.
 
 ![The full-screen weather forecast with an animated condition scene](images/weather.png)

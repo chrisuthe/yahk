@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../config/hub_config.dart';
-import '../hearth_module.dart';
+import '../yahk_module.dart';
 import 'alarm_clock_screen.dart';
 
-class AlarmClockModule implements HearthModule {
+class AlarmClockModule implements YahkModule {
   @override String get id => 'alarm_clock';
   @override String get name => 'Alarms';
   @override IconData get icon => Icons.alarm;

@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:hearth/models/hearth_notification.dart';
-import 'package:hearth/modules/cameras/doorbell/doorbell_call_controller.dart';
-import 'package:hearth/modules/cameras/doorbell/doorbell_call_session.dart';
-import 'package:hearth/modules/cameras/doorbell/doorbell_platform.dart';
-import 'package:hearth/modules/cameras/doorbell/rtc_client.dart';
+import 'package:yahk/models/yahk_notification.dart';
+import 'package:yahk/modules/cameras/doorbell/doorbell_call_controller.dart';
+import 'package:yahk/modules/cameras/doorbell/doorbell_call_session.dart';
+import 'package:yahk/modules/cameras/doorbell/doorbell_platform.dart';
+import 'package:yahk/modules/cameras/doorbell/rtc_client.dart';
 
 /// Records every call in order, shared by the fakes below so tests can
 /// assert on ordering across them.
@@ -128,7 +128,7 @@ class FakeDoorbellRig {
         signaling: Uri.parse('ws://10.0.2.2:1984/api/ws?src=$camera'),
         rtc: rtc,
         platform: platform,
-        muteHearthPlayback: (_) {},
+        muteYahkPlayback: (_) {},
         onLost: onLost,
         onTalkLost: onTalkLost,
       ),
@@ -146,7 +146,7 @@ class FakeDoorbellRig {
 
   /// Opens a call for [camera] as a ring would.
   void ring({String camera = 'FrontDoorbell'}) => controller.ring(
-        HearthNotification.fromIngest({
+        YahkNotification.fromIngest({
           'tag': 'front_doorbell',
           'title': 'Doorbell rang at Front Door',
           'camera': camera,

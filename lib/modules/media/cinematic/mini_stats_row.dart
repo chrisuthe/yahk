@@ -52,7 +52,7 @@ class MiniStatsRow extends ConsumerWidget {
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 14,
-        runSpacing: HearthSpacing.x2,
+        runSpacing: YahkSpacing.x2,
         children: children,
       ),
     );
@@ -70,7 +70,7 @@ class _ProviderChip extends StatelessWidget {
         const Color.fromRGBO(255, 255, 255, MediaTextOpacity.tertiary);
     final label = _humanise(provider);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: HearthSpacing.x1),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: YahkSpacing.x1),
       decoration: BoxDecoration(
         color: const Color.fromRGBO(255, 255, 255, 0.08),
         borderRadius: BorderRadius.circular(MediaRadii.pill),
@@ -83,11 +83,11 @@ class _ProviderChip extends StatelessWidget {
             height: 6,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
-          const SizedBox(width: HearthSpacing.x2),
+          const SizedBox(width: YahkSpacing.x2),
           Text(
             label,
             style: const TextStyle(
-              fontSize: HearthFont.caption,
+              fontSize: YahkFont.caption,
               fontWeight: FontWeight.w400,
               color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.tertiary),
             ),
@@ -129,7 +129,7 @@ class _StatText extends StatelessWidget {
     return Text(
       text,
       style: MediaTextStyles.tabular(
-        HearthFont.caption,
+        YahkFont.caption,
         weight: FontWeight.w400,
         color: const Color.fromRGBO(
           255,
@@ -151,7 +151,7 @@ class _Dot extends StatelessWidget {
     return const Text(
       '·',
       style: TextStyle(
-        fontSize: HearthFont.caption,
+        fontSize: YahkFont.caption,
         color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.section),
       ),
     );
@@ -187,7 +187,7 @@ class _SendspinBadge extends StatelessWidget {
         Text(
           label,
           style: MediaTextStyles.tabular(
-            HearthFont.caption,
+            YahkFont.caption,
             weight: FontWeight.w500,
             color: MediaColors.sendspinGreen,
           ),

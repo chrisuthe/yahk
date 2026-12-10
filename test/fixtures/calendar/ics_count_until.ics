@@ -1,15 +1,15 @@
 BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//Hearth//Calendar fixtures//EN
+PRODID:-//YAHK//Calendar fixtures//EN
 BEGIN:VEVENT
-UID:count@hearth
+UID:count@yahk
 SUMMARY:Five evenings
 DTSTART;TZID=America/Chicago:20261005T190000
 DTEND;TZID=America/Chicago:20261005T200000
 RRULE:FREQ=DAILY;COUNT=5
 END:VEVENT
 BEGIN:VEVENT
-UID:until@hearth
+UID:until@yahk
 SUMMARY:Berlin sync
 DTSTART;TZID=Europe/Berlin:20261005T080000
 DTEND;TZID=Europe/Berlin:20261005T090000

@@ -8,7 +8,7 @@ import '../framework/fields/password_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/plugin_router.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// Immich photo-server integration.
 ///
@@ -17,9 +17,9 @@ import '../hearth_plugin.dart';
 /// ambient carousel (the `photoSources` HubConfig field). On-device the
 /// picker is [PhotoSourcesSection]; on the web portal it is rendered by
 /// [buildSettingsHtml] and backed by the `photo-sources` plugin routes.
-class ImmichPlugin extends HearthPlugin {
+class ImmichPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.immich';
+  String get id => 'yahk.immich';
 
   @override
   String get name => 'Immich';
@@ -135,7 +135,7 @@ class ImmichPlugin extends HearthPlugin {
 /// Self-contained HTML + JS for the web photo-source picker. No server-side
 /// interpolation: the picker fetches its data and selection at runtime from
 /// the `photo-sources` GET route and persists via the POST route, both reached
-/// through `hearth.action` (which scopes to this plugin's prefix).
+/// through `yahk.action` (which scopes to this plugin's prefix).
 ///
 /// The hidden `data-config-path="photoSources"` marker satisfies the web
 /// parity drift-guard; it carries `data-no-auto-save` so the scalar auto-save
@@ -182,7 +182,7 @@ const _photoSourcesHtml = r'''
   var saveTimer = null;
 
   function commit() {
-    hearth.action('photo-sources', state).catch(function (e) {
+    yahk.action('photo-sources', state).catch(function (e) {
       console.error('photo-sources save failed', e);
     });
   }
@@ -378,7 +378,7 @@ const _photoSourcesHtml = r'''
   }
 
   function load() {
-    hearth.action('photo-sources').then(function (data) {
+    yahk.action('photo-sources').then(function (data) {
       state = data.selected || {};
       if (state.memoriesEnabled === undefined) state.memoriesEnabled = true;
       if (state.albumEnabled === undefined) state.albumEnabled = false;
@@ -402,8 +402,8 @@ const _photoSourcesHtml = r'''
     });
   }
 
-  // hearth.js is loaded after this panel fragment, so defer until the page is
-  // fully parsed (DOMContentLoaded) before reaching for window.hearth.
+  // yahk.js is loaded after this panel fragment, so defer until the page is
+  // fully parsed (DOMContentLoaded) before reaching for window.yahk.
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', load);
   } else {

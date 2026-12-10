@@ -2,7 +2,7 @@
 // Run from the project root: dart run tool/gen_third_party_notices.dart
 import 'dart:io';
 
-import 'package:hearth/services/third_party_notices.dart';
+import 'package:yahk/services/third_party_notices.dart';
 
 void main() {
   final notices = parseNotices(File(noticesManifest).readAsStringSync());

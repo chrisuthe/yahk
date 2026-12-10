@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutterpi_gstreamer_video_player/flutterpi_gstreamer_video_player.dart';
 import 'package:video_player/video_player.dart';
-import 'hearth_video_player.dart';
+import 'yahk_video_player.dart';
 import '../../utils/logger.dart';
 
 /// GStreamer-based video player for flutter-pi on Raspberry Pi.
@@ -12,7 +12,7 @@ import '../../utils/logger.dart';
 /// explicit decode chains. Avoids decodebin (which has audio track
 /// linking issues with RTSP/MP4 streams) and renders into Flutter's
 /// texture system via appsink.
-class GstreamerVideoPlayer implements HearthVideoPlayer {
+class GstreamerVideoPlayer implements YahkVideoPlayer {
   VideoPlayerController? _controller;
   bool _playing = false;
   final _videoSize = ValueNotifier<Size?>(null);

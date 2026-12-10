@@ -5,7 +5,7 @@ import '../../config/hub_config.dart';
 import '../framework/fields/password_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// Mealie recipe-server integration.
 ///
@@ -14,9 +14,9 @@ import '../hearth_plugin.dart';
 /// is contributed to HubShell's PageView via the legacy module registry.
 /// Plugin-contributed pageScreens will be wired up in a separate pass;
 /// for now this plugin only handles connection settings.
-class MealiePlugin extends HearthPlugin {
+class MealiePlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.mealie';
+  String get id => 'yahk.mealie';
 
   @override
   String get name => 'Mealie';

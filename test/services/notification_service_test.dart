@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/hearth_notification.dart';
-import 'package:hearth/services/notification_service.dart';
+import 'package:yahk/models/yahk_notification.dart';
+import 'package:yahk/services/notification_service.dart';
 
 void main() {
   // A notification factory with sensible defaults for tests.
-  HearthNotification make({
+  YahkNotification make({
     String id = 'n1',
     NotificationSource source = NotificationSource.ha,
     NotificationPriority priority = NotificationPriority.info,
@@ -17,8 +17,8 @@ void main() {
     String? title,
     DateTime? timestamp,
   }) {
-    return HearthNotification(
-      id: tag != null ? HearthNotification.idForTag(tag) : id,
+    return YahkNotification(
+      id: tag != null ? YahkNotification.idForTag(tag) : id,
       tag: tag,
       timeout: timeout,
       source: source,
@@ -34,7 +34,7 @@ void main() {
   }
 
   group('NotificationService', () {
-    late List<HearthNotification> chimed;
+    late List<YahkNotification> chimed;
     late NotificationService service;
 
     NotificationService build({
@@ -332,11 +332,11 @@ void main() {
     test('honoured ring bypasses a dismissed tag', () async {
       final service = build(honoured: true);
       addTearDown(service.dispose);
-      final rings = <HearthNotification>[];
+      final rings = <YahkNotification>[];
       service.rings.listen(rings.add);
 
       service.ingestPayload(ringPayload(ring: false));
-      service.dismiss(HearthNotification.idForTag('front_doorbell'));
+      service.dismiss(YahkNotification.idForTag('front_doorbell'));
       service.ingestPayload(ringPayload());
       await Future<void>.delayed(Duration.zero);
 
@@ -348,11 +348,11 @@ void main() {
     test('unhonoured ring keeps dismissed suppression', () async {
       final service = build(honoured: false);
       addTearDown(service.dispose);
-      final rings = <HearthNotification>[];
+      final rings = <YahkNotification>[];
       service.rings.listen(rings.add);
 
       service.ingestPayload(ringPayload(ring: false));
-      service.dismiss(HearthNotification.idForTag('front_doorbell'));
+      service.dismiss(YahkNotification.idForTag('front_doorbell'));
       service.ingestPayload(ringPayload());
       await Future<void>.delayed(Duration.zero);
 
@@ -363,7 +363,7 @@ void main() {
     test('ring updating an existing card emits', () async {
       final service = build(honoured: true);
       addTearDown(service.dispose);
-      final rings = <HearthNotification>[];
+      final rings = <YahkNotification>[];
       service.rings.listen(rings.add);
 
       service.ingestPayload(ringPayload(ring: false));
@@ -390,7 +390,7 @@ void main() {
     test('payload without ring never emits on rings', () async {
       final service = build(honoured: true);
       addTearDown(service.dispose);
-      final rings = <HearthNotification>[];
+      final rings = <YahkNotification>[];
       service.rings.listen(rings.add);
 
       service.ingestPayload(ringPayload(ring: false));

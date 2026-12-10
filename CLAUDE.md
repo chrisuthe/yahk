@@ -2,9 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## What is Hearth?
+## What is YAHK?
 
-Hearth is an open-source Flutter smart home kiosk that replaces a Google Nest Hub. It runs on a Raspberry Pi 5 with an 11" AMOLED display via flutter-pi, with a Windows desktop build for development. An Android APK target for kiosk tablets is experimental (see `docs/specs/2026-10-13-android-apk-requirements.md`). It integrates Immich photo memories, Home Assistant controls, Music Assistant playback, and Frigate camera streams.
+YAHK is an open-source Flutter smart home kiosk that replaces a Google Nest Hub. It runs on a Raspberry Pi 5 with an 11" AMOLED display via flutter-pi, with a Windows desktop build for development. An Android APK target for kiosk tablets is experimental (see `docs/specs/2026-10-13-android-apk-requirements.md`). It integrates Immich photo memories, Home Assistant controls, Music Assistant playback, and Frigate camera streams.
 
 ## Build & Development Commands
 
@@ -22,13 +22,13 @@ flutter build apk --debug  # experimental Android target (needs JDK 17 + Android
 
 For Raspberry Pi deployment, the app runs via flutter-pi (not `flutter run`). On Pi, swap `media_kit` for `flutterpi_gstreamer_video_player` (same video_player API, GStreamer instead of libmpv).
 
-**Android is experimental.** `android/` builds an APK that launches to Home and runs immersive fullscreen, but WiFi management is inert there. Notification, timer and alarm sounds go through `SoundsChannel.kt` (`com.hearth/sounds`) rather than `gst-launch-1.0`: tones on the media volume, alarm tones on the alarm volume. Webview modules render on the system WebView through `flutter_inappwebview` (`AndroidWebviewSession`), checked on the tablet on 2026-10-14, debug and release. Capture runs through MediaProjection, with one consent grant per session (`ScreenCaptureService`); screenshots and recordings, in both orientations and over a playing cast, were checked on the tablet on 2026-10-14. It updates itself from the release `hearth-android-*.apk` through `lib/services/app_updater.dart` and a `PackageInstaller` session, with Android's prompt confirming each install. CI builds it with `scripts/build-android-apk.sh` wherever it builds the Pi bundle (release tags, manual runs, the weekly canary) but not on pull requests. Android takes the `media_kit` path. It can launch other installed apps from tiles chosen in the Apps plugin (`hearth.apps`): split opens the app `LAUNCH_ADJACENT` so Hearth stays top/left, and `AppSessionService` keeps Hearth alive and draws a floating Hearth button over a full-screen app while Hearth is off screen; split and the timer bringing Hearth forward passed on the T901 on 2026-10-17, picture-in-picture is unverified (`docs/specs/2026-10-17-android-app-launcher-design.md`). `docs/specs/2026-10-13-android-apk-requirements.md` is the per-subsystem status and the follow-up list — update it when an Android gap is closed.
+**Android is experimental.** `android/` builds an APK that launches to Home and runs immersive fullscreen, but WiFi management is inert there. Notification, timer and alarm sounds go through `SoundsChannel.kt` (`io.yahk.app/sounds`) rather than `gst-launch-1.0`: tones on the media volume, alarm tones on the alarm volume. Webview modules render on the system WebView through `flutter_inappwebview` (`AndroidWebviewSession`), checked on the tablet on 2026-10-14, debug and release. Capture runs through MediaProjection, with one consent grant per session (`ScreenCaptureService`); screenshots and recordings, in both orientations and over a playing cast, were checked on the tablet on 2026-10-14. It updates itself from the release `yahk-android-*.apk` through `lib/services/app_updater.dart` and a `PackageInstaller` session, with Android's prompt confirming each install. CI builds it with `scripts/build-android-apk.sh` wherever it builds the Pi bundle (release tags, manual runs, the weekly canary) but not on pull requests. Android takes the `media_kit` path. It can launch other installed apps from tiles chosen in the Apps plugin (`yahk.apps`): split opens the app `LAUNCH_ADJACENT` so YAHK stays top/left, and `AppSessionService` keeps YAHK alive and draws a floating YAHK button over a full-screen app while YAHK is off screen; split and the timer bringing YAHK forward passed on the T901 on 2026-10-17, picture-in-picture is unverified (`docs/specs/2026-10-17-android-app-launcher-design.md`). `docs/specs/2026-10-13-android-apk-requirements.md` is the per-subsystem status and the follow-up list — update it when an Android gap is closed.
 
-**The Android voice satellite is built in and has passed one hardware pass on the tablet.** `HearthAudioService` (`android/app/src/main/kotlin/com/hearth/hearth/voice/`) runs our Ava fork's ESPHome device code, pinned as the `android/third_party/ava` submodule and compiled by the Hearth-owned Gradle scripts under `android/ava/`. Dart drives it through `VoiceSatelliteBridge` over `com.hearth/voice`; the satellite persists nothing, and every setting lives in `HubConfig` (`voice*` fields). A debug build ran on the Apolosign on 2026-10-14: discovery, the four states, mute, announce and the wake word at distance all work; the release (R8) build started and connected to Home Assistant there on 2026-10-14, after a keep rule for the ESPHome protobuf fields, but has not had a spoken exchange. `AudioCoordinator` (native and Dart) lowers Hearth's media_kit playback while the satellite is active, driven by Ava's own duck calls; it ducked a cast on the tablet once, by ear. Voice timers from Home Assistant show in `TimerService` and ring once, through Ava's own ring, which local timers borrow via `startTimerRing`; checked on the tablet on 2026-10-14, timers set from HA rather than spoken. Design: `docs/specs/2026-10-13-android-native-voice-satellite-design.md`.
+**The Android voice satellite is built in and has passed one hardware pass on the tablet.** `YahkAudioService` (`android/app/src/main/kotlin/com/yahk/yahk/voice/`) runs our Ava fork's ESPHome device code, pinned as the `android/third_party/ava` submodule and compiled by the YAHK-owned Gradle scripts under `android/ava/`. Dart drives it through `VoiceSatelliteBridge` over `io.yahk.app/voice`; the satellite persists nothing, and every setting lives in `HubConfig` (`voice*` fields). A debug build ran on the Apolosign on 2026-10-14: discovery, the four states, mute, announce and the wake word at distance all work; the release (R8) build started and connected to Home Assistant there on 2026-10-14, after a keep rule for the ESPHome protobuf fields, but has not had a spoken exchange. `AudioCoordinator` (native and Dart) lowers YAHK's media_kit playback while the satellite is active, driven by Ava's own duck calls; it ducked a cast on the tablet once, by ear. Voice timers from Home Assistant show in `TimerService` and ring once, through Ava's own ring, which local timers borrow via `startTimerRing`; checked on the tablet on 2026-10-14, timers set from HA rather than spoken. Design: `docs/specs/2026-10-13-android-native-voice-satellite-design.md`.
 
-**A doorbell `ring` opens a call view on Android.** A `ring: true` notify payload with a `camera` opens `DoorbellCallOverlay` (`lib/modules/cameras/doorbell/`): `flutter_webrtc` to go2rtc over its WebSocket signalling, with a second send-only connection for Talk. For the whole view, `com.hearth/doorbell` holds the satellite's capture off through `HearthAudioService.callActive` (never `setMuted`), mutes Sendspin, media_kit and the satellite's own players, and keeps the screen on; `DoorbellCallSession.dispose` releases all of it in a `finally`. Checked on the emulator against a local go2rtc on 2026-11-27, not yet on hardware. Design: `docs/specs/2026-11-27-doorbell-call-design.md`.
+**A doorbell `ring` opens a call view on Android.** A `ring: true` notify payload with a `camera` opens `DoorbellCallOverlay` (`lib/modules/cameras/doorbell/`): `flutter_webrtc` to go2rtc over its WebSocket signalling, with a second send-only connection for Talk. For the whole view, `io.yahk.app/doorbell` holds the satellite's capture off through `YahkAudioService.callActive` (never `setMuted`), mutes Sendspin, media_kit and the satellite's own players, and keeps the screen on; `DoorbellCallSession.dispose` releases all of it in a `finally`. Checked on the emulator against a local go2rtc on 2026-11-27, not yet on hardware. Design: `docs/specs/2026-11-27-doorbell-call-design.md`.
 
-**Sendspin on Android plays through SendspinDroid's native engine, hosted by the same `HearthAudioService`.** The service runs while voice or Sendspin is wanted, with the microphone foreground type only for voice. `sendspinServiceProvider` builds `AndroidSendspinService`, which drives `com.hearth/sendspin` and never constructs the Dart client, ALSA sink, FLAC FFI or `bonsoir`; the system volume slider uses `STREAM_MUSIC` through the same channel. Only the pairing secrets persist natively (`filesDir/sendspin/`); everything else is `HubConfig`. It passed a first hardware pass on the Apolosign on 2026-10-14, debug and release builds (discovery by Music Assistant, playback, volume both ways, each feature toggled under the other); group sync with the Pi and pairing by token were not run. A server URL is not supported yet. Design and status: `docs/specs/2026-10-14-android-sendspin-design.md`.
+**Sendspin on Android plays through SendspinDroid's native engine, hosted by the same `YahkAudioService`.** The service runs while voice or Sendspin is wanted, with the microphone foreground type only for voice. `sendspinServiceProvider` builds `AndroidSendspinService`, which drives `io.yahk.app/sendspin` and never constructs the Dart client, ALSA sink, FLAC FFI or `bonsoir`; the system volume slider uses `STREAM_MUSIC` through the same channel. Only the pairing secrets persist natively (`filesDir/sendspin/`); everything else is `HubConfig`. It passed a first hardware pass on the Apolosign on 2026-10-14, debug and release builds (discovery by Music Assistant, playback, volume both ways, each feature toggled under the other); group sync with the Pi and pairing by token were not run. A server URL is not supported yet. Design and status: `docs/specs/2026-10-14-android-sendspin-design.md`.
 
 ## Architecture
 
@@ -89,11 +89,11 @@ The look is two fields: `theme` (`classic | bright | warm | memories | catppucci
 
 ### Display Canvas & Orientation
 
-Screens are tuned for a 1184x864 landscape canvas — the 11" panel's 2368x1728 at 2x. `kWindowWidth`/`kWindowHeight` in `main.dart` record that reference and are read by nothing: the canvas is whatever `MediaQuery` reports (flutter-pi derives it from the panel mode), divided by `uiScale` in `HearthScaleScope`.
+Screens are tuned for a 1184x864 landscape canvas — the 11" panel's 2368x1728 at 2x. `kWindowWidth`/`kWindowHeight` in `main.dart` record that reference and are read by nothing: the canvas is whatever `MediaQuery` reports (flutter-pi derives it from the panel mode), divided by `uiScale` in `YahkScaleScope`.
 
 `config.displayOrientation` (`auto | landscape | portrait | landscapeFlipped | portraitFlipped`, see `lib/config/display_orientation.dart`) turns the screen:
 
-- **Pi** — `hearth.service` execs `/usr/local/bin/hearth-launch` (`scripts/hearth-launch.sh`), which reads the value from `hub_config.json` and passes flutter-pi `--rotation`. It is fixed for the life of the process, so a change needs `systemctl restart hearth.service`; the Display plugin offers that when the setting differs from `HEARTH_APPLIED_ROTATION`, the env var the launcher exports. The degree table lives twice (shell + Dart) and `test/scripts/pi_scripts_test.dart` holds them together.
+- **Pi** — `yahk.service` execs `/usr/local/bin/yahk-launch` (`scripts/yahk-launch.sh`), which reads the value from `hub_config.json` and passes flutter-pi `--rotation`. It is fixed for the life of the process, so a change needs `systemctl restart yahk.service`; the Display plugin offers that when the setting differs from `YAHK_APPLIED_ROTATION`, the env var the launcher exports. The degree table lives twice (shell + Dart) and `test/scripts/pi_scripts_test.dart` holds them together.
 - **Android** — `androidOrientationProvider` calls `setPreferredOrientations`, live.
 - **Desktop** — stored, no effect.
 
@@ -101,7 +101,7 @@ Layouts must hold at 864x1184 and 800x1280 as well as 1184x864. Branch on `Media
 
 ### Module System
 
-Optional screens implement `HearthModule` (in `lib/modules/hearth_module.dart`). Each module provides an `id`, `name`, `icon`, `defaultOrder`, `isConfigured()`, `buildScreen()`, and `buildSettingsSection()`. Modules live in `lib/modules/<name>/` with their screen, service, and data models. The registry is a static list in `lib/modules/module_registry.dart`. HubShell builds the PageView dynamically from enabled modules (configured in Settings).
+Optional screens implement `YahkModule` (in `lib/modules/yahk_module.dart`). Each module provides an `id`, `name`, `icon`, `defaultOrder`, `isConfigured()`, `buildScreen()`, and `buildSettingsSection()`. Modules live in `lib/modules/<name>/` with their screen, service, and data models. The registry is a static list in `lib/modules/module_registry.dart`. HubShell builds the PageView dynamically from enabled modules (configured in Settings).
 
 Current static modules (`_staticModules`): Alarm Clock, Media (music), Calendar (HA + ICS, read-only), Lists (HA to-do), Controls (HA entities), Cameras (Frigate), Protect (UniFi Protect), Recipes (Mealie), Live TV (Plex DVR).
 
@@ -115,7 +115,7 @@ Registry is `_firstPartyPlugins` in `lib/plugins/plugin_registry.dart`, sorted b
 
 **Modules ≠ plugins.** A module is a *screen*; a plugin is a *settings panel*. Some features have both (Calendar, Lists, Frigate, Mealie, Protect), some only a plugin (Weather, Network, System), and Live TV is a module with no plugin of its own — it's configured by the Plex Cast plugin's pairing.
 
-**People** (`hearth.people`) is a plugin with no module: the household registry in `config.people` (`lib/config/person.dart`), each person optionally linked to an HA `person.*` for an avatar and presence (`lib/services/people.dart`). Lists and Calendar reference people by `personId`, never by name; change the registry through `HubConfig.withPeople` so a removed person's id is cleared everywhere. Design: `docs/specs/2026-10-15-people-design.md`.
+**People** (`yahk.people`) is a plugin with no module: the household registry in `config.people` (`lib/config/person.dart`), each person optionally linked to an HA `person.*` for an avatar and presence (`lib/services/people.dart`). Lists and Calendar reference people by `personId`, never by name; change the registry through `HubConfig.withPeople` so a removed person's id is cleared everywhere. Design: `docs/specs/2026-10-15-people-design.md`.
 
 Plugin routes are **not** auto-gated by `isVisible` — a hidden plugin's routes still resolve, so each handler must enforce its own gate (see `CapturePlugin._gated`).
 
@@ -127,8 +127,8 @@ The default branch is `main`. All PRs target `main`.
 
 - Linting enforces `prefer_const_constructors`, `prefer_const_declarations`, and `avoid_print` (use `debugPrint` instead)
 - Tests use `flutter_test` + `mockito`. WebSocket tests use custom `FakeWebSocketChannel` classes
-- UI colors come from `HearthColors` roles (`context.hearthColors`, `lib/app/theme/hearth_colors.dart`), never literals. `test/app/theme/theme_literal_guard_test.dart` enforces this for the files it lists; out-of-scope surfaces mark literals `// theme-exempt: <reason>`
-- Themes are `HearthThemeId` + `HearthColors.forTheme`. `test/app/theme/contrast_test.dart` is binding: a palette change that fails it is wrong, not the test. New screens draw their backdrop with `ThemedBackground`
+- UI colors come from `YahkColors` roles (`context.yahkColors`, `lib/app/theme/yahk_colors.dart`), never literals. `test/app/theme/theme_literal_guard_test.dart` enforces this for the files it lists; out-of-scope surfaces mark literals `// theme-exempt: <reason>`
+- Themes are `YahkThemeId` + `YahkColors.forTheme`. `test/app/theme/contrast_test.dart` is binding: a palette change that fails it is wrong, not the test. New screens draw their backdrop with `ThemedBackground`
 - Classic keeps a true-black canvas for AMOLED power savings; Home and the Media player while playing stay on Classic (`ClassicThemeScope`)
 - New palettes go in `lib/app/theme/palettes/`, need a `notices.json` entry, and must pass `contrast_test.dart`
 
@@ -169,7 +169,7 @@ comment beside it keeps Renovate watching for the next release. Move back to a
 pub.dev version when one ships with 3.47 support — tracked in issue #226.
 
 **The Ava fork is pinned as a git submodule, which Renovate does not track.**
-`android/third_party/ava` records a commit (tag `v0.6.2-hearth.1`), and Renovate's
+`android/third_party/ava` records a commit (tag `v0.6.2-yahk.1`), and Renovate's
 `git-submodules` manager is off and follows branches, not tags. Bump it by hand:
 check out the new tag inside the submodule, commit the pointer, and run
 `flutter build apk --debug`. The fork's dependency versions are read from its
@@ -193,7 +193,7 @@ since the old pin, carry any change across, commit the pointer, and run both
 `flutter build apk --debug` and `scripts/build-android-apk.sh` (R8 reads the
 player's `consumer-rules.pro` from the submodule). Also diff upstream's
 `app/.../playback/PlaybackService.kt`: `SendspinPlayer` is ported from it, and
-fixes made there (not in `:player`/`:shared`) never reach Hearth through the
+fixes made there (not in `:player`/`:shared`) never reach YAHK through the
 pin. It is ours, not a fork, so the drift check does not cover it.
 
 Two checks cover what Renovate cannot see:

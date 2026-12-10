@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../app/tokens/tokens.dart';
 import '../../models/ha_entity.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 
 /// Card for controlling a single light entity.
 ///
@@ -21,13 +21,13 @@ class LightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final brightness = entity.brightness;
     final brightnessPercent =
         brightness != null ? (brightness / 255 * 100).round() : 0;
 
     return Container(
-      padding: const EdgeInsets.all(HearthSpacing.x4),
+      padding: const EdgeInsets.all(YahkSpacing.x4),
       decoration: BoxDecoration(
         color: entity.isOn
             ? c.warning.withValues(alpha: 0.12)
@@ -42,9 +42,9 @@ class LightCard extends StatelessWidget {
               Icon(
                 Icons.lightbulb,
                 color: entity.isOn ? c.warning : c.textFaint,
-                size: HearthIcon.sm,
+                size: YahkIcon.sm,
               ),
-              const SizedBox(width: HearthSpacing.x2),
+              const SizedBox(width: YahkSpacing.x2),
               Expanded(
                 child: Text(
                   entity.name,
@@ -60,10 +60,10 @@ class LightCard extends StatelessWidget {
             ],
           ),
           if (entity.isOn && brightness != null) ...[
-            const SizedBox(height: HearthSpacing.x2),
+            const SizedBox(height: YahkSpacing.x2),
             Row(
               children: [
-                Icon(Icons.brightness_low, size: HearthIcon.xs, color: c.textFaint),
+                Icon(Icons.brightness_low, size: YahkIcon.xs, color: c.textFaint),
                 Expanded(
                   child: Slider(
                     value: brightness.toDouble(),
@@ -76,7 +76,7 @@ class LightCard extends StatelessWidget {
                 ),
                 Text(
                   '$brightnessPercent%',
-                  style: TextStyle(fontSize: HearthFont.caption, color: c.textMuted),
+                  style: TextStyle(fontSize: YahkFont.caption, color: c.textMuted),
                 ),
               ],
             ),

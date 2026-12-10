@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/cameras/doorbell/go2rtc_signaling.dart';
+import 'package:yahk/modules/cameras/doorbell/go2rtc_signaling.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 class _FakeChannel implements WebSocketChannel {

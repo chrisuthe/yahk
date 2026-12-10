@@ -5,7 +5,7 @@ import 'package:flutter_inappwebview_platform_interface/flutter_inappwebview_pla
 
 import 'android_webview_session.dart';
 
-/// Hearth's edge-swipe zones occupy the top and bottom 80px of the display.
+/// YAHK's edge-swipe zones occupy the top and bottom 80px of the display.
 const double _edgeBand = 80;
 
 /// The page claims a vertical drag only when it starts outside the edge

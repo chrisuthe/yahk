@@ -2,19 +2,19 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/hub_config.dart';
-import '../packages/hearth_osk/hearth_osk.dart';
+import '../packages/yahk_osk/yahk_osk.dart';
 import '../screens/setup/setup_wizard.dart';
 import '../services/osk_integration.dart';
 import '../widgets/touch_indicator_overlay.dart';
 import 'hub_shell.dart';
 import 'page_visibility.dart';
-import 'scale/hearth_scale.dart';
-import 'theme/hearth_colors.dart';
-import 'theme/hearth_theme.dart';
+import 'scale/yahk_scale.dart';
+import 'theme/yahk_colors.dart';
+import 'theme/yahk_theme.dart';
 import 'theme/memories_accent_scope.dart';
 import 'theme/theme_providers.dart';
 
-/// Root widget for the Hearth application.
+/// Root widget for the YAHK application.
 ///
 /// Uses a dark theme optimized for an always-on AMOLED display — true black
 /// background saves power and looks great on the 11" panel. Material 3 with
@@ -23,8 +23,8 @@ import 'theme/theme_providers.dart';
 /// separation from the AMOLED background.
 const kDialogBackground = Color(0xFF1E1E1E);
 
-class HearthApp extends ConsumerWidget {
-  const HearthApp({super.key});
+class YahkApp extends ConsumerWidget {
+  const YahkApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,28 +32,28 @@ class HearthApp extends ConsumerWidget {
     final needsSetup = !config.setupComplete;
 
     // Watch the OSK-enabled provider so changes to the user's preference
-    // immediately re-evaluate `HearthOskControl.enabled`.
+    // immediately re-evaluate `YahkOskControl.enabled`.
     ref.watch(oskEnabledProvider);
 
     return MaterialApp(
-      title: 'Hearth',
+      title: 'YAHK',
       debugShowCheckedModeBanner: false,
       scrollBehavior: const _TouchScrollBehavior(),
-      theme: buildHearthTheme(ref.watch(hearthColorsProvider)),
-      // HearthColors.lerp snaps, so an animated change would flicker.
+      theme: buildYahkTheme(ref.watch(yahkColorsProvider)),
+      // YahkColors.lerp snaps, so an animated change would flicker.
       themeAnimationDuration: Duration.zero,
       // Publishes `route:<name>` while an opaque route covers the shell.
       navigatorObservers: [ref.watch(pageRouteObserverProvider)],
       builder: (context, child) {
         if (child == null) return const SizedBox.shrink();
-        final control = HearthOskControl.instance;
+        final control = YahkOskControl.instance;
         // Fades the Memories accent without rebuilding this theme.
         return MemoriesAccentHost(
           child: control == null
               ? child
-              : HearthOskScope(
+              : YahkOskScope(
                   control: control,
-                  theme: HearthColors.of(context).osk,
+                  theme: YahkColors.of(context).osk,
                   child: child,
                 ),
         );
@@ -61,7 +61,7 @@ class HearthApp extends ConsumerWidget {
       home: Scaffold(
         body: needsSetup
             ? const SetupWizard()
-            : HearthScaleScope(
+            : YahkScaleScope(
                 child: TouchIndicatorOverlay(
                   // Master toggle gates the overlay entirely — users who haven't
                   // enabled capture tools never pay the overlay cost even if

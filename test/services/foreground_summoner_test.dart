@@ -2,18 +2,18 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/hearth_notification.dart';
-import 'package:hearth/modules/alarm_clock/alarm_models.dart';
-import 'package:hearth/modules/alarm_clock/alarm_service.dart';
-import 'package:hearth/services/android_apps.dart';
-import 'package:hearth/services/dlna/dlna_renderer_state.dart';
-import 'package:hearth/services/dlna/dlna_service.dart';
-import 'package:hearth/services/foreground_summoner.dart';
-import 'package:hearth/services/notification_service.dart';
-import 'package:hearth/services/plex/livetv/plex_livetv_service.dart';
-import 'package:hearth/services/plex/livetv/plex_livetv_state.dart';
-import 'package:hearth/services/plex/plex_player_state.dart';
-import 'package:hearth/services/plex/plex_service.dart';
+import 'package:yahk/models/yahk_notification.dart';
+import 'package:yahk/modules/alarm_clock/alarm_models.dart';
+import 'package:yahk/modules/alarm_clock/alarm_service.dart';
+import 'package:yahk/services/android_apps.dart';
+import 'package:yahk/services/dlna/dlna_renderer_state.dart';
+import 'package:yahk/services/dlna/dlna_service.dart';
+import 'package:yahk/services/foreground_summoner.dart';
+import 'package:yahk/services/notification_service.dart';
+import 'package:yahk/services/plex/livetv/plex_livetv_service.dart';
+import 'package:yahk/services/plex/livetv/plex_livetv_state.dart';
+import 'package:yahk/services/plex/plex_player_state.dart';
+import 'package:yahk/services/plex/plex_service.dart';
 
 class _FakeBridge extends AndroidAppsBridge {
   int calls = 0;
@@ -55,7 +55,7 @@ class _Harness {
   }
 }
 
-HearthNotification _note(String id) => HearthNotification(
+YahkNotification _note(String id) => YahkNotification(
   id: id,
   source: NotificationSource.push,
   sourceLabel: 'PUSH',

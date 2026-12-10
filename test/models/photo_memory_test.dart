@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/photo_memory.dart';
+import 'package:yahk/models/photo_memory.dart';
 
 void main() {
   group('PhotoMemory', () {

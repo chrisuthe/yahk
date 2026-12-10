@@ -2,19 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/plugins/network/network_plugin.dart';
-import 'package:hearth/services/local_api_server.dart';
-import 'package:hearth/services/wifi_service.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/plugins/network/network_plugin.dart';
+import 'package:yahk/services/local_api_server.dart';
+import 'package:yahk/services/wifi_service.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 void main() {
   group('NetworkPlugin', () {
     test('id, name, category, and order are correct', () {
       final p = NetworkPlugin();
-      expect(p.id, 'hearth.network');
+      expect(p.id, 'yahk.network');
       expect(p.name, 'Network');
       expect(p.category, PluginCategory.device);
       expect(p.order, 60);
@@ -36,7 +36,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.network',
+        pluginActionPrefix: '/api/plugin/yahk.network',
       ));
       expect(html, contains('Scan for networks'));
       expect(html, contains('/api/wifi/scan'));
@@ -49,7 +49,7 @@ void main() {
       final html = NetworkPlugin().buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.network',
+        pluginActionPrefix: '/api/plugin/yahk.network',
       ));
       expect(html, contains('Wi-Fi is managed by Android'));
       expect(html, isNot(contains('Scan for networks')));
@@ -61,7 +61,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.network',
+        pluginActionPrefix: '/api/plugin/yahk.network',
       ));
       // PIN is only shown on-device; the web HTML must not leak it.
       expect(html, isNot(contains('Web Portal PIN')));
@@ -90,7 +90,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('http://192.168.1.50:8090'), findsOneWidget);
-        expect(find.text('http://hearth.local:8090'), findsOneWidget);
+        expect(find.text('http://yahk.local:8090'), findsOneWidget);
         expect(find.byType(QrImageView), findsOneWidget);
       },
     );
@@ -100,7 +100,7 @@ void main() {
       (tester) async {
         debugWifiManagedBySystemOverride = true;
         addTearDown(() => debugWifiManagedBySystemOverride = null);
-        const channel = MethodChannel('com.hearth/wifi');
+        const channel = MethodChannel('io.yahk.app/wifi');
         final calls = <String>[];
         final messenger =
             TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

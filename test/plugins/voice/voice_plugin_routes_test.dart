@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/voice/voice_plugin.dart';
-import 'package:hearth/services/display_mode_service.dart';
-import 'package:hearth/services/local_api_server.dart';
-import 'package:hearth/services/voice_satellite_bridge.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/voice/voice_plugin.dart';
+import 'package:yahk/services/display_mode_service.dart';
+import 'package:yahk/services/local_api_server.dart';
+import 'package:yahk/services/voice_satellite_bridge.dart';
 
 // Kept apart from voice_plugin_test.dart: a file with testWidgets installs
 // the binding's HttpClient stub, which answers every request with a 400.
@@ -68,13 +68,13 @@ void main() {
     }
 
     test('is absent off Android', () async {
-      final (status, _) = await get('/api/plugin/hearth.voice/satellite');
+      final (status, _) = await get('/api/plugin/yahk.voice/satellite');
       expect(status, 404);
     });
 
     test('reports what the bridge knows on Android', () async {
       debugVoiceSatelliteSupportedOverride = true;
-      final (status, body) = await get('/api/plugin/hearth.voice/satellite');
+      final (status, body) = await get('/api/plugin/yahk.voice/satellite');
       expect(status, 200);
       expect(body, {
         'connection': 'Stopped',
@@ -86,7 +86,7 @@ void main() {
     test('requires the API key', () async {
       debugVoiceSatelliteSupportedOverride = true;
       final (status, _) =
-          await get('/api/plugin/hearth.voice/satellite', auth: false);
+          await get('/api/plugin/yahk.voice/satellite', auth: false);
       expect(status, 401);
     });
   });

@@ -3,13 +3,13 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/models/immich_album.dart';
-import 'package:hearth/models/immich_person.dart';
-import 'package:hearth/plugins/immich/immich_plugin.dart';
-import 'package:hearth/services/display_mode_service.dart';
-import 'package:hearth/services/immich_service.dart';
-import 'package:hearth/services/local_api_server.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/models/immich_album.dart';
+import 'package:yahk/models/immich_person.dart';
+import 'package:yahk/plugins/immich/immich_plugin.dart';
+import 'package:yahk/services/display_mode_service.dart';
+import 'package:yahk/services/immich_service.dart';
+import 'package:yahk/services/local_api_server.dart';
 
 /// Fake Immich client reached through the provider bridge. Returns canned
 /// album/people lists, or throws to exercise the per-list error path.
@@ -101,7 +101,7 @@ void main() {
         photoSources: const PhotoSourcesConfig(albumEnabled: true, albumId: 'a1'),
       );
 
-      final r = await get('/api/plugin/hearth.immich/photo-sources');
+      final r = await get('/api/plugin/yahk.immich/photo-sources');
       expect(r.statusCode, 200);
       final json = await readJson(r);
 
@@ -127,7 +127,7 @@ void main() {
       // Both lists throw (Immich unreachable); selection must still come back.
       await startWith(_FakeImmichService());
 
-      final r = await get('/api/plugin/hearth.immich/photo-sources');
+      final r = await get('/api/plugin/yahk.immich/photo-sources');
       expect(r.statusCode, 200);
       final json = await readJson(r);
 
@@ -141,7 +141,7 @@ void main() {
     test('POST persists the chosen photo sources via updateConfig', () async {
       await startWith(_FakeImmichService(albums: const [], people: const []));
 
-      final r = await post('/api/plugin/hearth.immich/photo-sources',
+      final r = await post('/api/plugin/yahk.immich/photo-sources',
           body: jsonEncode({
             'memoriesEnabled': false,
             'albumEnabled': true,
@@ -167,7 +167,7 @@ void main() {
     test('POST persists per-source weights from the portal', () async {
       await startWith(_FakeImmichService(albums: const [], people: const []));
 
-      final r = await post('/api/plugin/hearth.immich/photo-sources',
+      final r = await post('/api/plugin/yahk.immich/photo-sources',
           body: jsonEncode({
             'memoriesEnabled': true,
             'albumEnabled': true,
@@ -188,7 +188,7 @@ void main() {
     test('GET exposes weights so the portal can render the sliders', () async {
       await startWith(_FakeImmichService(albums: const [], people: const []));
 
-      final r = await get('/api/plugin/hearth.immich/photo-sources');
+      final r = await get('/api/plugin/yahk.immich/photo-sources');
       final selected = (await readJson(r))['selected'] as Map;
       expect(selected['memoriesWeight'], 1);
       expect(selected['albumWeight'], 1);

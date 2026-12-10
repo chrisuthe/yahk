@@ -1,6 +1,6 @@
 # Alarms & Timers
 
-Hearth has two separate time features: **alarms** (scheduled, recurring or one-time) and
+YAHK has two separate time features: **alarms** (scheduled, recurring or one-time) and
 **timers** (quick countdowns). Both alert you over whatever screen you're on.
 
 ## Alarms
@@ -37,8 +37,8 @@ snooze, and dismiss alarms.
 
 When an alarm fires, its **Sound** loops at its **Volume** until you snooze or dismiss it, and a
 snoozed alarm rings again when the snooze time ends. If nobody responds, the sound stops after
-30 minutes and the alarm stays on screen. A snooze doesn't survive restarting Hearth. An alarm
-rings within a few seconds of its time, and if Hearth was off and comes back more than a minute
+30 minutes and the alarm stays on screen. A snooze doesn't survive restarting YAHK. An alarm
+rings within a few seconds of its time, and if YAHK was off and comes back more than a minute
 late, it waits for the alarm's next time.
 
 If another alarm comes due while one is ringing, it rings as soon as the first is snoozed or
@@ -48,19 +48,19 @@ the first counts as dismissed.
 ### Sunrise
 
 An alarm with a **Sunrise effect** starts it that many minutes before its time: a 7:00 alarm
-with a 15-minute sunrise starts at 6:45. If you save the alarm, or Hearth restarts, partway
+with a 15-minute sunrise starts at 6:45. If you save the alarm, or YAHK restarts, partway
 through those minutes, the sunrise picks up where it would have been.
 
 **On the screen**, the photos fade down over the first third, then warm through orange to a pale
 gold by the time the alarm rings. It's a tint over the photos and can't change the panel's own
 brightness. You'll see it on Home and other screens that show the photo behind them. Screens with
-a solid background, such as Calendar or Settings, cover it until Hearth goes idle and returns
+a solid background, such as Calendar or Settings, cover it until YAHK goes idle and returns
 Home.
 
 **Lights** are optional and chosen per alarm, in the same editor. Only lights that can dim are
 offered, because an on/off light would come on fully at the start. Chosen lights start at their
 lowest level and reach full when the alarm rings, going from warm (2200K) to cooler white (4000K);
-lights without colour control change brightness only. Hearth sends the level every 30 seconds, so
+lights without colour control change brightness only. YAHK sends the level every 30 seconds, so
 a light you turn off during a sunrise comes back on at the next step. Lights need a connection to
 [[Home Assistant|Home Assistant Controls]].
 
@@ -105,18 +105,18 @@ A finished timer rings through the built-in [[voice satellite|Voice Satellite]] 
 is running, and beeps otherwise. Timers you set by voice through that satellite also show on the
 timer screen and ring there.
 
-Two different volumes apply. Timer beeps use the tablet's media volume, which Hearth's own slider
+Two different volumes apply. Timer beeps use the tablet's media volume, which YAHK's own slider
 controls. Alarm tones use the tablet's **alarm volume**, set in Android's settings, so turning
 music down at bedtime can't silence an alarm. Each alarm's **Volume** setting applies on top.
 
-The sunrise tint only shows while Hearth is on screen. If another app is in front, the lights still
-ramp and Hearth comes forward when the alarm rings.
+The sunrise tint only shows while YAHK is on screen. If another app is in front, the lights still
+ramp and YAHK comes forward when the alarm rings.
 
 ## Troubleshooting
 
 - **Sunrise did nothing on screen** — check the alarm has a **Sunrise effect** set, and that you're
   on Home or another screen that shows the photo; solid screens cover the tint.
-- **Sunrise lights didn't come on** — check they're ticked on that alarm and that Hearth is connected
+- **Sunrise lights didn't come on** — check they're ticked on that alarm and that YAHK is connected
   to Home Assistant.
 - **A light isn't offered for the sunrise** — it can only turn on and off, or Home Assistant isn't
   reporting it right now.

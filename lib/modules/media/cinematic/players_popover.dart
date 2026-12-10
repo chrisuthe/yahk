@@ -229,8 +229,8 @@ class _PopoverContent extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
           child: Wrap(
-            spacing: HearthSpacing.x2,
-            runSpacing: HearthSpacing.x2,
+            spacing: YahkSpacing.x2,
+            runSpacing: YahkSpacing.x2,
             children: [
               for (final g in groups)
                 _GroupChip(
@@ -286,7 +286,7 @@ class _PopoverContent extends StatelessWidget {
                     onMuteToggle: (m) => onMute(p.activeZoneId!, m),
                   ),
                 if (availablePlayers.isNotEmpty) ...[
-                  const SizedBox(height: HearthSpacing.x2),
+                  const SizedBox(height: YahkSpacing.x2),
                   _SectionLabel('AVAILABLE · ${availablePlayers.length}'),
                 ],
                 for (final p in availablePlayers)
@@ -323,14 +323,14 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 14, 14, HearthSpacing.x3),
+      padding: const EdgeInsets.fromLTRB(18, 14, 14, YahkSpacing.x3),
       child: Row(
         children: [
           const Expanded(
             child: Text(
               'PLAYING ON',
               style: TextStyle(
-                fontSize: HearthFont.caption,
+                fontSize: YahkFont.caption,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.4,
                 color: Color.fromRGBO(255, 255, 255, 0.55),
@@ -388,7 +388,7 @@ class _GroupChip extends StatelessWidget {
             children: [
               Icon(
                 isGroup ? Icons.speaker_group : Icons.speaker,
-                size: HearthIcon.xs,
+                size: YahkIcon.xs,
                 color: Colors.white,
               ),
               const SizedBox(width: 6),
@@ -398,7 +398,7 @@ class _GroupChip extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: HearthFont.caption,
+                    fontSize: YahkFont.caption,
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
                   ),
@@ -409,7 +409,7 @@ class _GroupChip extends StatelessWidget {
                 Text(
                   '+${group.memberCount - 1}',
                   style: const TextStyle(
-                    fontSize: HearthFont.caption,
+                    fontSize: YahkFont.caption,
                     fontWeight: FontWeight.w600,
                     color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.eyebrow),
                   ),
@@ -455,10 +455,10 @@ class _NowPlayingSummary extends StatelessWidget {
         children: [
           const Icon(
             Icons.graphic_eq,
-            size: HearthIcon.xs,
+            size: YahkIcon.xs,
             color: MediaColors.sendspinGreen,
           ),
-          const SizedBox(width: HearthSpacing.x2),
+          const SizedBox(width: YahkSpacing.x2),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -469,7 +469,7 @@ class _NowPlayingSummary extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: HearthFont.caption,
+                    fontSize: YahkFont.caption,
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
                   ),
@@ -480,7 +480,7 @@ class _NowPlayingSummary extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: HearthFont.caption,
+                    fontSize: YahkFont.caption,
                     fontWeight: FontWeight.w400,
                     color: Color.fromRGBO(255, 255, 255, 0.55),
                   ),
@@ -500,7 +500,7 @@ class _NowPlayingSummary extends StatelessWidget {
                 child: Text(
                   'Transfer here',
                   style: TextStyle(
-                    fontSize: HearthFont.caption,
+                    fontSize: YahkFont.caption,
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
                   ),
@@ -526,10 +526,10 @@ class _GroupVolume extends StatelessWidget {
       children: [
         const Icon(
           Icons.speaker_group,
-          size: HearthIcon.xs,
+          size: YahkIcon.xs,
           color: Colors.white,
         ),
-        const SizedBox(width: HearthSpacing.x3),
+        const SizedBox(width: YahkSpacing.x3),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -541,7 +541,7 @@ class _GroupVolume extends StatelessWidget {
                     child: Text(
                       'Group volume',
                       style: TextStyle(
-                        fontSize: HearthFont.caption,
+                        fontSize: YahkFont.caption,
                         fontWeight: FontWeight.w600,
                         color: Colors.white,
                       ),
@@ -550,7 +550,7 @@ class _GroupVolume extends StatelessWidget {
                   Text(
                     '${(level * 100).round()}',
                     style: MediaTextStyles.tabular(
-                      HearthFont.caption,
+                      YahkFont.caption,
                       weight: FontWeight.w500,
                       color: const Color.fromRGBO(255, 255, 255, MediaTextOpacity.tertiary),
                     ),
@@ -631,11 +631,11 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: HearthSpacing.x2, bottom: HearthSpacing.x1),
+      padding: const EdgeInsets.only(top: YahkSpacing.x2, bottom: YahkSpacing.x1),
       child: Text(
         text,
         style: const TextStyle(
-          fontSize: HearthFont.caption,
+          fontSize: YahkFont.caption,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.4,
           color: Color.fromRGBO(255, 255, 255, 0.55),
@@ -708,7 +708,7 @@ class _FooterButton extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: HearthFont.caption,
+                  fontSize: YahkFont.caption,
                   fontWeight: FontWeight.w600,
                   color: fg,
                 ),

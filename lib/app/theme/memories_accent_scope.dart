@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../config/hearth_theme_id.dart';
+import '../../config/yahk_theme_id.dart';
 import '../../screens/ambient/photo_carousel.dart' show PhotoFrame;
 import '../../services/memories_accent.dart';
 import '../../services/photo_providers.dart';
 import '../../utils/logger.dart';
 import '../page_visibility.dart';
-import 'hearth_colors.dart';
+import 'yahk_colors.dart';
 import 'memories_accent_scope_widget.dart';
 import 'theme_providers.dart';
 
@@ -20,8 +20,8 @@ import 'theme_providers.dart';
 /// only records the photo's accent, and fades to it once the photo shows.
 ///
 /// The fade never rebuilds the app's [ThemeData]: each tick builds one
-/// [HearthColors] into a [ValueNotifier], and only widgets that read
-/// [HearthColors] under Memories depend on it. Under any other theme the host
+/// [YahkColors] into a [ValueNotifier], and only widgets that read
+/// [YahkColors] under Memories depend on it. Under any other theme the host
 /// is idle and nothing depends on it. It always builds the same scope, so a
 /// theme change keeps the app's state.
 class MemoriesAccentHost extends ConsumerStatefulWidget {
@@ -41,7 +41,7 @@ class _MemoriesAccentHostState extends ConsumerState<MemoriesAccentHost>
     duration: const Duration(milliseconds: 1500),
   )..addListener(_tick);
 
-  final _colors = ValueNotifier<HearthColors>(HearthColors.memories);
+  final _colors = ValueNotifier<YahkColors>(YahkColors.memories);
 
   bool _active = false;
 
@@ -66,7 +66,7 @@ class _MemoriesAccentHostState extends ConsumerState<MemoriesAccentHost>
   void initState() {
     super.initState();
     ref.listenManual(
-      hearthThemeIdProvider.select((id) => id == HearthThemeId.memories),
+      yahkThemeIdProvider.select((id) => id == YahkThemeId.memories),
       (_, memories) => _setActive(memories),
       fireImmediately: true,
     );
@@ -94,7 +94,7 @@ class _MemoriesAccentHostState extends ConsumerState<MemoriesAccentHost>
     _active = active;
     _controller.stop();
     _from = _to = _target = _published = kMemoriesFallback;
-    _colors.value = HearthColors.memories;
+    _colors.value = YahkColors.memories;
     if (active) _resolveTarget();
   }
 
@@ -139,7 +139,7 @@ class _MemoriesAccentHostState extends ConsumerState<MemoriesAccentHost>
     final accent = _current();
     if (accent == _published) return;
     _published = accent;
-    _colors.value = HearthColors.memories.withMemoriesAccent(accent);
+    _colors.value = YahkColors.memories.withMemoriesAccent(accent);
   }
 
   @override

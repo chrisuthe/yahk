@@ -1,13 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/services/immich_service.dart';
-import 'package:hearth/services/immich_sources.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/services/immich_service.dart';
+import 'package:yahk/services/immich_sources.dart';
 
 /// Records every outgoing request and answers with an empty 200 so the
 /// source's parsing path stays out of the way. Immich itself rejects a
 /// `for` value carrying a time component with a 400, so these tests assert
-/// on the value Hearth *sends* rather than on a simulated rejection.
+/// on the value YAHK *sends* rather than on a simulated rejection.
 class _RecordingInterceptor extends Interceptor {
   final List<RequestOptions> requests = [];
 

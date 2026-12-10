@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/config/person.dart';
-import 'package:hearth/models/ha_entity.dart';
-import 'package:hearth/modules/lists/models.dart';
-import 'package:hearth/plugins/calendar/calendar_sources.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/plugins/people/people_plugin.dart';
-import 'package:hearth/plugins/plugin_registry.dart';
-import 'package:hearth/services/home_assistant_service.dart';
-import 'package:hearth/widgets/person_avatar.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/person.dart';
+import 'package:yahk/models/ha_entity.dart';
+import 'package:yahk/modules/lists/models.dart';
+import 'package:yahk/plugins/calendar/calendar_sources.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/plugins/people/people_plugin.dart';
+import 'package:yahk/plugins/plugin_registry.dart';
+import 'package:yahk/services/home_assistant_service.dart';
+import 'package:yahk/widgets/person_avatar.dart';
 
 const _sam = Person(
   id: 'person:0011223344556677',
@@ -26,7 +26,7 @@ String _html(HubConfig config) => PeoplePlugin().buildSettingsHtml(
       WebContext(
         config: config,
         apiBearerToken: 'test',
-        pluginActionPrefix: '/api/plugin/hearth.people',
+        pluginActionPrefix: '/api/plugin/yahk.people',
       ),
     );
 
@@ -42,9 +42,9 @@ void main() {
     test('a first-party feature plugin, ordered before Calendar', () {
       final plugins = sortPlugins(firstPartyPlugins);
       final ids = [for (final p in plugins) p.id];
-      expect(ids, contains('hearth.people'));
-      expect(ids.indexOf('hearth.people'), lessThan(ids.indexOf('hearth.calendar')));
-      final plugin = plugins.firstWhere((p) => p.id == 'hearth.people');
+      expect(ids, contains('yahk.people'));
+      expect(ids.indexOf('yahk.people'), lessThan(ids.indexOf('yahk.calendar')));
+      final plugin = plugins.firstWhere((p) => p.id == 'yahk.people');
       expect(plugin.category, PluginCategory.feature);
       expect(plugin.isCommunity, isFalse);
     });
@@ -64,7 +64,7 @@ void main() {
       expect(html, contains('data-config-path="people"'));
       expect(html, contains('id="people-panel"'));
       expect(html, contains('Import from Home Assistant'));
-      expect(html, contains('/api/plugin/hearth.ha/entities?domains=person'));
+      expect(html, contains('/api/plugin/yahk.ha/entities?domains=person'));
       final input = RegExp(r'<input[^>]*id="haep-people-entity-input"[^>]*>')
           .firstMatch(html)!
           .group(0)!;

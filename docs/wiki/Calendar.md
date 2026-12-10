@@ -4,7 +4,7 @@ A read-only family calendar on the kiosk: **Home Assistant calendars** and **ICS
 side by side, in **Day**, **3-Day**, **Week** and **Month** views, plus a short list of what's
 coming up on the idle Home screen.
 
-Hearth never creates, edits or deletes events. Make changes in the calendar itself (Google,
+YAHK never creates, edits or deletes events. Make changes in the calendar itself (Google,
 Outlook, the HA calendar panel…) and they show up here.
 
 ![Week view with Home Assistant and holiday calendars](images/calendar.png)
@@ -23,7 +23,7 @@ There are two kinds:
   The name and colour default to what HA has for the entity.
 - **ICS feeds** are fetched once before they're added: **Test** reports the calendar's name and
   event count, and the button then becomes **Add**. A feed's URL can contain a secret (Google's
-  "secret address" does); Hearth never shows it again after it's saved.
+  "secret address" does); YAHK never shows it again after it's saved.
 
 Each source has a **name**, a **colour**, an **on/off** switch and, optionally, the person it
 **belongs to** (from [[People]]). The owner is stored for now and shown in Settings; the Calendar
@@ -41,8 +41,8 @@ right of Home unless you reorder it.
 | **Show upcoming events when idle** | The glance on the idle Home screen (below). On by default |
 | **Default view** | The view the Calendar screen opens in: Day, 3 days, Week (default) or Month |
 
-Home Assistant 2026.5 and newer push calendar changes to Hearth as they happen, so the interval
-only matters for HA calendars on an older Home Assistant, which Hearth polls at the same rate.
+Home Assistant 2026.5 and newer push calendar changes to YAHK as they happen, so the interval
+only matters for HA calendars on an older Home Assistant, which YAHK polls at the same rate.
 
 ## The Calendar screen
 
@@ -80,17 +80,17 @@ row, tapping the glance opens it. It hides itself when there's nothing coming up
 - **A Home Assistant source says *Can't reach Home Assistant*** — the HA connection itself is
   down; see [[Home Assistant Controls]].
 - **An ICS source says *Calendar not found at this URL* or *The server refused the calendar*** —
-  the URL is wrong or private. Open it in a browser; it should download a `.ics` file. Hearth
+  the URL is wrong or private. Open it in a browser; it should download a `.ics` file. YAHK
   doesn't retry these until the next refresh.
 - **An ICS source says *Can't reach the calendar server* or *timed out*** — a network problem.
-  Hearth keeps the last events it had and retries after 1, 2, 4… minutes.
-- **An ICS source says *Calendar is larger than 10 MB*** — Hearth won't load feeds over 10 MB.
+  YAHK keeps the last events it had and retries after 1, 2, 4… minutes.
+- **An ICS source says *Calendar is larger than 10 MB*** — YAHK won't load feeds over 10 MB.
   Many servers can export a shorter range.
 - **Events are at the wrong time** — check the kiosk's **Timezone** in
   [[Display & Night Mode]].
 
 ## On Android
 
-Calendar works the same on an [[Android Tablet]]. The one difference: Hearth's timezone setting
+Calendar works the same on an [[Android Tablet]]. The one difference: YAHK's timezone setting
 has no effect there, so event times follow the tablet's own timezone. Set it in Android's
 settings.

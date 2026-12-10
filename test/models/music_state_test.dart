@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/music_state.dart';
+import 'package:yahk/models/music_state.dart';
 
 void main() {
   group('MusicTrack', () {

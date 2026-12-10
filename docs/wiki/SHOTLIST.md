@@ -17,7 +17,7 @@ visible gap.
 
 | Filename | Surface | Page | State to capture |
 | --- | --- | --- | --- |
-| `portal-pin.png` | Web portal | [[Installation]] | The PIN-entry screen at `hearth.local:8090` before you're signed in. |
+| `portal-pin.png` | Web portal | [[Installation]] | The PIN-entry screen at `yahk.local:8090` before you're signed in. |
 | `portal-immich.png` | Web portal | [[Photos & Ambient Display]] | The **Immich** panel with all four photo sources visible — Memories on, Album picker, People chips, Smart search box. |
 | `gesture-menu.png` | Kiosk | [[Navigation & Gestures]] | An edge-swipe menu (Menu 1 or Menu 2) mid-slide over the Home photo background. |
 | `alarm-editor.png` | Kiosk (or portal) | [[Alarms & Timers]] | The alarm editor open: time set, a couple of repeat days toggled, sunrise on, a sound chosen. |
@@ -55,7 +55,7 @@ embedded yet, so they need a one-line placeholder added when captured).
 | `portal-home-assistant.png` | Web portal | [[Home Assistant Controls]] | HA panel: URL + token fields and the pinned-entity picker. |
 | `portal-webviews.png` | Web portal | [[Web Dashboards]] | Webviews panel: auto-discovered HA dashboards checklist + a custom URL. |
 | `portal-display.png` | Web portal | [[Display & Night Mode]] | Display panel with the Night Mode Source selector expanded. |
-| `portal-mqtt.png` | Web portal | [[Home Assistant Device (MQTT)]] | MQTT panel connected (green status) — and the Hearth device in Home Assistant. |
+| `portal-mqtt.png` | Web portal | [[Home Assistant Device (MQTT)]] | MQTT panel connected (green status) — and the YAHK device in Home Assistant. |
 | `network-qr.png` | Kiosk | [[Network & System]] | The Network panel showing the portal URL + QR code. |
 | `timer-alert.png` | Kiosk | [[Alarms & Timers]] | A full-screen timer alert over another screen. |
 | `voice-pill.png` | Kiosk | [[Voice Satellite]] | The voice-activity pill during an interaction. |
@@ -63,7 +63,7 @@ embedded yet, so they need a one-line placeholder added when captured).
 | `portal-plex.png` | Web portal | [[Plex Cast]] | The Plex Cast panel (player name + enable). Note pairing is on-device only. |
 | `livetv.png` | Kiosk | [[Live TV (Plex)]] | The **channel grid** — tiles showing channel number + call sign. Capture *before* tapping a channel. |
 | `plex-skip-intro.png` | Kiosk | [[Plex Cast]] | A cast during an **intro marker**, so the **Skip Intro** button is visible bottom-right. `plex-cast.png` already covers the plain transport bar. |
-| `android-home.png` | Kiosk (Android) | [[Android Tablet]] | Hearth running fullscreen on a tablet, portrait, as the Home app. |
+| `android-home.png` | Kiosk (Android) | [[Android Tablet]] | YAHK running fullscreen on a tablet, portrait, as the Home app. |
 | `android-voice.png` | Kiosk (Android) | [[Voice Satellite]] | The Voice panel on a tablet with the **Voice satellite** group visible and connected. |
 | `plex-pairing.png` | Kiosk | [[Plex Cast]] | The on-device pairing step showing the `plex.tv/link` code. **Blur or regenerate the code before publishing.** |
 
@@ -71,7 +71,7 @@ embedded yet, so they need a one-line placeholder added when captured).
 
 ### Capture tips
 
-- Hearth ships **Capture tools** (enable under [[System|Network & System]] → *Capture tools*):
+- YAHK ships **Capture tools** (enable under [[System|Network & System]] → *Capture tools*):
   take a **screenshot** or **recording** straight from the web portal and download it from the
   gallery. That's the easiest way to grab clean kiosk shots.
 - Captures come from the **display scanout** (`ffmpeg kmsgrab` on `/dev/dri/card1`), not from

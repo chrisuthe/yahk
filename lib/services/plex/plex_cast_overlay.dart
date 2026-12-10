@@ -12,7 +12,7 @@ import '../video/video_fit.dart';
 /// when idle, wakes the kiosk from idle via a post-frame callback when a cast
 /// starts, and sits at the top of HubShell's Stack.
 ///
-/// The [PlexService] owns the single [HearthVideoPlayer]; this overlay only
+/// The [PlexService] owns the single [YahkVideoPlayer]; this overlay only
 /// mounts its `buildView()`. Tapping the video toggles a transport bar; the
 /// dismiss button stops playback, which also reports STOPPED to the controller.
 class PlexCastOverlay extends ConsumerStatefulWidget {
@@ -116,8 +116,8 @@ class _PlexCastOverlayState extends ConsumerState<PlexCastOverlay> {
               // independent of the tap-to-reveal transport bar.
               if (state.showSkipIntro)
                 Positioned(
-                  right: HearthSpacing.x6,
-                  bottom: HearthSpacing.x12,
+                  right: YahkSpacing.x6,
+                  bottom: YahkSpacing.x12,
                   child: Material(
                     color: Colors.black.withValues(alpha: 0.6),
                     borderRadius: const BorderRadius.all(Radius.circular(8)),
@@ -126,18 +126,18 @@ class _PlexCastOverlayState extends ConsumerState<PlexCastOverlay> {
                       onTap: service.skipIntroFromUi,
                       child: const Padding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: HearthSpacing.x5,
-                          vertical: HearthSpacing.x3,
+                          horizontal: YahkSpacing.x5,
+                          vertical: YahkSpacing.x3,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.skip_next, color: Colors.white),
-                            SizedBox(width: HearthSpacing.x2),
+                            SizedBox(width: YahkSpacing.x2),
                             Text('Skip Intro',
                                 style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: HearthFont.label)),
+                                    fontSize: YahkFont.label)),
                           ],
                         ),
                       ),
@@ -149,8 +149,8 @@ class _PlexCastOverlayState extends ConsumerState<PlexCastOverlay> {
               // and a next queue item exists. Advances the play queue.
               if (state.showNextEpisode)
                 Positioned(
-                  right: HearthSpacing.x6,
-                  bottom: HearthSpacing.x12,
+                  right: YahkSpacing.x6,
+                  bottom: YahkSpacing.x12,
                   child: Material(
                     color: Colors.black.withValues(alpha: 0.6),
                     borderRadius: const BorderRadius.all(Radius.circular(8)),
@@ -159,18 +159,18 @@ class _PlexCastOverlayState extends ConsumerState<PlexCastOverlay> {
                       onTap: service.skipNextFromUi,
                       child: const Padding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: HearthSpacing.x5,
-                          vertical: HearthSpacing.x3,
+                          horizontal: YahkSpacing.x5,
+                          vertical: YahkSpacing.x3,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.skip_next, color: Colors.white),
-                            SizedBox(width: HearthSpacing.x2),
+                            SizedBox(width: YahkSpacing.x2),
                             Text('Next Episode',
                                 style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: HearthFont.label)),
+                                    fontSize: YahkFont.label)),
                           ],
                         ),
                       ),
@@ -180,14 +180,14 @@ class _PlexCastOverlayState extends ConsumerState<PlexCastOverlay> {
 
               // Always-available dismiss affordance, top-right.
               Positioned(
-                top: HearthSpacing.x4,
-                right: HearthSpacing.x4,
+                top: YahkSpacing.x4,
+                right: YahkSpacing.x4,
                 child: Material(
                   color: Colors.black.withValues(alpha: 0.4),
                   shape: const CircleBorder(),
                   child: IconButton(
                     icon: const Icon(Icons.close, color: Colors.white),
-                    iconSize: HearthIcon.lg,
+                    iconSize: YahkIcon.lg,
                     onPressed: () => service.stopFromUi(),
                   ),
                 ),
@@ -243,7 +243,7 @@ class _TransportBar extends StatefulWidget {
 class _TransportBarState extends State<_TransportBar> {
   static const _timeStyle = TextStyle(
     color: Colors.white70,
-    fontSize: HearthFont.label,
+    fontSize: YahkFont.label,
   );
   static const _accent = Color(0xFF646CFF);
 
@@ -262,10 +262,10 @@ class _TransportBarState extends State<_TransportBar> {
 
     return Container(
       padding: const EdgeInsets.fromLTRB(
-        HearthSpacing.x6,
-        HearthSpacing.x4,
-        HearthSpacing.x6,
-        HearthSpacing.x6,
+        YahkSpacing.x6,
+        YahkSpacing.x4,
+        YahkSpacing.x6,
+        YahkSpacing.x6,
       ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -284,31 +284,31 @@ class _TransportBarState extends State<_TransportBar> {
           Row(
             children: [
               Text(elapsed, style: _timeStyle),
-              const SizedBox(width: HearthSpacing.x3),
+              const SizedBox(width: YahkSpacing.x3),
               Expanded(child: _buildScrubber(total, posMs)),
-              const SizedBox(width: HearthSpacing.x3),
+              const SizedBox(width: YahkSpacing.x3),
               Text('-$remaining', style: _timeStyle),
             ],
           ),
-          const SizedBox(height: HearthSpacing.x2),
+          const SizedBox(height: YahkSpacing.x2),
           Row(
             children: [
               IconButton(
                 icon: const Icon(Icons.skip_previous),
                 color: Colors.white,
-                iconSize: HearthIcon.lg,
+                iconSize: YahkIcon.lg,
                 onPressed: widget.hasPrev ? widget.onPrev : null,
               ),
               IconButton(
                 icon: Icon(widget.isPlaying ? Icons.pause : Icons.play_arrow),
                 color: Colors.white,
-                iconSize: HearthIcon.lg,
+                iconSize: YahkIcon.lg,
                 onPressed: widget.onPlayPause,
               ),
               IconButton(
                 icon: const Icon(Icons.skip_next),
                 color: Colors.white,
-                iconSize: HearthIcon.lg,
+                iconSize: YahkIcon.lg,
                 onPressed: widget.hasNext ? widget.onNext : null,
               ),
               const Icon(Icons.volume_up, color: Colors.white70),

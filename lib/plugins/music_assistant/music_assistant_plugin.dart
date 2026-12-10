@@ -5,7 +5,7 @@ import '../../config/hub_config.dart';
 import '../framework/fields/password_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// Music Assistant integration.
 ///
@@ -15,9 +15,9 @@ import '../hearth_plugin.dart';
 /// to HubShell's PageView via the legacy module registry. Plugin-
 /// contributed pageScreens will be wired up in a separate pass; for now
 /// this plugin only handles connection settings.
-class MusicAssistantPlugin extends HearthPlugin {
+class MusicAssistantPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.music_assistant';
+  String get id => 'yahk.music_assistant';
 
   @override
   String get name => 'Music Assistant';

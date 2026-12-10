@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/models/hearth_notification.dart';
-import 'package:hearth/models/music_state.dart';
-import 'package:hearth/models/weather_state.dart';
-import 'package:hearth/services/notification_service.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/models/yahk_notification.dart';
+import 'package:yahk/models/music_state.dart';
+import 'package:yahk/models/weather_state.dart';
+import 'package:yahk/services/notification_service.dart';
 
 /// Config held in memory so nothing in a layout test touches disk.
 class MemoryConfigNotifier extends HubConfigNotifier {
@@ -69,11 +69,11 @@ Map<String, MusicPlayerState> samplePlayers() => {
 NotificationService silentNotifications() =>
     NotificationService(playChime: (_) async {});
 
-HearthNotification sampleNotification(
+YahkNotification sampleNotification(
   int i, {
   NotificationPriority priority = NotificationPriority.info,
 }) =>
-    HearthNotification(
+    YahkNotification(
       id: 'n$i',
       source: NotificationSource.values[i % NotificationSource.values.length],
       sourceLabel: 'HOME ASSISTANT AUTOMATION',
@@ -86,7 +86,7 @@ HearthNotification sampleNotification(
       timestamp: DateTime(2026, 4, 24, 21, 5),
     );
 
-HearthNotification sampleCameraNotification() => HearthNotification(
+YahkNotification sampleCameraNotification() => YahkNotification(
       id: 'tag-door',
       tag: 'door',
       source: NotificationSource.frigate,

@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/hub_config.dart';
 import '../../screens/settings/wifi_settings.dart';
 import '../../services/local_api_server.dart';
 import '../../services/wifi_service.dart';
 import '../../utils/device_ip.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// Resolves the device's primary non-loopback IPv4 address, or null on failure.
 ///
@@ -38,16 +38,16 @@ final deviceIpProvider = FutureProvider<String?>((ref) => lookupDeviceIp());
 ///     reference.
 ///
 /// The legacy `/api/wifi/*` routes stay in [LocalApiServer] for now rather
-/// than moving under `/api/plugin/hearth.network/wifi/*`. Plugin HTTP routes
+/// than moving under `/api/plugin/yahk.network/wifi/*`. Plugin HTTP routes
 /// don't yet have a way to reach [wifiServiceProvider] (no ProviderContainer
 /// in [PluginRequest]) and rewiring that just for this migration would
 /// expand scope. See task plan for the deferred follow-up.
 ///
 /// Status is always [PluginConfigStatus.configured] — network state is
 /// runtime, not configuration, so there's nothing for the user to "fill in".
-class NetworkPlugin extends HearthPlugin {
+class NetworkPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.network';
+  String get id => 'yahk.network';
 
   @override
   String get name => 'Network';
@@ -72,11 +72,11 @@ class NetworkPlugin extends HearthPlugin {
   @override
   Widget buildSettingsWidget(WidgetRef ref) {
     return Consumer(builder: (context, ref, _) {
-      final c = context.hearthColors;
+      final c = context.yahkColors;
       final pin = ref.watch(webPinProvider);
       final ip = ref.watch(deviceIpProvider).asData?.value;
       final ipUrl = ip != null ? 'http://$ip:8090' : null;
-      const hostUrl = 'http://hearth.local:8090';
+      const hostUrl = 'http://yahk.local:8090';
       // Prefer the IP URL for the QR — mDNS `.local` is less reliable to scan
       // from a phone — and fall back to the hostname when no IPv4 resolved.
       final qrData = ipUrl ?? hostUrl;
@@ -167,7 +167,7 @@ class NetworkPlugin extends HearthPlugin {
 
 <script>
 (function() {
-  const TOKEN = window.__HEARTH_BEARER__;
+  const TOKEN = window.__YAHK_BEARER__;
   const statusEl = document.getElementById('wifi-status');
   const listEl = document.getElementById('wifi-list');
   const btn = document.getElementById('wifi-scan-btn');

@@ -67,10 +67,10 @@ class InstallResult {
 
 /// The native half of the updater (`AppUpdateChannel.kt`).
 abstract class AppInstaller {
-  /// Whether Hearth may install packages ("Install unknown apps").
+  /// Whether YAHK may install packages ("Install unknown apps").
   Future<bool> canInstall();
 
-  /// Opens the "Install unknown apps" page for Hearth.
+  /// Opens the "Install unknown apps" page for YAHK.
   Future<void> openInstallSettings();
 
   /// Commits [apkPath] to a `PackageInstaller` session. Completes once the
@@ -81,7 +81,7 @@ abstract class AppInstaller {
 }
 
 class MethodChannelAppInstaller implements AppInstaller {
-  static const _channel = MethodChannel('com.hearth/app_update');
+  static const _channel = MethodChannel('io.yahk.app/app_update');
   final _results = StreamController<InstallResult>.broadcast();
 
   MethodChannelAppInstaller() {
@@ -145,7 +145,7 @@ class AppUpdater extends StateNotifier<AppUpdateState> {
        _cacheDir = cacheDir ?? getTemporaryDirectory,
        _dio =
            dio ??
-           Dio(BaseOptions(headers: {'User-Agent': 'Hearth-Home-Updater'})),
+           Dio(BaseOptions(headers: {'User-Agent': 'yahk-Updater'})),
        super(AppUpdateState.idle) {
     _resultSub = _installer.results.listen(_onInstallResult);
   }
@@ -187,7 +187,7 @@ class AppUpdater extends StateNotifier<AppUpdateState> {
       return _set(
         AppUpdateState(
           AppUpdatePhase.needsPermission,
-          'Allow Hearth to install unknown apps in Android settings, '
+          'Allow YAHK to install unknown apps in Android settings, '
           'then update again',
           version: version,
         ),
@@ -306,7 +306,7 @@ class AppUpdater extends StateNotifier<AppUpdateState> {
   }
 
   /// Runs [apply] two minutes after start and daily after that, while
-  /// [enabled] holds — the cadence of the Pi's `hearth-updater.timer`.
+  /// [enabled] holds — the cadence of the Pi's `yahk-updater.timer`.
   void scheduleAutoUpdate(bool Function() enabled) {
     _autoTimer?.cancel();
     Future<void> tick() async {

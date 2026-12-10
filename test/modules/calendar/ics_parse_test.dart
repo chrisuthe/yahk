@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/calendar/ics/ics_parser.dart';
+import 'package:yahk/modules/calendar/ics/ics_parser.dart';
 
 IcsCalendar _fixture(String name) => IcsParser.parse(
   File('test/fixtures/calendar/$name.ics').readAsStringSync(),
@@ -53,10 +53,10 @@ void main() {
     test('date values come in four kinds', () {
       final cal = _fixture('ics_tzid');
       final byUid = {for (final e in cal.events) e.uid: e};
-      expect(byUid['standup@hearth']!.start.kind, IcsTimeKind.zoned);
-      expect(byUid['standup@hearth']!.start.tzid, 'America/Chicago');
-      expect(byUid['call@hearth']!.start.kind, IcsTimeKind.utc);
-      expect(byUid['walk@hearth']!.start.kind, IcsTimeKind.floating);
+      expect(byUid['standup@yahk']!.start.kind, IcsTimeKind.zoned);
+      expect(byUid['standup@yahk']!.start.tzid, 'America/Chicago');
+      expect(byUid['call@yahk']!.start.kind, IcsTimeKind.utc);
+      expect(byUid['walk@yahk']!.start.kind, IcsTimeKind.floating);
       expect(
         _fixture('ics_all_day_multi_day').events.first.start.kind,
         IcsTimeKind.date,
@@ -68,9 +68,9 @@ void main() {
       expect(cal.timezoneIds, {'America/Chicago'});
       // Its STANDARD/DAYLIGHT DTSTART and RRULE never become events.
       expect(cal.events.map((e) => e.uid), [
-        'standup@hearth',
-        'call@hearth',
-        'walk@hearth',
+        'standup@yahk',
+        'call@yahk',
+        'walk@yahk',
       ]);
     });
 
@@ -128,7 +128,7 @@ void main() {
       // The VALARM's DESCRIPTION is not the event's.
       expect(cal.events[1].description, isNull);
       // STATUS:CANCELLED is dropped, as HA does.
-      expect(cal.events.where((e) => e.uid == 'cancelled@hearth'), isEmpty);
+      expect(cal.events.where((e) => e.uid == 'cancelled@yahk'), isEmpty);
     });
 
     test('garbage and truncated input never throw', () {

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/cameras/doorbell/doorbell_call_session.dart';
-import 'package:hearth/modules/cameras/doorbell/rtc_client.dart';
+import 'package:yahk/modules/cameras/doorbell/doorbell_call_session.dart';
+import 'package:yahk/modules/cameras/doorbell/rtc_client.dart';
 
 import 'doorbell_fakes.dart';
 
@@ -18,7 +18,7 @@ void main() {
         signaling: Uri.parse('ws://10.0.2.2:1984/api/ws?src=FrontDoorbell'),
         rtc: rtc,
         platform: platform,
-        muteHearthPlayback: (active) {
+        muteYahkPlayback: (active) {
           mutes.add(active);
           log.add('mute $active');
         },

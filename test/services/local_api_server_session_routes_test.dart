@@ -4,12 +4,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/framework/plugin_router.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/services/display_mode_service.dart';
-import 'package:hearth/services/local_api_server.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/framework/plugin_router.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/services/display_mode_service.dart';
+import 'package:yahk/services/local_api_server.dart';
 
 /// Echoes the decoded body's size, standing in for a plugin's routes.
 Future<void> _echo(PluginRequest req) =>
@@ -17,9 +17,9 @@ Future<void> _echo(PluginRequest req) =>
 
 /// Takes the System plugin's id so its backup and restore paths are the
 /// real ones.
-class _SystemRoutes extends HearthPlugin {
+class _SystemRoutes extends YahkPlugin {
   @override
-  String get id => 'hearth.system';
+  String get id => 'yahk.system';
   @override
   String get name => 'System';
   @override
@@ -101,7 +101,7 @@ void main() {
     await response.drain<void>();
     client.close();
     final setCookie = response.headers.value('set-cookie')!;
-    return 'hearth_session=${RegExp(r'hearth_session=(\w+)').firstMatch(setCookie)!.group(1)}';
+    return 'yahk_session=${RegExp(r'yahk_session=(\w+)').firstMatch(setCookie)!.group(1)}';
   }
 
   /// A JSON object about [kb] kilobytes long.
@@ -109,35 +109,35 @@ void main() {
 
   test('backup refuses a bearer-only request', () async {
     expect(
-        await send('GET', '/api/plugin/hearth.system/backup',
+        await send('GET', '/api/plugin/yahk.system/backup',
             headers: {'Authorization': 'Bearer $apiKey'}),
         401);
   });
 
   test('restore refuses a bearer-only request', () async {
     expect(
-        await send('POST', '/api/plugin/hearth.system/restore',
+        await send('POST', '/api/plugin/yahk.system/restore',
             headers: {'Authorization': 'Bearer $apiKey'}, body: '{}'),
         401);
   });
 
   test('backup accepts a PIN session', () async {
     expect(
-        await send('GET', '/api/plugin/hearth.system/backup',
+        await send('GET', '/api/plugin/yahk.system/backup',
             headers: {'Cookie': await sessionCookie()}),
         200);
   });
 
   test('restore accepts a 200 KB body with a session', () async {
     expect(
-        await send('POST', '/api/plugin/hearth.system/restore',
+        await send('POST', '/api/plugin/yahk.system/restore',
             headers: {'Cookie': await sessionCookie()}, body: bodyOf(200)),
         200);
   });
 
   test('other plugin routes still cap at 64 KB', () async {
     expect(
-        await send('POST', '/api/plugin/hearth.system/other',
+        await send('POST', '/api/plugin/yahk.system/other',
             headers: {'Authorization': 'Bearer $apiKey'}, body: bodyOf(200)),
         413);
   });

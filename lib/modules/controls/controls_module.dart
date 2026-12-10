@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../config/hub_config.dart';
-import '../hearth_module.dart';
+import '../yahk_module.dart';
 import 'controls_screen.dart';
 
-class ControlsModule implements HearthModule {
+class ControlsModule implements YahkModule {
   @override String get id => 'controls';
   @override String get name => 'Controls';
   @override IconData get icon => Icons.lightbulb_outline;

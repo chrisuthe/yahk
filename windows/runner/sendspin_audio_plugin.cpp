@@ -22,7 +22,7 @@ void SendspinAudioPlugin::Register(flutter::BinaryMessenger* messenger) {
 
   g_channel =
       std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-          messenger, "com.hearth/sendspin_audio",
+          messenger, "io.yahk.app/sendspin_audio",
           &flutter::StandardMethodCodec::GetInstance());
 
   SendspinAudioPlugin* plugin_ptr = g_plugin_instance.get();

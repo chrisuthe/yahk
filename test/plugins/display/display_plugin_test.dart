@@ -3,12 +3,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/display_orientation.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/display/display_plugin.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/services/display_rotation_service.dart';
+import 'package:yahk/config/display_orientation.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/display/display_plugin.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/services/display_rotation_service.dart';
 
 class _MemoryConfigNotifier extends HubConfigNotifier {
   _MemoryConfigNotifier(HubConfig config) {
@@ -37,7 +37,7 @@ void main() {
   group('DisplayPlugin', () {
     test('id, name, category, and order are correct', () {
       final p = DisplayPlugin();
-      expect(p.id, 'hearth.display');
+      expect(p.id, 'yahk.display');
       expect(p.name, 'Display');
       expect(p.category, PluginCategory.device);
       expect(p.order, 20);
@@ -67,7 +67,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.display',
+        pluginActionPrefix: '/api/plugin/yahk.display',
       ));
       expect(html, contains('data-config-path="use24HourClock"'));
       expect(html, contains('data-config-path="timezone"'));
@@ -92,7 +92,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.display',
+        pluginActionPrefix: '/api/plugin/yahk.display',
       ));
       // The field is a text input bound to the datalist (searchable), not a
       // bare text input — this is the soft parity gap the drift-guard can't see.
@@ -110,7 +110,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.display',
+        pluginActionPrefix: '/api/plugin/yahk.display',
       ));
       expect(html, isNot(contains('data-config-path="displayProfile"')));
       expect(html, contains('Configure display profile'));
@@ -121,7 +121,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.display',
+        pluginActionPrefix: '/api/plugin/yahk.display',
       ));
       expect(html, contains('value="none"'));
       expect(html, contains('value="clock"'));
@@ -135,7 +135,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(nightModeHaEntity: 'binary_sensor.dusk'),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.display',
+        pluginActionPrefix: '/api/plugin/yahk.display',
       ));
       // Bound free-text input keeps the parity-ledger marker + current value.
       expect(html, contains('data-config-path="nightModeHaEntity"'));
@@ -147,8 +147,8 @@ void main() {
       // Reaches the HA plugin's shared route by absolute path, unfiltered
       // (night mode accepts any entity), since the Display panel's own prefix
       // can't see that route.
-      expect(html, contains("fetch('/api/plugin/hearth.ha/entities'"));
-      expect(html, isNot(contains('hearth.ha/entities?domains')));
+      expect(html, contains("fetch('/api/plugin/yahk.ha/entities'"));
+      expect(html, isNot(contains('yahk.ha/entities?domains')));
     });
 
     test('buildSettingsHtml swipe selects have all five actions', () {
@@ -156,7 +156,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.display',
+        pluginActionPrefix: '/api/plugin/yahk.display',
       ));
       // The string assertions are loose because each value appears for both
       // top and bottom dropdowns.
@@ -176,7 +176,7 @@ void main() {
           nightModeSource: 'clock',
         ),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.display',
+        pluginActionPrefix: '/api/plugin/yahk.display',
       ));
       // use24HourClock=true -> checkbox checked
       expect(
@@ -198,7 +198,7 @@ void main() {
       final html = DisplayPlugin().buildSettingsHtml(const WebContext(
         config: HubConfig(displayOrientation: 'portrait'),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.display',
+        pluginActionPrefix: '/api/plugin/yahk.display',
       ));
       expect(html, contains('data-config-path="displayOrientation"'));
       for (final o in DisplayOrientation.values) {
@@ -206,8 +206,8 @@ void main() {
       }
       expect(RegExp(r'value="portrait"\s+selected').hasMatch(html), isTrue);
       // Status + restart are driven by the plugin's own routes.
-      expect(html, contains("hearth.action('rotation')"));
-      expect(html, contains("hearth.action('restart', {})"));
+      expect(html, contains("yahk.action('rotation')"));
+      expect(html, contains("yahk.action('restart', {})"));
       expect(html, contains('Restart to apply'));
     });
 
@@ -256,7 +256,7 @@ void main() {
       await tester.pump();
 
       expect(calls, [
-        ['sudo', '-n', 'systemctl', 'restart', 'hearth.service']
+        ['sudo', '-n', 'systemctl', 'restart', 'yahk.service']
       ]);
     });
 

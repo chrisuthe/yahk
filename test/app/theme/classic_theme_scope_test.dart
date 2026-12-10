@@ -2,21 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/theme/classic_theme_scope.dart';
-import 'package:hearth/app/theme/hearth_colors.dart';
-import 'package:hearth/app/theme/hearth_theme.dart';
-import 'package:hearth/app/tokens/calendar_tokens.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/screens/home/home_screen.dart';
-import 'package:hearth/services/music_assistant_service.dart';
-import 'package:hearth/services/timer_service.dart';
-import 'package:hearth/services/weather_service.dart';
+import 'package:yahk/app/theme/classic_theme_scope.dart';
+import 'package:yahk/app/theme/yahk_colors.dart';
+import 'package:yahk/app/theme/yahk_theme.dart';
+import 'package:yahk/app/tokens/calendar_tokens.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/screens/home/home_screen.dart';
+import 'package:yahk/services/music_assistant_service.dart';
+import 'package:yahk/services/timer_service.dart';
+import 'package:yahk/services/weather_service.dart';
 
 import '../../portrait/portrait_fixtures.dart';
 
 void main() {
   const red = Color(0xFFFF0000);
-  final themed = buildHearthTheme(HearthColors.classic.copyWith(accent: red));
+  final themed = buildYahkTheme(YahkColors.classic.copyWith(accent: red));
 
   testWidgets('the scope pins its subtree to Classic', (tester) async {
     late BuildContext outside;
@@ -33,8 +33,8 @@ void main() {
         );
       }),
     ));
-    expect(outside.hearthColors.accent, red);
-    expect(inside.hearthColors, HearthColors.classic);
+    expect(outside.yahkColors.accent, red);
+    expect(inside.yahkColors, YahkColors.classic);
     expect(CalendarColors.of(inside), CalendarColors.classic);
   });
 
@@ -57,7 +57,7 @@ void main() {
   testWidgets('the pinned scope is a dark theme under Bright', (tester) async {
     late BuildContext inside;
     await tester.pumpWidget(MaterialApp(
-      theme: buildHearthTheme(HearthColors.bright),
+      theme: buildYahkTheme(YahkColors.bright),
       home: ClassicThemeScope(
         child: Builder(builder: (c) {
           inside = c;
@@ -70,7 +70,7 @@ void main() {
 
   testWidgets('the Home clock is light on the photo under Bright',
       (tester) async {
-    await pumpHome(tester, buildHearthTheme(HearthColors.bright));
+    await pumpHome(tester, buildYahkTheme(YahkColors.bright));
     final clock = find.byWidgetPredicate(
         (w) =>
             w is Text &&
@@ -96,8 +96,8 @@ void main() {
       findsOneWidget,
     );
     final homeContext = tester.element(find.byType(HomeScreen));
-    expect(homeContext.hearthColors.accent, red);
+    expect(homeContext.yahkColors.accent, red);
     final inner = tester.element(find.byType(Stack).first);
-    expect(inner.hearthColors, HearthColors.classic);
+    expect(inner.yahkColors, YahkColors.classic);
   });
 }

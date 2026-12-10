@@ -1,6 +1,6 @@
 # Contributing to this wiki
 
-This wiki isn't edited on the wiki site directly — it's authored in the **Hearth
+This wiki isn't edited on the wiki site directly — it's authored in the **YAHK
 repository** and published to the wikis from there, so there's one reviewed source of truth.
 
 ## Where the pages live
@@ -19,8 +19,8 @@ Edit these files in a normal branch/PR against `main`, just like code.
 
 Each platform serves its wiki from a **separate** `*.wiki.git` repo:
 
-- GitHub — `github.com/chrisuthe/Hearth-Home.wiki.git`
-- Gitea — `registry.home.chrisuthe.com/chris/Hearth.wiki.git`
+- GitHub — `github.com/chrisuthe/yahk.wiki.git`
+- Gitea — `registry.home.chrisuthe.com/chris/yahk.wiki.git`
 
 After wiki changes merge to `main`, mirror `docs/wiki/` into both with the helper script:
 

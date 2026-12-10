@@ -1,7 +1,7 @@
 import 'dart:ui' show FrameTiming;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/frame_timing_log.dart';
+import 'package:yahk/services/frame_timing_log.dart';
 
 FrameTiming _frame(int buildMs, int rasterMs) => FrameTiming(
       vsyncStart: 0,
@@ -26,12 +26,12 @@ void main() {
         'frames=0 build p50=0.0 p95=0.0 raster p50=0.0 p95=0.0');
   });
 
-  test('registers nothing unless HEARTH_FRAME_TIMING=1', () {
+  test('registers nothing unless YAHK_FRAME_TIMING=1', () {
     TestWidgetsFlutterBinding.ensureInitialized();
     expect(installFrameTimingLog(environment: {}), isFalse);
-    expect(installFrameTimingLog(environment: {'HEARTH_FRAME_TIMING': '0'}),
+    expect(installFrameTimingLog(environment: {'YAHK_FRAME_TIMING': '0'}),
         isFalse);
-    expect(installFrameTimingLog(environment: {'HEARTH_FRAME_TIMING': '1'}),
+    expect(installFrameTimingLog(environment: {'YAHK_FRAME_TIMING': '1'}),
         isTrue);
   });
 }

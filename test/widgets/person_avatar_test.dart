@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/person.dart';
-import 'package:hearth/services/people.dart';
-import 'package:hearth/widgets/person_avatar.dart';
+import 'package:yahk/config/person.dart';
+import 'package:yahk/services/people.dart';
+import 'package:yahk/widgets/person_avatar.dart';
 
 const _ava = Person(id: 'person:ava', name: 'Ava');
 

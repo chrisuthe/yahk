@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../app/theme/hearth_colors.dart';
+import '../app/theme/yahk_colors.dart';
 import '../app/tokens/tokens.dart';
 import '../config/hub_config.dart';
-import '../modules/hearth_module.dart';
+import '../modules/yahk_module.dart';
 
 /// ListTile that lets the user choose where a module appears: the swipe
 /// PageView, the first menu drawer, or the second menu drawer.
@@ -13,7 +13,7 @@ import '../modules/hearth_module.dart';
 /// `_modulePlacementTile` helper in `settings_screen.dart`; extracted so
 /// the plugin can render it directly.
 class ModulePlacementTile extends ConsumerWidget {
-  final HearthModule module;
+  final YahkModule module;
   final HubConfig config;
 
   const ModulePlacementTile({
@@ -26,7 +26,7 @@ class ModulePlacementTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final placements =
         List<String>.from(config.modulePlacements[module.id] ?? const []);
-    final colors = context.hearthColors;
+    final colors = context.yahkColors;
     return ListTile(
       leading: Icon(module.icon, color: colors.textMuted),
       title: Text(module.name),
@@ -41,7 +41,7 @@ class ModulePlacementTile extends ConsumerWidget {
                     : placement == 'menu1'
                         ? 'Menu 1'
                         : 'Menu 2',
-                style: const TextStyle(fontSize: HearthFont.caption),
+                style: const TextStyle(fontSize: YahkFont.caption),
               ),
               selected: placements.contains(placement),
               onSelected: (selected) {
@@ -68,7 +68,7 @@ class ModulePlacementTile extends ConsumerWidget {
                 color: placements.contains(placement)
                     ? colors.text
                     : colors.textSecondary,
-                fontSize: HearthFont.caption,
+                fontSize: YahkFont.caption,
               ),
               side: BorderSide.none,
               visualDensity: VisualDensity.compact,
@@ -76,7 +76,7 @@ class ModulePlacementTile extends ConsumerWidget {
         ],
       ),
       contentPadding:
-          const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+          const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
     );
   }
 }

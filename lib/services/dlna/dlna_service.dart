@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/hub_config.dart';
 import '../../utils/logger.dart';
-import '../video/hearth_video_player.dart';
+import '../video/yahk_video_player.dart';
 import 'dlna_renderer_state.dart';
 import 'soap_request.dart';
 import 'upnp_xml.dart';
@@ -20,18 +20,18 @@ const int _ssdpMaxAge = 1800;
 
 /// DLNA / UPnP MediaRenderer runtime.
 ///
-/// Advertises Hearth on the LAN via SSDP, serves the UPnP control surface over
-/// a dedicated [HttpServer], and drives the kiosk's [HearthVideoPlayer] from
+/// Advertises YAHK on the LAN via SSDP, serves the UPnP control surface over
+/// a dedicated [HttpServer], and drives the kiosk's [YahkVideoPlayer] from
 /// AVTransport actions. Modeled on `SendspinService`: a config-driven Riverpod
 /// provider that binds its own server, advertises, exposes state via a
 /// broadcast [stateStream], and is torn down/rebuilt when config changes.
 class DlnaService {
   /// Factory for the video player. Overridable in tests so the SOAP→state
   /// dispatch can be exercised without a real media backend.
-  final HearthVideoPlayer Function() _createPlayer;
+  final YahkVideoPlayer Function() _createPlayer;
 
-  DlnaService({HearthVideoPlayer Function()? playerFactory})
-      : _createPlayer = playerFactory ?? HearthVideoPlayer.create;
+  DlnaService({YahkVideoPlayer Function()? playerFactory})
+      : _createPlayer = playerFactory ?? YahkVideoPlayer.create;
 
   // --- Identity / config (set by [configure]) ---
   String _uuid = '';
@@ -46,8 +46,8 @@ class DlnaService {
   String? _localIp;
 
   // --- Playback ---
-  HearthVideoPlayer? _player;
-  HearthVideoPlayer? get player => _player;
+  YahkVideoPlayer? _player;
+  YahkVideoPlayer? get player => _player;
 
   // --- GENA subscribers, keyed by service path ---
   final Map<String, Map<String, _Subscription>> _subs = {
@@ -537,7 +537,7 @@ class DlnaService {
   }
 
   // ---------------------------------------------------------------------------
-  // Playback control (drives the HearthVideoPlayer)
+  // Playback control (drives the YahkVideoPlayer)
   // ---------------------------------------------------------------------------
 
   Future<void> _setUri(String uri, String metadata) async {

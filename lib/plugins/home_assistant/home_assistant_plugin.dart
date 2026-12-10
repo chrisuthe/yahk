@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/hub_config.dart';
 import '../../models/ha_entity.dart';
 import '../../services/home_assistant_service.dart';
@@ -12,7 +12,7 @@ import '../framework/fields/select_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/plugin_router.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// Home Assistant integration plugin.
 ///
@@ -39,9 +39,9 @@ import '../hearth_plugin.dart';
 ///     satellite's HA Mute switch under the hood).
 ///   * Show voice feedback (`showVoiceFeedback`) — kiosk UI, not HA.
 ///   * The Controls module's PageView screen.
-class HomeAssistantPlugin extends HearthPlugin {
+class HomeAssistantPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.ha';
+  String get id => 'yahk.ha';
 
   @override
   String get name => 'Home Assistant';
@@ -96,7 +96,7 @@ class HomeAssistantPlugin extends HearthPlugin {
     final satelliteHtml = const HaEntityPickerField(
       configPath: 'voiceAssistantEntityId',
       label: 'Voice Assistant Satellite Entity',
-      hint: 'assist_satellite.hearth_kiosk (blank = auto-detect by MAC)',
+      hint: 'assist_satellite.yahk_kiosk (blank = auto-detect by MAC)',
       domains: 'assist_satellite',
     ).buildHtml(ctx);
 
@@ -201,7 +201,7 @@ const _pinnedDevicesScript = r'''
     function save() {
       if (saveTimer) clearTimeout(saveTimer);
       saveTimer = setTimeout(function () {
-        hearth.action('pinned', { ids: Array.from(selected) })
+        yahk.action('pinned', { ids: Array.from(selected) })
           .then(function () { status.textContent = selected.size + ' selected'; })
           .catch(function () { status.textContent = 'Save failed'; });
       }, 400);
@@ -251,7 +251,7 @@ const _pinnedDevicesScript = r'''
     status.textContent = 'Loading…';
     var field = document.querySelector('[data-config-path="pinnedEntityIds"]');
     var domains = (field && field.dataset.domains) || '';
-    hearth.action('entities?domains=' + domains).then(function (data) {
+    yahk.action('entities?domains=' + domains).then(function (data) {
       all = data.entities || [];
       selected = new Set(data.pinned || []);
       status.textContent = selected.size + ' selected';
@@ -330,7 +330,7 @@ class _PinnedEntitiesRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final label = pinnedCount == 0
         ? 'No devices selected'
         : '$pinnedCount device${pinnedCount == 1 ? "" : "s"}';

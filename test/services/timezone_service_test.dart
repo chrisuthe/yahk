@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/timezone_service.dart';
+import 'package:yahk/services/timezone_service.dart';
 
 void main() {
   group('TimezoneService', () {

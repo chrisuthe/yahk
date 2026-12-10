@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/ha_entity.dart';
-import 'package:hearth/modules/alarm_clock/alarm_editor_screen.dart';
-import 'package:hearth/modules/alarm_clock/alarm_models.dart';
-import 'package:hearth/services/home_assistant_service.dart';
+import 'package:yahk/models/ha_entity.dart';
+import 'package:yahk/modules/alarm_clock/alarm_editor_screen.dart';
+import 'package:yahk/modules/alarm_clock/alarm_models.dart';
+import 'package:yahk/services/home_assistant_service.dart';
 
 import '../../portrait/module_support.dart';
 

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/weather_state.dart';
-import 'package:hearth/screens/weather/weather_screen.dart';
+import 'package:yahk/models/weather_state.dart';
+import 'package:yahk/screens/weather/weather_screen.dart';
 
 WeatherState _sample(String cond) => WeatherState(
   condition: cond,
@@ -24,7 +24,7 @@ WeatherState _sample(String cond) => WeatherState(
   )),
 );
 
-/// Pump a WeatherScreen at the Hearth panel's logical resolution (1184x864)
+/// Pump a WeatherScreen at the YAHK panel's logical resolution (1184x864)
 /// so the 8-card forecast row has adequate width per card.
 Future<void> _pumpWeatherScreen(WidgetTester tester, String cond) async {
   await tester.binding.setSurfaceSize(const Size(1184, 864));

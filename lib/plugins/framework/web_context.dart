@@ -1,6 +1,6 @@
 import '../../config/hub_config.dart';
 
-/// Context passed to [HearthPlugin.buildSettingsHtml].
+/// Context passed to [YahkPlugin.buildSettingsHtml].
 class WebContext {
   /// Current config snapshot the plugin uses to hydrate field values.
   final HubConfig config;
@@ -10,7 +10,7 @@ class WebContext {
   final String apiBearerToken;
 
   /// Path prefix the plugin's HTTP routes are exposed at — already includes
-  /// the plugin ID. Plugins emit `hearth.action('foo')` and the helper
+  /// the plugin ID. Plugins emit `yahk.action('foo')` and the helper
   /// concatenates with this prefix.
   final String pluginActionPrefix;
 

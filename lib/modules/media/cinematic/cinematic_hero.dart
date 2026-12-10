@@ -41,17 +41,17 @@ class CinematicHero extends StatelessWidget {
       child: _HeroMeta(track: t, titleSize: metrics.heroTitleSize),
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x16),
+      padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x16),
       child: LayoutBuilder(builder: (context, constraints) {
         final besideArt =
-            constraints.maxWidth - metrics.heroArtSize - HearthSpacing.x12;
+            constraints.maxWidth - metrics.heroArtSize - YahkSpacing.x12;
         final stack = besideArt < _minMetaWidth &&
             constraints.maxHeight >= metrics.heroArtSize + _stackedMetaHeight;
         if (stack) {
           return Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [art, const SizedBox(height: HearthSpacing.x6), meta],
+              children: [art, const SizedBox(height: YahkSpacing.x6), meta],
             ),
           );
         }
@@ -61,7 +61,7 @@ class CinematicHero extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               art,
-              const SizedBox(width: HearthSpacing.x12),
+              const SizedBox(width: YahkSpacing.x12),
               Flexible(child: meta),
             ],
           ),
@@ -96,7 +96,7 @@ class _HeroArt extends StatelessWidget {
           ? const Center(
               child: Icon(
                 Icons.music_note,
-                size: HearthIcon.xxl,
+                size: YahkIcon.xxl,
                 color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.section),
               ),
             )
@@ -107,7 +107,7 @@ class _HeroArt extends StatelessWidget {
               errorBuilder: (_, _, _) => const Center(
                 child: Icon(
                   Icons.broken_image,
-                  size: HearthIcon.xxl,
+                  size: YahkIcon.xxl,
                   color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.section),
                 ),
               ),
@@ -129,7 +129,7 @@ class _HeroMeta extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _Eyebrow(album: track.album),
-        const SizedBox(height: HearthSpacing.x3),
+        const SizedBox(height: YahkSpacing.x3),
         Text(
           track.title,
           maxLines: 2,
@@ -148,7 +148,7 @@ class _HeroMeta extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            fontSize: HearthFont.title,
+            fontSize: YahkFont.title,
             fontWeight: FontWeight.w400,
             color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.secondary),
           ),
@@ -171,17 +171,17 @@ class _Eyebrow extends StatelessWidget {
       children: [
         const Icon(
           Icons.graphic_eq,
-          size: HearthIcon.xs,
+          size: YahkIcon.xs,
           color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.eyebrow),
         ),
-        const SizedBox(width: HearthSpacing.x2),
+        const SizedBox(width: YahkSpacing.x2),
         Flexible(
           child: Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: HearthFont.caption,
+              fontSize: YahkFont.caption,
               fontWeight: FontWeight.w600,
               letterSpacing: 2,
               color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.eyebrow),

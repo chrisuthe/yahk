@@ -110,11 +110,11 @@ class _BrowseOverlayState extends ConsumerState<BrowseOverlay> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: HearthSpacing.allX4,
+              padding: YahkSpacing.allX4,
               child: Text(
                 item.name,
                 style: const TextStyle(
-                  fontSize: HearthFont.bodyLg,
+                  fontSize: YahkFont.bodyLg,
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
                 ),
@@ -142,7 +142,7 @@ class _BrowseOverlayState extends ConsumerState<BrowseOverlay> {
               label: 'Clear Queue & Play',
               onTap: () => _commitAction(item, 'replace'),
             ),
-            const SizedBox(height: HearthSpacing.x2),
+            const SizedBox(height: YahkSpacing.x2),
           ],
         ),
       ),
@@ -180,7 +180,7 @@ class _BrowseOverlayState extends ConsumerState<BrowseOverlay> {
       child: GlassPanel(
         borderRadius: BorderRadius.circular(MediaRadii.shelf),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(HearthSpacing.x6, HearthSpacing.x5, HearthSpacing.x6, 18),
+          padding: const EdgeInsets.fromLTRB(YahkSpacing.x6, YahkSpacing.x5, YahkSpacing.x6, 18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -189,7 +189,7 @@ class _BrowseOverlayState extends ConsumerState<BrowseOverlay> {
                 onChanged: _onSearchChanged,
                 onBack: widget.onClose,
               ),
-              const SizedBox(height: HearthSpacing.x4),
+              const SizedBox(height: YahkSpacing.x4),
               _SectionTabs(
                 active: _section,
                 onSelect: _query.isEmpty ? _selectSection : null,
@@ -247,7 +247,7 @@ class _Header extends StatelessWidget {
               children: [
                 const Icon(
                   Icons.search,
-                  size: HearthIcon.xs,
+                  size: YahkIcon.xs,
                   color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.tertiary),
                 ),
                 const SizedBox(width: 10),
@@ -257,13 +257,13 @@ class _Header extends StatelessWidget {
                     onChanged: onChanged,
                     cursorColor: Colors.white,
                     style: const TextStyle(
-                      fontSize: HearthFont.label,
+                      fontSize: YahkFont.label,
                       color: Colors.white,
                     ),
                     decoration: const InputDecoration(
                       hintText: 'Search albums, artists, tracks…',
                       hintStyle: TextStyle(
-                        fontSize: HearthFont.label,
+                        fontSize: YahkFont.label,
                         color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.section),
                       ),
                       border: InputBorder.none,
@@ -288,12 +288,12 @@ class _Header extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.arrow_back, size: HearthIcon.xs, color: Colors.white),
+                  Icon(Icons.arrow_back, size: YahkIcon.xs, color: Colors.white),
                   SizedBox(width: 6),
                   Text(
                     'Back',
                     style: TextStyle(
-                      fontSize: HearthFont.caption,
+                      fontSize: YahkFont.caption,
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),
@@ -341,14 +341,14 @@ class _SectionTabs extends StatelessWidget {
             disabled: searching,
             onTap: onSelect == null ? null : () => onSelect!(s),
           ),
-          const SizedBox(width: HearthSpacing.x2),
+          const SizedBox(width: YahkSpacing.x2),
         ],
         const Spacer(),
         if (searching)
           const Text(
             'Search results',
             style: TextStyle(
-              fontSize: HearthFont.caption,
+              fontSize: YahkFont.caption,
               fontWeight: FontWeight.w600,
               color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.tertiary),
             ),
@@ -387,7 +387,7 @@ class _Tab extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(MediaRadii.pill),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x3, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x3, vertical: 6),
           decoration: BoxDecoration(
             border: Border.all(
               color: active
@@ -400,12 +400,12 @@ class _Tab extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: HearthIcon.xs, color: fg),
+              Icon(icon, size: YahkIcon.xs, color: fg),
               const SizedBox(width: 6),
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: HearthFont.caption,
+                  fontSize: YahkFont.caption,
                   fontWeight: FontWeight.w600,
                   color: fg,
                 ),
@@ -440,8 +440,8 @@ class _LibraryGrid extends StatelessWidget {
             builtFor != section) {
           return const Center(
             child: SizedBox(
-              width: HearthSpacing.x6,
-              height: HearthSpacing.x6,
+              width: YahkSpacing.x6,
+              height: YahkSpacing.x6,
               child: CircularProgressIndicator(strokeWidth: 1.5),
             ),
           );
@@ -452,7 +452,7 @@ class _LibraryGrid extends StatelessWidget {
             child: Text(
               'No ${_typeLabel(section)} in library',
               style: const TextStyle(
-                fontSize: HearthFont.label,
+                fontSize: YahkFont.label,
                 color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.section),
               ),
             ),
@@ -489,8 +489,8 @@ class _SearchResults extends StatelessWidget {
         if (snap.connectionState != ConnectionState.done) {
           return const Center(
             child: SizedBox(
-              width: HearthSpacing.x6,
-              height: HearthSpacing.x6,
+              width: YahkSpacing.x6,
+              height: YahkSpacing.x6,
               child: CircularProgressIndicator(strokeWidth: 1.5),
             ),
           );
@@ -501,7 +501,7 @@ class _SearchResults extends StatelessWidget {
             child: Text(
               'No results',
               style: TextStyle(
-                fontSize: HearthFont.label,
+                fontSize: YahkFont.label,
                 color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.section),
               ),
             ),
@@ -574,7 +574,7 @@ class _SearchSection extends StatelessWidget {
             child: Text(
               '${label.toUpperCase()} · ${items.length}',
               style: const TextStyle(
-                fontSize: HearthFont.caption,
+                fontSize: YahkFont.caption,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.4,
                 color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.eyebrow),
@@ -606,8 +606,8 @@ class _Grid extends StatelessWidget {
       // height scales with its width, so a tile narrower than this clips
       // them. Drop columns on a narrow canvas instead of shrinking tiles.
       final minTile = isCircle ? 135.0 : 180.0;
-      final fit = ((constraints.maxWidth + HearthSpacing.x4) /
-              (minTile + HearthSpacing.x4))
+      final fit = ((constraints.maxWidth + YahkSpacing.x4) /
+              (minTile + YahkSpacing.x4))
           .floor();
       final cols = fit.clamp(2, isCircle ? 7 : 5);
       return GridView.builder(
@@ -615,7 +615,7 @@ class _Grid extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: cols,
-          crossAxisSpacing: HearthSpacing.x4,
+          crossAxisSpacing: YahkSpacing.x4,
           mainAxisSpacing: 18,
           childAspectRatio: isCircle ? 0.75 : 0.78,
         ),
@@ -643,7 +643,7 @@ class _ActionTile extends StatelessWidget {
       leading: Icon(icon, color: Colors.white),
       title: Text(
         label,
-        style: const TextStyle(color: Colors.white, fontSize: HearthFont.body),
+        style: const TextStyle(color: Colors.white, fontSize: YahkFont.body),
       ),
       onTap: onTap,
     );

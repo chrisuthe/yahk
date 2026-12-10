@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/video/media_kit_player.dart';
+import 'package:yahk/services/video/media_kit_player.dart';
 
 void main() {
   group('hwdecFor', () {

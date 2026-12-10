@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/plugin_registry.dart';
-import 'package:hearth/services/voice_satellite_bridge.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/plugin_registry.dart';
+import 'package:yahk/services/voice_satellite_bridge.dart';
 
 /// Structural drift guard between the on-device settings panels and the web
 /// settings portal.

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/sendspin/sendspin_admission.dart';
+import 'package:yahk/services/sendspin/sendspin_admission.dart';
 
 AdmissionCandidate _c(Set<String> activities, [String? serverId]) =>
     AdmissionCandidate(activities: activities, serverId: serverId);

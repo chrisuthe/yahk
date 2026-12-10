@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/wifi_service.dart';
+import 'package:yahk/services/wifi_service.dart';
 
 void main() {
   group('WifiNetwork', () {

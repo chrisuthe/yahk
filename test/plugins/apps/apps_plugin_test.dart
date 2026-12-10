@@ -3,12 +3,12 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/android_app_config.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/apps/apps_plugin.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/services/android_apps.dart';
+import 'package:yahk/config/android_app_config.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/apps/apps_plugin.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/services/android_apps.dart';
 
 import '../../portrait/module_support.dart';
 
@@ -40,7 +40,7 @@ void main() {
 
   test('identity is correct', () {
     final p = AppsPlugin();
-    expect(p.id, 'hearth.apps');
+    expect(p.id, 'yahk.apps');
     expect(p.name, 'Apps');
     expect(p.icon, Icons.apps);
     expect(p.category, PluginCategory.feature);
@@ -72,7 +72,7 @@ void main() {
       const WebContext(
         config: HubConfig(),
         apiBearerToken: 't',
-        pluginActionPrefix: '/api/plugin/hearth.apps',
+        pluginActionPrefix: '/api/plugin/yahk.apps',
       ),
     );
     expect(html, contains('data-config-path="androidApps"'));
@@ -86,7 +86,7 @@ void main() {
       const WebContext(
         config: HubConfig(),
         apiBearerToken: 't',
-        pluginActionPrefix: '/api/plugin/hearth.apps',
+        pluginActionPrefix: '/api/plugin/yahk.apps',
       ),
     );
     // Saving before the GET resolves would post `selected: []` and wipe the
@@ -101,7 +101,7 @@ void main() {
       const WebContext(
         config: HubConfig(),
         apiBearerToken: 't',
-        pluginActionPrefix: '/api/plugin/hearth.apps',
+        pluginActionPrefix: '/api/plugin/yahk.apps',
       ),
     );
     expect(html, contains('Not installed'));

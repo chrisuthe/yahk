@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/notification_image_loader.dart';
+import 'package:yahk/services/notification_image_loader.dart';
 
 class _FakeAdapter implements HttpClientAdapter {
   _FakeAdapter({

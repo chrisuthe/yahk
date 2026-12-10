@@ -5,7 +5,7 @@ The **Protect** screen shows a live snapshot grid of your
 full-screen live video stream. It's a separate screen from [[Cameras (Frigate)]] —
 you can run both at once, or either on its own.
 
-Hearth talks **directly** to your UniFi console over its **local Integration API** —
+YAHK talks **directly** to your UniFi console over its **local Integration API** —
 no Home Assistant, no cloud account. Every request is authenticated with a **local
 API key**.
 
@@ -15,7 +15,7 @@ The Integration API needs a key you generate on the console itself:
 
 1. Open **UniFi Protect** (the web UI on your console, or `unifi.ui.com`).
 2. Go to **Settings → Control Plane → Integrations**.
-3. Create a new **API key** and copy it — you'll paste it into Hearth.
+3. Create a new **API key** and copy it — you'll paste it into YAHK.
 
 > Requires UniFi OS 4.x with Protect 5.x or newer, where the local Integration API
 > lives. Older consoles don't expose it.
@@ -28,7 +28,7 @@ stream turned on:
 1. In UniFi Protect, open a camera's **Settings → Share Livestream** (RTSP).
 2. Enable at least one quality (High / Medium / Low).
 
-Hearth uses the highest enabled quality it finds. A camera with no shared stream still
+YAHK uses the highest enabled quality it finds. A camera with no shared stream still
 shows a snapshot tile — it just can't expand to live video.
 
 ## Connect Protect
@@ -42,16 +42,16 @@ enter:
 | **API key** | *(the key you created)* | From Settings → Control Plane → Integrations (required) |
 
 Both fields are required — the Integration API rejects any request without a key, so a
-URL alone won't connect. Once both are set, Hearth loads your camera list automatically,
+URL alone won't connect. Once both are set, YAHK loads your camera list automatically,
 sorted by name.
 
-Enter the console's base address only; Hearth appends the API path
+Enter the console's base address only; YAHK appends the API path
 (`/proxy/protect/integration/v1`) for you.
 
 ### Self-signed certificate
 
 UniFi consoles serve HTTPS with a **self-signed certificate** on the local network.
-Hearth accepts it automatically for the Protect connection (and only that connection),
+YAHK accepts it automatically for the Protect connection (and only that connection),
 so camera discovery and snapshots work out of the box — you don't need to install a cert
 or use a custom domain.
 
@@ -69,10 +69,10 @@ the swipe row or an edge menu. By default it sits just right of the Frigate **Ca
 - **Full-screen live** — tap a camera to open its live RTSPS stream with a red **LIVE**
   badge. Tap anywhere to go back to the grid. Swiping to another screen also closes the
   stream.
-- **Idle suppression** — while you're watching a live stream, Hearth **won't** time out
+- **Idle suppression** — while you're watching a live stream, YAHK **won't** time out
   and return to Home, so the video isn't interrupted.
 - **Offline handling** — a camera that can't be reached shows a placeholder rather than
-  hanging, and if its live stream is unavailable Hearth keeps the snapshot on screen and
+  hanging, and if its live stream is unavailable YAHK keeps the snapshot on screen and
   shows *"<camera> stream unavailable"*.
 
 ## On Android

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../app/theme/hearth_colors.dart';
+import '../app/theme/yahk_colors.dart';
 import '../services/people.dart';
 
 const kPresenceHome = Color(0xFF66BB6A); // theme-exempt: data color
@@ -62,7 +62,7 @@ class PersonAvatar extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: presenceColor(presence),
                     shape: BoxShape.circle,
-                    border: Border.all(color: context.hearthColors.canvas, width: 1.5),
+                    border: Border.all(color: context.yahkColors.canvas, width: 1.5),
                   ),
                   child: presenceIcon
                       ? Icon(

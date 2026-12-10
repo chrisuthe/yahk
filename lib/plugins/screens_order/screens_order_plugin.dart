@@ -3,14 +3,14 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/tokens.dart';
 import '../../config/hub_config.dart';
 import '../../modules/module_registry.dart';
 import '../../widgets/module_placement_tile.dart';
 import '../../widgets/module_reorder_list.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// Screens & Order plugin — first device-category plugin.
 ///
@@ -26,9 +26,9 @@ import '../hearth_plugin.dart';
 ///
 /// Status: always [PluginConfigStatus.configured] — every module ships with
 /// a sane default placement, so there's nothing the user must fill in.
-class ScreensOrderPlugin extends HearthPlugin {
+class ScreensOrderPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.screens_order';
+  String get id => 'yahk.screens_order';
 
   @override
   String get name => 'Screens & Order';
@@ -60,7 +60,7 @@ class ScreensOrderPlugin extends HearthPlugin {
   // derivable from config at render time (static registry + configured
   // webviews), so the data is embedded server-side and the controls are
   // rendered by the inline script — no plugin route needed. Each of the three
-  // fields persists through `hearth.save` (the generic typed /api/config
+  // fields persists through `yahk.save` (the generic typed /api/config
   // writer). The hidden `data-config-path` markers satisfy the web parity
   // drift-guard; they carry `data-no-auto-save` so the scalar auto-save binder
   // ignores them (these List/Map fields are saved by the script below).
@@ -90,7 +90,7 @@ class ScreensOrderPlugin extends HearthPlugin {
 /// Self-contained HTML + JS for the web Screens & Order panel. Server-side
 /// interpolation injects only the module list + current values (the
 /// `/*__DATA__*/` placeholder); everything else is static. Each field is
-/// saved independently via `hearth.save`, so a placement tweak doesn't rewrite
+/// saved independently via `yahk.save`, so a placement tweak doesn't rewrite
 /// the order and vice-versa.
 const _screensOrderHtml = r'''
 <style>
@@ -176,15 +176,15 @@ const _screensOrderHtml = r'''
     return result;
   }
 
-  function saveEnabled() { hearth.save('enabledModules', enabled); }
+  function saveEnabled() { yahk.save('enabledModules', enabled); }
   function savePlacements() {
     var out = {};
     for (var id in placements) {
       if (placements[id] && placements[id].length) out[id] = placements[id];
     }
-    hearth.save('modulePlacements', out);
+    yahk.save('modulePlacements', out);
   }
-  function saveOrder() { hearth.save('moduleOrder', order); }
+  function saveOrder() { yahk.save('moduleOrder', order); }
 
   function move(id, delta) {
     var ids = displayOrder();
@@ -285,8 +285,8 @@ const _screensOrderHtml = r'''
     }
   }
 
-  // hearth.js loads after this fragment, so wait for the full parse before
-  // reaching for window.hearth.
+  // yahk.js loads after this fragment, so wait for the full parse before
+  // reaching for window.yahk.
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', render);
   } else {
@@ -301,7 +301,7 @@ class _ScreensOrderPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final config = ref.watch(hubConfigProvider);
     final allModules = ref.watch(allModulesProvider);
     return Column(
@@ -313,13 +313,13 @@ class _ScreensOrderPanel extends ConsumerWidget {
         if (allModules.any((m) => m.isCommunity)) ...[
           Padding(
             padding: const EdgeInsets.only(
-                left: HearthSpacing.x2,
-                top: HearthSpacing.x3,
-                bottom: HearthSpacing.x1),
+                left: YahkSpacing.x2,
+                top: YahkSpacing.x3,
+                bottom: YahkSpacing.x1),
             child: Text(
               'Community Contributed',
               style: TextStyle(
-                fontSize: HearthFont.caption,
+                fontSize: YahkFont.caption,
                 fontWeight: FontWeight.w500,
                 color: c.textMuted,
               ),
@@ -327,21 +327,21 @@ class _ScreensOrderPanel extends ConsumerWidget {
           ),
           Padding(
             padding:
-                const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+                const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
             child: Text(
               'Modules contributed by the community. Disabled by default — enable at your own discretion.',
               style: TextStyle(
                 color: c.textMuted,
-                fontSize: HearthFont.caption,
+                fontSize: YahkFont.caption,
               ),
             ),
           ),
-          const SizedBox(height: HearthSpacing.x1),
+          const SizedBox(height: YahkSpacing.x1),
           ...allModules.where((m) => m.isCommunity).map(
                 (m) => ModulePlacementTile(module: m, config: config),
               ),
         ],
-        const SizedBox(height: HearthSpacing.x3),
+        const SizedBox(height: YahkSpacing.x3),
         ModuleReorderList(
           config: config,
           modules: allModules,

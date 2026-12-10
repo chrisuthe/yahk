@@ -2,8 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/services/voice_satellite_bridge.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/services/voice_satellite_bridge.dart';
 
 class _MemoryConfigNotifier extends HubConfigNotifier {
   _MemoryConfigNotifier(HubConfig config) {
@@ -19,8 +19,8 @@ class _MemoryConfigNotifier extends HubConfigNotifier {
   }
 }
 
-const _methods = MethodChannel('com.hearth/voice');
-const _events = 'com.hearth/voice/events';
+const _methods = MethodChannel('io.yahk.app/voice');
+const _events = 'io.yahk.app/voice/events';
 const _codec = StandardMethodCodec();
 
 void main() {
@@ -179,7 +179,7 @@ void main() {
       expect(bridge.status.running, true);
     });
 
-    test('an empty name falls back to the hostname, then to Hearth', () async {
+    test('an empty name falls back to the hostname, then to YAHK', () async {
       final config = enabled.copyWith(voiceSatelliteName: '  ');
       final named = android(_MemoryConfigNotifier(config));
       addTearDown(named.dispose);
@@ -190,7 +190,7 @@ void main() {
           android(_MemoryConfigNotifier(config), hostname: 'localhost');
       addTearDown(anonymous.dispose);
       await anonymous.sync(config);
-      expect(startArgs(1)['name'], 'Hearth');
+      expect(startArgs(1)['name'], 'YAHK');
     });
 
     test('an unrelated config change does not restart the service', () async {

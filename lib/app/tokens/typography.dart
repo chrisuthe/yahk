@@ -1,14 +1,14 @@
 // lib/app/tokens/typography.dart
 
 /// Font-size scale. Values are *unscaled* logical pixels — the
-/// [HearthScaleScope] at the app root applies the global scale uniformly,
+/// [YahkScaleScope] at the app root applies the global scale uniformly,
 /// so callers should not multiply by any factor here.
 ///
 /// The ramp is roughly a perfect-fourth scale, curated to match the existing
 /// design vocabulary (caption/label/body/title/headline/display) plus a
 /// `hero` step for the alarm-clock and big-timer screens.
-class HearthFont {
-  HearthFont._();
+class YahkFont {
+  YahkFont._();
 
   static const double caption = 11;
   static const double label = 13;

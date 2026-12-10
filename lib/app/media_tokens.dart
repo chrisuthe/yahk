@@ -1,7 +1,7 @@
 // Design tokens for the cinematic music player redesign.
 //
 // Verbatim from the design handoff:
-//   `Hearth (1)/design_handoff_hearth_music/direction-cinematic.jsx` and
+//   `YAHK (1)/design_handoff_yahk_music/direction-cinematic.jsx` and
 //   `.../README.md`. Where the JSX and README disagree, the JSX wins (it
 //   is the authoritative prototype).
 //

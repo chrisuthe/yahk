@@ -238,7 +238,7 @@ class _NotConfigured extends StatelessWidget {
       style: CalendarType.of(context),
       child: Center(
         child: Padding(
-          padding: HearthSpacing.allX6,
+          padding: YahkSpacing.allX6,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -255,23 +255,23 @@ class _NotConfigured extends StatelessWidget {
                   color: CalendarColors.of(context).accentText,
                 ),
               ),
-              const SizedBox(height: HearthSpacing.x6),
+              const SizedBox(height: YahkSpacing.x6),
               Text(
                 'Calendar not configured',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: HearthFont.headline,
+                  fontSize: YahkFont.headline,
                   fontWeight: FontWeight.w600,
                   color: CalendarColors.of(context).text,
                 ),
               ),
-              const SizedBox(height: HearthSpacing.x3),
+              const SizedBox(height: YahkSpacing.x3),
               Text(
                 'Add a Home Assistant calendar or an ICS link in '
                 'Settings › Calendar.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: HearthFont.bodyLg,
+                  fontSize: YahkFont.bodyLg,
                   height: CalendarType.bodyHeight,
                   color: CalendarColors.of(context).sheetSecondary,
                 ),
@@ -324,18 +324,18 @@ class _Header extends StatelessWidget {
         IconButton(
           tooltip: 'Previous',
           style: controlStyle,
-          iconSize: HearthIcon.md,
+          iconSize: YahkIcon.md,
           icon: const Icon(Icons.chevron_left),
           onPressed: onPrev,
         ),
-        const SizedBox(width: HearthSpacing.x2),
+        const SizedBox(width: YahkSpacing.x2),
         TextButton(
           onPressed: onToday,
           style: TextButton.styleFrom(
             backgroundColor: CalendarColors.of(context).control,
             foregroundColor: CalendarColors.of(context).text,
             minimumSize: const Size(0, CalendarSizes.control),
-            padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x5),
+            padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x5),
             shape: const StadiumBorder(),
           ),
           child: const Text(
@@ -347,11 +347,11 @@ class _Header extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: HearthSpacing.x2),
+        const SizedBox(width: YahkSpacing.x2),
         IconButton(
           tooltip: 'Next',
           style: controlStyle,
-          iconSize: HearthIcon.md,
+          iconSize: YahkIcon.md,
           icon: const Icon(Icons.chevron_right),
           onPressed: onNext,
         ),
@@ -382,8 +382,8 @@ class _Header extends StatelessWidget {
       ),
     );
     final pills = Wrap(
-      spacing: HearthSpacing.x2,
-      runSpacing: HearthSpacing.x2,
+      spacing: YahkSpacing.x2,
+      runSpacing: YahkSpacing.x2,
       children: [
         for (final s in sources)
           _SourcePill(
@@ -405,15 +405,15 @@ class _Header extends StatelessWidget {
           height: CalendarSizes.headerRow,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              HearthSpacing.x20,
+              YahkSpacing.x20,
               0,
-              HearthSpacing.x4,
+              YahkSpacing.x4,
               0,
             ),
             child: Row(
               children: [
                 nav,
-                const SizedBox(width: HearthSpacing.x5),
+                const SizedBox(width: YahkSpacing.x5),
                 Expanded(child: title),
               ],
             ),
@@ -421,16 +421,16 @@ class _Header extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
-            HearthSpacing.x4,
+            YahkSpacing.x4,
             0,
-            HearthSpacing.x4,
-            HearthSpacing.x3,
+            YahkSpacing.x4,
+            YahkSpacing.x3,
           ),
           child: Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: HearthSpacing.x3,
-            runSpacing: HearthSpacing.x2,
+            spacing: YahkSpacing.x3,
+            runSpacing: YahkSpacing.x2,
             children: [pills, switcher],
           ),
         ),
@@ -457,7 +457,7 @@ class _ViewSwitcher extends StatelessWidget {
         color: CalendarColors.of(context).segmentTrack,
         borderRadius: BorderRadius.circular(CalendarSizes.segment),
       ),
-      padding: const EdgeInsets.all(HearthSpacing.x1),
+      padding: const EdgeInsets.all(YahkSpacing.x1),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -482,7 +482,7 @@ class _ViewSwitcher extends StatelessWidget {
           constraints: const BoxConstraints(
             minWidth: CalendarSizes.segmentMinWidth,
           ),
-          padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x3),
+          padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x3),
           alignment: Alignment.center,
           child: Text(
             v.label,
@@ -553,7 +553,7 @@ class _SourcePill extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(
               (CalendarSizes.pill - CalendarSizes.pillAvatar) / 2,
               0,
-              HearthSpacing.x4,
+              YahkSpacing.x4,
               0,
             ),
             child: Row(
@@ -578,7 +578,7 @@ class _SourcePill extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: HearthSpacing.x2),
+                const SizedBox(width: YahkSpacing.x2),
                 ConstrainedBox(
                   constraints: const BoxConstraints(
                     maxWidth: CalendarSizes.pillMaxText,
@@ -597,8 +597,8 @@ class _SourcePill extends StatelessWidget {
                   ),
                 ),
                 if (icon != null) ...[
-                  const SizedBox(width: HearthSpacing.x2),
-                  Icon(icon, size: HearthIcon.sm, color: foreground),
+                  const SizedBox(width: YahkSpacing.x2),
+                  Icon(icon, size: YahkIcon.sm, color: foreground),
                 ],
               ],
             ),
@@ -660,8 +660,8 @@ class _StatusBanners extends StatelessWidget {
       banners.add(
         Container(
           constraints: const BoxConstraints(minHeight: CalendarSizes.banner),
-          margin: const EdgeInsets.only(bottom: HearthSpacing.x2),
-          padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x4),
+          margin: const EdgeInsets.only(bottom: YahkSpacing.x2),
+          padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x4),
           decoration: BoxDecoration(
             color: fill,
             border: Border.all(color: border),
@@ -669,8 +669,8 @@ class _StatusBanners extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(icon, size: HearthIcon.sm, color: color),
-              const SizedBox(width: HearthSpacing.x3),
+              Icon(icon, size: YahkIcon.sm, color: color),
+              const SizedBox(width: YahkSpacing.x3),
               Flexible(
                 child: Text(
                   headline,
@@ -684,7 +684,7 @@ class _StatusBanners extends StatelessWidget {
                 ),
               ),
               if (detail != null) ...[
-                const SizedBox(width: HearthSpacing.x3),
+                const SizedBox(width: YahkSpacing.x3),
                 Expanded(
                   child: Text(
                     detail,
@@ -705,10 +705,10 @@ class _StatusBanners extends StatelessWidget {
     if (banners.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        HearthSpacing.x4,
+        YahkSpacing.x4,
         0,
-        HearthSpacing.x4,
-        HearthSpacing.x1,
+        YahkSpacing.x4,
+        YahkSpacing.x1,
       ),
       child: Column(children: banners),
     );

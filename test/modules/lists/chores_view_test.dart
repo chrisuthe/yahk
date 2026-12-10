@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/config/person.dart';
-import 'package:hearth/models/ha_entity.dart';
-import 'package:hearth/modules/lists/chores_view.dart';
-import 'package:hearth/modules/lists/lists_providers.dart';
-import 'package:hearth/modules/lists/lists_screen.dart';
-import 'package:hearth/modules/lists/models.dart';
-import 'package:hearth/widgets/person_avatar.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/person.dart';
+import 'package:yahk/models/ha_entity.dart';
+import 'package:yahk/modules/lists/chores_view.dart';
+import 'package:yahk/modules/lists/lists_providers.dart';
+import 'package:yahk/modules/lists/lists_screen.dart';
+import 'package:yahk/modules/lists/models.dart';
+import 'package:yahk/widgets/person_avatar.dart';
 
 import '../../portrait/module_support.dart';
 import '../../portrait/portrait_harness.dart';

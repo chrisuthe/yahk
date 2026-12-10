@@ -9,7 +9,7 @@ import '../utils/logger.dart';
 @visibleForTesting
 bool? debugWifiManagedBySystemOverride;
 
-/// Whether the OS owns Wi-Fi, so Hearth hands off to the system settings
+/// Whether the OS owns Wi-Fi, so YAHK hands off to the system settings
 /// page instead of scanning and joining networks itself. True on Android,
 /// where an ordinary app can neither join a network nor read the SSID
 /// without location permission.
@@ -64,7 +64,7 @@ class WifiNetwork {
 /// All methods return empty results or false on non-Linux platforms so
 /// the Windows dev build works without any special-casing in UI code.
 class WifiService {
-  static const _channel = MethodChannel('com.hearth/wifi');
+  static const _channel = MethodChannel('io.yahk.app/wifi');
 
   /// Opens the system Wi-Fi settings page. Android only — see
   /// [wifiManagedBySystem].
@@ -111,7 +111,7 @@ class WifiService {
   // Note: WiFi password is passed as a CLI argument, which makes it briefly
   // visible in /proc/<pid>/cmdline. nmcli does not support reading passwords
   // from stdin in non-interactive mode. For a LAN-only kiosk this is an
-  // accepted risk. See https://registry.home.chrisuthe.com/chris/Hearth/issues/13
+  // accepted risk. See https://registry.home.chrisuthe.com/chris/yahk/issues/13
   Future<bool> connect(String ssid, String password) async {
     if (!Platform.isLinux) return false;
     try {

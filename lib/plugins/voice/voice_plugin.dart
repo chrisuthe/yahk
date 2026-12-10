@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/hub_config.dart';
 import '../../services/toast_service.dart';
 import '../../services/voice_assistant_service.dart';
@@ -11,7 +11,7 @@ import '../framework/fields/select_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/plugin_router.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// Voice plugin — first device-category plugin.
 ///
@@ -23,7 +23,7 @@ import '../hearth_plugin.dart';
 ///     hint. The on-device toggle is semantically inverted (UI shows
 ///     "Microphone on/off", config stores "muted"); the web checkbox is
 ///     presented as a raw "Mute microphone" option so the bool maps directly to
-///     the field and `hearth.js` needs no special-case inversion handling.
+///     the field and `yahk.js` needs no special-case inversion handling.
 ///   * `showVoiceFeedback` — toggles the floating voice-pill overlay.
 ///   * On Android only, the in-app voice satellite: on/off, name, wake words,
 ///     sensitivity, wake sound and audio source, plus read-only MAC,
@@ -37,9 +37,9 @@ import '../hearth_plugin.dart';
 /// NOTE: The HA mute side effect only fires on-device. When the web client
 /// updates `micMuted` via `/api/config`, the server-side update path applies
 /// the config change without driving HA.
-class VoicePlugin extends HearthPlugin {
+class VoicePlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.voice';
+  String get id => 'yahk.voice';
 
   @override
   String get name => 'Voice';
@@ -127,7 +127,7 @@ class VoicePlugin extends HearthPlugin {
   String buildSettingsHtml(WebContext ctx) {
     // Web shows the raw "Mute microphone" checkbox (checked = muted) so the
     // bool maps directly to `micMuted` without needing inversion logic in
-    // hearth.js. The HA mute side-effect only applies on-device.
+    // yahk.js. The HA mute side-effect only applies on-device.
     return const BoolSettingField(
           label: 'Mute microphone',
           configPath: 'micMuted',
@@ -218,7 +218,7 @@ class VoicePlugin extends HearthPlugin {
   function saveWords() {
     const words = [first.value];
     if (second.value && second.value !== first.value) words.push(second.value);
-    hearth.save('voiceWakeWords', words);
+    yahk.save('voiceWakeWords', words);
   }
   first.addEventListener('change', saveWords);
   second.addEventListener('change', saveWords);
@@ -230,7 +230,7 @@ class VoicePlugin extends HearthPlugin {
   }
   async function refresh() {
     let s;
-    try { s = await hearth.action('satellite'); } catch (e) { return; }
+    try { s = await yahk.action('satellite'); } catch (e) { return; }
     document.getElementById('voice-connection').textContent = s.connection;
     document.getElementById('voice-health').textContent = s.health || 'None';
     if (s.wakeWords.length && first.dataset.filled !== '1') {
@@ -239,7 +239,7 @@ class VoicePlugin extends HearthPlugin {
       fill(second, s.wakeWords, 1);
     }
   }
-  // hearth.js loads after the panel markup.
+  // yahk.js loads after the panel markup.
   document.addEventListener('DOMContentLoaded', () => {
     refresh();
     setInterval(refresh, 5000);
@@ -272,7 +272,7 @@ class _SatellitePanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final config = ref.watch(hubConfigProvider);
     final bridge = ref.watch(voiceSatelliteBridgeProvider);
     final status =
@@ -374,7 +374,7 @@ class _ReadOnlyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(

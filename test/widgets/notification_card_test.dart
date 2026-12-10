@@ -4,13 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/hearth_notification.dart';
-import 'package:hearth/modules/cameras/camera_feed_overlay.dart';
-import 'package:hearth/services/notification_image_loader.dart';
-import 'package:hearth/services/notification_service.dart';
-import 'package:hearth/widgets/notification_card.dart';
-import 'package:hearth/widgets/notification_deck_overlay.dart';
-import 'package:hearth/widgets/notification_picture.dart';
+import 'package:yahk/models/yahk_notification.dart';
+import 'package:yahk/modules/cameras/camera_feed_overlay.dart';
+import 'package:yahk/services/notification_image_loader.dart';
+import 'package:yahk/services/notification_service.dart';
+import 'package:yahk/widgets/notification_card.dart';
+import 'package:yahk/widgets/notification_deck_overlay.dart';
+import 'package:yahk/widgets/notification_picture.dart';
 
 final _frame = base64Decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAEElEQVR4nGNwCEiAIwacHADaBwtBoHgf+wAAAABJRU5ErkJggg==');
@@ -22,12 +22,12 @@ class _FixedLoader extends NotificationImageLoader {
   Future<Uint8List?> fetch(String image) async => _frame;
 }
 
-HearthNotification _note({
+YahkNotification _note({
   String? image,
   String? camera,
   String title = 'Person Detected at Front Door',
 }) =>
-    HearthNotification(
+    YahkNotification(
       id: 'tag-door',
       tag: 'door',
       source: NotificationSource.frigate,

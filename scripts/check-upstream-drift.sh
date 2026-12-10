@@ -1,5 +1,5 @@
 #!/bin/bash
-# Report how far each Hearth fork has fallen behind its upstream.
+# Report how far each YAHK fork has fallen behind its upstream.
 #
 # Renovate tracks this repo's dependency ON a fork; it has no concept of how far
 # that fork has diverged from its own upstream, because that isn't a dependency
@@ -74,7 +74,7 @@ echo "# Upstream drift report"
 echo
 
 check_fork "flutter-pi-hearth" \
-    "https://github.com/chrisuthe/flutter-pi-hearth.git" "hearth" \
+    "https://github.com/chrisuthe/flutter-pi-hearth.git" "yahk" \
     "https://github.com/ardera/flutter-pi.git" "master"
 
 check_fork "flutterpi_gstreamer_video_player-hearth" \
@@ -83,7 +83,7 @@ check_fork "flutterpi_gstreamer_video_player-hearth" \
 
 # Pinned as the android/third_party/ava submodule, which Renovate cannot see.
 check_fork "Ava-hearth" \
-    "https://github.com/chrisuthe/Ava-hearth.git" "hearth" \
+    "https://github.com/chrisuthe/Ava-hearth.git" "yahk" \
     "https://github.com/brownard/Ava.git" "master"
 
 exit "$DRIFT"

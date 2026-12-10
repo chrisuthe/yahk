@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/plugins/framework/list_section.dart';
+import 'package:yahk/plugins/framework/list_section.dart';
 
 void main() {
   group('ListSection.buildHtml', () {

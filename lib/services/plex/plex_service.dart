@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/hub_config.dart';
 import '../../utils/alsa_utils.dart';
 import '../../utils/logger.dart';
-import '../video/hearth_video_player.dart';
+import '../video/yahk_video_player.dart';
 import 'plex_player_state.dart';
 import 'plex_wire.dart';
 
@@ -63,16 +63,16 @@ Future<void> plexHttpFireGet(String url) async {
 
 /// Plex Companion player runtime.
 ///
-/// Advertises Hearth on the LAN via GDM, serves the Plex Companion control
+/// Advertises YAHK on the LAN via GDM, serves the Plex Companion control
 /// surface over a dedicated [HttpServer], and drives the kiosk's
-/// [HearthVideoPlayer] from `playMedia`/transport commands. Modeled on
+/// [YahkVideoPlayer] from `playMedia`/transport commands. Modeled on
 /// `DlnaService`: a config-driven Riverpod provider that binds its own server,
 /// advertises, exposes state via a broadcast [stateStream], and is torn
 /// down/rebuilt when config changes.
 class PlexService {
   /// Factory for the video player. Overridable in tests so the command dispatch
   /// can be exercised without a real media backend.
-  final HearthVideoPlayer Function() _createPlayer;
+  final YahkVideoPlayer Function() _createPlayer;
 
   /// Fetches item metadata XML (to resolve the direct-play Part). Overridable in
   /// tests so playback can be exercised without a real Plex server.
@@ -93,13 +93,13 @@ class PlexService {
   final PlexDecoderExists _decoderExists;
 
   PlexService({
-    HearthVideoPlayer Function()? playerFactory,
+    YahkVideoPlayer Function()? playerFactory,
     PlexMetadataFetcher? metadataFetcher,
     PlexUrlFire? serverReporter,
     VolumeSetter? volumeSetter,
     VolumeReader? volumeReader,
     PlexDecoderExists? decoderProbe,
-  })  : _createPlayer = playerFactory ?? HearthVideoPlayer.create,
+  })  : _createPlayer = playerFactory ?? YahkVideoPlayer.create,
         _fetchMetadata = metadataFetcher ?? plexHttpGetBody,
         _reportGet = serverReporter ?? plexHttpFireGet,
         _setVolume = volumeSetter ?? setMasterVolume,
@@ -119,8 +119,8 @@ class PlexService {
   Timer? _pingTimer;
 
   // --- Playback ---
-  HearthVideoPlayer? _player;
-  HearthVideoPlayer? get player => _player;
+  YahkVideoPlayer? _player;
+  YahkVideoPlayer? get player => _player;
 
   // Active transcode session (HLS): kept alive with pings, stopped on teardown.
   // Null / empty for direct play.
@@ -513,7 +513,7 @@ class PlexService {
   ///
   /// A transcode can honor the change: re-issue the universal transcode with the
   /// new server-side stream IDs and resume at the current position. Direct play
-  /// has no track-selection API on [HearthVideoPlayer], so there we ack without
+  /// has no track-selection API on [YahkVideoPlayer], so there we ack without
   /// changing anything — still enough to keep the cast alive.
   Future<void> _setStreams(Map<String, String> params) async {
     final audio = params['audioStreamID'];
@@ -959,7 +959,7 @@ class PlexService {
   /// media_kit/libmpv decodes the capped codecs fine — so gate on the same env
   /// the video backend uses. Fails **open** to the safe cap on any error.
   static Future<bool> _gstDecoderExists(String element) async {
-    if (!Platform.environment.containsKey('HEARTH_NO_MEDIAKIT')) return true;
+    if (!Platform.environment.containsKey('YAHK_NO_MEDIAKIT')) return true;
     try {
       final r = await Process.run('gst-inspect-1.0', ['--exists', element]);
       return r.exitCode == 0;
@@ -1233,13 +1233,13 @@ class PlexService {
 
   /// Warn once when the player claims to be playing but its position never
   /// moves. [_startItem] stamps `playing` the moment `play()` returns, and
-  /// [HearthVideoPlayer] exposes no error channel, so a pipeline that prerolls
+  /// [YahkVideoPlayer] exposes no error channel, so a pipeline that prerolls
   /// and then deadlocks keeps reporting healthy playback to the overlay, the
   /// controlling Plex app, and the log. This is the only place that notices.
   ///
   /// Diagnostic only — it deliberately does not try to recover, since tearing
   /// down or restarting a cast is a behaviour change, not instrumentation.
-  void _maybeWarnStalled(HearthVideoPlayer p) {
+  void _maybeWarnStalled(YahkVideoPlayer p) {
     if (_state.transportState != PlexTransportState.playing) {
       _stalledTicks = 0;
       return;
@@ -1262,7 +1262,7 @@ class PlexService {
   /// At the end of an item (within [_kEndThreshold] of its duration), advance to
   /// the next queue item — or stop if this was the last. One-shot per item via
   /// [_endHandled]; suppressed while paused or when the duration is unknown.
-  Future<void> _maybeAutoAdvance(HearthVideoPlayer p) async {
+  Future<void> _maybeAutoAdvance(YahkVideoPlayer p) async {
     if (_endHandled ||
         _state.transportState != PlexTransportState.playing ||
         p.duration <= Duration.zero ||

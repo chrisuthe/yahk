@@ -7,7 +7,7 @@ import '../modules/calendar/models.dart';
 import '../modules/lists/models.dart';
 import 'android_app_config.dart';
 import 'display_orientation.dart';
-import 'hearth_theme_id.dart';
+import 'yahk_theme_id.dart';
 import 'person.dart';
 import 'screen_background.dart';
 import 'webview_config.dart';
@@ -232,7 +232,7 @@ class PhotoSourcesConfig {
 /// Note: All configuration including API keys and tokens is stored as
 /// plaintext JSON in the app support directory. On the Pi, restrict
 /// file permissions: `chmod 600 hub_config.json`.
-/// See https://registry.home.chrisuthe.com/chris/Hearth/issues/47
+/// See https://registry.home.chrisuthe.com/chris/yahk/issues/47
 class HubConfig {
   final String apiKey;
   final String immichUrl;
@@ -262,8 +262,8 @@ class HubConfig {
   final String weatherEntityId;
   /// HA assist_satellite entity ID to lock onto for the voice pill UI.
   /// Empty string means "auto-pick the first available" (legacy behavior,
-  /// fine for single-Hearth setups). When multiple voice satellites exist
-  /// on the same HA — multiple Hearth kiosks, a Voice PE, additional LVA
+  /// fine for single-YAHK setups). When multiple voice satellites exist
+  /// on the same HA — multiple YAHK kiosks, a Voice PE, additional LVA
   /// devices — set this explicitly so each kiosk only reflects its own
   /// satellite's state instead of grabbing whichever entity loads first.
   final String voiceAssistantEntityId;
@@ -280,15 +280,15 @@ class HubConfig {
   /// The Sendspin server that last played here. With several servers on the
   /// network, it is the one that gets the kiosk back after a restart.
   final String sendspinLastPlaybackServerId;
-  /// DLNA/UPnP MediaRenderer: advertise Hearth on the LAN so phones/apps can
+  /// DLNA/UPnP MediaRenderer: advertise YAHK on the LAN so phones/apps can
   /// cast video to the kiosk. Off by default (no SSDP traffic, no port bound).
   final bool dlnaEnabled;
-  /// friendlyName shown to control points (e.g. "Hearth").
+  /// friendlyName shown to control points (e.g. "YAHK").
   final String dlnaRendererName;
   /// Stable per-device UPnP UDN. App-seeded on first enable; web read-only
   /// so it can't be overwritten.
   final String dlnaUuid;
-  /// Plex Companion: advertise Hearth as a Plex player so Plex apps can cast
+  /// Plex Companion: advertise YAHK as a Plex player so Plex apps can cast
   /// video to the kiosk. Off by default (no GDM traffic, no port bound).
   final bool plexEnabled;
   /// Player name shown in the Plex "Cast" menu (GDM `Name`).
@@ -307,7 +307,7 @@ class HubConfig {
   /// at launch on the Pi and by `setPreferredOrientations` on Android.
   final String displayOrientation;
 
-  /// `HearthThemeId` wire value: classic | bright | warm | memories |
+  /// `YahkThemeId` wire value: classic | bright | warm | memories |
   /// catppuccin_latte | catppuccin_frappe | catppuccin_macchiato |
   /// catppuccin_mocha | tokyonight_night | tokyonight_storm |
   /// tokyonight_moon | tokyonight_day. Unknown values load as classic.
@@ -321,7 +321,7 @@ class HubConfig {
   final Map<String, List<String>> modulePlacements;
   final String mealieUrl;
   final String mealieToken;
-  // MQTT discovery: exposes Hearth as a Home Assistant device. Empty broker
+  // MQTT discovery: exposes YAHK as a Home Assistant device. Empty broker
   // URL means the integration is off (MqttService is a complete no-op).
   final String mqttBrokerUrl;
   final String mqttUsername;
@@ -344,7 +344,7 @@ class HubConfig {
   final String bottomSwipeAction; // "menu1" | "menu2" | "settings" | "nextScreen" | "previousScreen"
   final bool showVoiceFeedback;
   final bool micMuted;
-  /// Android only: run the in-app voice satellite (`HearthAudioService`).
+  /// Android only: run the in-app voice satellite (`YahkAudioService`).
   final bool voiceSatelliteEnabled;
   /// Name Home Assistant shows for the satellite. Empty = the hostname.
   final String voiceSatelliteName;
@@ -364,14 +364,14 @@ class HubConfig {
   final TouchIndicatorConfig touchIndicator;
   /// Master toggle for developer capture tools (screenshots, recording, touch
   /// indicators). Gates the Capture plugin: when false it's hidden from the
-  /// sidebar on both surfaces and its `/api/plugin/hearth.capture/*` routes
+  /// sidebar on both surfaces and its `/api/plugin/yahk.capture/*` routes
   /// return 404. The toggle itself lives in the System plugin.
   final bool captureToolsEnabled;
   /// Developer override: when [devBundleEnabled] is true and [devBundleUrl] is
   /// set, the OTA updater installs the bundle at that URL directly instead of
   /// checking the release API. Lets us test unreleased builds on-device. The
   /// URL is web-portal only (typing it via OSK is painful); the toggle is on
-  /// both surfaces. See scripts/hearth-updater.sh; on Android, an `.apk` URL
+  /// both surfaces. See scripts/yahk-updater.sh; on Android, an `.apk` URL
   /// is installed by `AppUpdater` (its `.sha256` must sit beside it).
   final bool devBundleEnabled;
   final String devBundleUrl;
@@ -379,7 +379,7 @@ class HubConfig {
   final PhotoSourcesConfig photoSources;
 
   /// Global UI scale multiplier. 1.0 = no change. Range [0.75, 1.5],
-  /// clamped on load. The HearthScaleScope at the app root reads this
+  /// clamped on load. The YahkScaleScope at the app root reads this
   /// to drive a uniform Transform.scale + MediaQuery.size override.
   final double uiScale;
 
@@ -387,10 +387,10 @@ class HubConfig {
   /// as additional pages in HubShell's PageView via the webview module.
   final List<WebviewConfig> webviews;
 
-  /// Installed Android apps launched from Hearth (Android only).
+  /// Installed Android apps launched from YAHK (Android only).
   final List<AndroidAppConfig> androidApps;
 
-  /// Whether a launched app shares the screen with Hearth or fills it.
+  /// Whether a launched app shares the screen with YAHK or fills it.
   final AndroidAppLayout androidAppLayout;
 
   /// The household, in display order. Calendar sources and chore lists
@@ -887,7 +887,7 @@ class HubConfig {
                     ? json['displayOrientation'] as String
                     : null)
             .wire,
-        theme: HearthThemeId.fromWire(
+        theme: YahkThemeId.fromWire(
                 json['theme'] is String ? json['theme'] as String : null)
             .wire,
         screenBackground: ScreenBackground.fromWire(

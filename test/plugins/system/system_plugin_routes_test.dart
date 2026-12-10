@@ -4,14 +4,14 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/modules/alarm_clock/alarm_service.dart';
-import 'package:hearth/plugins/system/system_plugin.dart';
-import 'package:hearth/services/app_restarter.dart';
-import 'package:hearth/services/backup/backup_service.dart';
-import 'package:hearth/services/backup/sendspin_secret_files.dart';
-import 'package:hearth/services/display_mode_service.dart';
-import 'package:hearth/services/local_api_server.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/modules/alarm_clock/alarm_service.dart';
+import 'package:yahk/plugins/system/system_plugin.dart';
+import 'package:yahk/services/app_restarter.dart';
+import 'package:yahk/services/backup/backup_service.dart';
+import 'package:yahk/services/backup/sendspin_secret_files.dart';
+import 'package:yahk/services/display_mode_service.dart';
+import 'package:yahk/services/local_api_server.dart';
 
 // Kept apart from system_plugin_test.dart, as the Display plugin's route
 // tests are: a file with testWidgets stubs HttpClient.
@@ -70,7 +70,7 @@ void main() {
   const apiKey = 'current-key';
 
   Future<void> start({bool canRestart = true, bool failWrite = false}) async {
-    dir = await Directory.systemTemp.createTemp('hearth_system_routes');
+    dir = await Directory.systemTemp.createTemp('yahk_system_routes');
     config = _MemoryConfigNotifier(
         const HubConfig(apiKey: apiKey, mqttDeviceName: 'Kitchen'));
     restarter = _FakeRestarter(canRestart: canRestart);
@@ -112,8 +112,8 @@ void main() {
     await response.drain<void>();
     client.close();
     final setCookie = response.headers.value('set-cookie')!;
-    return 'hearth_session='
-        '${RegExp(r'hearth_session=(\w+)').firstMatch(setCookie)!.group(1)}';
+    return 'yahk_session='
+        '${RegExp(r'yahk_session=(\w+)').firstMatch(setCookie)!.group(1)}';
   }
 
   Future<HttpClientResponse> send(String method, String path,
@@ -135,8 +135,8 @@ void main() {
 
   /// A backup whose apiKey differs from the running one.
   Map<String, dynamic> validBackup() => {
-        'hearthBackup': 1,
-        'hearthVersion': '1.22.0',
+        'yahkBackup': 1,
+        'yahkVersion': '1.22.0',
         'platform': 'linux',
         'config': const HubConfig(apiKey: 'restored-key').toJson(),
         'alarms': <dynamic>[],
@@ -148,29 +148,29 @@ void main() {
 
   test('backup downloads an attachment', () async {
     await start();
-    final r = await send('GET', '/api/plugin/hearth.system/backup');
+    final r = await send('GET', '/api/plugin/yahk.system/backup');
     expect(r.statusCode, 200);
     expect(r.headers.value('content-disposition'),
-        startsWith('attachment; filename="hearth-backup-kitchen-'));
+        startsWith('attachment; filename="yahk-backup-kitchen-'));
     final body = await json(r);
-    expect(body['hearthBackup'], 1);
+    expect(body['yahkBackup'], 1);
     expect((body['config'] as Map)['apiKey'], apiKey);
   });
 
   test('restore rejects an invalid file', () async {
     await start();
-    final r = await send('POST', '/api/plugin/hearth.system/restore',
-        body: {'hearthBackup': 9});
+    final r = await send('POST', '/api/plugin/yahk.system/restore',
+        body: {'yahkBackup': 9});
     expect(r.statusCode, 400);
     expect((await json(r))['error'],
-        'This backup needs a newer version of Hearth.');
+        'This backup needs a newer version of YAHK.');
     expect(restarter.count, 0);
     expect(config.current.apiKey, apiKey);
   });
 
   test('restore answers before restarting', () async {
     await start();
-    final r = await send('POST', '/api/plugin/hearth.system/restore',
+    final r = await send('POST', '/api/plugin/yahk.system/restore',
         body: validBackup());
     expect(r.statusCode, 200);
     expect(await json(r), {'status': 'restarting', 'sendspin': 'restored'});
@@ -181,7 +181,7 @@ void main() {
 
   test('restore reports a failed write and does not restart', () async {
     await start(failWrite: true);
-    final r = await send('POST', '/api/plugin/hearth.system/restore',
+    final r = await send('POST', '/api/plugin/yahk.system/restore',
         body: validBackup());
     expect(r.statusCode, 500);
     expect((await json(r))['error'], startsWith('Restore failed: '));
@@ -192,7 +192,7 @@ void main() {
   test('restore reports a manual restart where the kiosk cannot restart',
       () async {
     await start(canRestart: false);
-    final r = await send('POST', '/api/plugin/hearth.system/restore',
+    final r = await send('POST', '/api/plugin/yahk.system/restore',
         body: validBackup());
     expect(r.statusCode, 200);
     expect((await json(r))['status'], 'restartManually');

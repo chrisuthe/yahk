@@ -8,14 +8,14 @@ import '../utils/logger.dart';
 bool get playsSoundsOnAndroid =>
     !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-/// The native Android player behind `com.hearth/sounds` (`SoundsChannel.kt`).
+/// The native Android player behind `io.yahk.app/sounds` (`SoundsChannel.kt`).
 ///
 /// A sound that can't play is logged rather than thrown: the card or alarm
 /// screen it accompanies must still appear.
 class AndroidSounds {
   AndroidSounds._();
 
-  static const _channel = MethodChannel('com.hearth/sounds');
+  static const _channel = MethodChannel('io.yahk.app/sounds');
 
   /// Plays one sine tone on the media volume, completing when it has finished.
   static Future<void> playTone(int hz, Duration duration, double volume) =>

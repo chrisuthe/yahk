@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../app/idle_controller.dart';
-import '../../app/scale/hearth_scale.dart';
+import '../../app/scale/yahk_scale.dart';
 import '../../config/hub_config.dart';
 import '../../config/webview_config.dart';
 import 'android_webview_session.dart';
@@ -13,7 +13,7 @@ import 'ha_token_injector.dart';
 import 'webview_geometry.dart';
 import 'webview_session.dart';
 import 'webview_session_pool.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../widgets/themed_background.dart';
 
 /// Maps a tap at [local] (in display-box pixels) back to webview viewport
@@ -41,7 +41,7 @@ Offset webviewViewportOffset(Offset local, Size box, Size render) {
 /// Renders a single configured webview into HubShell's PageView.
 ///
 /// Resolves a [WebviewSession] from the pool, renders it, and shows
-/// Hearth-styled LOADING / ERROR placeholders during transitions. A
+/// YAHK-styled LOADING / ERROR placeholders during transitions. A
 /// [GstWebviewSession] renders as a video texture; an [AndroidWebviewSession]
 /// as a system WebView platform view, mounted in every state (it has to exist
 /// to load) with the placeholders drawn over it.
@@ -182,7 +182,7 @@ class _WebviewScreenState extends ConsumerState<WebviewScreen> {
             if (session.state == WebviewSessionState.loading ||
                 session.state == WebviewSessionState.error)
               ColoredBox(
-                color: context.hearthColors.canvas,
+                color: context.yahkColors.canvas,
                 child: session.state == WebviewSessionState.error
                     ? _Placeholder.error(
                         config: widget.config,
@@ -239,7 +239,7 @@ class _Placeholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return ThemedBackground.photo(
       strength: TintStrength.light,
       child: Center(
@@ -296,12 +296,12 @@ class _TouchableWebviewViewState extends State<_TouchableWebviewView> {
   // user's finger, not the centre of the screen.
   Offset? _tapDownPos;
   // True iff the current vertical drag started in the central area (i.e.
-  // outside Hearth's top/bottom 80px edge zones). Only those drags are
+  // outside YAHK's top/bottom 80px edge zones). Only those drags are
   // forwarded to the webview as scroll; edge-zone drags pass through to
   // HubShell's edge-swipe handlers.
   bool _vertDragClaimed = false;
 
-  // Hearth's edge-swipe zones occupy the top/bottom 80px of the display.
+  // YAHK's edge-swipe zones occupy the top/bottom 80px of the display.
   // Mirror that here so vertical drags starting in those bands don't
   // get swallowed by the webview.
   static const double _edgeBand = 80;

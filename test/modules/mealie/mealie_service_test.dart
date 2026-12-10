@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/mealie/mealie_service.dart';
+import 'package:yahk/modules/mealie/mealie_service.dart';
 
 void main() {
   group('MealieService', () {

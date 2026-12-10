@@ -3,15 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/theme/hearth_colors.dart';
-import 'package:hearth/app/theme/hearth_theme.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/models/music_state.dart';
-import 'package:hearth/modules/media/cinematic/browse_overlay.dart';
-import 'package:hearth/modules/media/cinematic/cinematic_screen.dart';
-import 'package:hearth/modules/media/cinematic/top_chrome.dart';
-import 'package:hearth/services/music_assistant_service.dart';
-import 'package:hearth/services/sendspin/sendspin_service.dart';
+import 'package:yahk/app/theme/yahk_colors.dart';
+import 'package:yahk/app/theme/yahk_theme.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/models/music_state.dart';
+import 'package:yahk/modules/media/cinematic/browse_overlay.dart';
+import 'package:yahk/modules/media/cinematic/cinematic_screen.dart';
+import 'package:yahk/modules/media/cinematic/top_chrome.dart';
+import 'package:yahk/services/music_assistant_service.dart';
+import 'package:yahk/services/sendspin/sendspin_service.dart';
 
 class _MemoryConfig extends HubConfigNotifier {
   _MemoryConfig() {
@@ -86,7 +86,7 @@ Future<void> _pump(WidgetTester tester, MusicPlayerState player,
       sendspinStateProvider.overrideWith((ref) => const Stream.empty()),
     ],
     child: MaterialApp(
-      theme: buildHearthTheme(HearthColors.bright),
+      theme: buildYahkTheme(YahkColors.bright),
       home: const Scaffold(body: CinematicScreen()),
     ),
   ));
@@ -100,22 +100,22 @@ Color? _chipColor(WidgetTester tester) =>
 void main() {
   testWidgets('idle chrome follows the Bright theme', (tester) async {
     await _pump(tester, _idle);
-    expect(_chipColor(tester), HearthColors.bright.text);
+    expect(_chipColor(tester), YahkColors.bright.text);
     expect(_chipColor(tester), isNot(Colors.white));
     expect(
       Theme.of(tester.element(find.byType(TopChrome)))
-          .extension<HearthColors>(),
-      HearthColors.bright,
+          .extension<YahkColors>(),
+      YahkColors.bright,
     );
   });
 
   testWidgets('a playing track stays Classic under Bright', (tester) async {
     await _pump(tester, _playing);
-    expect(_chipColor(tester), HearthColors.classic.text);
+    expect(_chipColor(tester), YahkColors.classic.text);
     expect(
       Theme.of(tester.element(find.byType(TopChrome)))
-          .extension<HearthColors>(),
-      HearthColors.classic,
+          .extension<YahkColors>(),
+      YahkColors.classic,
     );
   });
 

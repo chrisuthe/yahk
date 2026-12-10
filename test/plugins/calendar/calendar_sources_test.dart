@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/calendar/models.dart';
-import 'package:hearth/plugins/calendar/calendar_sources.dart';
+import 'package:yahk/modules/calendar/models.dart';
+import 'package:yahk/plugins/calendar/calendar_sources.dart';
 
 void main() {
   test('the palette has eight colours led by the accent', () {

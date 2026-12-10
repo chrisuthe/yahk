@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/sendspin/sendspin_codec.dart';
+import 'package:yahk/services/sendspin/sendspin_codec.dart';
 
 void main() {
   group('PcmCodec', () {

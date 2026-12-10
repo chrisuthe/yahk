@@ -2,7 +2,7 @@
 
 <!-- Generated from assets/licenses/notices.json by `dart run tool/gen_third_party_notices.dart`. Do not edit by hand. -->
 
-Hearth is MIT-licensed (see `LICENSE`). Its builds also ship the code and content below, under their own licences. Every Dart package is credited separately by Flutter's package licences, which the app shows under Settings → System → Open-source licences next to these.
+YAHK is MIT-licensed (see `LICENSE`). Its builds also ship the code and content below, under their own licences. Every Dart package is credited separately by Flutter's package licences, which the app shows under Settings → System → Open-source licences next to these.
 
 Full licence texts are in `assets/licenses/`. **Verified** means we read the licence at its source; **assumed** means we did not, and says why. This is our reading of each licence, not legal advice.
 
@@ -47,7 +47,7 @@ Full licence texts are in `assets/licenses/`. **Verified** means we read the lic
 
 Copyright 2025 Brownard.
 
-Hearth builds a fork, chrisuthe/Ava-hearth, that moves Ava's device code into a :satellite library module. The fork's README lists the moved files.
+YAHK builds a fork, chrisuthe/Ava-hearth, that moves Ava's device code into a :satellite library module. The fork's README lists the moved files.
 
 - Licence: Apache-2.0 (`assets/licenses/apache-2.0.txt`)
 - Source: <https://github.com/brownard/Ava>
@@ -116,7 +116,7 @@ The wake, timer-finished and error sounds, as distributed with Ava.
 
 Copyright (c) 2024-2026 Chris Uthe.
 
-Hearth builds SendspinDroid's :shared and :player modules, the protocol client and synchronized audio player.
+YAHK builds SendspinDroid's :shared and :player modules, the protocol client and synchronized audio player.
 
 - Licence: MIT (`assets/licenses/sendspindroid-mit.txt`)
 - Source: <https://github.com/chrisuthe/SendspinDroid>
@@ -356,7 +356,7 @@ The territory 001 rows of common/supplemental/windowsZones.xml from CLDR 48.2, e
 <a id="alarm-tones"></a>
 ## Alarm tones
 
-"Chord Alert Notification" by graham_makes (https://freesound.org/people/graham_makes/sounds/457518/), licensed under CC BY 4.0. Loudness-normalized and re-encoded as Ogg Vorbis for Hearth.
+"Chord Alert Notification" by graham_makes (https://freesound.org/people/graham_makes/sounds/457518/), licensed under CC BY 4.0. Loudness-normalized and re-encoded as Ogg Vorbis for YAHK.
 
 The other tones are CC0 and need no credit: "ambientBell.wav" by Divinux, "Birds Chirping" by Lizardhood, "Alarm Clock" by dcloh, all from Freesound.
 
@@ -368,7 +368,7 @@ The other tones are CC0 and need no credit: "ambientBell.wav" by Divinux, "Birds
 <a id="flutter-pi"></a>
 ## flutter-pi
 
-The Pi runs Hearth on flutter-pi, built from the fork chrisuthe/flutter-pi-hearth.
+The Pi runs YAHK on flutter-pi, built from the fork chrisuthe/flutter-pi-hearth.
 
 - Licence: MIT (`assets/licenses/flutter-pi.txt`)
 - Source: <https://github.com/ardera/flutter-pi>

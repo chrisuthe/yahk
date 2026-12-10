@@ -1,4 +1,4 @@
-### Hearth Wiki
+### YAHK Wiki
 
 **[[Home]]**
 
@@ -25,7 +25,7 @@
 - [[Home Assistant Device (MQTT)]]
 - [[Notifications]]
 - [[Multi-Room Audio (Sendspin)]]
-- [[Cast to Hearth (DLNA)]]
+- [[Cast to YAHK (DLNA)]]
 - [[Plex Cast]]
 - [[Live TV (Plex)]]
 

@@ -1,20 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Generated from branding/hearth-logo-dark.svg (the mark only). -->
+<!-- Generated from branding/yahk-favicon.svg (Concept C Y-horn monogram). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <group
-        android:scaleX="0.05005"
-        android:scaleY="0.05005"
-        android:translateX="-13.6325"
-        android:translateY="-11.6083">
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M321.7 271.9H438.25V423.25A155.87 158.74 0 0 1 702.6 537.24V651.6H586.1V554.89A73.93 71.82 0 0 0 438.25 554.89V651.6H321.7Z" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M493.29 628.85A18.88 18.88 0 1 0 531.05 628.85A18.88 18.88 0 1 0 493.29 628.85Z" />
-    </group>
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 15.5,15.5 L 24,15.5 L 24,19.5 C 24,24.5 29,26.5 32,30 C 35,26.5 40,24.5 40,19.5 L 40,15.5 L 48.5,15.5 L 48.5,19.5 C 48.5,28.5 37,30 37,37.5 L 37,49 L 27,49 L 27,37.5 C 27,30 15.5,28.5 15.5,19.5 Z" />
 </vector>

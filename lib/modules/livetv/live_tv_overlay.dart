@@ -50,10 +50,10 @@ class _LiveTvOverlayState extends ConsumerState<LiveTvOverlay> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const CircularProgressIndicator(color: Color(0xFF646CFF)),
-                    const SizedBox(height: HearthSpacing.x4),
+                    const SizedBox(height: YahkSpacing.x4),
                     Text('Tuning $label…',
                         style: const TextStyle(
-                            color: Colors.white70, fontSize: HearthFont.body)),
+                            color: Colors.white70, fontSize: YahkFont.body)),
                   ],
                 ),
               )
@@ -61,26 +61,26 @@ class _LiveTvOverlayState extends ConsumerState<LiveTvOverlay> {
               Center(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: HearthSpacing.x6),
+                      horizontal: YahkSpacing.x6),
                   child: Text(
                     state.error.isEmpty ? 'Playback error' : state.error,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                        color: Colors.white70, fontSize: HearthFont.body),
+                        color: Colors.white70, fontSize: YahkFont.body),
                   ),
                 ),
               ),
 
             // Top-left LIVE + channel label.
             Positioned(
-              top: HearthSpacing.x4,
-              left: HearthSpacing.x6,
-              right: HearthSpacing.x6,
+              top: YahkSpacing.x4,
+              left: YahkSpacing.x6,
+              right: YahkSpacing.x6,
               child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: HearthSpacing.x2, vertical: HearthSpacing.x1),
+                        horizontal: YahkSpacing.x2, vertical: YahkSpacing.x1),
                     decoration: const BoxDecoration(
                       color: Color(0xFFCC2222),
                       borderRadius: BorderRadius.all(Radius.circular(4)),
@@ -88,16 +88,16 @@ class _LiveTvOverlayState extends ConsumerState<LiveTvOverlay> {
                     child: const Text('LIVE',
                         style: TextStyle(
                             color: Colors.white,
-                            fontSize: HearthFont.caption,
+                            fontSize: YahkFont.caption,
                             fontWeight: FontWeight.bold)),
                   ),
-                  const SizedBox(width: HearthSpacing.x3),
+                  const SizedBox(width: YahkSpacing.x3),
                   Flexible(
                     child: Text(label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            color: Colors.white, fontSize: HearthFont.label)),
+                            color: Colors.white, fontSize: YahkFont.label)),
                   ),
                 ],
               ),
@@ -107,7 +107,7 @@ class _LiveTvOverlayState extends ConsumerState<LiveTvOverlay> {
             Positioned(
               left: 0,
               right: 0,
-              bottom: HearthSpacing.x8,
+              bottom: YahkSpacing.x8,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -117,9 +117,9 @@ class _LiveTvOverlayState extends ConsumerState<LiveTvOverlay> {
                         service.channelDown();
                         widget.onWake();
                       }),
-                  const SizedBox(width: HearthSpacing.x4),
+                  const SizedBox(width: YahkSpacing.x4),
                   _RoundBtn(icon: Icons.stop, onTap: () => service.stop()),
-                  const SizedBox(width: HearthSpacing.x4),
+                  const SizedBox(width: YahkSpacing.x4),
                   _RoundBtn(
                       icon: Icons.skip_next,
                       onTap: () {
@@ -148,7 +148,7 @@ class _RoundBtn extends StatelessWidget {
       shape: const CircleBorder(),
       child: IconButton(
         icon: Icon(icon, color: Colors.white),
-        iconSize: HearthIcon.lg,
+        iconSize: YahkIcon.lg,
         onPressed: onTap,
       ),
     );

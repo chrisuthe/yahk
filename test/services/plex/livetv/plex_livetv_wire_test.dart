@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/plex/livetv/plex_livetv_wire.dart';
+import 'package:yahk/services/plex/livetv/plex_livetv_wire.dart';
 
 void main() {
   const dvrXml = '<MediaContainer size="1">'

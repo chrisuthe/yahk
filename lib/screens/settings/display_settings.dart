@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/hub_config.dart';
 import '../../app/tokens/tokens.dart';
 
@@ -23,7 +23,7 @@ class DisplaySettingsSection extends ConsumerWidget {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        backgroundColor: context.hearthColors.raised,
+        backgroundColor: context.yahkColors.raised,
         title: const Text('Display Profile'),
         children: _profiles.entries.map((entry) {
           return SimpleDialogOption(
@@ -32,11 +32,11 @@ class DisplaySettingsSection extends ConsumerWidget {
               children: [
                 if (entry.key == current)
                   Icon(Icons.check,
-                      size: HearthIcon.xs,
-                      color: context.hearthColors.accentText)
+                      size: YahkIcon.xs,
+                      color: context.yahkColors.accentText)
                 else
-                  const SizedBox(width: HearthIcon.xs),
-                const SizedBox(width: HearthSpacing.x3),
+                  const SizedBox(width: YahkIcon.xs),
+                const SizedBox(width: YahkSpacing.x3),
                 Text(entry.value),
               ],
             ),
@@ -53,23 +53,23 @@ class DisplaySettingsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final config = ref.watch(hubConfigProvider);
     final label = _profiles[config.displayProfile] ?? config.displayProfile;
 
     return ListTile(
-      leading: Icon(Icons.monitor, color: c.textMuted, size: HearthIcon.md),
-      title: const Text('Display Profile', style: TextStyle(fontSize: HearthFont.body)),
+      leading: Icon(Icons.monitor, color: c.textMuted, size: YahkIcon.md),
+      title: const Text('Display Profile', style: TextStyle(fontSize: YahkFont.body)),
       subtitle: Text(
         label,
         style: TextStyle(
-          fontSize: HearthFont.label,
+          fontSize: YahkFont.label,
           color: c.textMuted,
         ),
       ),
       trailing: Icon(Icons.chevron_right, color: c.inkAt(0.24)),
       onTap: () => _showProfilePicker(context, ref, config.displayProfile),
-      contentPadding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+      contentPadding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
     );
   }
 }
@@ -85,7 +85,7 @@ class UiScaleSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final scale = ref.watch(hubConfigProvider).uiScale;
     final percent = (scale * 100).round();
 
@@ -93,18 +93,18 @@ class UiScaleSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: HearthSpacing.allX2,
+          padding: YahkSpacing.allX2,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
                 'UI Scale',
-                style: TextStyle(fontSize: HearthFont.body),
+                style: TextStyle(fontSize: YahkFont.body),
               ),
               Text(
                 '$percent%',
                 style: TextStyle(
-                  fontSize: HearthFont.label,
+                  fontSize: YahkFont.label,
                   color: c.textMuted,
                 ),
               ),
@@ -121,7 +121,7 @@ class UiScaleSection extends ConsumerWidget {
               ref.read(hubConfigProvider.notifier).setUiScale(v),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+          padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
           child: Align(
             alignment: Alignment.centerRight,
             child: TextButton(

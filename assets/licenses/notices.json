@@ -7,7 +7,7 @@
       "licenseFile": "apache-2.0.txt",
       "attribution": [
         "Copyright 2025 Brownard.",
-        "Hearth builds a fork, chrisuthe/Ava-hearth, that moves Ava's device code into a :satellite library module. The fork's README lists the moved files."
+        "YAHK builds a fork, chrisuthe/Ava-hearth, that moves Ava's device code into a :satellite library module. The fork's README lists the moved files."
       ],
       "platforms": ["android"],
       "source": "https://github.com/brownard/Ava",
@@ -94,7 +94,7 @@
       "licenseFile": "sendspindroid-mit.txt",
       "attribution": [
         "Copyright (c) 2024-2026 Chris Uthe.",
-        "Hearth builds SendspinDroid's :shared and :player modules, the protocol client and synchronized audio player."
+        "YAHK builds SendspinDroid's :shared and :player modules, the protocol client and synchronized audio player."
       ],
       "platforms": ["android"],
       "source": "https://github.com/chrisuthe/SendspinDroid",
@@ -403,7 +403,7 @@
       "license": "CC-BY-4.0 and CC0-1.0",
       "licenseFile": "cc-by-4.0.txt",
       "attribution": [
-        "\"Chord Alert Notification\" by graham_makes (https://freesound.org/people/graham_makes/sounds/457518/), licensed under CC BY 4.0. Loudness-normalized and re-encoded as Ogg Vorbis for Hearth.",
+        "\"Chord Alert Notification\" by graham_makes (https://freesound.org/people/graham_makes/sounds/457518/), licensed under CC BY 4.0. Loudness-normalized and re-encoded as Ogg Vorbis for YAHK.",
         "The other tones are CC0 and need no credit: \"ambientBell.wav\" by Divinux, \"Birds Chirping\" by Lizardhood, \"Alarm Clock\" by dcloh, all from Freesound."
       ],
       "platforms": ["android", "pi", "linux", "windows"],
@@ -417,7 +417,7 @@
       "name": "flutter-pi",
       "license": "MIT",
       "licenseFile": "flutter-pi.txt",
-      "attribution": ["The Pi runs Hearth on flutter-pi, built from the fork chrisuthe/flutter-pi-hearth."],
+      "attribution": ["The Pi runs YAHK on flutter-pi, built from the fork chrisuthe/flutter-pi-hearth."],
       "platforms": ["pi"],
       "source": "https://github.com/ardera/flutter-pi",
       "forks": ["https://github.com/chrisuthe/flutter-pi-hearth.git"],

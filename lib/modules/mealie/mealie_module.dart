@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../config/hub_config.dart';
-import '../hearth_module.dart';
+import '../yahk_module.dart';
 import 'mealie_screen.dart';
 
-class MealieModule implements HearthModule {
+class MealieModule implements YahkModule {
   @override String get id => 'mealie';
   @override String get name => 'Recipes';
   @override IconData get icon => Icons.restaurant_menu;

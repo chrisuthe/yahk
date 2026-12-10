@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/media_tokens.dart';
-import '../../../app/theme/hearth_colors.dart';
+import '../../../app/theme/yahk_colors.dart';
 import '../../../app/tokens/tokens.dart';
 import '../../../models/music_state.dart';
 import '../../../widgets/glass_panel.dart';
@@ -49,7 +49,7 @@ class CinematicBottomShelf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final radius = BorderRadius.only(
       topLeft: const Radius.circular(MediaRadii.shelf),
       topRight: const Radius.circular(MediaRadii.shelf),
@@ -71,7 +71,7 @@ class CinematicBottomShelf extends StatelessWidget {
             clipBehavior: Clip.hardEdge,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(HearthSpacing.x6, HearthSpacing.x6, HearthSpacing.x6, 18),
+                padding: const EdgeInsets.fromLTRB(YahkSpacing.x6, YahkSpacing.x6, YahkSpacing.x6, 18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
@@ -137,11 +137,11 @@ class _DrawerHandle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: HearthSpacing.x8,
-      height: HearthSpacing.x1,
+      width: YahkSpacing.x8,
+      height: YahkSpacing.x1,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: context.hearthColors.inkAt(0.25),
+          color: context.yahkColors.inkAt(0.25),
           borderRadius: const BorderRadius.all(Radius.circular(2)),
         ),
       ),
@@ -171,12 +171,12 @@ class _DrawerBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(flex: 13, child: queue),
-        const SizedBox(width: HearthSpacing.x6),
+        const SizedBox(width: YahkSpacing.x6),
         Container(
           width: 1,
-          color: context.hearthColors.glassBorder,
+          color: context.yahkColors.glassBorder,
         ),
-        const SizedBox(width: HearthSpacing.x6),
+        const SizedBox(width: YahkSpacing.x6),
         Expanded(
           flex: 10,
           child: BrowseShelves(playerId: playerId),

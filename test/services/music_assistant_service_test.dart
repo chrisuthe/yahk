@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/music_assistant_service.dart';
-import 'package:hearth/models/music_state.dart';
+import 'package:yahk/services/music_assistant_service.dart';
+import 'package:yahk/models/music_state.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 class FakeMaWebSocketChannel extends Fake implements WebSocketChannel {

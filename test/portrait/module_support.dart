@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/models/ha_entity.dart';
-import 'package:hearth/modules/hearth_module.dart';
-import 'package:hearth/modules/module_registry.dart';
-import 'package:hearth/services/home_assistant_service.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/models/ha_entity.dart';
+import 'package:yahk/modules/yahk_module.dart';
+import 'package:yahk/modules/module_registry.dart';
+import 'package:yahk/services/home_assistant_service.dart';
 
 import 'portrait_harness.dart';
 
@@ -45,7 +45,7 @@ class FakeHomeAssistant extends HomeAssistantService {
 }
 
 /// The static module with [id], as HubShell would mount it.
-HearthModule staticModule(String id) =>
+YahkModule staticModule(String id) =>
     modulesForConfig(const HubConfig()).firstWhere((m) => m.id == id);
 
 /// Mounts [screen] under a provider scope with a memory-backed config.

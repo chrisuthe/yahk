@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.hearth" "\0"
-            VALUE "FileDescription", "Hearth" "\0"
+            VALUE "CompanyName", "io.yahk.app" "\0"
+            VALUE "FileDescription", "YAHK" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "hearth" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.hearth. All rights reserved." "\0"
-            VALUE "OriginalFilename", "hearth.exe" "\0"
-            VALUE "ProductName", "Hearth" "\0"
+            VALUE "InternalName", "yahk" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 io.yahk.app. All rights reserved." "\0"
+            VALUE "OriginalFilename", "yahk.exe" "\0"
+            VALUE "ProductName", "YAHK" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

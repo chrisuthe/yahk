@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/config/person.dart';
-import 'package:hearth/models/ha_entity.dart';
-import 'package:hearth/modules/lists/lists_providers.dart';
-import 'package:hearth/modules/lists/models.dart';
-import 'package:hearth/modules/lists/todo_actions.dart';
-import 'package:hearth/services/home_assistant_service.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/person.dart';
+import 'package:yahk/models/ha_entity.dart';
+import 'package:yahk/modules/lists/lists_providers.dart';
+import 'package:yahk/modules/lists/models.dart';
+import 'package:yahk/modules/lists/todo_actions.dart';
+import 'package:yahk/services/home_assistant_service.dart';
 
 import '../../portrait/module_support.dart';
 

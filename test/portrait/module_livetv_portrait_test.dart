@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/plex/livetv/plex_livetv_service.dart';
-import 'package:hearth/services/plex/livetv/plex_livetv_state.dart';
-import 'package:hearth/services/plex/livetv/plex_livetv_wire.dart';
+import 'package:yahk/services/plex/livetv/plex_livetv_service.dart';
+import 'package:yahk/services/plex/livetv/plex_livetv_state.dart';
+import 'package:yahk/services/plex/livetv/plex_livetv_wire.dart';
 
 import 'module_support.dart';
 import 'portrait_harness.dart';

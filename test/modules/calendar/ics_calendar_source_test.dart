@@ -6,10 +6,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/modules/calendar/calendar_providers.dart';
-import 'package:hearth/modules/calendar/ics_calendar_source.dart';
-import 'package:hearth/modules/calendar/models.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/modules/calendar/calendar_providers.dart';
+import 'package:yahk/modules/calendar/ics_calendar_source.dart';
+import 'package:yahk/modules/calendar/models.dart';
 
 String _fixture(String name) =>
     File('test/fixtures/calendar/$name.ics').readAsStringSync();

@@ -61,7 +61,7 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
                 SizedBox(
                   width: MediaQuery.sizeOf(context).width * 0.4,
                   child: Padding(
-                    padding: HearthSpacing.allX6,
+                    padding: YahkSpacing.allX6,
                     child: Column(
                       children: [
                         _ZonePicker(
@@ -355,18 +355,18 @@ class _BrowsePanelState extends ConsumerState<_BrowsePanel>
       context: context,
       backgroundColor: kDialogBackground,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(HearthSpacing.x4)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(YahkSpacing.x4)),
       ),
       builder: (_) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: HearthSpacing.allX4,
+              padding: YahkSpacing.allX4,
               child: Text(
                 item.name,
                 style: const TextStyle(
-                  fontSize: HearthFont.bodyLg,
+                  fontSize: YahkFont.bodyLg,
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
                 ),
@@ -422,7 +422,7 @@ class _BrowsePanelState extends ConsumerState<_BrowsePanel>
                 );
               },
             ),
-            const SizedBox(height: HearthSpacing.x2),
+            const SizedBox(height: YahkSpacing.x2),
           ],
         ),
       ),
@@ -487,12 +487,12 @@ class _BrowsePanelState extends ConsumerState<_BrowsePanel>
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.queue_music,
-                size: HearthIcon.xl, color: Colors.white.withValues(alpha: 0.2)),
-            const SizedBox(height: HearthSpacing.x3),
+                size: YahkIcon.xl, color: Colors.white.withValues(alpha: 0.2)),
+            const SizedBox(height: YahkSpacing.x3),
             Text('Queue is empty',
                 style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.5),
-                    fontSize: HearthFont.body)),
+                    fontSize: YahkFont.body)),
           ],
         ),
       );
@@ -508,7 +508,7 @@ class _BrowsePanelState extends ConsumerState<_BrowsePanel>
       onRefresh: _loadQueue,
       color: _accent,
       child: ListView.builder(
-        padding: const EdgeInsets.symmetric(vertical: HearthSpacing.x1),
+        padding: const EdgeInsets.symmetric(vertical: YahkSpacing.x1),
         itemCount: _queueItems.length,
         itemBuilder: (context, index) {
           final item = _queueItems[index];
@@ -537,27 +537,27 @@ class _BrowsePanelState extends ConsumerState<_BrowsePanel>
       children: [
         // Search bar
         Padding(
-          padding: const EdgeInsets.fromLTRB(HearthSpacing.x3, HearthSpacing.x3, HearthSpacing.x3, HearthSpacing.x2),
+          padding: const EdgeInsets.fromLTRB(YahkSpacing.x3, YahkSpacing.x3, YahkSpacing.x3, YahkSpacing.x2),
           child: TextField(
             controller: _searchController,
             onChanged: _onSearchChanged,
-            style: const TextStyle(color: Colors.white, fontSize: HearthFont.body),
+            style: const TextStyle(color: Colors.white, fontSize: YahkFont.body),
             decoration: InputDecoration(
               prefixIcon:
-                  const Icon(Icons.search, color: Colors.white54, size: HearthIcon.sm),
+                  const Icon(Icons.search, color: Colors.white54, size: YahkIcon.sm),
               hintText: 'Search library...',
               hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
               filled: true,
               fillColor: kDialogBackground,
-              contentPadding: const EdgeInsets.symmetric(vertical: HearthSpacing.x2),
+              contentPadding: const EdgeInsets.symmetric(vertical: YahkSpacing.x2),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(HearthSpacing.x2),
+                borderRadius: BorderRadius.circular(YahkSpacing.x2),
                 borderSide: BorderSide.none,
               ),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
                       icon: const Icon(Icons.clear,
-                          color: Colors.white54, size: HearthIcon.sm),
+                          color: Colors.white54, size: YahkIcon.sm),
                       onPressed: () {
                         _searchController.clear();
                         _onSearchChanged('');
@@ -583,9 +583,9 @@ class _BrowsePanelState extends ConsumerState<_BrowsePanel>
       children: [
         // Type selector chips
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x3),
+          padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x3),
           child: SizedBox(
-            height: HearthSpacing.x12,
+            height: YahkSpacing.x12,
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
@@ -596,7 +596,7 @@ class _BrowsePanelState extends ConsumerState<_BrowsePanel>
                   ('tracks', 'Tracks'),
                 ])
                   Padding(
-                    padding: const EdgeInsets.only(right: HearthSpacing.x2),
+                    padding: const EdgeInsets.only(right: YahkSpacing.x2),
                     child: FilterChip(
                       label: Text(type.$2),
                       selected: _libraryType == type.$1,
@@ -612,14 +612,14 @@ class _BrowsePanelState extends ConsumerState<_BrowsePanel>
                         color: _libraryType == type.$1
                             ? Colors.white
                             : Colors.white70,
-                        fontSize: HearthFont.label,
+                        fontSize: YahkFont.label,
                       ),
                       side: BorderSide.none,
                     ),
                   ),
                 if (_libraryType == 'artists')
                   Padding(
-                    padding: const EdgeInsets.only(left: HearthSpacing.x1),
+                    padding: const EdgeInsets.only(left: YahkSpacing.x1),
                     child: FilterChip(
                       label: const Text('Album Artists Only'),
                       selected: _albumArtistsOnly,
@@ -633,12 +633,12 @@ class _BrowsePanelState extends ConsumerState<_BrowsePanel>
                         color: _albumArtistsOnly
                             ? Colors.white
                             : Colors.white70,
-                        fontSize: HearthFont.label,
+                        fontSize: YahkFont.label,
                       ),
                       side: BorderSide.none,
                       avatar: Icon(
                         Icons.album,
-                        size: HearthIcon.xs,
+                        size: YahkIcon.xs,
                         color: _albumArtistsOnly
                             ? Colors.white
                             : Colors.white54,
@@ -649,7 +649,7 @@ class _BrowsePanelState extends ConsumerState<_BrowsePanel>
             ),
           ),
         ),
-        const SizedBox(height: HearthSpacing.x1),
+        const SizedBox(height: YahkSpacing.x1),
 
         // Items list
         Expanded(
@@ -663,17 +663,17 @@ class _BrowsePanelState extends ConsumerState<_BrowsePanel>
                               color: Colors.white.withValues(alpha: 0.5))))
                   : ListView.builder(
                       controller: _libraryScrollController,
-                      padding: const EdgeInsets.symmetric(vertical: HearthSpacing.x1),
+                      padding: const EdgeInsets.symmetric(vertical: YahkSpacing.x1),
                       itemCount:
                           _libraryItems.length + (_libraryHasMore ? 1 : 0),
                       itemBuilder: (context, index) {
                         if (index >= _libraryItems.length) {
                           return const Padding(
-                            padding: EdgeInsets.symmetric(vertical: HearthSpacing.x4),
+                            padding: EdgeInsets.symmetric(vertical: YahkSpacing.x4),
                             child: Center(
                               child: SizedBox(
-                                width: HearthSpacing.x6,
-                                height: HearthSpacing.x6,
+                                width: YahkSpacing.x6,
+                                height: YahkSpacing.x6,
                                 child: CircularProgressIndicator(
                                   color: _accent,
                                   strokeWidth: 2,
@@ -711,7 +711,7 @@ class _BrowsePanelState extends ConsumerState<_BrowsePanel>
     }
 
     return ListView(
-      padding: const EdgeInsets.symmetric(vertical: HearthSpacing.x1),
+      padding: const EdgeInsets.symmetric(vertical: YahkSpacing.x1),
       children: [
         if (results.artists.isNotEmpty) ...[
           _sectionHeader('Artists'),
@@ -751,11 +751,11 @@ class _BrowsePanelState extends ConsumerState<_BrowsePanel>
 
   Widget _sectionHeader(String title) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(HearthSpacing.x4, HearthSpacing.x3, HearthSpacing.x4, HearthSpacing.x1),
+      padding: const EdgeInsets.fromLTRB(YahkSpacing.x4, YahkSpacing.x3, YahkSpacing.x4, YahkSpacing.x1),
       child: Text(
         title,
         style: TextStyle(
-          fontSize: HearthFont.label,
+          fontSize: YahkFont.label,
           fontWeight: FontWeight.w600,
           color: Colors.white.withValues(alpha: 0.6),
           letterSpacing: 0.5,
@@ -788,26 +788,26 @@ class _QueueItemTile extends StatelessWidget {
         dense: true,
         onTap: onTap,
         leading: SizedBox(
-          width: HearthSpacing.x10,
-          height: HearthSpacing.x10,
+          width: YahkSpacing.x10,
+          height: YahkSpacing.x10,
           child: item.imageUrl != null
               ? ClipRRect(
-                  borderRadius: BorderRadius.circular(HearthSpacing.x1),
+                  borderRadius: BorderRadius.circular(YahkSpacing.x1),
                   child: Image.network(item.imageUrl!, fit: BoxFit.cover),
                 )
               : Container(
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(HearthSpacing.x1),
+                    borderRadius: BorderRadius.circular(YahkSpacing.x1),
                   ),
                   child: const Icon(Icons.music_note,
-                      color: Colors.white24, size: HearthIcon.sm),
+                      color: Colors.white24, size: YahkIcon.sm),
                 ),
         ),
         title: Text(
           item.title,
           style: TextStyle(
-            fontSize: HearthFont.label,
+            fontSize: YahkFont.label,
             fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal,
             color: isCurrent ? Colors.white : Colors.white70,
           ),
@@ -816,15 +816,15 @@ class _QueueItemTile extends StatelessWidget {
         subtitle: Text(
           item.artist,
           style: TextStyle(
-              fontSize: HearthFont.caption, color: Colors.white.withValues(alpha: 0.5)),
+              fontSize: YahkFont.caption, color: Colors.white.withValues(alpha: 0.5)),
           overflow: TextOverflow.ellipsis,
         ),
         trailing: isCurrent
-            ? const Icon(Icons.equalizer, color: _accent, size: HearthIcon.sm)
+            ? const Icon(Icons.equalizer, color: _accent, size: YahkIcon.sm)
             : Text(
                 _formatDuration(item.duration),
                 style: TextStyle(
-                    fontSize: HearthFont.caption,
+                    fontSize: YahkFont.caption,
                     color: Colors.white.withValues(alpha: 0.5)),
               ),
       ),
@@ -853,44 +853,44 @@ class _LibraryItemTile extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       leading: SizedBox(
-        width: HearthSpacing.x10,
-        height: HearthSpacing.x10,
+        width: YahkSpacing.x10,
+        height: YahkSpacing.x10,
         child: item.imageUrl != null
             ? ClipRRect(
                 borderRadius: BorderRadius.circular(
-                    item.mediaType == 'artist' ? 20 : HearthSpacing.x1),
+                    item.mediaType == 'artist' ? 20 : YahkSpacing.x1),
                 child: Image.network(item.imageUrl!, fit: BoxFit.cover),
               )
             : Container(
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(
-                      item.mediaType == 'artist' ? 20 : HearthSpacing.x1),
+                      item.mediaType == 'artist' ? 20 : YahkSpacing.x1),
                 ),
                 child: Icon(_iconForType(item.mediaType),
-                    color: Colors.white24, size: HearthIcon.sm),
+                    color: Colors.white24, size: YahkIcon.sm),
               ),
       ),
       title: Text(
         item.name,
-        style: const TextStyle(fontSize: HearthFont.label, color: Colors.white70),
+        style: const TextStyle(fontSize: YahkFont.label, color: Colors.white70),
         overflow: TextOverflow.ellipsis,
       ),
       subtitle: Text(
         subtitle,
         style: TextStyle(
-            fontSize: HearthFont.caption, color: Colors.white.withValues(alpha: 0.5)),
+            fontSize: YahkFont.caption, color: Colors.white.withValues(alpha: 0.5)),
         overflow: TextOverflow.ellipsis,
       ),
       trailing: isTrack && item.duration != null
           ? Text(
               _formatDuration(item.duration!),
               style: TextStyle(
-                  fontSize: HearthFont.caption,
+                  fontSize: YahkFont.caption,
                   color: Colors.white.withValues(alpha: 0.5)),
             )
           : Icon(Icons.more_vert,
-              color: Colors.white.withValues(alpha: 0.5), size: HearthIcon.sm),
+              color: Colors.white.withValues(alpha: 0.5), size: YahkIcon.sm),
     );
   }
 
@@ -1014,34 +1014,34 @@ class _NowPlayingState extends State<_NowPlaying> {
           height: artSize,
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(HearthSpacing.x3),
+            borderRadius: BorderRadius.circular(YahkSpacing.x3),
           ),
           child: track.imageUrl != null
               ? ClipRRect(
-                  borderRadius: BorderRadius.circular(HearthSpacing.x3),
+                  borderRadius: BorderRadius.circular(YahkSpacing.x3),
                   child: Image.network(track.imageUrl!, fit: BoxFit.cover),
                 )
-              : const Icon(Icons.album, size: HearthIcon.xxl, color: Colors.white24),
+              : const Icon(Icons.album, size: YahkIcon.xxl, color: Colors.white24),
         ),
 
-        const SizedBox(height: HearthSpacing.x5),
+        const SizedBox(height: YahkSpacing.x5),
 
         // Track info
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+          padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
           child: Text(
             track.title,
-            style: const TextStyle(fontSize: HearthFont.title, fontWeight: FontWeight.w500),
+            style: const TextStyle(fontSize: YahkFont.title, fontWeight: FontWeight.w500),
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
             maxLines: 2,
           ),
         ),
-        const SizedBox(height: HearthSpacing.x1),
+        const SizedBox(height: YahkSpacing.x1),
         Text(
           '${track.artist} \u2014 ${track.album}',
           style: TextStyle(
-            fontSize: HearthFont.body,
+            fontSize: YahkFont.body,
             color: Colors.white.withValues(alpha: 0.5),
           ),
           textAlign: TextAlign.center,
@@ -1049,11 +1049,11 @@ class _NowPlayingState extends State<_NowPlaying> {
           overflow: TextOverflow.ellipsis,
         ),
 
-        const SizedBox(height: HearthSpacing.x4),
+        const SizedBox(height: YahkSpacing.x4),
 
         // Progress bar
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+          padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
           child: LinearProgressIndicator(
             value: progress,
             backgroundColor: Colors.white.withValues(alpha: 0.1),
@@ -1063,21 +1063,21 @@ class _NowPlayingState extends State<_NowPlaying> {
 
         // Time labels
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+          padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 _formatDuration(elapsed),
                 style: TextStyle(
-                  fontSize: HearthFont.label,
+                  fontSize: YahkFont.label,
                   color: Colors.white.withValues(alpha: 0.5),
                 ),
               ),
               Text(
                 _formatDuration(track.duration),
                 style: TextStyle(
-                  fontSize: HearthFont.label,
+                  fontSize: YahkFont.label,
                   color: Colors.white.withValues(alpha: 0.5),
                 ),
               ),
@@ -1085,7 +1085,7 @@ class _NowPlayingState extends State<_NowPlaying> {
           ),
         ),
 
-        const SizedBox(height: HearthSpacing.x2),
+        const SizedBox(height: YahkSpacing.x2),
 
         // Transport controls
         Row(
@@ -1095,16 +1095,16 @@ class _NowPlayingState extends State<_NowPlaying> {
               icon: Icon(
                 Icons.shuffle,
                 color: state.shuffle ? Colors.white : Colors.white38,
-                size: HearthIcon.sm,
+                size: YahkIcon.sm,
               ),
               onPressed: widget.onShuffleToggle,
             ),
-            const SizedBox(width: HearthSpacing.x2),
+            const SizedBox(width: YahkSpacing.x2),
             IconButton(
-              icon: const Icon(Icons.skip_previous, size: HearthIcon.lg),
+              icon: const Icon(Icons.skip_previous, size: YahkIcon.lg),
               onPressed: widget.onPrevious,
             ),
-            const SizedBox(width: HearthSpacing.x2),
+            const SizedBox(width: YahkSpacing.x2),
             Container(
               decoration: const BoxDecoration(
                 color: Colors.white,
@@ -1114,30 +1114,30 @@ class _NowPlayingState extends State<_NowPlaying> {
                 icon: Icon(
                   state.isPlaying ? Icons.pause : Icons.play_arrow,
                   color: Colors.black,
-                  size: HearthIcon.lg,
+                  size: YahkIcon.lg,
                 ),
                 onPressed: widget.onPlayPause,
               ),
             ),
-            const SizedBox(width: HearthSpacing.x2),
+            const SizedBox(width: YahkSpacing.x2),
             IconButton(
-              icon: const Icon(Icons.skip_next, size: HearthIcon.lg),
+              icon: const Icon(Icons.skip_next, size: YahkIcon.lg),
               onPressed: widget.onNext,
             ),
-            const SizedBox(width: HearthSpacing.x2),
+            const SizedBox(width: YahkSpacing.x2),
             IconButton(
               icon: Icon(
                 state.repeatMode == 'one' ? Icons.repeat_one : Icons.repeat,
                 color:
                     state.repeatMode != 'off' ? Colors.white : Colors.white38,
-                size: HearthIcon.sm,
+                size: YahkIcon.sm,
               ),
               onPressed: widget.onRepeatToggle,
             ),
           ],
         ),
 
-        const SizedBox(height: HearthSpacing.x3),
+        const SizedBox(height: YahkSpacing.x3),
 
         // Volume slider
         _VolumeSlider(
@@ -1145,7 +1145,7 @@ class _NowPlayingState extends State<_NowPlaying> {
           onVolumeChanged: widget.onVolumeChanged,
         ),
 
-        const SizedBox(height: HearthSpacing.x2),
+        const SizedBox(height: YahkSpacing.x2),
 
         // Sendspin sync indicator
         Consumer(builder: (context, ref, _) {
@@ -1187,11 +1187,11 @@ class _NowPlayingState extends State<_NowPlaying> {
               return Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icon, size: HearthIcon.xs, color: color),
-                  const SizedBox(width: HearthSpacing.x1),
+                  Icon(icon, size: YahkIcon.xs, color: color),
+                  const SizedBox(width: YahkSpacing.x1),
                   Text(
                     label,
-                    style: TextStyle(fontSize: HearthFont.label, color: color),
+                    style: TextStyle(fontSize: YahkFont.label, color: color),
                   ),
                 ],
               );
@@ -1223,23 +1223,23 @@ class _NoMusic extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.music_off,
-              size: HearthIcon.xxl, color: Colors.white.withValues(alpha: 0.2)),
-          const SizedBox(height: HearthSpacing.x4),
+              size: YahkIcon.xxl, color: Colors.white.withValues(alpha: 0.2)),
+          const SizedBox(height: YahkSpacing.x4),
           Text(
             isConnected ? 'No music playing' : 'Music Assistant not connected',
             style: TextStyle(
-              fontSize: HearthFont.bodyLg,
+              fontSize: YahkFont.bodyLg,
               color: Colors.white.withValues(alpha: 0.5),
             ),
           ),
           if (!isConnected) ...[
-            const SizedBox(height: HearthSpacing.x2),
+            const SizedBox(height: YahkSpacing.x2),
             Text(
               isConfigured
                   ? 'Will reconnect automatically'
                   : 'Add your MA URL and token in Settings',
               style: TextStyle(
-                fontSize: HearthFont.body,
+                fontSize: YahkFont.body,
                 color: Colors.white.withValues(alpha: 0.5),
               ),
             ),
@@ -1290,7 +1290,7 @@ class _VolumeSliderState extends State<_VolumeSlider> {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Icon(Icons.volume_down, color: Colors.white54, size: HearthIcon.sm),
+        const Icon(Icons.volume_down, color: Colors.white54, size: YahkIcon.sm),
         Expanded(
           child: Slider(
             value: _displayVolume,
@@ -1299,7 +1299,7 @@ class _VolumeSliderState extends State<_VolumeSlider> {
             inactiveColor: Colors.white.withValues(alpha: 0.1),
           ),
         ),
-        const Icon(Icons.volume_up, color: Colors.white54, size: HearthIcon.sm),
+        const Icon(Icons.volume_up, color: Colors.white54, size: YahkIcon.sm),
       ],
     );
   }
@@ -1323,32 +1323,32 @@ class _ZonePicker extends StatelessWidget {
         : 'Select zone';
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: HearthSpacing.x2),
+      padding: const EdgeInsets.only(bottom: YahkSpacing.x2),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: () => _showZonePicker(context),
-          borderRadius: BorderRadius.circular(HearthSpacing.x5),
+          borderRadius: BorderRadius.circular(YahkSpacing.x5),
           splashColor: Colors.white24,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: HearthSpacing.x12),
+            constraints: const BoxConstraints(minHeight: YahkSpacing.x12),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x4, vertical: HearthSpacing.x2),
+            padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x4, vertical: YahkSpacing.x2),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(HearthSpacing.x5),
+              borderRadius: BorderRadius.circular(YahkSpacing.x5),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.speaker, size: HearthIcon.xs, color: Colors.white54),
-                const SizedBox(width: HearthSpacing.x1),
+                const Icon(Icons.speaker, size: YahkIcon.xs, color: Colors.white54),
+                const SizedBox(width: YahkSpacing.x1),
                 Text(
                   selectedName!,
-                  style: const TextStyle(fontSize: HearthFont.label, color: Colors.white70),
+                  style: const TextStyle(fontSize: YahkFont.label, color: Colors.white70),
                 ),
-                const SizedBox(width: HearthSpacing.x1),
-                const Icon(Icons.expand_more, size: HearthIcon.xs, color: Colors.white54),
+                const SizedBox(width: YahkSpacing.x1),
+                const Icon(Icons.expand_more, size: YahkIcon.xs, color: Colors.white54),
               ],
             ),
           ),
@@ -1363,18 +1363,18 @@ class _ZonePicker extends StatelessWidget {
       context: context,
       backgroundColor: kDialogBackground,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(HearthSpacing.x4)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(YahkSpacing.x4)),
       ),
       builder: (_) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Padding(
-              padding: HearthSpacing.allX4,
+              padding: YahkSpacing.allX4,
               child: Text(
                 'Select Zone',
                 style: TextStyle(
-                    fontSize: HearthFont.bodyLg,
+                    fontSize: YahkFont.bodyLg,
                     fontWeight: FontWeight.w600,
                     color: Colors.white),
               ),
@@ -1403,7 +1403,7 @@ class _ZonePicker extends StatelessWidget {
                             e.value.currentTrack?.title ?? '',
                             style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.5),
-                                fontSize: HearthFont.label),
+                                fontSize: YahkFont.label),
                             overflow: TextOverflow.ellipsis,
                           )
                         : null,
@@ -1418,7 +1418,7 @@ class _ZonePicker extends StatelessWidget {
                 }).toList(),
               ),
             ),
-            const SizedBox(height: HearthSpacing.x2),
+            const SizedBox(height: YahkSpacing.x2),
           ],
         ),
       ),

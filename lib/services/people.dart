@@ -7,7 +7,7 @@ import '../config/person.dart';
 import '../models/ha_entity.dart';
 import 'home_assistant_service.dart';
 
-/// A [Person] as Hearth shows them: the local name and colour, plus what the
+/// A [Person] as YAHK shows them: the local name and colour, plus what the
 /// linked `person.*` entity adds. See docs/specs/2026-10-15-people-design.md.
 class PersonView {
   final Person person;

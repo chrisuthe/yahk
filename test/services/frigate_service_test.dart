@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/cameras/frigate_service.dart';
+import 'package:yahk/modules/cameras/frigate_service.dart';
 
 void main() {
   group('FrigateService', () {

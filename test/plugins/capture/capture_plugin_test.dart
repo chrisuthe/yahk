@@ -4,15 +4,15 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/capture/capture_plugin.dart';
-import 'package:hearth/services/capture_service.dart';
-import 'package:hearth/services/capture_service_android.dart';
-import 'package:hearth/services/display_mode_service.dart';
-import 'package:hearth/services/local_api_server.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/plugins/plugin_registry.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/capture/capture_plugin.dart';
+import 'package:yahk/services/capture_service.dart';
+import 'package:yahk/services/capture_service_android.dart';
+import 'package:yahk/services/display_mode_service.dart';
+import 'package:yahk/services/local_api_server.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/plugins/plugin_registry.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -20,7 +20,7 @@ void main() {
   group('CapturePlugin', () {
     test('identity is correct', () {
       final p = CapturePlugin();
-      expect(p.id, 'hearth.capture');
+      expect(p.id, 'yahk.capture');
       expect(p.name, 'Capture');
       expect(p.category, PluginCategory.device);
       expect(p.order, 65);
@@ -43,7 +43,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.capture',
+        pluginActionPrefix: '/api/plugin/yahk.capture',
       ));
       expect(html, contains('Take Screenshot'));
       expect(html, contains('Touch Indicator'));
@@ -76,7 +76,7 @@ void main() {
         addTearDown(container.dispose);
         return container
             .read(visiblePluginsProvider)
-            .any((p) => p.id == 'hearth.capture');
+            .any((p) => p.id == 'yahk.capture');
       }
 
       expect(hasCapture(false), isFalse);
@@ -84,12 +84,12 @@ void main() {
     });
 
     test('full registry always includes Capture (hidden ≠ unregistered)', () {
-      expect(firstPartyPlugins.any((p) => p.id == 'hearth.capture'), isTrue);
+      expect(firstPartyPlugins.any((p) => p.id == 'yahk.capture'), isTrue);
     });
   });
 
   group('Capture routes on Android', () {
-    const channel = MethodChannel('com.hearth/capture');
+    const channel = MethodChannel('io.yahk.app/capture');
     const apiKey = 'capture-test-key';
     late Directory dir;
     late Map<String, Object? Function(MethodCall)> native;
@@ -102,7 +102,7 @@ void main() {
       final client = HttpClient();
       addTearDown(client.close);
       final req =
-          await client.post('localhost', port, '/api/plugin/hearth.capture/$route');
+          await client.post('localhost', port, '/api/plugin/yahk.capture/$route');
       req.headers.add('Authorization', 'Bearer $apiKey');
       final res = await req.close();
       final body = await res.transform(utf8.decoder).join();
@@ -116,7 +116,7 @@ void main() {
       // these tests talk to a real LocalApiServer.
       bindingOverrides = HttpOverrides.current;
       HttpOverrides.global = null;
-      dir = await Directory.systemTemp.createTemp('hearth_capture_routes_');
+      dir = await Directory.systemTemp.createTemp('yahk_capture_routes_');
       native = {};
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

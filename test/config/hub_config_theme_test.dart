@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
+import 'package:yahk/config/hub_config.dart';
 
 void main() {
   test('theme and background default to classic and solid', () {

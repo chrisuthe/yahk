@@ -3,11 +3,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/theme/hearth_colors.dart';
-import 'package:hearth/app/theme/theme_providers.dart';
-import 'package:hearth/config/screen_background.dart';
-import 'package:hearth/services/photo_providers.dart';
-import 'package:hearth/widgets/themed_background.dart';
+import 'package:yahk/app/theme/yahk_colors.dart';
+import 'package:yahk/app/theme/theme_providers.dart';
+import 'package:yahk/config/screen_background.dart';
+import 'package:yahk/services/photo_providers.dart';
+import 'package:yahk/widgets/themed_background.dart';
 
 Color? _materialColor(WidgetTester t) => t
     .widget<Material>(
@@ -16,10 +16,10 @@ Color? _materialColor(WidgetTester t) => t
     .color;
 
 Finder _blurTints() => find.byWidgetPredicate(
-    (w) => w is ColoredBox && w.color == HearthColors.classic.blurTint);
+    (w) => w is ColoredBox && w.color == YahkColors.classic.blurTint);
 
 Finder _canvasFill() => find.byWidgetPredicate(
-    (w) => w is ColoredBox && w.color == HearthColors.classic.canvas);
+    (w) => w is ColoredBox && w.color == YahkColors.classic.canvas);
 
 Future<void> _pump(
   WidgetTester t,

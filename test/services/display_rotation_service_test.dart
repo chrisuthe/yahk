@@ -4,9 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/display_orientation.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/services/display_rotation_service.dart';
+import 'package:yahk/config/display_orientation.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/services/display_rotation_service.dart';
 
 class _MemoryConfigNotifier extends HubConfigNotifier {
   @override
@@ -67,7 +67,7 @@ void main() {
   });
 
   group('DisplayRotationService.restart', () {
-    test('restarts hearth.service through non-interactive sudo', () async {
+    test('restarts yahk.service through non-interactive sudo', () async {
       final calls = <List<String>>[];
       final service = DisplayRotationService(
         environment: const {},
@@ -79,7 +79,7 @@ void main() {
       );
       expect(await service.restart(), isTrue);
       expect(calls, [
-        ['sudo', '-n', 'systemctl', 'restart', 'hearth.service']
+        ['sudo', '-n', 'systemctl', 'restart', 'yahk.service']
       ]);
     });
 

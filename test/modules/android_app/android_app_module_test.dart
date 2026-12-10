@@ -2,10 +2,10 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/android_app_config.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/modules/module_registry.dart';
-import 'package:hearth/services/android_apps.dart';
+import 'package:yahk/config/android_app_config.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/modules/module_registry.dart';
+import 'package:yahk/services/android_apps.dart';
 
 import '../../portrait/module_support.dart';
 

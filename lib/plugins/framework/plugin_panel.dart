@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../hearth_plugin.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../yahk_plugin.dart';
+import '../../app/theme/yahk_colors.dart';
 
 /// Renders a single plugin's settings panel: header (name, icon) plus the
 /// plugin's `buildSettingsWidget` output.
 ///
 /// Used by the sidebar layout to show the currently-selected plugin's UI.
 class PluginPanel extends ConsumerWidget {
-  final HearthPlugin plugin;
+  final YahkPlugin plugin;
 
   const PluginPanel({super.key, required this.plugin});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(

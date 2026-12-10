@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/services/notification_service.dart';
-import 'package:hearth/services/timer_service.dart';
-import 'package:hearth/services/voice_satellite_bridge.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/services/notification_service.dart';
+import 'package:yahk/services/timer_service.dart';
+import 'package:yahk/services/voice_satellite_bridge.dart';
 
 class _MemoryConfigNotifier extends HubConfigNotifier {
   _MemoryConfigNotifier(HubConfig config) {
@@ -16,8 +16,8 @@ class _MemoryConfigNotifier extends HubConfigNotifier {
   }
 }
 
-const _methods = MethodChannel('com.hearth/voice');
-const _events = 'com.hearth/voice/events';
+const _methods = MethodChannel('io.yahk.app/voice');
+const _events = 'io.yahk.app/voice/events';
 const _codec = StandardMethodCodec();
 
 /// Voice timers end to end on the Dart side: the service's events over the
@@ -133,7 +133,7 @@ void main() {
       expect(voice().isDone, isFalse);
     });
 
-    test('cannot be dismissed from Hearth while it runs', () async {
+    test('cannot be dismissed from YAHK while it runs', () async {
       await timer('started');
       timers.dismissTimer(voice().id);
       expect(timers.timers, hasLength(1));

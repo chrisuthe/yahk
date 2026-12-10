@@ -1,15 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/video/hearth_video_player.dart';
-import 'package:hearth/services/video/video_fit.dart';
+import 'package:yahk/services/video/yahk_video_player.dart';
+import 'package:yahk/services/video/video_fit.dart';
 
 const _hd = Size(1920, 1080);
 const _scope = Size(2390, 1000);
 const _pi = Size(1184, 864);
 
 /// Records the fit each build asks for; the view is a plain box.
-class _FakePlayer implements HearthVideoPlayer {
+class _FakePlayer implements YahkVideoPlayer {
   final size = ValueNotifier<Size?>(null);
   final fits = <BoxFit>[];
 

@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/plugins/voice/voice_plugin.dart';
-import 'package:hearth/services/home_assistant_service.dart';
-import 'package:hearth/services/voice_satellite_bridge.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/plugins/voice/voice_plugin.dart';
+import 'package:yahk/services/home_assistant_service.dart';
+import 'package:yahk/services/voice_satellite_bridge.dart';
 
 class _MemoryConfigNotifier extends HubConfigNotifier {
   _MemoryConfigNotifier(HubConfig config) {
@@ -32,15 +32,15 @@ const _satelliteKeys = [
 String _html(HubConfig config) => VoicePlugin().buildSettingsHtml(WebContext(
       config: config,
       apiBearerToken: 'auth',
-      pluginActionPrefix: '/api/plugin/hearth.voice',
+      pluginActionPrefix: '/api/plugin/yahk.voice',
     ));
 
 /// Hosts the on-device panel over [config] with a bridge that answers
 /// `listWakeWords` and never starts anything.
 Future<_MemoryConfigNotifier> _pumpPanel(
     WidgetTester tester, HubConfig config) async {
-  const methods = MethodChannel('com.hearth/voice');
-  const events = 'com.hearth/voice/events';
+  const methods = MethodChannel('io.yahk.app/voice');
+  const events = 'io.yahk.app/voice/events';
   final messenger = tester.binding.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(
       methods,
@@ -90,7 +90,7 @@ void main() {
   group('VoicePlugin', () {
     test('id, name, category, and order are correct', () {
       final p = VoicePlugin();
-      expect(p.id, 'hearth.voice');
+      expect(p.id, 'yahk.voice');
       expect(p.name, 'Voice');
       expect(p.category, PluginCategory.device);
       expect(p.order, 30);
@@ -111,7 +111,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.voice',
+        pluginActionPrefix: '/api/plugin/yahk.voice',
       ));
       expect(html, contains('data-config-path="micMuted"'));
       expect(html, contains('Mute microphone'));
@@ -122,7 +122,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.voice',
+        pluginActionPrefix: '/api/plugin/yahk.voice',
       ));
       expect(html, contains('data-config-path="showVoiceFeedback"'));
       expect(html, contains('Show voice feedback'));
@@ -133,7 +133,7 @@ void main() {
       final muted = p.buildSettingsHtml(const WebContext(
         config: HubConfig(micMuted: true, showVoiceFeedback: false),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.voice',
+        pluginActionPrefix: '/api/plugin/yahk.voice',
       ));
       // micMuted=true -> checkbox checked
       expect(

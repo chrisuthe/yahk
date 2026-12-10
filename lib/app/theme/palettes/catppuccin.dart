@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../../packages/hearth_osk/hearth_osk.dart';
+import '../../../packages/yahk_osk/yahk_osk.dart';
 import '../../tokens/calendar_tokens.dart';
-import '../hearth_colors.dart';
+import '../yahk_colors.dart';
 
 /// The four Catppuccin flavors, from catppuccin/palette (MIT, see
 /// THIRD_PARTY_NOTICES.md). Canvas is base, surface is mantle, cards and
 /// sheets are surface0, and mauve is the accent.
 abstract final class CatppuccinPalettes {
-  static final HearthColors latte = _build(
+  static final YahkColors latte = _build(
     base: const Color(0xFFEFF1F5),
     mantle: const Color(0xFFE6E9EF),
     surface0: const Color(0xFFCCD0DA),
@@ -30,7 +30,7 @@ abstract final class CatppuccinPalettes {
     warning: const Color(0xFF983C07),
   );
 
-  static final HearthColors frappe = _build(
+  static final YahkColors frappe = _build(
     base: const Color(0xFF303446),
     mantle: const Color(0xFF292C3C),
     surface0: const Color(0xFF414559),
@@ -49,7 +49,7 @@ abstract final class CatppuccinPalettes {
     danger: const Color(0xFFED9FA0),
   );
 
-  static final HearthColors macchiato = _build(
+  static final YahkColors macchiato = _build(
     base: const Color(0xFF24273A),
     mantle: const Color(0xFF1E2030),
     surface0: const Color(0xFF363A4F),
@@ -66,7 +66,7 @@ abstract final class CatppuccinPalettes {
     danger: const Color(0xFFEE8C9A),
   );
 
-  static final HearthColors mocha = _build(
+  static final YahkColors mocha = _build(
     base: const Color(0xFF1E1E2E),
     mantle: const Color(0xFF181825),
     surface0: const Color(0xFF313244),
@@ -83,7 +83,7 @@ abstract final class CatppuccinPalettes {
     danger: const Color(0xFFF38EAB),
   );
 
-  static HearthColors _build({
+  static YahkColors _build({
     required Color base,
     required Color mantle,
     required Color surface0,
@@ -104,7 +104,7 @@ abstract final class CatppuccinPalettes {
     Color? success,
     Color? warning,
   }) {
-    final colors = HearthColors(
+    final colors = YahkColors(
       ink: text,
       canvas: base,
       text: text,
@@ -126,7 +126,7 @@ abstract final class CatppuccinPalettes {
       danger: danger ?? red,
       success: success ?? green,
       warning: warning ?? yellow,
-      osk: HearthOskTheme(
+      osk: YahkOskTheme(
         background: base,
         keyFill: surface0,
         modifierFill: mantle,

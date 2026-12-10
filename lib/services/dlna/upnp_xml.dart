@@ -17,7 +17,7 @@ const String kConnectionManagerType =
     'urn:schemas-upnp-org:service:ConnectionManager:1';
 
 /// SERVER header advertised over SSDP and on HTTP responses.
-const String kUpnpServer = 'Hearth/1.0 UPnP/1.0';
+const String kUpnpServer = 'YAHK/1.0 UPnP/1.0';
 
 /// HTTP path layout (Source-B convention; must stay consistent with the
 /// SCPDURL/controlURL/eventSubURL in [deviceDescription]).
@@ -96,7 +96,7 @@ String deviceDescription({
   required String uuid,
   required String friendlyName,
 }) {
-  final name = xmlEscape(friendlyName.isEmpty ? 'Hearth' : friendlyName);
+  final name = xmlEscape(friendlyName.isEmpty ? 'YAHK' : friendlyName);
   return '''<?xml version="1.0" encoding="utf-8"?>
 <root xmlns="urn:schemas-upnp-org:device-1-0">
   <specVersion>
@@ -106,10 +106,10 @@ String deviceDescription({
   <device>
     <deviceType>$kMediaRendererDeviceType</deviceType>
     <friendlyName>$name</friendlyName>
-    <manufacturer>Hearth</manufacturer>
-    <manufacturerURL>https://github.com/chrisuthe/Hearth</manufacturerURL>
-    <modelDescription>Hearth DLNA Video Renderer</modelDescription>
-    <modelName>Hearth</modelName>
+    <manufacturer>YAHK</manufacturer>
+    <manufacturerURL>https://github.com/chrisuthe/YAHK</manufacturerURL>
+    <modelDescription>YAHK DLNA Video Renderer</modelDescription>
+    <modelName>YAHK</modelName>
     <modelNumber>1.0</modelNumber>
     <UDN>uuid:$uuid</UDN>
     <dlna:X_DLNADOC xmlns:dlna="urn:schemas-dlna-org:device-1-0">DMR-1.50</dlna:X_DLNADOC>

@@ -1,11 +1,11 @@
 # Web Dashboards
 
-Hearth can render **Home Assistant Lovelace dashboards** — or **any web page** — as
+YAHK can render **Home Assistant Lovelace dashboards** — or **any web page** — as
 full screens alongside its own. On the Pi they render through WPE WebKit; on Android, through
 the tablet's system WebView. Each dashboard you add becomes its own screen, which you can put
 on the swipe row or an edge menu.
 
-![A Home Assistant Lovelace dashboard rendered as a Hearth swipe screen](images/webview-ha-dashboard.png)
+![A Home Assistant Lovelace dashboard rendered as a YAHK swipe screen](images/webview-ha-dashboard.png)
 
 ## Adding dashboards
 
@@ -13,11 +13,11 @@ Open **Webviews** in the [[web portal|The Web Portal]] or on-device Settings. Th
 sections:
 
 ### Home Assistant dashboards
-If [[Home Assistant is connected|Home Assistant Controls]], Hearth **auto-discovers** your
+If [[Home Assistant is connected|Home Assistant Controls]], YAHK **auto-discovers** your
 Lovelace dashboards and lists them with checkboxes — tick the ones you want as screens. Use
 **Refresh** to re-fetch the list after adding dashboards in HA.
 
-HA dashboards are **token-injected**: Hearth writes your long-lived token into the page at
+HA dashboards are **token-injected**: YAHK writes your long-lived token into the page at
 load, so the dashboard comes up already signed in — no login prompt on the kiosk. The token is
 only ever given to your HA address, never to custom URLs.
 
@@ -45,16 +45,16 @@ browser would: nothing is signed in for them.
 ## How web screens behave
 
 - **Touch** — taps, long-presses, and vertical scrolling pass through to the page.
-  *Horizontal* drags are reserved for swiping between Hearth screens, so a left/right swipe
-  navigates Hearth rather than the page.
-  Drags that start in the top or bottom edge strip still open Hearth's menus.
+  *Horizontal* drags are reserved for swiping between YAHK screens, so a left/right swipe
+  navigates YAHK rather than the page.
+  Drags that start in the top or bottom edge strip still open YAHK's menus.
 - **Stays warm** — up to four web screens stay loaded in the background, so swiping back to
   one doesn't reload it. Past four, the one you used longest ago is closed and reloads next
   time.
 - **Idle pause** — when the kiosk goes idle, web pages pause (they stop drawing but stay
   loaded) and resume when you come back to them.
 - **Auto-restart** — if a page fails to load, the screen shows *Reconnecting to …* with the
-  error and a **Retry** button, and Hearth tries again by itself every few seconds.
+  error and a **Retry** button, and YAHK tries again by itself every few seconds.
 
 ## Placement
 

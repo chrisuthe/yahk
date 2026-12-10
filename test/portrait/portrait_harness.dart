@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/theme/hearth_colors.dart';
-import 'package:hearth/app/theme/hearth_theme.dart';
-import 'package:hearth/config/hearth_theme_id.dart';
+import 'package:yahk/app/theme/yahk_colors.dart';
+import 'package:yahk/app/theme/yahk_theme.dart';
+import 'package:yahk/config/yahk_theme_id.dart';
 
 /// The reference canvas every screen was tuned for.
 const kLandscapeCanvas = Size(1184, 864);
@@ -19,35 +19,35 @@ const kLayoutCanvases = <String, Size>{
   'portrait 800x1280': kNarrowPortraitCanvas,
 };
 
-/// Hearth's half of a split screen on the Apolosign (Hearth on top, the app
+/// YAHK's half of a split screen on the Apolosign (YAHK on top, the app
 /// below).
 const kSplitPortraitHalfCanvas = Size(720, 640);
 
-/// Hearth's half of a split screen on the T901 held landscape (Hearth left,
+/// YAHK's half of a split screen on the T901 held landscape (YAHK left,
 /// the app right).
 const kSplitLandscapeHalfCanvas = Size(550, 690);
 
 /// The canvases [testSplitHalfLayouts] runs. Only the surfaces split mode
-/// depends on are covered at these sizes, not all of Hearth.
+/// depends on are covered at these sizes, not all of YAHK.
 const kSplitHalfCanvases = <String, Size>{
   'split half 720x640': kSplitPortraitHalfCanvas,
   'split half 550x690': kSplitLandscapeHalfCanvas,
 };
 
 /// The theme [hostScreen] and [harnessTheme] use; [testLayouts] sets it.
-HearthThemeId _harnessTheme = HearthThemeId.classic;
+YahkThemeId _harnessTheme = YahkThemeId.classic;
 
 /// The app theme for the theme the running [testLayouts] test is under.
 ThemeData harnessTheme() =>
-    buildHearthTheme(HearthColors.forTheme(_harnessTheme));
+    buildYahkTheme(YahkColors.forTheme(_harnessTheme));
 
 /// The themes [testLayouts] runs: Classic, one light, one dark and Memories.
 /// Running all 12 would cost three times the runtime for no layout gain.
 const kPortraitThemes = [
-  HearthThemeId.classic,
-  HearthThemeId.catppuccinLatte,
-  HearthThemeId.tokyoNight,
-  HearthThemeId.memories,
+  YahkThemeId.classic,
+  YahkThemeId.catppuccinLatte,
+  YahkThemeId.tokyoNight,
+  YahkThemeId.memories,
 ];
 
 /// Registers one test per canvas in [kLayoutCanvases] and theme in
@@ -68,7 +68,7 @@ void testLayouts(
         tester,
       ) async {
         _harnessTheme = theme;
-        addTearDown(() => _harnessTheme = HearthThemeId.classic);
+        addTearDown(() => _harnessTheme = YahkThemeId.classic);
         await useCanvas(tester, entry.value);
         await body(tester, entry.value);
         expectNoLayoutErrors(
@@ -80,7 +80,7 @@ void testLayouts(
   }
 }
 
-/// [testLayouts] at Hearth's half of a split screen ([kSplitHalfCanvases]).
+/// [testLayouts] at YAHK's half of a split screen ([kSplitHalfCanvases]).
 void testSplitHalfLayouts(
   String description,
   Future<void> Function(WidgetTester tester, Size canvas) body,

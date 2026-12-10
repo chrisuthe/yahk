@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/tokens.dart';
 import '../../models/ha_entity.dart';
 import '../../utils/time_format.dart';
@@ -75,7 +75,7 @@ class TodoItemRow extends StatelessWidget {
     final done = item.status == TodoStatus.completed;
     final due = item.due;
     final description = item.description?.split('\n').first.trim() ?? '';
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final muted = c.textMuted;
     final dueColor = due == null || done
         ? muted
@@ -89,8 +89,8 @@ class TodoItemRow extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: HearthSpacing.x2,
-          vertical: HearthSpacing.x1,
+          horizontal: YahkSpacing.x2,
+          vertical: YahkSpacing.x1,
         ),
         child: Row(
           children: [
@@ -101,11 +101,11 @@ class TodoItemRow extends StatelessWidget {
                 onChanged: onToggle == null ? null : (_) => onToggle!(),
               )
             else
-              const SizedBox(width: HearthSpacing.x3),
-            const SizedBox(width: HearthSpacing.x2),
+              const SizedBox(width: YahkSpacing.x3),
+            const SizedBox(width: YahkSpacing.x2),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: HearthSpacing.x2),
+                padding: const EdgeInsets.symmetric(vertical: YahkSpacing.x2),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -115,7 +115,7 @@ class TodoItemRow extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: HearthFont.bodyLg,
+                        fontSize: YahkFont.bodyLg,
                         color: done ? muted : c.text,
                         decoration: done ? TextDecoration.lineThrough : null,
                       ),
@@ -135,7 +135,7 @@ class TodoItemRow extends StatelessWidget {
                         ]),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: HearthFont.label, color: muted),
+                        style: TextStyle(fontSize: YahkFont.label, color: muted),
                       ),
                   ],
                 ),
@@ -145,21 +145,21 @@ class TodoItemRow extends StatelessWidget {
               // Lines up with the chore column's count; chore rows have no
               // drag handle to sit against.
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+                padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
                 child: Text(
                   'late',
                   style: TextStyle(
-                    fontSize: HearthFont.label,
+                    fontSize: YahkFont.label,
                     color: c.danger,
                   ),
                 ),
               ),
             if (busy)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x2),
+                padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
                 child: SizedBox(
-                  width: HearthIcon.xs,
-                  height: HearthIcon.xs,
+                  width: YahkIcon.xs,
+                  height: YahkIcon.xs,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     color: c.inkAt(0.4), // theme-exempt: decoration
@@ -170,7 +170,7 @@ class TodoItemRow extends StatelessWidget {
               ReorderableDragStartListener(
                 index: dragIndex!,
                 child: Padding(
-                  padding: const EdgeInsets.all(HearthSpacing.x3),
+                  padding: const EdgeInsets.all(YahkSpacing.x3),
                   child: Icon(Icons.drag_handle, color: muted),
                 ),
               ),

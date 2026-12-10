@@ -5,7 +5,7 @@
         <!-- Show a splash screen on the activity. Automatically removed when
              the Flutter engine draws its first frame -->
         <item name="android:windowBackground">@drawable/launch_background</item>
-        <!-- Android 12+ splash: the launcher icon on black, as Hearth's Classic
+        <!-- Android 12+ splash: the launcher icon on black, as YAHK's Classic
              theme draws next, rather than a white flash before a black UI. -->
         <item name="android:windowSplashScreenBackground" tools:targetApi="31">#000000</item>
         <item name="android:windowSplashScreenIconBackgroundColor" tools:targetApi="31">@color/ic_launcher_background</item>

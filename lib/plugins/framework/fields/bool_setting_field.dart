@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../config/hub_config.dart';
 import '../web_context.dart';
 import 'setting_field.dart';
-import '../../../app/theme/hearth_colors.dart';
+import '../../../app/theme/yahk_colors.dart';
 
 /// On/off toggle field. Maps 1:1 to a bool field on HubConfig via configPath
 /// by default, but accepts optional [readOverride] / [writeOverride] callbacks
@@ -13,7 +13,7 @@ import '../../../app/theme/hearth_colors.dart';
 ///
 /// Flutter rendering uses a [SwitchListTile] with icon + label + subtitle.
 /// HTML rendering emits a styled `<input type="checkbox">` that the auto-save
-/// helper in `hearth.js` binds to via `data-config-path`.
+/// helper in `yahk.js` binds to via `data-config-path`.
 class BoolSettingField extends SettingField<bool> {
   final IconData? icon;
   final String? subtitle;
@@ -68,7 +68,7 @@ class BoolSettingField extends SettingField<bool> {
     final value = readValue(config) ?? false;
     final disabled = disabledReason?.call(config);
     return Builder(builder: (context) {
-      final c = context.hearthColors;
+      final c = context.yahkColors;
       return SwitchListTile(
         secondary: icon != null ? Icon(icon, color: c.textMuted) : null,
         title: Text(label),
@@ -98,7 +98,7 @@ class BoolSettingField extends SettingField<bool> {
 <div class="field">
   <label class="checkbox-label" style="display:flex;align-items:center;gap:8px">
     <input type="checkbox"
-           class="hearth-field"
+           class="yahk-field"
            data-config-path="${configPath ?? ''}"
            $checked
            $disabledAttr>

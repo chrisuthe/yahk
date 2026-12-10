@@ -1,15 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/config/webview_config.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/plugins/screens_order/screens_order_plugin.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/webview_config.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/plugins/screens_order/screens_order_plugin.dart';
 
 void main() {
   group('ScreensOrderPlugin', () {
     test('id, name, category, and order are correct', () {
       final p = ScreensOrderPlugin();
-      expect(p.id, 'hearth.screens_order');
+      expect(p.id, 'yahk.screens_order');
       expect(p.name, 'Screens & Order');
       expect(p.category, PluginCategory.device);
       expect(p.order, 10);
@@ -31,7 +31,7 @@ void main() {
       final html = p.buildSettingsHtml(const WebContext(
         config: HubConfig(),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.screens_order',
+        pluginActionPrefix: '/api/plugin/yahk.screens_order',
       ));
       // Each field carries a data-config-path marker (satisfies the parity
       // guard) and opts out of the scalar auto-save binder.
@@ -53,7 +53,7 @@ void main() {
           moduleOrder: ['cameras', 'media'],
         ),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.screens_order',
+        pluginActionPrefix: '/api/plugin/yahk.screens_order',
       ));
       // Static modules are listed by name so the picker can render rows.
       expect(html, contains('"name":"Music"'));
@@ -81,7 +81,7 @@ void main() {
           ],
         ),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.screens_order',
+        pluginActionPrefix: '/api/plugin/yahk.screens_order',
       ));
       // The raw breakout string must not appear in the embedded JSON; its `<`
       // is escaped so it can't terminate the script block.

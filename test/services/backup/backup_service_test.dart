@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/modules/alarm_clock/alarm_models.dart';
-import 'package:hearth/modules/alarm_clock/alarm_service.dart';
-import 'package:hearth/services/backup/backup_service.dart';
-import 'package:hearth/services/backup/sendspin_secret_files.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/modules/alarm_clock/alarm_models.dart';
+import 'package:yahk/modules/alarm_clock/alarm_service.dart';
+import 'package:yahk/services/backup/backup_service.dart';
+import 'package:yahk/services/backup/sendspin_secret_files.dart';
 
 class _MemoryConfigNotifier extends HubConfigNotifier {
   _MemoryConfigNotifier(HubConfig config) {
@@ -65,8 +65,8 @@ void main() {
   final seeding = <Future<void>>[];
 
   setUp(() async {
-    dir = await Directory.systemTemp.createTemp('hearth_backup_test');
-    sourceDir = await Directory.systemTemp.createTemp('hearth_backup_src');
+    dir = await Directory.systemTemp.createTemp('yahk_backup_test');
+    sourceDir = await Directory.systemTemp.createTemp('yahk_backup_src');
   });
 
   tearDown(() async {
@@ -81,7 +81,7 @@ void main() {
     haUrl: 'http://ha.local:8123',
     haToken: 'secret-ha-token',
     mqttDeviceName: 'Kitchen',
-    mqttDeviceId: 'hearth_kitchen',
+    mqttDeviceId: 'yahk_kitchen',
     plexClientId: 'plex-client-1',
   );
   const alarm = Alarm(id: 'a1', time: '06:30', label: 'Work', days: [1, 2]);
@@ -137,8 +137,8 @@ void main() {
   group('create', () {
     test('carries config, alarms, sendspin and metadata', () async {
       final backup = await sourceBackup();
-      expect(backup['hearthBackup'], 1);
-      expect(backup['hearthVersion'], '1.22.0');
+      expect(backup['yahkBackup'], 1);
+      expect(backup['yahkVersion'], '1.22.0');
       expect(backup['platform'], 'linux');
       expect(backup['createdAt'], '2026-10-16T14:02:11.000Z');
       expect(backup['config'], sourceConfig.toJson());
@@ -150,8 +150,8 @@ void main() {
     test('fileName sanitises the device name', () {
       final named = service(
           config: const HubConfig(mqttDeviceName: 'Kitchen / "Hub"'));
-      expect(named.fileName(), 'hearth-backup-kitchen-hub-2026-10-16.json');
-      expect(service().fileName(), 'hearth-backup-hearth-2026-10-16.json');
+      expect(named.fileName(), 'yahk-backup-kitchen-hub-2026-10-16.json');
+      expect(service().fileName(), 'yahk-backup-yahk-2026-10-16.json');
     });
   });
 
@@ -171,30 +171,30 @@ void main() {
     });
 
     test('rejects a newer format', () async {
-      final backup = {...await sourceBackup(), 'hearthBackup': 2};
+      final backup = {...await sourceBackup(), 'yahkBackup': 2};
       final fake = _FakeSendspinFiles();
       final target = service(sendspin: fake);
       await expectLater(
         target.restore(backup),
         throwsA(isA<BackupRejected>().having((e) => e.message, 'message',
-            'This backup needs a newer version of Hearth.')),
+            'This backup needs a newer version of YAHK.')),
       );
       expectUntouched(target, fake);
     });
 
     test('rejects a missing format', () async {
-      final backup = {...await sourceBackup()}..remove('hearthBackup');
+      final backup = {...await sourceBackup()}..remove('yahkBackup');
       final fake = _FakeSendspinFiles();
       final target = service(sendspin: fake);
       await expectLater(
         target.restore(backup),
         throwsA(isA<BackupRejected>().having((e) => e.message, 'message',
-            'This file is not a valid Hearth backup.')),
+            'This file is not a valid YAHK backup.')),
       );
       expectUntouched(target, fake);
     });
 
-    test('rejects a backup from a newer Hearth', () async {
+    test('rejects a backup from a newer YAHK', () async {
       final backup = await sourceBackup(version: '1.22.0');
       final fake = _FakeSendspinFiles();
       final target = service(sendspin: fake, version: '1.21.0');
@@ -203,13 +203,13 @@ void main() {
         throwsA(isA<BackupRejected>().having(
             (e) => e.message,
             'message',
-            'This backup is from Hearth 1.22.0; update this kiosk to 1.22.0 '
+            'This backup is from YAHK 1.22.0; update this kiosk to 1.22.0 '
                 'or later first.')),
       );
       expectUntouched(target, fake);
     });
 
-    test('accepts a backup from the same or an older Hearth', () async {
+    test('accepts a backup from the same or an older YAHK', () async {
       final same = await sourceBackup(version: '1.22.0');
       await service(version: '1.22.0').restore(same);
       final older = await sourceBackup(version: '1.20.3');
@@ -222,7 +222,7 @@ void main() {
       await target.restore(backup);
       expect(target.config.current.apiKey, 'source-key');
 
-      final unversioned = {...await sourceBackup(), 'hearthVersion': ''};
+      final unversioned = {...await sourceBackup(), 'yahkVersion': ''};
       await service(version: '1.0.0').restore(unversioned);
     });
 
@@ -309,7 +309,7 @@ void main() {
         service(version: '1.22.0')
             .restore(await sourceBackup(version: '1.22.1-rc.1')),
         throwsA(isA<BackupRejected>().having((e) => e.message, 'message',
-            contains('Hearth 1.22.1-rc.1'))),
+            contains('YAHK 1.22.1-rc.1'))),
       );
       await service(version: '1.22.1+5')
           .restore(await sourceBackup(version: '1.22.1-rc.1'));

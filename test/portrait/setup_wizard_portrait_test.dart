@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/screens/setup/setup_wizard.dart';
-import 'package:hearth/services/wifi_service.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/screens/setup/setup_wizard.dart';
+import 'package:yahk/services/wifi_service.dart';
 
 import 'portrait_harness.dart';
 

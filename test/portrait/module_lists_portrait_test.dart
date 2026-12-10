@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/config/person.dart';
-import 'package:hearth/modules/lists/chores_view.dart';
-import 'package:hearth/modules/lists/lists_providers.dart';
-import 'package:hearth/modules/lists/lists_screen.dart';
-import 'package:hearth/modules/lists/models.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/person.dart';
+import 'package:yahk/modules/lists/chores_view.dart';
+import 'package:yahk/modules/lists/lists_providers.dart';
+import 'package:yahk/modules/lists/lists_screen.dart';
+import 'package:yahk/modules/lists/models.dart';
 
 import '../modules/lists/lists_fixtures.dart';
 import 'module_support.dart';

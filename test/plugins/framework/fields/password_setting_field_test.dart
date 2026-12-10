@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/framework/fields/password_setting_field.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/framework/fields/password_setting_field.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
 
 class _FixedHubConfigNotifier extends HubConfigNotifier {
   _FixedHubConfigNotifier(HubConfig c) : super() {
@@ -85,7 +85,7 @@ void main() {
       final ctx = WebContext(
         config: const HubConfig(haToken: 'secret'),
         apiBearerToken: 'tok',
-        pluginActionPrefix: '/api/plugin/hearth.ha',
+        pluginActionPrefix: '/api/plugin/yahk.ha',
       );
       final html = field.buildHtml(ctx);
       expect(html, contains('HA Token'));

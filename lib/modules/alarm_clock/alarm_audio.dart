@@ -57,11 +57,11 @@ class AlarmAudioPlayer {
     while (generation == _generation) {
       try {
         // Use gst-launch-1.0 for OGG playback with volume control.
-        // flutter-pi bundles assets directly under /opt/hearth/bundle/assets/
+        // flutter-pi bundles assets directly under /opt/yahk/bundle/assets/
         // (no `flutter_assets/` prefix that vanilla Flutter desktop uses).
         final process = await _startProcess('gst-launch-1.0', [
           'filesrc',
-          'location=/opt/hearth/bundle/assets/alarm_tones/$toneId.ogg',
+          'location=/opt/yahk/bundle/assets/alarm_tones/$toneId.ogg',
           '!', 'oggdemux', '!', 'vorbisdec',
           '!', 'volume', 'volume=${volume.toStringAsFixed(2)}',
           '!', 'autoaudiosink',

@@ -11,7 +11,7 @@ import 'android_sendspin_service.dart';
 import 'output_queue.dart';
 import 'sendspin_admission.dart';
 import 'sendspin_audio_sink.dart';
-import 'sendspin_codec.dart' as hearth_codec;
+import 'sendspin_codec.dart' as yahk_codec;
 import 'sendspin_stores.dart';
 
 /// What the settings screen shows about the kiosk's Sendspin identity.
@@ -225,8 +225,8 @@ class SendspinService {
       // opened, primed with silence, and the queue the pump keeps filled.
       requiredLeadTimeMs: 500,
       deviceInfo: const DeviceInfo(
-        productName: 'Hearth',
-        manufacturer: 'Hearth',
+        productName: 'YAHK',
+        manufacturer: 'YAHK',
         softwareVersion: '0.6.0',
       ),
       // One sample rate and channel count: the output cannot change either
@@ -237,7 +237,7 @@ class SendspinService {
       ],
       codecFactory: (codec, bitDepth, channels, sampleRate) {
         try {
-          return hearth_codec.createCodec(
+          return yahk_codec.createCodec(
             codec: codec,
             bitDepth: bitDepth,
             channels: channels,

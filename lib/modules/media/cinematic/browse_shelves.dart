@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/media_tokens.dart';
-import '../../../app/theme/hearth_colors.dart';
+import '../../../app/theme/yahk_colors.dart';
 import '../../../app/tokens/tokens.dart';
 import '../../../models/music_state.dart';
 import '../../../services/music_assistant_service.dart';
@@ -45,7 +45,7 @@ class _BrowseShelvesState extends State<BrowseShelves> {
             ],
           ],
         ),
-        const SizedBox(height: HearthSpacing.x3),
+        const SizedBox(height: YahkSpacing.x3),
         Expanded(
           child: switch (_tab) {
             _Tab.mixer => _MixerPane(activePlayerId: widget.playerId),
@@ -66,7 +66,7 @@ class _TabPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Material(
       color: active ? c.inkAt(0.18) : c.inkAt(0.04),
       borderRadius: BorderRadius.circular(MediaRadii.pill),
@@ -74,11 +74,11 @@ class _TabPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(MediaRadii.pill),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x3, vertical: HearthSpacing.x1),
+          padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x3, vertical: YahkSpacing.x1),
           child: Text(
             label,
             style: TextStyle(
-              fontSize: HearthFont.caption,
+              fontSize: YahkFont.caption,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.4,
               color: active ? c.text : c.textMuted,
@@ -105,13 +105,13 @@ class _MixerPane extends ConsumerWidget {
     final players = allPlayers.values
         .where((p) => p.activeZoneId != null && p.available)
         .toList();
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     if (players.isEmpty) {
       return Center(
         child: Text(
           'No players',
           style: TextStyle(
-            fontSize: HearthFont.caption,
+            fontSize: YahkFont.caption,
             color: c.textMuted,
           ),
         ),
@@ -149,9 +149,9 @@ class _MixerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: HearthSpacing.x2),
+      padding: const EdgeInsets.symmetric(vertical: YahkSpacing.x2),
       child: Row(
         children: [
           Container(
@@ -174,7 +174,7 @@ class _MixerRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: HearthFont.caption,
+                      fontSize: YahkFont.caption,
                       fontWeight: FontWeight.w600,
                       color: c.text,
                     ),
@@ -189,25 +189,25 @@ class _MixerRow extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           SizedBox(
-            width: HearthSpacing.x8,
+            width: YahkSpacing.x8,
             child: Text(
               '${(player.volume * 100).round()}',
               textAlign: TextAlign.right,
               style: MediaTextStyles.tabular(
-                HearthFont.caption,
+                YahkFont.caption,
                 color: c.textSecondary,
               ),
             ),
           ),
-          const SizedBox(width: HearthSpacing.x2),
+          const SizedBox(width: YahkSpacing.x2),
           SizedBox(
-            width: HearthSpacing.x20,
+            width: YahkSpacing.x20,
             child: _ThinVolumeBar(
               value: player.muted ? 0.0 : player.volume,
               onChanged: onVolume,
             ),
           ),
-          const SizedBox(width: HearthSpacing.x2),
+          const SizedBox(width: YahkSpacing.x2),
           InkResponse(
             onTap: onPlayPause,
             radius: 18,
@@ -216,7 +216,7 @@ class _MixerRow extends StatelessWidget {
               height: 36,
               child: Icon(
                 player.isPlaying ? Icons.pause : Icons.play_arrow,
-                size: HearthIcon.xs,
+                size: YahkIcon.xs,
                 color: c.text,
               ),
             ),
@@ -259,7 +259,7 @@ class _ThinVolumeBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
@@ -306,23 +306,23 @@ class _LyricsPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Center(
       child: Padding(
-        padding: HearthSpacing.allX5,
+        padding: YahkSpacing.allX5,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               Icons.lyrics_outlined,
-              size: HearthSpacing.x10,
+              size: YahkSpacing.x10,
               color: c.textMuted,
             ),
-            const SizedBox(height: HearthSpacing.x3),
+            const SizedBox(height: YahkSpacing.x3),
             Text(
               'Lyrics not yet wired',
               style: TextStyle(
-                fontSize: HearthFont.label,
+                fontSize: YahkFont.label,
                 fontWeight: FontWeight.w500,
                 color: c.textSecondary,
               ),

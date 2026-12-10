@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/idle_controller.dart';
-import '../../../app/theme/hearth_colors.dart';
+import '../../../app/theme/yahk_colors.dart';
 import '../../../app/tokens/tokens.dart';
 import '../camera_feed_overlay.dart';
 import 'doorbell_call_controller.dart';
@@ -85,24 +85,24 @@ class _CallViewState extends ConsumerState<_CallView> {
                 : link.buildView(),
           ),
           Positioned(
-            top: HearthSpacing.x4,
-            left: HearthSpacing.x4,
-            right: HearthSpacing.x4,
+            top: YahkSpacing.x4,
+            left: YahkSpacing.x4,
+            right: YahkSpacing.x4,
             child: Align(
               alignment: Alignment.centerLeft,
               child: _CallLabel(name: call.camera),
             ),
           ),
           Positioned(
-            left: HearthSpacing.x6,
-            right: HearthSpacing.x6,
-            bottom: HearthSpacing.x8,
+            left: YahkSpacing.x6,
+            right: YahkSpacing.x6,
+            bottom: YahkSpacing.x8,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (call.notice != null) ...[
                   FeedNotice(call.notice!),
-                  const SizedBox(height: HearthSpacing.x4),
+                  const SizedBox(height: YahkSpacing.x4),
                 ],
                 _Controls(
                   talkOn: call.talkOn,
@@ -135,7 +135,7 @@ class _Controls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.hearthColors;
+    final colors = context.yahkColors;
     final talk = _BigButton(
       key: const Key('doorbell-talk'),
       icon: talkOn ? Icons.mic : Icons.mic_none,
@@ -162,7 +162,7 @@ class _Controls extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               talk,
-              const SizedBox(height: HearthSpacing.x4),
+              const SizedBox(height: YahkSpacing.x4),
               hangUp,
             ],
           );
@@ -171,7 +171,7 @@ class _Controls extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(width: 320, child: talk),
-            const SizedBox(width: HearthSpacing.x6),
+            const SizedBox(width: YahkSpacing.x6),
             SizedBox(width: 240, child: hangUp),
           ],
         );
@@ -220,29 +220,29 @@ class _BigButton extends StatelessWidget {
               children: [
                 if (busy)
                   SizedBox(
-                    width: HearthIcon.lg,
-                    height: HearthIcon.lg,
+                    width: YahkIcon.lg,
+                    height: YahkIcon.lg,
                     child: CircularProgressIndicator(
                         strokeWidth: 3, color: ink),
                   )
                 else
-                  Icon(icon, size: HearthIcon.xl, color: ink),
-                const SizedBox(width: HearthSpacing.x3),
+                  Icon(icon, size: YahkIcon.xl, color: ink),
+                const SizedBox(width: YahkSpacing.x3),
                 Flexible(
                   child: Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: HearthFont.headline,
+                      fontSize: YahkFont.headline,
                       fontWeight: FontWeight.w600,
                       color: ink,
                     ),
                   ),
                 ),
                 if (live) ...[
-                  const SizedBox(width: HearthSpacing.x3),
-                  Icon(Icons.circle, size: HearthIcon.xs, color: ink),
+                  const SizedBox(width: YahkSpacing.x3),
+                  Icon(Icons.circle, size: YahkIcon.xs, color: ink),
                 ],
               ],
             ),
@@ -262,7 +262,7 @@ class _CallLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
-          horizontal: HearthSpacing.x3, vertical: 6),
+          horizontal: YahkSpacing.x3, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.black54, // theme-exempt: video
         borderRadius: BorderRadius.circular(8),
@@ -271,15 +271,15 @@ class _CallLabel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(Icons.doorbell_outlined,
-              size: HearthIcon.sm, color: Colors.white70), // theme-exempt: video
-          const SizedBox(width: HearthSpacing.x2),
+              size: YahkIcon.sm, color: Colors.white70), // theme-exempt: video
+          const SizedBox(width: YahkSpacing.x2),
           Flexible(
             child: Text(
               name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                  fontSize: HearthFont.bodyLg,
+                  fontSize: YahkFont.bodyLg,
                   color: Colors.white), // theme-exempt: video
             ),
           ),
@@ -297,7 +297,7 @@ class _Connecting extends StatelessWidget {
     return const Text(
       'Connecting…',
       style: TextStyle(
-          fontSize: HearthFont.title,
+          fontSize: YahkFont.title,
           color: Colors.white70), // theme-exempt: video
     );
   }

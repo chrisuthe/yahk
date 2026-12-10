@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/modules/lists/lists_screen.dart';
-import 'package:hearth/modules/webview/custom_url_editor.dart';
-import 'package:hearth/packages/hearth_osk/hearth_osk.dart';
-import 'package:hearth/packages/hearth_osk/src/osk_widgets.dart';
-import 'package:hearth/services/home_assistant_service.dart';
-import 'package:hearth/services/osk_integration.dart';
-import 'package:hearth/services/timezone_service.dart';
-import 'package:hearth/widgets/entity_picker_dialog.dart';
-import 'package:hearth/widgets/timezone_picker_dialog.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/modules/lists/lists_screen.dart';
+import 'package:yahk/modules/webview/custom_url_editor.dart';
+import 'package:yahk/packages/yahk_osk/yahk_osk.dart';
+import 'package:yahk/packages/yahk_osk/src/osk_widgets.dart';
+import 'package:yahk/services/home_assistant_service.dart';
+import 'package:yahk/services/osk_integration.dart';
+import 'package:yahk/services/timezone_service.dart';
+import 'package:yahk/widgets/entity_picker_dialog.dart';
+import 'package:yahk/widgets/timezone_picker_dialog.dart';
 
 import '../modules/lists/lists_fixtures.dart';
 import 'module_support.dart';
@@ -19,20 +19,20 @@ import 'portrait_harness.dart';
 /// A finger needs about this much key to hit reliably.
 const _minKeyWidth = 44.0;
 
-/// Mounts the keyboard the way `HearthApp` does and focuses a field of the
+/// Mounts the keyboard the way `YahkApp` does and focuses a field of the
 /// given type, which is what picks the layout.
-Future<HearthOskControl> _showKeyboard(
+Future<YahkOskControl> _showKeyboard(
   WidgetTester tester,
   TextInputType type,
 ) async {
-  HearthOskControl.resetForTest();
-  addTearDown(HearthOskControl.resetForTest);
-  final control = HearthOskControl.install();
+  YahkOskControl.resetForTest();
+  addTearDown(YahkOskControl.resetForTest);
+  final control = YahkOskControl.install();
   await tester.pumpWidget(MaterialApp(
     theme: ThemeData.dark(useMaterial3: true),
-    builder: (context, child) => HearthOskScope(
+    builder: (context, child) => YahkOskScope(
       control: control,
-      theme: hearthOskTheme,
+      theme: yahkOskTheme,
       child: child!,
     ),
     home: Scaffold(
@@ -56,7 +56,7 @@ Future<HearthOskControl> _showKeyboard(
 }
 
 void _expectUsable(WidgetTester tester, Size canvas, KeyboardLayout layout) {
-  final keyboard = tester.getRect(find.byType(HearthOskOverlay));
+  final keyboard = tester.getRect(find.byType(YahkOskOverlay));
   expect(keyboard.left, 0);
   expect(keyboard.width, canvas.width);
   expect(keyboard.bottom, canvas.height);
@@ -67,15 +67,15 @@ void _expectUsable(WidgetTester tester, Size canvas, KeyboardLayout layout) {
     expect(keyboard.height, lessThan(canvas.height * 0.34));
   }
 
-  final keys = find.byType(HearthOskKey);
+  final keys = find.byType(YahkOskKey);
   expect(keys, findsNWidgets(layout.rows.fold<int>(0, (n, r) => n + r.length)));
   for (final element in keys.evaluate()) {
-    final key = element.widget as HearthOskKey;
+    final key = element.widget as YahkOskKey;
     final rect = tester.getRect(find.byWidget(key));
     final name = key.keyDef.label ?? key.keyDef.action.name;
     expect(rect.width, greaterThanOrEqualTo(_minKeyWidth),
         reason: '"$name" in ${layout.id} at $canvas');
-    expect(rect.height, hearthOskTheme.keyHeight);
+    expect(rect.height, yahkOskTheme.keyHeight);
     expect(rect.left, greaterThanOrEqualTo(0));
     expect(rect.right, lessThanOrEqualTo(canvas.width));
 
@@ -135,7 +135,7 @@ void main() {
     await _showKeyboard(tester, TextInputType.text);
     for (final char in ['h', 'i']) {
       await tester.tap(find.descendant(
-        of: find.byType(HearthOskOverlay),
+        of: find.byType(YahkOskOverlay),
         matching: find.text(char),
       ));
       await tester.pump();
@@ -150,14 +150,14 @@ void main() {
   // to stay clear of the keyboard in either orientation.
   testLayouts('on-screen keyboard: a text dialog stays above it',
       (tester, canvas) async {
-    HearthOskControl.resetForTest();
-    addTearDown(HearthOskControl.resetForTest);
-    final control = HearthOskControl.install();
+    YahkOskControl.resetForTest();
+    addTearDown(YahkOskControl.resetForTest);
+    final control = YahkOskControl.install();
     await tester.pumpWidget(MaterialApp(
       theme: ThemeData.dark(useMaterial3: true),
-      builder: (context, child) => HearthOskScope(
+      builder: (context, child) => YahkOskScope(
         control: control,
-        theme: hearthOskTheme,
+        theme: yahkOskTheme,
         child: child!,
       ),
       home: Scaffold(
@@ -185,7 +185,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(control.visible, isTrue);
 
-    final keyboard = tester.getRect(find.byType(HearthOskOverlay));
+    final keyboard = tester.getRect(find.byType(YahkOskOverlay));
     expect(tester.getRect(find.text('Save')).bottom,
         lessThanOrEqualTo(keyboard.top));
     expect(
@@ -195,9 +195,9 @@ void main() {
   // Items are typed in one after another, so the add field has to stay
   // above the keyboard and keep it up after Enter.
   testLayouts('on-screen keyboard: the Lists add field', (tester, canvas) async {
-    HearthOskControl.resetForTest();
-    addTearDown(HearthOskControl.resetForTest);
-    final control = HearthOskControl.install();
+    YahkOskControl.resetForTest();
+    addTearDown(YahkOskControl.resetForTest);
+    final control = YahkOskControl.install();
     const groceries = 'todo.groceries';
     await tester.pumpWidget(ProviderScope(
       overrides: [
@@ -212,9 +212,9 @@ void main() {
       ],
       child: MaterialApp(
         theme: ThemeData.dark(useMaterial3: true),
-        builder: (context, child) => HearthOskScope(
+        builder: (context, child) => YahkOskScope(
           control: control,
-          theme: hearthOskTheme,
+          theme: yahkOskTheme,
           child: child!,
         ),
         home: const Scaffold(body: ListsScreen(isActive: true)),
@@ -226,7 +226,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(control.visible, isTrue);
 
-    final keyboard = tester.getRect(find.byType(HearthOskOverlay));
+    final keyboard = tester.getRect(find.byType(YahkOskOverlay));
     expect(tester.getRect(field).bottom, lessThanOrEqualTo(keyboard.top));
 
     await tester.enterText(field, 'Apples');
@@ -239,13 +239,13 @@ void main() {
   // The settings dialogs that carry their own text field: the keyboard takes
   // ~360px off the bottom, most of what a landscape canvas has to spare.
   group('settings dialogs with the keyboard up', () {
-    Future<HearthOskControl> pumpWithKeyboard(
+    Future<YahkOskControl> pumpWithKeyboard(
       WidgetTester tester,
       Widget home,
     ) async {
-      HearthOskControl.resetForTest();
-      addTearDown(HearthOskControl.resetForTest);
-      final control = HearthOskControl.install();
+      YahkOskControl.resetForTest();
+      addTearDown(YahkOskControl.resetForTest);
+      final control = YahkOskControl.install();
       await tester.pumpWidget(ProviderScope(
         overrides: [
           hubConfigProvider.overrideWith((ref) => _MemoryConfigNotifier()),
@@ -254,9 +254,9 @@ void main() {
         ],
         child: MaterialApp(
           theme: ThemeData.dark(useMaterial3: true),
-          builder: (context, child) => HearthOskScope(
+          builder: (context, child) => YahkOskScope(
             control: control,
-            theme: hearthOskTheme,
+            theme: yahkOskTheme,
             child: child!,
           ),
           home: Scaffold(body: home),
@@ -311,7 +311,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(control.visible, isTrue);
       // Still reachable with the keyboard covering the bottom of the canvas.
-      final keyboard = tester.getRect(find.byType(HearthOskOverlay));
+      final keyboard = tester.getRect(find.byType(YahkOskOverlay));
       expect(tester.getRect(find.text('Cancel')).bottom,
           lessThanOrEqualTo(keyboard.top));
     });

@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../config/hub_config.dart';
 import '../web_context.dart';
 import 'setting_field.dart';
-import '../../../app/theme/hearth_colors.dart';
+import '../../../app/theme/yahk_colors.dart';
 
 /// Plain text input. Maps 1:1 to a string field on HubConfig via configPath.
 ///
@@ -59,7 +59,7 @@ class TextSettingField extends SettingField<String> {
 <div class="field">
   <label>${_escapeHtml(label)}</label>
   <input type="text"
-         class="hearth-field"
+         class="yahk-field"
          data-config-path="${configPath ?? ''}"
          value="$escaped"
          $placeholder>
@@ -108,7 +108,7 @@ class _TextFieldRowState extends ConsumerState<_TextFieldRow> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(

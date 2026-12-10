@@ -3,15 +3,15 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/dlna/dlna_renderer_state.dart';
-import 'package:hearth/services/dlna/dlna_service.dart';
-import 'package:hearth/services/dlna/soap_request.dart';
-import 'package:hearth/services/dlna/upnp_xml.dart';
-import 'package:hearth/services/video/hearth_video_player.dart';
+import 'package:yahk/services/dlna/dlna_renderer_state.dart';
+import 'package:yahk/services/dlna/dlna_service.dart';
+import 'package:yahk/services/dlna/soap_request.dart';
+import 'package:yahk/services/dlna/upnp_xml.dart';
+import 'package:yahk/services/video/yahk_video_player.dart';
 
 /// Records the calls the DLNA service makes so tests can assert dispatch
 /// drove the player without a real media backend.
-class FakeVideoPlayer implements HearthVideoPlayer {
+class FakeVideoPlayer implements YahkVideoPlayer {
   String? lastUrl;
   bool paused = false;
   bool resumed = false;

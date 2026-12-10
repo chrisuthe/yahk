@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/hub_config.dart';
-import '../models/hearth_notification.dart';
+import '../models/yahk_notification.dart';
 import '../utils/logger.dart';
 import '../modules/cameras/doorbell/doorbell_support.dart';
 import 'android_sounds.dart';
@@ -18,7 +18,7 @@ const Duration kTransientNotificationLifetime = Duration(seconds: 6);
 ///
 /// Shape mirrors `TimerService`: a [ChangeNotifier] that owns the active list
 /// and drives the UI via `notifyListeners`. Every source (Frigate, Unifi, HA,
-/// push, and fired timers) normalizes into a [HearthNotification] and lands
+/// push, and fired timers) normalizes into a [YahkNotification] and lands
 /// here via [ingest].
 ///
 /// Side effects are injected so unit tests exercise ingest/dismiss/expiry with
@@ -27,39 +27,39 @@ const Duration kTransientNotificationLifetime = Duration(seconds: 6);
 /// suppressing (the provider wires it to night mode).
 class NotificationService extends ChangeNotifier {
   NotificationService({
-    Future<void> Function(HearthNotification)? playChime,
+    Future<void> Function(YahkNotification)? playChime,
     bool Function()? isChimeSuppressed,
-    bool Function(HearthNotification)? honoursRing,
+    bool Function(YahkNotification)? honoursRing,
     Duration transientLifetime = kTransientNotificationLifetime,
   })  : _playChime = playChime ?? _defaultPlayChime,
         _isChimeSuppressed = isChimeSuppressed ?? (() => false),
         _honoursRing = honoursRing ?? ((_) => false),
         _transientLifetime = transientLifetime;
 
-  final List<HearthNotification> _notifications = [];
+  final List<YahkNotification> _notifications = [];
   final Map<String, Timer> _autoDismissTimers = {};
 
   /// Tags the user dismissed while their automation may still be re-sending
   /// them. Updates for these are ignored until a `clear` arrives or the tag's
   /// `timeout` passes with no update.
   final Map<String, Timer> _dismissedTags = {};
-  final Future<void> Function(HearthNotification) _playChime;
+  final Future<void> Function(YahkNotification) _playChime;
   final bool Function() _isChimeSuppressed;
-  final bool Function(HearthNotification) _honoursRing;
+  final bool Function(YahkNotification) _honoursRing;
   final Duration _transientLifetime;
-  final _rings = StreamController<HearthNotification>.broadcast();
+  final _rings = StreamController<YahkNotification>.broadcast();
   final _clears = StreamController<String>.broadcast();
 
   /// Doorbell presses this device acts on: a `ring` that [_honoursRing]
   /// accepted, after its card is shown.
-  Stream<HearthNotification> get rings => _rings.stream;
+  Stream<YahkNotification> get rings => _rings.stream;
 
   /// Tags closed by a `clear` payload.
   Stream<String> get clears => _clears.stream;
 
   /// Active notifications, oldest first → newest last (the deck stacks newest
   /// at the bottom, closest to the hand).
-  List<HearthNotification> get notifications =>
+  List<YahkNotification> get notifications =>
       List.unmodifiable(_notifications);
 
   bool get hasActive => _notifications.isNotEmpty;
@@ -71,7 +71,7 @@ class NotificationService extends ChangeNotifier {
   /// A tagged card updates in place with no chime, and an update for a tag the
   /// user dismissed is dropped without notifying, so it can't wake the screen.
   /// An honoured ring is a fresh press, so it forgets that dismissal first.
-  void ingest(HearthNotification notification) {
+  void ingest(YahkNotification notification) {
     final tag = notification.tag;
     final ring = notification.ring && _honoursRing(notification);
     if (ring && tag != null) _dismissedTags.remove(tag)?.cancel();
@@ -115,12 +115,12 @@ class NotificationService extends ChangeNotifier {
   /// affected card's id, or null when the payload is invalid.
   String? ingestPayload(Map<String, dynamic> json) {
     if (json['clear'] == true) {
-      final tag = HearthNotification.tagFromPayload(json);
+      final tag = YahkNotification.tagFromPayload(json);
       if (tag == null) return null;
       clear(tag);
-      return HearthNotification.idForTag(tag);
+      return YahkNotification.idForTag(tag);
     }
-    final notification = HearthNotification.fromIngest(json);
+    final notification = YahkNotification.fromIngest(json);
     if (notification == null) return null;
     ingest(notification);
     return notification.id;
@@ -129,7 +129,7 @@ class NotificationService extends ChangeNotifier {
   /// Close the card for [tag] and forget any dismissal of it. Idempotent.
   void clear(String tag) {
     _dismissedTags.remove(tag)?.cancel();
-    _remove(HearthNotification.idForTag(tag));
+    _remove(YahkNotification.idForTag(tag));
     _clears.add(tag);
   }
 
@@ -160,7 +160,7 @@ class NotificationService extends ChangeNotifier {
     removed.onDismiss?.call();
   }
 
-  void _armAutoDismiss(HearthNotification notification) {
+  void _armAutoDismiss(YahkNotification notification) {
     final lifetime = notification.timeout ??
         (notification.sticky ? null : _transientLifetime);
     if (lifetime == null) return;
@@ -177,7 +177,7 @@ class NotificationService extends ChangeNotifier {
   /// Remove every active notification and cancel all timers.
   void clearAll() {
     if (_notifications.isEmpty) return;
-    final removed = List<HearthNotification>.from(_notifications);
+    final removed = List<YahkNotification>.from(_notifications);
     _notifications.clear();
     for (final timer in _autoDismissTimers.values) {
       timer.cancel();
@@ -208,7 +208,7 @@ class NotificationService extends ChangeNotifier {
   /// soft ping. Generated with GStreamer's `audiotestsrc` on Linux and the
   /// native player on Android (no bundled asset), mirroring `TimerService`'s
   /// alarm tone. A log-only no-op elsewhere.
-  static Future<void> _defaultPlayChime(HearthNotification n) async {
+  static Future<void> _defaultPlayChime(YahkNotification n) async {
     if (!Platform.isLinux && !playsSoundsOnAndroid) {
       debugPrint('[NotificationService] chime: ${n.chimeLabel} (${n.priority.name})');
       return;

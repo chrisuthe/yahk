@@ -148,7 +148,7 @@ class VoiceSatelliteStatus {
   }
 }
 
-/// Owns the `com.hearth/voice` channel to `HearthAudioService`.
+/// Owns the `io.yahk.app/voice` channel to `YahkAudioService`.
 ///
 /// The satellite persists nothing, so this is where the satellite's settings
 /// meet `hub_config.json`: [sync] starts, restarts or stops the satellite to
@@ -156,9 +156,9 @@ class VoiceSatelliteStatus {
 /// Assistant) are written back. Off Android every method returns at once.
 class VoiceSatelliteBridge {
   static const _tag = 'VoiceSatellite';
-  static const _methods = MethodChannel('com.hearth/voice');
+  static const _methods = MethodChannel('io.yahk.app/voice');
   // A MethodChannel and an EventChannel cannot share a name.
-  static const _events = EventChannel('com.hearth/voice/events');
+  static const _events = EventChannel('io.yahk.app/voice/events');
 
   final HubConfigNotifier _config;
   final bool _supported;
@@ -296,7 +296,7 @@ class VoiceSatelliteBridge {
     if (name.isNotEmpty) return name;
     final host = _hostname().trim();
     // Android reports "localhost" for its own hostname.
-    return host.isEmpty || host == 'localhost' ? 'Hearth' : host;
+    return host.isEmpty || host == 'localhost' ? 'YAHK' : host;
   }
 
   static bool _sameArgs(Map<String, Object>? a, Map<String, Object> b) {

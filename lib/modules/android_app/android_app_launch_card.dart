@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/tokens.dart';
 import '../../config/android_app_config.dart';
 import '../../config/hub_config.dart';
@@ -30,7 +30,7 @@ class AndroidAppLaunchCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.hearthColors;
+    final colors = context.yahkColors;
     final icon = ref.watch(androidAppIconProvider(app.packageName)).valueOrNull;
     final installed = ref.watch(installedAndroidAppsProvider);
     final missing = installed.maybeWhen(
@@ -40,7 +40,7 @@ class AndroidAppLaunchCard extends ConsumerWidget {
 
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(HearthSpacing.x6),
+        padding: const EdgeInsets.all(YahkSpacing.x6),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -51,28 +51,28 @@ class AndroidAppLaunchCard extends ConsumerWidget {
                   ? Image.memory(icon, fit: BoxFit.contain)
                   : Icon(Icons.apps, size: 72, color: colors.textSecondary),
             ),
-            const SizedBox(height: HearthSpacing.x4),
+            const SizedBox(height: YahkSpacing.x4),
             Text(
               app.name,
               textAlign: TextAlign.center,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: HearthFont.titleLg,
+                fontSize: YahkFont.titleLg,
                 color: colors.text,
               ),
             ),
             if (missing) ...[
-              const SizedBox(height: HearthSpacing.x2),
+              const SizedBox(height: YahkSpacing.x2),
               Text(
                 'Not installed',
                 style: TextStyle(
-                  fontSize: HearthFont.body,
+                  fontSize: YahkFont.body,
                   color: colors.danger,
                 ),
               ),
             ],
-            const SizedBox(height: HearthSpacing.x6),
+            const SizedBox(height: YahkSpacing.x6),
             FilledButton(
               onPressed: missing ? null : () => launchAndroidApp(ref, app),
               child: const Text('Open'),

@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/webview/webview_screen.dart';
+import 'package:yahk/modules/webview/webview_screen.dart';
 
 void main() {
   group('webviewViewportOffset (BoxFit.contain inverse)', () {

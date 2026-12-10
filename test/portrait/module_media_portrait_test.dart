@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/music_state.dart';
-import 'package:hearth/modules/media/cinematic/browse_overlay.dart';
-import 'package:hearth/modules/media/cinematic/mini_bar.dart';
-import 'package:hearth/modules/media/cinematic/players_popover.dart';
-import 'package:hearth/services/music_assistant_service.dart';
-import 'package:hearth/services/sendspin/sendspin_service.dart';
+import 'package:yahk/models/music_state.dart';
+import 'package:yahk/modules/media/cinematic/browse_overlay.dart';
+import 'package:yahk/modules/media/cinematic/mini_bar.dart';
+import 'package:yahk/modules/media/cinematic/players_popover.dart';
+import 'package:yahk/services/music_assistant_service.dart';
+import 'package:yahk/services/sendspin/sendspin_service.dart';
 
 import 'module_support.dart';
 import 'portrait_harness.dart';

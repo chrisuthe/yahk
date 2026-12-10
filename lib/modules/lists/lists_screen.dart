@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/tokens.dart';
 import '../../widgets/themed_background.dart';
 import '../../config/hub_config.dart';
@@ -345,13 +345,13 @@ class _ListsScreenState extends ConsumerState<ListsScreen>
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.end,
             style: TextStyle(
-              fontSize: HearthFont.bodyLg,
-              color: context.hearthColors.textSecondary,
+              fontSize: YahkFont.bodyLg,
+              color: context.yahkColors.textSecondary,
             ),
           ),
         ),
         _StatusNote(state: note),
-        Divider(height: 1, color: context.hearthColors.inkAt(0.12)),
+        Divider(height: 1, color: context.yahkColors.inkAt(0.12)),
         Expanded(
           child: loading
               ? const Center(child: CircularProgressIndicator())
@@ -420,7 +420,7 @@ class _ListsScreenState extends ConsumerState<ListsScreen>
             if (state.status == ListStatus.loading && items.isEmpty)
               const SliverToBoxAdapter(
                 child: Padding(
-                  padding: HearthSpacing.allX8,
+                  padding: YahkSpacing.allX8,
                   child: Center(child: CircularProgressIndicator()),
                 ),
               )
@@ -431,7 +431,7 @@ class _ListsScreenState extends ConsumerState<ListsScreen>
               itemBuilder: (context, i) => row(open[i], i, reorderable: true),
               onReorderItem: (from, to) => _reorder(entityId, open, from, to),
               proxyDecorator: (child, _, _) => Material(
-                color: context.hearthColors.raised,
+                color: context.yahkColors.raised,
                 elevation: 4,
                 child: child,
               ),
@@ -441,21 +441,21 @@ class _ListsScreenState extends ConsumerState<ListsScreen>
                 child: InkWell(
                   onTap: () => setState(() => _showCompleted = !_showCompleted),
                   child: Padding(
-                    padding: const EdgeInsets.all(HearthSpacing.x3),
+                    padding: const EdgeInsets.all(YahkSpacing.x3),
                     child: Row(
                       children: [
                         Icon(
                           _showCompleted
                               ? Icons.expand_more
                               : Icons.chevron_right,
-                          color: context.hearthColors.textMuted,
+                          color: context.yahkColors.textMuted,
                         ),
-                        const SizedBox(width: HearthSpacing.x2),
+                        const SizedBox(width: YahkSpacing.x2),
                         Text(
                           'Completed (${done.length})',
                           style: TextStyle(
-                            fontSize: HearthFont.body,
-                            color: context.hearthColors.textSecondary,
+                            fontSize: YahkFont.body,
+                            color: context.yahkColors.textSecondary,
                           ),
                         ),
                       ],
@@ -469,7 +469,7 @@ class _ListsScreenState extends ConsumerState<ListsScreen>
                 ]),
             ],
             const SliverToBoxAdapter(
-              child: SizedBox(height: HearthSpacing.x8),
+              child: SizedBox(height: YahkSpacing.x8),
             ),
           ],
         );
@@ -485,8 +485,8 @@ class _ListsScreenState extends ConsumerState<ListsScreen>
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: HearthFont.title,
-                  color: context.hearthColors.text,
+                  fontSize: YahkFont.title,
+                  color: context.yahkColors.text,
                 ),
               );
 
@@ -502,7 +502,7 @@ class _ListsScreenState extends ConsumerState<ListsScreen>
                   : null,
             ),
             _StatusNote(state: state),
-            Divider(height: 1, color: context.hearthColors.inkAt(0.12)),
+            Divider(height: 1, color: context.yahkColors.inkAt(0.12)),
             Expanded(
               child: narrow
                   ? body
@@ -517,7 +517,7 @@ class _ListsScreenState extends ConsumerState<ListsScreen>
                             onSelect: (id) => setState(() => _selected = id),
                           ),
                         ),
-                        VerticalDivider(width: 1, color: context.hearthColors.inkAt(0.12)),
+                        VerticalDivider(width: 1, color: context.yahkColors.inkAt(0.12)),
                         Expanded(child: body),
                       ],
                     ),
@@ -540,24 +540,24 @@ class _NotConfigured extends StatelessWidget {
             children: [
               Icon(
                 Icons.checklist,
-                size: HearthIcon.xxl,
-                color: context.hearthColors.inkAt(0.2),
+                size: YahkIcon.xxl,
+                color: context.yahkColors.inkAt(0.2),
               ),
-              const SizedBox(height: HearthSpacing.x4),
+              const SizedBox(height: YahkSpacing.x4),
               Text(
                 'Lists not configured',
                 style: TextStyle(
-                  fontSize: HearthFont.bodyLg,
-                  color: context.hearthColors.textMuted,
+                  fontSize: YahkFont.bodyLg,
+                  color: context.yahkColors.textMuted,
                 ),
               ),
-              const SizedBox(height: HearthSpacing.x2),
+              const SizedBox(height: YahkSpacing.x2),
               Text(
                 'Add a Home Assistant to-do list in Settings → Lists',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
-                  color: context.hearthColors.textMuted,
+                  color: context.yahkColors.textMuted,
                 ),
               ),
             ],
@@ -573,13 +573,13 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: HearthSpacing.allX8,
+        padding: YahkSpacing.allX8,
         child: Text(
           '$name is empty',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: HearthFont.body,
-            color: context.hearthColors.textMuted,
+            fontSize: YahkFont.body,
+            color: context.yahkColors.textMuted,
           ),
         ),
       );
@@ -606,24 +606,24 @@ class _Header extends StatelessWidget {
     // the header starts clear of it.
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        HearthSpacing.x20,
-        HearthSpacing.x2,
-        HearthSpacing.x3,
-        HearthSpacing.x2,
+        YahkSpacing.x20,
+        YahkSpacing.x2,
+        YahkSpacing.x3,
+        YahkSpacing.x2,
       ),
       child: SizedBox(
-        height: HearthSpacing.x12,
+        height: YahkSpacing.x12,
         child: Row(
           children: [
             // The Lists | Chores switch is wider than the rail.
             if (wide && switcher.onChanged == null)
               SizedBox(
-                width: _railWidth - HearthSpacing.x20,
+                width: _railWidth - YahkSpacing.x20,
                 child: Align(alignment: Alignment.centerLeft, child: switcher),
               )
             else
               switcher,
-            const SizedBox(width: HearthSpacing.x4),
+            const SizedBox(width: YahkSpacing.x4),
             Expanded(child: current),
             if (onClearDone != null)
               TextButton.icon(
@@ -654,9 +654,9 @@ class _ViewSwitch extends StatelessWidget {
       return Text(
         'Lists',
         style: TextStyle(
-          fontSize: HearthFont.title,
+          fontSize: YahkFont.title,
           fontWeight: FontWeight.w600,
-          color: context.hearthColors.text,
+          color: context.yahkColors.text,
         ),
       );
     }
@@ -691,7 +691,7 @@ class _ListDropdown extends ConsumerWidget {
       value: selected,
       isExpanded: true,
       underline: const SizedBox.shrink(),
-      dropdownColor: context.hearthColors.raised,
+      dropdownColor: context.yahkColors.raised,
       onChanged: (id) {
         if (id != null) onSelect(id);
       },
@@ -724,25 +724,25 @@ class _ListLabel extends StatelessWidget {
             height: 12,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
-          const SizedBox(width: HearthSpacing.x3),
+          const SizedBox(width: YahkSpacing.x3),
           Expanded(
             child: Text(
               name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: HearthFont.bodyLg,
-                color: context.hearthColors.text,
+                fontSize: YahkFont.bodyLg,
+                color: context.yahkColors.text,
               ),
             ),
           ),
           if (count != null) ...[
-            const SizedBox(width: HearthSpacing.x2),
+            const SizedBox(width: YahkSpacing.x2),
             Text(
               '$count',
               style: TextStyle(
-                fontSize: HearthFont.body,
-                color: context.hearthColors.textMuted,
+                fontSize: YahkFont.body,
+                color: context.yahkColors.textMuted,
               ),
             ),
           ],
@@ -768,26 +768,26 @@ class _Rail extends ConsumerWidget {
     final ha = ref.watch(homeAssistantServiceProvider);
     ref.watch(haEntitiesProvider);
     return ListView(
-      padding: const EdgeInsets.symmetric(vertical: HearthSpacing.x2),
+      padding: const EdgeInsets.symmetric(vertical: YahkSpacing.x2),
       children: [
         for (final l in lists)
           Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: HearthSpacing.x2,
+              horizontal: YahkSpacing.x2,
               vertical: 2,
             ),
             child: Material(
               color: l.entityId == selected
-                  ? context.hearthColors.inkAt(0.1)
+                  ? context.yahkColors.inkAt(0.1)
                   : Colors.transparent,
-              borderRadius: BorderRadius.circular(HearthSpacing.x2),
+              borderRadius: BorderRadius.circular(YahkSpacing.x2),
               child: InkWell(
-                borderRadius: BorderRadius.circular(HearthSpacing.x2),
+                borderRadius: BorderRadius.circular(YahkSpacing.x2),
                 onTap: () => onSelect(l.entityId),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: HearthSpacing.x3,
-                    vertical: HearthSpacing.x3,
+                    horizontal: YahkSpacing.x3,
+                    vertical: YahkSpacing.x3,
                   ),
                   child: _ListLabel(
                     color: Color(l.color),
@@ -819,10 +819,10 @@ class _AddField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(
-          HearthSpacing.x4,
-          HearthSpacing.x3,
-          HearthSpacing.x4,
-          HearthSpacing.x2,
+          YahkSpacing.x4,
+          YahkSpacing.x3,
+          YahkSpacing.x4,
+          YahkSpacing.x2,
         ),
         child: TextField(
           key: const Key('lists-add'),
@@ -832,7 +832,7 @@ class _AddField extends StatelessWidget {
           // Set so Enter does not drop focus.
           onEditingComplete: () {},
           onSubmitted: (_) => onSubmit(),
-          style: const TextStyle(fontSize: HearthFont.bodyLg),
+          style: const TextStyle(fontSize: YahkFont.bodyLg),
           decoration: InputDecoration(
             hintText: 'Add an item…',
             border: const OutlineInputBorder(),
@@ -855,7 +855,7 @@ class _StatusNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final (icon, color, text) = switch (state.status) {
       ListStatus.loading || ListStatus.ok => (null, null, null),
       ListStatus.stale => (
@@ -872,21 +872,21 @@ class _StatusNote extends StatelessWidget {
     if (icon == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        HearthSpacing.x4,
+        YahkSpacing.x4,
         0,
-        HearthSpacing.x4,
-        HearthSpacing.x1,
+        YahkSpacing.x4,
+        YahkSpacing.x1,
       ),
       child: Row(
         children: [
-          Icon(icon, size: HearthIcon.xs, color: color),
-          const SizedBox(width: HearthSpacing.x2),
+          Icon(icon, size: YahkIcon.xs, color: color),
+          const SizedBox(width: YahkSpacing.x2),
           Expanded(
             child: Text(
               text!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: HearthFont.label, color: color),
+              style: TextStyle(fontSize: YahkFont.label, color: color),
             ),
           ),
         ],

@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/models/ha_entity.dart';
-import 'package:hearth/modules/calendar/calendar_providers.dart';
-import 'package:hearth/modules/calendar/ics_calendar_source.dart';
-import 'package:hearth/modules/calendar/models.dart';
-import 'package:hearth/plugins/calendar/calendar_plugin.dart';
-import 'package:hearth/plugins/calendar/calendar_sources.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/plugins/plugin_registry.dart';
-import 'package:hearth/services/home_assistant_service.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/models/ha_entity.dart';
+import 'package:yahk/modules/calendar/calendar_providers.dart';
+import 'package:yahk/modules/calendar/ics_calendar_source.dart';
+import 'package:yahk/modules/calendar/models.dart';
+import 'package:yahk/plugins/calendar/calendar_plugin.dart';
+import 'package:yahk/plugins/calendar/calendar_sources.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/plugins/plugin_registry.dart';
+import 'package:yahk/services/home_assistant_service.dart';
 
 const _family = CalendarSource(
   id: 'ha:calendar.family',
@@ -33,7 +33,7 @@ String _html(HubConfig config) => CalendarPlugin().buildSettingsHtml(
       WebContext(
         config: config,
         apiBearerToken: 'test',
-        pluginActionPrefix: '/api/plugin/hearth.calendar',
+        pluginActionPrefix: '/api/plugin/yahk.calendar',
       ),
     );
 
@@ -41,7 +41,7 @@ void main() {
   group('CalendarPlugin', () {
     test('identity and registration', () {
       final p = CalendarPlugin();
-      expect(p.id, 'hearth.calendar');
+      expect(p.id, 'yahk.calendar');
       expect(p.name, 'Calendar');
       expect(p.category, PluginCategory.feature);
       expect(p.isCommunity, isFalse);
@@ -89,7 +89,7 @@ void main() {
         'not auto-saved', () {
       final html = _html(const HubConfig());
       expect(html, contains('id="haep-calendar-entity-input"'));
-      expect(html, contains('/api/plugin/hearth.ha/entities?domains=calendar'));
+      expect(html, contains('/api/plugin/yahk.ha/entities?domains=calendar'));
       final input = RegExp(r'<input[^>]*id="haep-calendar-entity-input"[^>]*>')
           .firstMatch(html)!
           .group(0)!;

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/framework/fields/text_setting_field.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/framework/fields/text_setting_field.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
 
 class _FixedHubConfigNotifier extends HubConfigNotifier {
   _FixedHubConfigNotifier(HubConfig initial) {
@@ -56,7 +56,7 @@ void main() {
       const ctx = WebContext(
         config: HubConfig(weatherEntityId: 'weather.test'),
         apiBearerToken: 'tok',
-        pluginActionPrefix: '/api/plugin/hearth.weather',
+        pluginActionPrefix: '/api/plugin/yahk.weather',
       );
       final html = field.buildHtml(ctx);
       expect(html, contains('Weather Entity ID'));

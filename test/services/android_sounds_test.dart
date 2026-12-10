@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/hearth_notification.dart';
-import 'package:hearth/modules/alarm_clock/alarm_audio.dart';
-import 'package:hearth/services/android_sounds.dart';
-import 'package:hearth/services/notification_service.dart';
-import 'package:hearth/services/timer_service.dart';
+import 'package:yahk/models/yahk_notification.dart';
+import 'package:yahk/modules/alarm_clock/alarm_audio.dart';
+import 'package:yahk/services/android_sounds.dart';
+import 'package:yahk/services/notification_service.dart';
+import 'package:yahk/services/timer_service.dart';
 
-const _channel = MethodChannel('com.hearth/sounds');
+const _channel = MethodChannel('io.yahk.app/sounds');
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -36,8 +36,8 @@ void main() {
         .setMockMethodCallHandler(_channel, null);
   });
 
-  HearthNotification note(NotificationPriority priority, {bool muted = false}) =>
-      HearthNotification(
+  YahkNotification note(NotificationPriority priority, {bool muted = false}) =>
+      YahkNotification(
         id: 'n',
         source: NotificationSource.ha,
         sourceLabel: 'HOME ASST',

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/classic_theme_scope.dart';
-import '../../../app/theme/hearth_colors.dart';
+import '../../../app/theme/yahk_colors.dart';
 import '../../../app/tokens/tokens.dart';
 import '../../../config/hub_config.dart';
 import '../../../models/music_state.dart';
@@ -237,34 +237,34 @@ class _NotConnected extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return ThemedBackground.screen(
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.all(HearthSpacing.x10),
+          padding: const EdgeInsets.all(YahkSpacing.x10),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
                 Icons.music_off,
-                size: HearthIcon.xl,
+                size: YahkIcon.xl,
                 color: c.textMuted,
               ),
               const SizedBox(height: 18),
               Text(
                 'Music Assistant not connected',
                 style: TextStyle(
-                  fontSize: HearthFont.bodyLg,
+                  fontSize: YahkFont.bodyLg,
                   fontWeight: FontWeight.w500,
                   color: c.textSecondary,
                 ),
               ),
-              const SizedBox(height: HearthSpacing.x2),
+              const SizedBox(height: YahkSpacing.x2),
               Text(
                 'Configure the MA URL in Settings to connect.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: HearthFont.label,
+                  fontSize: YahkFont.label,
                   color: c.textMuted,
                 ),
               ),

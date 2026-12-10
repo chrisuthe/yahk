@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/plugins/sendspin/sendspin_plugin.dart';
-import 'package:hearth/services/sendspin/android_sendspin_service.dart';
-import 'package:hearth/services/sendspin/sendspin_service.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/plugins/sendspin/sendspin_plugin.dart';
+import 'package:yahk/services/sendspin/android_sendspin_service.dart';
+import 'package:yahk/services/sendspin/sendspin_service.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 /// In-memory notifier: stores state without touching the path_provider
@@ -26,7 +26,7 @@ void main() {
   group('SendspinPlugin', () {
     test('id and category are correct', () {
       final p = SendspinPlugin();
-      expect(p.id, 'hearth.sendspin');
+      expect(p.id, 'yahk.sendspin');
       expect(p.category, PluginCategory.feature);
       expect(p.isCommunity, isFalse);
       expect(p.order, 80);
@@ -64,7 +64,7 @@ void main() {
           sendspinServerUrl: 'ws://192.168.1.5:8095',
         ),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.sendspin',
+        pluginActionPrefix: '/api/plugin/yahk.sendspin',
       ));
       expect(html, contains('Enable Sendspin Player'));
       expect(html, contains('data-config-path="sendspinEnabled"'));
@@ -87,7 +87,7 @@ void main() {
           sendspinBufferSeconds: 10,
         ),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.sendspin',
+        pluginActionPrefix: '/api/plugin/yahk.sendspin',
       ));
       expect(html, contains('Buffer Size'));
       expect(html, contains('data-config-path="sendspinBufferSeconds"'));
@@ -105,7 +105,7 @@ void main() {
       final html = p.buildSettingsHtml(WebContext(
         config: const HubConfig(sendspinPlayerName: 'Kitchen'),
         apiBearerToken: 'k',
-        pluginActionPrefix: '/api/plugin/hearth.sendspin',
+        pluginActionPrefix: '/api/plugin/yahk.sendspin',
       ));
       expect(html, contains('Allow unpaired servers'));
       expect(html, contains('data-config-path="sendspinUnpairedAccess"'));
@@ -208,7 +208,7 @@ void main() {
       final html = SendspinPlugin().buildSettingsHtml(const WebContext(
         config: HubConfig(sendspinPlayerName: 'Kitchen'),
         apiBearerToken: 'auth',
-        pluginActionPrefix: '/api/plugin/hearth.sendspin',
+        pluginActionPrefix: '/api/plugin/yahk.sendspin',
       ));
       expect(html, isNot(contains('Buffer Size')));
       expect(html, isNot(contains('data-config-path="sendspinBufferSeconds"')));

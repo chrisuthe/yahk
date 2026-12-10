@@ -1,11 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/cameras/doorbell/doorbell_platform.dart';
-import 'package:hearth/modules/cameras/doorbell/doorbell_support.dart';
+import 'package:yahk/modules/cameras/doorbell/doorbell_platform.dart';
+import 'package:yahk/modules/cameras/doorbell/doorbell_support.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('com.hearth/doorbell');
+  const channel = MethodChannel('io.yahk.app/doorbell');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   late List<MethodCall> calls;

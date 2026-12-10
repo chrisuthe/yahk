@@ -1,6 +1,6 @@
 BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//Hearth//Calendar fixtures//EN
+PRODID:-//YAHK//Calendar fixtures//EN
 X-WR-TIMEZONE:America/New_York
 BEGIN:VTIMEZONE
 TZID:Central Standard Time

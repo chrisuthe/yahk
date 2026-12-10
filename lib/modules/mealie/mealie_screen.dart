@@ -3,7 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/hub_config.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/tokens.dart';
 import 'mealie_service.dart';
 import 'models.dart';
@@ -126,7 +126,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
   Widget build(BuildContext context) {
     super.build(context);
     final service = ref.watch(mealieServiceProvider);
-    final c = context.hearthColors;
+    final c = context.yahkColors;
 
     return ThemedBackground.photo(
       strength: TintStrength.medium,
@@ -136,14 +136,14 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.restaurant_menu,
-                      size: HearthIcon.xxl,
+                      size: YahkIcon.xxl,
                       color: c.inkAt(0.2)),
-                  const SizedBox(height: HearthSpacing.x4),
+                  const SizedBox(height: YahkSpacing.x4),
                   Text('Recipes not configured',
                       style: TextStyle(
-                          fontSize: HearthFont.bodyLg,
+                          fontSize: YahkFont.bodyLg,
                           color: c.textMuted)),
-                  const SizedBox(height: HearthSpacing.x2),
+                  const SizedBox(height: YahkSpacing.x2),
                   Text('Add your Mealie URL and token in Settings',
                       style: TextStyle(
                           fontSize: 14,
@@ -162,28 +162,28 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
   // ---------------------------------------------------------------------------
 
   Widget _buildBrowseView(MealieService service) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final token = ref.read(hubConfigProvider).mealieToken;
     return ListView(
-      padding: const EdgeInsets.all(HearthSpacing.x4),
+      padding: const EdgeInsets.all(YahkSpacing.x4),
       children: [
         // Today's Menu
         if (_mealPlan.isNotEmpty) ...[
           Text(
             "Today's Menu",
             style: TextStyle(
-              fontSize: HearthFont.title,
+              fontSize: YahkFont.title,
               fontWeight: FontWeight.w300,
               color: c.text,
             ),
           ),
-          const SizedBox(height: HearthSpacing.x3),
+          const SizedBox(height: YahkSpacing.x3),
           SizedBox(
             height: 160,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: _mealPlan.length,
-              separatorBuilder: (_, __) => const SizedBox(width: HearthSpacing.x3),
+              separatorBuilder: (_, __) => const SizedBox(width: YahkSpacing.x3),
               itemBuilder: (context, index) {
                 final entry = _mealPlan[index];
                 // Skip entries with neither a linked recipe nor a custom
@@ -193,7 +193,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
               },
             ),
           ),
-          const SizedBox(height: HearthSpacing.x6),
+          const SizedBox(height: YahkSpacing.x6),
         ],
 
         // Search bar
@@ -213,7 +213,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
             ),
           ),
         ),
-        const SizedBox(height: HearthSpacing.x3),
+        const SizedBox(height: YahkSpacing.x3),
 
         // Category chips
         if (_categories.isNotEmpty)
@@ -222,7 +222,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: _categories.length,
-              separatorBuilder: (_, __) => const SizedBox(width: HearthSpacing.x2),
+              separatorBuilder: (_, __) => const SizedBox(width: YahkSpacing.x2),
               itemBuilder: (context, index) {
                 final cat = _categories[index];
                 final isActive = _activeCategory == cat.slug;
@@ -236,7 +236,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                   backgroundColor: c.raised,
                   labelStyle: TextStyle(
                     color: isActive ? c.onAccent : c.textSecondary,
-                    fontSize: HearthFont.label,
+                    fontSize: YahkFont.label,
                   ),
                   side: BorderSide.none,
                 );
@@ -244,7 +244,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
             ),
           ),
 
-        const SizedBox(height: HearthSpacing.x4),
+        const SizedBox(height: YahkSpacing.x4),
 
         // Loading indicator
         if (_loading)
@@ -258,8 +258,8 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
               childAspectRatio: 0.8,
-              crossAxisSpacing: HearthSpacing.x3,
-              mainAxisSpacing: HearthSpacing.x3,
+              crossAxisSpacing: YahkSpacing.x3,
+              mainAxisSpacing: YahkSpacing.x3,
             ),
             itemCount: _displayedRecipes.length,
             itemBuilder: (context, index) {
@@ -276,7 +276,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
     MealieService service,
     String token,
   ) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final recipe = entry.recipe;
     return GestureDetector(
       onTap: recipe != null ? () => _selectRecipe(recipe.slug) : null,
@@ -304,7 +304,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                       placeholder: (_, __) => Container(color: c.inkAt(0.1)),
                       errorWidget: (_, __, ___) => Container(
                         color: c.inkAt(0.1),
-                        child: Icon(Icons.restaurant, color: c.inkAt(0.24), size: HearthIcon.lg),
+                        child: Icon(Icons.restaurant, color: c.inkAt(0.24), size: YahkIcon.lg),
                       ),
                     )
                   : Container(
@@ -313,13 +313,13 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                       child: Icon(
                         Icons.restaurant_menu,
                         color: c.inkAt(0.24),
-                        size: HearthIcon.lg,
+                        size: YahkIcon.lg,
                       ),
                     ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(HearthSpacing.x2),
+              padding: const EdgeInsets.all(YahkSpacing.x2),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -327,13 +327,13 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                     entry.displayName,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: HearthFont.label, fontWeight: FontWeight.w500),
+                    style: const TextStyle(fontSize: YahkFont.label, fontWeight: FontWeight.w500),
                   ),
-                  const SizedBox(height: HearthSpacing.x1),
+                  const SizedBox(height: YahkSpacing.x1),
                   Text(
                     entry.entryType,
                     style: TextStyle(
-                      fontSize: HearthFont.caption,
+                      fontSize: YahkFont.caption,
                       color: c.textMuted,
                     ),
                   ),
@@ -351,7 +351,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
     MealieService service,
     String token,
   ) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return GestureDetector(
       onTap: () => _selectRecipe(recipe.slug),
       child: Container(
@@ -373,13 +373,13 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                   placeholder: (_, __) => Container(color: c.inkAt(0.1)),
                   errorWidget: (_, __, ___) => Container(
                     color: c.inkAt(0.1),
-                    child: Icon(Icons.restaurant, color: c.inkAt(0.24), size: HearthIcon.lg),
+                    child: Icon(Icons.restaurant, color: c.inkAt(0.24), size: YahkIcon.lg),
                   ),
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(HearthSpacing.x2),
+              padding: const EdgeInsets.all(YahkSpacing.x2),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -387,14 +387,14 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                     recipe.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: HearthFont.label, fontWeight: FontWeight.w500),
+                    style: const TextStyle(fontSize: YahkFont.label, fontWeight: FontWeight.w500),
                   ),
                   if (recipe.totalTime != null) ...[
                     const SizedBox(height: 2),
                     Text(
                       '${recipe.totalTime} min',
                       style: TextStyle(
-                        fontSize: HearthFont.caption,
+                        fontSize: YahkFont.caption,
                         color: c.textMuted,
                       ),
                     ),
@@ -413,7 +413,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
   // ---------------------------------------------------------------------------
 
   Widget _buildRecipeDetail(MealieService service) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final recipe = _selectedRecipe!;
     final token = ref.read(hubConfigProvider).mealieToken;
 
@@ -422,7 +422,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
     return Material(
       type: MaterialType.transparency,
       child: ListView(
-      padding: const EdgeInsets.all(HearthSpacing.x4),
+      padding: const EdgeInsets.all(YahkSpacing.x4),
       children: [
         // Back button
         Align(
@@ -432,7 +432,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
             onPressed: () => setState(() => _selectedRecipe = null),
           ),
         ),
-        const SizedBox(height: HearthSpacing.x2),
+        const SizedBox(height: YahkSpacing.x2),
 
         // Recipe image header
         ClipRRect(
@@ -447,28 +447,28 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
               placeholder: (_, __) => Container(color: c.inkAt(0.1)),
               errorWidget: (_, __, ___) => Container(
                 color: c.inkAt(0.1),
-                child: Icon(Icons.restaurant, color: c.inkAt(0.24), size: HearthIcon.xl),
+                child: Icon(Icons.restaurant, color: c.inkAt(0.24), size: YahkIcon.xl),
               ),
             ),
           ),
         ),
-        const SizedBox(height: HearthSpacing.x4),
+        const SizedBox(height: YahkSpacing.x4),
 
         // Title
         Text(
           recipe.name,
-          style: const TextStyle(fontSize: HearthFont.titleLg, fontWeight: FontWeight.w300),
+          style: const TextStyle(fontSize: YahkFont.titleLg, fontWeight: FontWeight.w300),
         ),
-        const SizedBox(height: HearthSpacing.x3),
+        const SizedBox(height: YahkSpacing.x3),
 
         // Info chips
         Wrap(
-          spacing: HearthSpacing.x2,
-          runSpacing: HearthSpacing.x2,
+          spacing: YahkSpacing.x2,
+          runSpacing: YahkSpacing.x2,
           children: [
             if (recipe.prepTime != null)
               Chip(
-                avatar: Icon(Icons.timer_outlined, size: HearthIcon.xs, color: c.textSecondary),
+                avatar: Icon(Icons.timer_outlined, size: YahkIcon.xs, color: c.textSecondary),
                 label: Text('Prep: ${recipe.prepTime} min'),
                 backgroundColor: c.raised,
                 side: BorderSide.none,
@@ -476,7 +476,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
               ),
             if (recipe.cookTime != null)
               Chip(
-                avatar: Icon(Icons.local_fire_department, size: HearthIcon.xs, color: c.textSecondary),
+                avatar: Icon(Icons.local_fire_department, size: YahkIcon.xs, color: c.textSecondary),
                 label: Text('Cook: ${recipe.cookTime} min'),
                 backgroundColor: c.raised,
                 side: BorderSide.none,
@@ -484,7 +484,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
               ),
             if (recipe.recipeYield != null)
               Chip(
-                avatar: Icon(Icons.people_outline, size: HearthIcon.xs, color: c.textSecondary),
+                avatar: Icon(Icons.people_outline, size: YahkIcon.xs, color: c.textSecondary),
                 label: Text(recipe.recipeYield!),
                 backgroundColor: c.raised,
                 side: BorderSide.none,
@@ -492,19 +492,19 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
               ),
           ],
         ),
-        const SizedBox(height: HearthSpacing.x6),
+        const SizedBox(height: YahkSpacing.x6),
 
         // Ingredients
         if (recipe.ingredients.isNotEmpty) ...[
           Text(
             'Ingredients',
             style: TextStyle(
-              fontSize: HearthFont.bodyLg,
+              fontSize: YahkFont.bodyLg,
               fontWeight: FontWeight.w500,
               color: c.text,
             ),
           ),
-          const SizedBox(height: HearthSpacing.x2),
+          const SizedBox(height: YahkSpacing.x2),
           ...List.generate(recipe.ingredients.length, (index) {
             final ingredient = recipe.ingredients[index];
             return CheckboxListTile(
@@ -521,7 +521,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
               title: Text(
                 ingredient.display,
                 style: TextStyle(
-                  fontSize: HearthFont.body,
+                  fontSize: YahkFont.body,
                   decoration: _checkedIngredients.contains(index)
                       ? TextDecoration.lineThrough
                       : null,
@@ -536,7 +536,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
               dense: true,
             );
           }),
-          const SizedBox(height: HearthSpacing.x6),
+          const SizedBox(height: YahkSpacing.x6),
         ],
 
         // Instructions
@@ -544,22 +544,22 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
           Text(
             'Instructions',
             style: TextStyle(
-              fontSize: HearthFont.bodyLg,
+              fontSize: YahkFont.bodyLg,
               fontWeight: FontWeight.w500,
               color: c.text,
             ),
           ),
-          const SizedBox(height: HearthSpacing.x3),
+          const SizedBox(height: YahkSpacing.x3),
           ...List.generate(recipe.instructions.length, (index) {
             final step = recipe.instructions[index];
             return Padding(
-              padding: const EdgeInsets.only(bottom: HearthSpacing.x3),
+              padding: const EdgeInsets.only(bottom: YahkSpacing.x3),
               child: Container(
                 decoration: BoxDecoration(
                   color: c.raised,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                padding: const EdgeInsets.all(HearthSpacing.x3),
+                padding: const EdgeInsets.all(YahkSpacing.x3),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -580,7 +580,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                         ),
                       ),
                     ),
-                    const SizedBox(width: HearthSpacing.x3),
+                    const SizedBox(width: YahkSpacing.x3),
                     Expanded(
                       child: Text(
                         step.text,

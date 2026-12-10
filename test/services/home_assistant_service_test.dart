@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
-import 'package:hearth/services/home_assistant_service.dart';
+import 'package:yahk/services/home_assistant_service.dart';
 
 /// In-memory WebSocket pair for testing without a real server.
 ///

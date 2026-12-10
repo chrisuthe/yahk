@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/config/webview_config.dart';
-import 'package:hearth/modules/module_registry.dart';
-import 'package:hearth/modules/webview/webview_module.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/webview_config.dart';
+import 'package:yahk/modules/module_registry.dart';
+import 'package:yahk/modules/webview/webview_module.dart';
 
 void main() {
   const webviewId = 'webview:custom:abc';

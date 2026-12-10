@@ -68,12 +68,12 @@ class FileSendspinSecretFiles implements SendspinSecretFiles {
 }
 
 /// Android's files, which `SendspinSecrets.kt` keeps under `filesDir/sendspin/`
-/// and reads and writes natively over `com.hearth/sendspin`.
+/// and reads and writes natively over `io.yahk.app/sendspin`.
 class AndroidSendspinSecretFiles implements SendspinSecretFiles {
   final MethodChannel _methods;
 
   AndroidSendspinSecretFiles({MethodChannel? methods})
-      : _methods = methods ?? const MethodChannel('com.hearth/sendspin');
+      : _methods = methods ?? const MethodChannel('io.yahk.app/sendspin');
 
   @override
   Future<Map<String, String>> read() async =>

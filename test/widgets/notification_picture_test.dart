@@ -5,9 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/cameras/camera_feed_overlay.dart';
-import 'package:hearth/services/notification_image_loader.dart';
-import 'package:hearth/widgets/notification_picture.dart';
+import 'package:yahk/modules/cameras/camera_feed_overlay.dart';
+import 'package:yahk/services/notification_image_loader.dart';
+import 'package:yahk/widgets/notification_picture.dart';
 
 final _frameA = base64Decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAEElEQVR4nGNwCEiAIwacHADaBwtBoHgf+wAAAABJRU5ErkJggg==');

@@ -26,7 +26,7 @@ class ThirdPartyNotice {
   final List<String> platforms;
   final String source;
 
-  /// Fork repositories Hearth builds instead of [source].
+  /// Fork repositories YAHK builds instead of [source].
   final List<String> forks;
 
   /// Repo paths this notice credits; the notices test checks that every
@@ -99,7 +99,7 @@ String renderNoticesMarkdown(List<ThirdPartyNotice> notices) {
     ..writeln('<!-- Generated from $noticesManifest by '
         '`dart run tool/gen_third_party_notices.dart`. Do not edit by hand. -->')
     ..writeln()
-    ..writeln('Hearth is MIT-licensed (see `LICENSE`). Its builds also ship the '
+    ..writeln('YAHK is MIT-licensed (see `LICENSE`). Its builds also ship the '
         'code and content below, under their own licences. Every Dart package '
         'is credited separately by Flutter\'s package licences, which the app '
         'shows under Settings → System → Open-source licences next to these.')

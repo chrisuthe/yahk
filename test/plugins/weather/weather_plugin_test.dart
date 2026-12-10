@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/plugins/weather/weather_plugin.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/plugins/weather/weather_plugin.dart';
 
 void main() {
   group('WeatherPlugin', () {
     test('id and category are correct', () {
       final p = WeatherPlugin();
-      expect(p.id, 'hearth.weather');
+      expect(p.id, 'yahk.weather');
       expect(p.category, PluginCategory.feature);
       expect(p.isCommunity, isFalse);
     });
@@ -34,7 +34,7 @@ void main() {
       final html = p.buildSettingsHtml(WebContext(
         config: const HubConfig(weatherEntityId: 'weather.test'),
         apiBearerToken: 'tok',
-        pluginActionPrefix: '/api/plugin/hearth.weather',
+        pluginActionPrefix: '/api/plugin/yahk.weather',
       ));
       expect(html, contains('Weather Entity ID'));
       expect(html, contains('value="weather.test"'));

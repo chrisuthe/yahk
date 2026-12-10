@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/hub_config.dart';
 import '../../config/person.dart';
 import '../../models/ha_entity.dart';
@@ -59,7 +59,7 @@ class _ListStatusLine extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     ref.watch(haEntitiesProvider);
     final config = ref.watch(hubConfigProvider);
     final kind = todoListKindLabel(list, config.people);
@@ -97,7 +97,7 @@ class _ListStatusLine extends ConsumerWidget {
 
 /// Name, person and colour: the fields add and edit share.
 List<Widget> _fields({
-  required HearthColors c,
+  required YahkColors c,
   required TextEditingController name,
   required List<Person> people,
   required String personId,
@@ -149,7 +149,7 @@ AlertDialog _dialog(
   required String action,
   required VoidCallback? onAction,
 }) {
-  final c = context.hearthColors;
+  final c = context.yahkColors;
   return AlertDialog(
   backgroundColor: c.menu,
   title: Text(title, style: TextStyle(color: c.text)),
@@ -206,7 +206,7 @@ class _AddListDialogState extends ConsumerState<_AddListDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final people = ref.watch(hubConfigProvider.select((c) => c.people));
     final added = {
       for (final l in ref.read(hubConfigProvider).todoLists) l.entityId,
@@ -303,7 +303,7 @@ class _EditListDialogState extends ConsumerState<_EditListDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final people = ref.watch(hubConfigProvider.select((c) => c.people));
     return _dialog(
       context,

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/hub_config.dart';
 import '../../services/mqtt_service.dart';
 import '../framework/fields/password_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// MQTT discovery integration plugin.
 ///
@@ -17,9 +17,9 @@ import '../hearth_plugin.dart';
 /// publishing discovery + state, handling inbound commands) lives in
 /// [MqttService]; this plugin surfaces the connection settings and a live
 /// connection-status indicator.
-class MqttPlugin extends HearthPlugin {
+class MqttPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.mqtt';
+  String get id => 'yahk.mqtt';
 
   @override
   String get name => 'MQTT';
@@ -87,7 +87,7 @@ $broker$username$password$prefix$name
 
 const _nameHint = 'Defaults to the hostname, or the tablet model';
 
-// Topics are hearth/<id>/..., so users need it to build HA automations.
+// Topics are yahk/<id>/..., so users need it to build HA automations.
 String _deviceIdLabel(HubConfig config) => config.mqttDeviceId.isEmpty
     ? 'Assigned when a broker is first configured'
     : config.mqttDeviceId;
@@ -103,7 +103,7 @@ class _MqttPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final config = ref.watch(hubConfigProvider);
     final status = ref.watch(mqttServiceProvider).status;
 
@@ -165,7 +165,7 @@ class _StatusRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final (color, label) = switch (status) {
       MqttStatus.connected => (c.success, 'Connected'),
       MqttStatus.connecting => (c.warning, 'Connecting…'),

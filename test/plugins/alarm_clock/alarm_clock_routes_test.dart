@@ -3,14 +3,14 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/modules/alarm_clock/alarm_models.dart';
-import 'package:hearth/models/ha_entity.dart';
-import 'package:hearth/modules/alarm_clock/alarm_service.dart';
-import 'package:hearth/services/home_assistant_service.dart';
-import 'package:hearth/plugins/alarm_clock/alarm_clock_plugin.dart';
-import 'package:hearth/services/display_mode_service.dart';
-import 'package:hearth/services/local_api_server.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/modules/alarm_clock/alarm_models.dart';
+import 'package:yahk/models/ha_entity.dart';
+import 'package:yahk/modules/alarm_clock/alarm_service.dart';
+import 'package:yahk/services/home_assistant_service.dart';
+import 'package:yahk/plugins/alarm_clock/alarm_clock_plugin.dart';
+import 'package:yahk/services/display_mode_service.dart';
+import 'package:yahk/services/local_api_server.dart';
 
 /// Exercises the Alarm Clock plugin's web routes end-to-end through
 /// [LocalApiServer]: the browser-facing add / edit / delete path that backs the
@@ -92,7 +92,7 @@ void main() {
         days: [1, 2, 3, 4, 5],
       ));
 
-      final r = await get('/api/plugin/hearth.alarm_clock/alarms');
+      final r = await get('/api/plugin/yahk.alarm_clock/alarms');
       expect(r.statusCode, 200);
       final json = await readJson(r);
 
@@ -134,7 +134,7 @@ void main() {
       );
       port = await server.start(port: 0);
 
-      final r = await get('/api/plugin/hearth.alarm_clock/alarms');
+      final r = await get('/api/plugin/yahk.alarm_clock/alarms');
       final json = await readJson(r);
 
       expect(json['lights'], [
@@ -144,7 +144,7 @@ void main() {
     });
 
     test('POST alarms/save keeps the picked sunrise lights', () async {
-      await post('/api/plugin/hearth.alarm_clock/alarms/save',
+      await post('/api/plugin/yahk.alarm_clock/alarms/save',
           body: jsonEncode({
             'time': '06:15',
             'sunriseDuration': 10,
@@ -156,7 +156,7 @@ void main() {
     test('POST alarms/save with no id adds a new alarm', () async {
       expect(alarmService.alarms, isEmpty);
 
-      final r = await post('/api/plugin/hearth.alarm_clock/alarms/save',
+      final r = await post('/api/plugin/yahk.alarm_clock/alarms/save',
           body: jsonEncode({
             'time': '06:15',
             'label': 'Run',
@@ -189,7 +189,7 @@ void main() {
     test('POST alarms/save with a known id updates in place', () async {
       alarmService.addAlarm(const Alarm(id: 'a1', time: '07:00', label: 'Old'));
 
-      final r = await post('/api/plugin/hearth.alarm_clock/alarms/save',
+      final r = await post('/api/plugin/yahk.alarm_clock/alarms/save',
           body: jsonEncode({
             'id': 'a1',
             'time': '08:45',
@@ -214,7 +214,7 @@ void main() {
       alarmService.addAlarm(const Alarm(id: 'a1', time: '07:00'));
       alarmService.addAlarm(const Alarm(id: 'a2', time: '09:00'));
 
-      final r = await post('/api/plugin/hearth.alarm_clock/alarms/delete',
+      final r = await post('/api/plugin/yahk.alarm_clock/alarms/delete',
           body: jsonEncode({'id': 'a1'}));
       expect(r.statusCode, 200);
       final json = await readJson(r);
@@ -227,7 +227,7 @@ void main() {
     test('POST alarms/delete without an id is a 400', () async {
       alarmService.addAlarm(const Alarm(id: 'a1', time: '07:00'));
 
-      final r = await post('/api/plugin/hearth.alarm_clock/alarms/delete',
+      final r = await post('/api/plugin/yahk.alarm_clock/alarms/delete',
           body: jsonEncode({}));
       expect(r.statusCode, 400);
       // The alarm is untouched.

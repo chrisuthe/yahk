@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/hub_config.dart';
 import '../../modules/alarm_clock/alarm_editor_screen.dart';
 import '../../modules/alarm_clock/alarm_models.dart';
@@ -10,7 +10,7 @@ import '../../modules/alarm_clock/sunrise_controller.dart';
 import '../../services/home_assistant_service.dart';
 import '../framework/plugin_router.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// Alarm Clock plugin.
 ///
@@ -31,9 +31,9 @@ import '../hearth_plugin.dart';
 ///
 /// Deferred for later sessions:
 ///   * Owning the PageView screen via [pageScreen]
-class AlarmClockPlugin extends HearthPlugin {
+class AlarmClockPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.alarm_clock';
+  String get id => 'yahk.alarm_clock';
 
   @override
   String get name => 'Alarm Clock';
@@ -66,7 +66,7 @@ class AlarmClockPlugin extends HearthPlugin {
   // Web settings: a live, editable alarm list. The fragment is self-contained
   // — it fetches the current alarms + tones from the `alarms` GET route and
   // persists add/edit/delete through the `alarms/save` and `alarms/delete`
-  // routes below, all reached via `hearth.action` (scoped to this plugin's
+  // routes below, all reached via `yahk.action` (scoped to this plugin's
   // prefix). No `data-config-path` marker: alarms live in AlarmService, not
   // HubConfig, so they're outside the web-parity drift-guard's ledger.
   @override
@@ -131,7 +131,7 @@ class _AlarmClockPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final service = ref.watch(alarmServiceProvider);
     final alarms = service.alarms;
     return Column(
@@ -198,7 +198,7 @@ class _AlarmClockPanel extends ConsumerWidget {
 /// Self-contained HTML + JS for the web alarm editor. No server-side
 /// interpolation: the panel fetches its alarms, tones and lights at runtime from the
 /// `alarms` GET route and persists through the `alarms/save` and
-/// `alarms/delete` POST routes (both via `hearth.action`, which scopes to this
+/// `alarms/delete` POST routes (both via `yahk.action`, which scopes to this
 /// plugin's prefix). Values are written with `textContent` / form properties,
 /// never string-built HTML, so user labels can't inject markup.
 const _alarmsHtml = r'''
@@ -283,7 +283,7 @@ const _alarmsHtml = r'''
     function status(msg) { statusEl.textContent = msg || ''; }
 
     function load() {
-      hearth.action('alarms').then(function (data) {
+      yahk.action('alarms').then(function (data) {
         alarms = data.alarms || [];
         tones = data.tones || [];
         lights = data.lights || [];
@@ -493,7 +493,7 @@ const _alarmsHtml = r'''
         };
         if (editingId) payload.id = editingId;
         status('Saving…');
-        hearth.action('alarms/save', payload).then(function () {
+        yahk.action('alarms/save', payload).then(function () {
           closeEditor();
           load();
           status('Saved');
@@ -520,7 +520,7 @@ const _alarmsHtml = r'''
 
     function remove(id) {
       status('Deleting…');
-      hearth.action('alarms/delete', { id: id }).then(function () {
+      yahk.action('alarms/delete', { id: id }).then(function () {
         load();
         status('Deleted');
       }).catch(function (e) {
@@ -533,8 +533,8 @@ const _alarmsHtml = r'''
     load();
   }
 
-  // hearth.js is loaded after this panel fragment, so defer until the page is
-  // fully parsed before reaching for window.hearth.
+  // yahk.js is loaded after this panel fragment, so defer until the page is
+  // fully parsed before reaching for window.yahk.
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {

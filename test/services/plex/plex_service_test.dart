@@ -4,14 +4,14 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/plex/plex_player_state.dart';
-import 'package:hearth/services/plex/plex_service.dart';
-import 'package:hearth/services/video/hearth_video_player.dart';
+import 'package:yahk/services/plex/plex_player_state.dart';
+import 'package:yahk/services/plex/plex_service.dart';
+import 'package:yahk/services/video/yahk_video_player.dart';
 
 /// Records the calls the Plex service makes so tests can assert command
 /// dispatch drove the player without a real media backend. Mirrors the DLNA
 /// service test's fake.
-class FakeVideoPlayer implements HearthVideoPlayer {
+class FakeVideoPlayer implements YahkVideoPlayer {
   String? lastUrl;
   bool paused = false;
   bool resumed = false;
@@ -476,7 +476,7 @@ void main() {
           return itemXml ?? metadataXml;
         },
       );
-      s.debugSetIdentity(clientId: 'hearth', authToken: 'acct');
+      s.debugSetIdentity(clientId: 'yahk', authToken: 'acct');
       return s;
     }
 
@@ -593,7 +593,7 @@ void main() {
           // completes under fakeAsync.
           volumeReader: () async => null,
         );
-        s.debugSetIdentity(clientId: 'hearth', authToken: 'acct');
+        s.debugSetIdentity(clientId: 'yahk', authToken: 'acct');
 
         var settled = false;
         s.dispatchCommand('playMedia',
@@ -613,7 +613,7 @@ void main() {
 
     test('warns once when a playing item makes no progress', () {
       // The exact shape of the GStreamer deadlock: _startItem stamps `playing`
-      // as soon as play() returns, HearthVideoPlayer has no error channel, and
+      // as soon as play() returns, YahkVideoPlayer has no error channel, and
       // the pipeline then prerolls and freezes — so the cast reports healthy
       // playback forever while nothing decodes.
       fakeAsync((async) {
@@ -654,7 +654,7 @@ void main() {
   group('transcode session registration', () {
     // PMS answers start.m3u8 with 400 ("Denying access due to session lacking
     // decision") unless that exact session was first registered by a decision
-    // call. Hearth generated a fresh uuid for each, and once the interlaced
+    // call. YAHK generated a fresh uuid for each, and once the interlaced
     // guard landed it skipped the decision entirely — so every transcode 400'd
     // and the cast sat at position 0 showing a black screen.
     test('registers the session with a decision before playing start.m3u8',
@@ -674,7 +674,7 @@ void main() {
           return metadataInterlaced; // forces the transcode path
         },
       );
-      s.debugSetIdentity(clientId: 'hearth', authToken: 'acct');
+      s.debugSetIdentity(clientId: 'yahk', authToken: 'acct');
       await s.dispatchCommand(
           'playMedia', {..._playMediaParams(), 'machineIdentifier': 'M'});
 

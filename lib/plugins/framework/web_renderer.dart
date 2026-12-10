@@ -1,5 +1,5 @@
 import '../../config/hub_config.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 import 'web_assets.dart';
 import 'web_context.dart';
 
@@ -7,10 +7,10 @@ import 'web_context.dart';
 ///
 /// The selected plugin is passed in; the renderer assembles the sidebar
 /// (all plugins grouped by category) and the active plugin's panel (via
-/// [HearthPlugin.buildSettingsHtml]).
+/// [YahkPlugin.buildSettingsHtml]).
 class WebRenderer {
   /// Plugins to render in the sidebar, in display order.
-  final List<HearthPlugin> plugins;
+  final List<YahkPlugin> plugins;
 
   /// Bearer token to inject so client JS can call /api/* endpoints.
   final String bearerToken;
@@ -34,7 +34,7 @@ class WebRenderer {
     final devices =
         plugins.where((p) => p.category == PluginCategory.device).toList();
 
-    HearthPlugin? selected;
+    YahkPlugin? selected;
     for (final p in plugins) {
       if (p.id == selectedId) {
         selected = p;
@@ -70,9 +70,9 @@ ${selected.buildSettingsHtml(ctx)}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hearth Settings</title>
-$hearthFaviconLink
-<style>$hearthCss</style>
+<title>YAHK Settings</title>
+$yahkFaviconLink
+<style>$yahkCss</style>
 </head>
 <body>
 <aside class="sidebar">
@@ -82,17 +82,17 @@ ${_renderSidebar(features, devices, activeId)}
 $panelHtml
 </main>
 <script>
-window.__HEARTH_BEARER__ = '${_escapeJs(bearerToken)}';
-window.__HEARTH_PLUGIN_PREFIX__ = '${_escapeJs(pluginPrefix)}';
+window.__YAHK_BEARER__ = '${_escapeJs(bearerToken)}';
+window.__YAHK_PLUGIN_PREFIX__ = '${_escapeJs(pluginPrefix)}';
 </script>
-<script>$hearthJs</script>
+<script>$yahkJs</script>
 </body>
 </html>
 ''';
   }
 
-  String _renderSidebar(List<HearthPlugin> features,
-      List<HearthPlugin> devices, String selectedId) {
+  String _renderSidebar(List<YahkPlugin> features,
+      List<YahkPlugin> devices, String selectedId) {
     final buf = StringBuffer();
     if (features.isNotEmpty) {
       buf.writeln('<div class="category">FEATURES</div>');
@@ -109,7 +109,7 @@ window.__HEARTH_PLUGIN_PREFIX__ = '${_escapeJs(pluginPrefix)}';
     return buf.toString();
   }
 
-  String _renderRow(HearthPlugin p, String selectedId) {
+  String _renderRow(YahkPlugin p, String selectedId) {
     final selected = p.id == selectedId ? 'row selected' : 'row';
     final tag =
         p.isCommunity ? '<span class="community-tag">community</span>' : '';
@@ -121,7 +121,7 @@ window.__HEARTH_PLUGIN_PREFIX__ = '${_escapeJs(pluginPrefix)}';
 /// Renders a Material Icons glyph as an HTML entity inside a styled span.
 ///
 /// A Flutter `IconData` is just a font codepoint; emitting it as `&#xNNNN;`
-/// under the self-hosted MaterialIcons `@font-face` (see [hearthCss]) renders
+/// under the self-hosted MaterialIcons `@font-face` (see [yahkCss]) renders
 /// the same glyph the on-device sidebar shows.
 String _iconSpan(String cssClass, int codePoint) =>
     '<span class="$cssClass">&#x${codePoint.toRadixString(16)};</span>';

@@ -7,14 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../utils/logger.dart';
 import 'display_rotation_service.dart';
 
-/// Restarts Hearth so every setting is read fresh, as a restore needs:
+/// Restarts YAHK so every setting is read fresh, as a restore needs:
 /// the timezone, the Pi's rotation and the MQTT client id are only read at
 /// startup.
 ///
-/// * Linux (the Pi): `systemctl restart hearth.service`, through
+/// * Linux (the Pi): `systemctl restart yahk.service`, through
 ///   [DisplayRotationService.restart].
 /// * Android: the app relaunches its own process (`restartApp` on
-///   `com.hearth/app_update`).
+///   `io.yahk.app/app_update`).
 /// * Anywhere else (the Windows dev build): it cannot, and says so.
 class AppRestarter {
   static const _tag = 'Restart';
@@ -32,7 +32,7 @@ class AppRestarter {
   })  : _android = android ?? (!kIsWeb && Platform.isAndroid),
         _linux = linux ?? (!kIsWeb && Platform.isLinux),
         _linuxRestart = linuxRestart ?? DisplayRotationService(),
-        _channel = channel ?? const MethodChannel('com.hearth/app_update');
+        _channel = channel ?? const MethodChannel('io.yahk.app/app_update');
 
   bool get canRestart => _android || _linux;
 

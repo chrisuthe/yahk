@@ -8,7 +8,7 @@ import '../../modules/calendar/models.dart';
 import '../framework/fields/ha_entity_picker_field.dart';
 import '../framework/plugin_router.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 import 'calendar_settings_section.dart';
 import 'calendar_sources.dart';
 
@@ -18,9 +18,9 @@ import 'calendar_sources.dart';
 /// The source list is edited on the portal through the routes below, since
 /// the `ListSection` HTML render is read-only. Read-only toward HA and the
 /// feeds: these routes change config only.
-class CalendarPlugin extends HearthPlugin {
+class CalendarPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.calendar';
+  String get id => 'yahk.calendar';
 
   @override
   String get name => 'Calendar';
@@ -367,7 +367,7 @@ String _sourcesHtml(String haPicker) => '''
 
 const _sourcesScript = r'''
 (function () {
-  var PREFIX = '/api/plugin/hearth.calendar';
+  var PREFIX = '/api/plugin/yahk.calendar';
   var list = document.getElementById('calendar-panel');
   if (!list) return;
   var palette = [];
@@ -389,7 +389,7 @@ const _sourcesScript = r'''
     return fetch(PREFIX + '/' + path, {
       method: method,
       headers: {
-        'Authorization': 'Bearer ' + (window.__HEARTH_BEARER__ || ''),
+        'Authorization': 'Bearer ' + (window.__YAHK_BEARER__ || ''),
         'Content-Type': 'application/json',
       },
       body: body ? JSON.stringify(body) : undefined,

@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/display/display_plugin.dart';
-import 'package:hearth/services/display_mode_service.dart';
-import 'package:hearth/services/display_rotation_service.dart';
-import 'package:hearth/services/local_api_server.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/display/display_plugin.dart';
+import 'package:yahk/services/display_mode_service.dart';
+import 'package:yahk/services/display_rotation_service.dart';
+import 'package:yahk/services/local_api_server.dart';
 
 // Kept apart from display_plugin_test.dart: a file with testWidgets installs
 // the binding's HttpClient stub, which answers every request with a 400.
@@ -95,7 +95,7 @@ void main() {
     test('GET rotation reports a pending restart', () async {
       await startWith(orientation: 'portrait', applied: 0);
       final (status, body) =
-          await call('GET', '/api/plugin/hearth.display/rotation');
+          await call('GET', '/api/plugin/yahk.display/rotation');
       expect(status, 200);
       expect(body, {
         'status': 'restartNeeded',
@@ -107,28 +107,28 @@ void main() {
     test('GET rotation reports a missing launcher', () async {
       await startWith(orientation: 'portrait', applied: null);
       final (_, body) =
-          await call('GET', '/api/plugin/hearth.display/rotation');
+          await call('GET', '/api/plugin/yahk.display/rotation');
       expect(body['status'], 'launcherMissing');
       expect(body['appliedDegrees'], isNull);
     });
 
-    test('POST restart restarts hearth.service when a rotation is pending',
+    test('POST restart restarts yahk.service when a rotation is pending',
         () async {
       await startWith(orientation: 'landscapeFlipped', applied: 0);
       final (status, body) =
-          await call('POST', '/api/plugin/hearth.display/restart');
+          await call('POST', '/api/plugin/yahk.display/restart');
       expect(status, 200);
       expect(body['status'], 'restarting');
       await pumpEventQueue();
       expect(calls, [
-        ['sudo', '-n', 'systemctl', 'restart', 'hearth.service']
+        ['sudo', '-n', 'systemctl', 'restart', 'yahk.service']
       ]);
     });
 
     test('POST restart is refused when nothing would change', () async {
       await startWith(orientation: 'portrait', applied: 90);
       final (status, _) =
-          await call('POST', '/api/plugin/hearth.display/restart');
+          await call('POST', '/api/plugin/yahk.display/restart');
       expect(status, 409);
       expect(calls, isEmpty);
     });
@@ -136,7 +136,7 @@ void main() {
     test('POST restart is refused without the launcher', () async {
       await startWith(orientation: 'portrait', applied: null);
       final (status, _) =
-          await call('POST', '/api/plugin/hearth.display/restart');
+          await call('POST', '/api/plugin/yahk.display/restart');
       expect(status, 409);
       expect(calls, isEmpty);
     });
@@ -145,7 +145,7 @@ void main() {
       await startWith(orientation: 'portrait', applied: 0);
       final client = HttpClient();
       final request = await client.post(
-          'localhost', port, '/api/plugin/hearth.display/restart');
+          'localhost', port, '/api/plugin/yahk.display/restart');
       final response = await request.close();
       await response.drain<void>();
       client.close();

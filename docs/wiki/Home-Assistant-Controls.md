@@ -1,6 +1,6 @@
 # Home Assistant Controls
 
-Home Assistant is the backbone of Hearth. Connecting it unlocks the **Controls** screen
+Home Assistant is the backbone of YAHK. Connecting it unlocks the **Controls** screen
 (lights, climate and switches), **[[Weather]]**, **[[Calendar]]** and **[[Lists & Chores]]**,
 **[[HA dashboards|Web Dashboards]]**, the **[[Voice Satellite]]**, and
 **[[night mode driven by an HA entity|Display & Night Mode]]**. This page covers the
@@ -17,8 +17,8 @@ In the [[web portal|The Web Portal]] or on-device Settings, open **Home Assistan
 | **Home Assistant URL** | `http://192.168.1.x:8123` | Your HA address |
 | **Long-Lived Access Token** | *(paste it)* | HA → your **Profile → Security → Long-Lived Access Tokens → Create Token** |
 
-Hearth connects to HA over its WebSocket API as soon as the URL and token are saved, and the
-entity pickers below fill from your live HA entities. If the connection drops, Hearth
+YAHK connects to HA over its WebSocket API as soon as the URL and token are saved, and the
+entity pickers below fill from your live HA entities. If the connection drops, YAHK
 reconnects on its own.
 
 ## Pinned devices → the Controls screen
@@ -51,7 +51,7 @@ pinned*; while HA is unreachable it shows *Reconnecting...*.
 Two related settings live on or near this connection:
 
 - **Voice Assistant Satellite** — pick the `assist_satellite.*` entity for this kiosk. Left on
-  **Auto-detect**, Hearth matches the entity by this kiosk's MAC address. Set it explicitly when
+  **Auto-detect**, YAHK matches the entity by this kiosk's MAC address. Set it explicitly when
   more than one satellite is on your HA. Details on the **[[Voice Satellite]]** page.
 - **Weather Entity ID** — set on the separate **Weather** panel (e.g. `weather.pirate`); it
   reuses this HA connection. See **[[Weather]]**.
@@ -60,5 +60,5 @@ Two related settings live on or near this connection:
 
 - **Controls says *Not connected* or *Reconnecting...*** — check the URL is reachable from the
   kiosk and the token hasn't been revoked. A token is tied to the HA user that created it.
-- **Entities don't appear in the picker** (*No entities available*) — confirm Hearth is
+- **Entities don't appear in the picker** (*No entities available*) — confirm YAHK is
   connected first; the pickers read the live entity list over the WebSocket. See [[Troubleshooting & FAQ]].

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../app/tokens/tokens.dart';
-import '../app/theme/hearth_colors.dart';
+import '../app/theme/yahk_colors.dart';
 import '../services/toast_service.dart';
 
 /// Floating pill that displays brief toast messages near the bottom of the
@@ -54,10 +54,10 @@ class _ToastOverlayState extends ConsumerState<ToastOverlay>
     if (show == null) return const SizedBox.shrink();
 
     return Positioned(
-      bottom: HearthSpacing.x12,
+      bottom: YahkSpacing.x12,
       // Keeps the 800px-max pill off the bezel on a canvas that narrow.
-      left: HearthSpacing.x6,
-      right: HearthSpacing.x6,
+      left: YahkSpacing.x6,
+      right: YahkSpacing.x6,
       child: Center(
         child: IgnorePointer(
           child: AnimatedBuilder(
@@ -82,7 +82,7 @@ class _ToastPill extends StatelessWidget {
 
   const _ToastPill({required this.toast});
 
-  Color _iconColor(HearthColors c) {
+  Color _iconColor(YahkColors c) {
     switch (toast.type) {
       case ToastType.info:
         return c.accentText;
@@ -97,10 +97,10 @@ class _ToastPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Container(
       constraints: const BoxConstraints(maxWidth: 800),
-      padding: const EdgeInsets.symmetric(horizontal: HearthSpacing.x5, vertical: HearthSpacing.x3),
+      padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x5, vertical: YahkSpacing.x3),
       decoration: BoxDecoration(
         color: c.canvasAt(0.7),
         borderRadius: BorderRadius.circular(24),
@@ -112,15 +112,15 @@ class _ToastPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (toast.icon != null) ...[
-            Icon(toast.icon, color: _iconColor(c), size: HearthIcon.xl),
-            const SizedBox(width: HearthSpacing.x3),
+            Icon(toast.icon, color: _iconColor(c), size: YahkIcon.xl),
+            const SizedBox(width: YahkSpacing.x3),
           ],
           Flexible(
             child: Text(
               toast.message,
               style: TextStyle(
                 color: c.text,
-                fontSize: HearthFont.headline,
+                fontSize: YahkFont.headline,
                 fontWeight: FontWeight.w400,
               ),
               maxLines: 2,

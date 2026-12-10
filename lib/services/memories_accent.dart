@@ -5,9 +5,9 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_color_utilities/material_color_utilities.dart';
 
-import '../app/theme/hearth_colors.dart';
+import '../app/theme/yahk_colors.dart';
 import '../app/theme/theme_providers.dart';
-import '../config/hearth_theme_id.dart';
+import '../config/yahk_theme_id.dart';
 import '../screens/ambient/photo_carousel.dart' show PhotoFrame;
 import 'photo_providers.dart';
 
@@ -83,7 +83,7 @@ MemoriesAccent deriveMemoriesAccent(Color? seed) {
   final chroma = hct.chroma.clamp(32.0, 90.0);
   Color at(int tone) => Color(Hct.from(hue, chroma, tone.toDouble()).toInt());
 
-  const c = HearthColors.classic;
+  const c = YahkColors.classic;
   final solids = [c.canvas, c.surface, c.card, c.menu, c.raised];
   final tints = [
     for (final s in TintStrength.values) ...[
@@ -131,7 +131,7 @@ double _contrast(Color a, Color b) {
 final memoriesSeedProvider =
     FutureProvider<({PhotoFrame frame, Color? seed})?>((ref) async {
   final memories = ref.watch(
-    hearthThemeIdProvider.select((id) => id == HearthThemeId.memories),
+    yahkThemeIdProvider.select((id) => id == YahkThemeId.memories),
   );
   if (!memories) return null;
   final frame = ref.watch(currentPhotoProvider);

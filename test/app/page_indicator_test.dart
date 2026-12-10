@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/page_indicator.dart';
+import 'package:yahk/app/page_indicator.dart';
 
 void main() {
   group('PageIndicator', () {

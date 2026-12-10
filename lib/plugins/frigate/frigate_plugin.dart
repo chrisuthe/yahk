@@ -5,7 +5,7 @@ import '../../config/hub_config.dart';
 import '../framework/fields/password_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// Frigate integration.
 ///
@@ -17,9 +17,9 @@ import '../hearth_plugin.dart';
 /// Some Frigate setups have no auth (open access). The status logic
 /// reflects that: URL alone is enough for `configured`, but a partial
 /// username/password pair is treated as `partial` (incomplete auth).
-class FrigatePlugin extends HearthPlugin {
+class FrigatePlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.frigate';
+  String get id => 'yahk.frigate';
 
   @override
   String get name => 'Frigate';

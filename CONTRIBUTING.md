@@ -1,6 +1,6 @@
-# Contributing to Hearth
+# Contributing to YAHK
 
-Thanks for your interest. Hearth is a Flutter smart-home kiosk targeting a Raspberry Pi 5 with an 11" AMOLED display. Most contributions fall into one of three buckets:
+Thanks for your interest. YAHK is a Flutter smart-home kiosk targeting a Raspberry Pi 5 with an 11" AMOLED display. Most contributions fall into one of three buckets:
 
 1. **Bug fixes & small improvements** — open a PR.
 2. **New features in core areas** (weather, photos, Home Assistant, etc) — open an issue first to align on scope, then PR.
@@ -8,16 +8,16 @@ Thanks for your interest. Hearth is a Flutter smart-home kiosk targeting a Raspb
 
 ## Contributing a community module
 
-Hearth ships with a small set of first-party modules (Media, Controls, Cameras, Recipes, Alarm Clock). Anyone can contribute additional modules by writing a self-contained Flutter screen + service that implements the `HearthModule` interface. Once merged, your module ships with every Hearth release, **disabled by default**, and users opt in through Settings → Screens → Community Contributed.
+YAHK ships with a small set of first-party modules (Media, Controls, Cameras, Recipes, Alarm Clock). Anyone can contribute additional modules by writing a self-contained Flutter screen + service that implements the `YahkModule` interface. Once merged, your module ships with every YAHK release, **disabled by default**, and users opt in through Settings → Screens → Community Contributed.
 
 ### What a module is
 
-A module is a screen the user can navigate to (PageView swipe or menu) plus its own backend wiring (services, Riverpod providers, models). It lives entirely in its own folder under `lib/modules/<your_id>/` and exposes a single class implementing `HearthModule`.
+A module is a screen the user can navigate to (PageView swipe or menu) plus its own backend wiring (services, Riverpod providers, models). It lives entirely in its own folder under `lib/modules/<your_id>/` and exposes a single class implementing `YahkModule`.
 
 ### The interface
 
 ```dart
-abstract class HearthModule {
+abstract class YahkModule {
   String get id;                                 // 'google-calendar'
   String get name;                               // Display name in Settings
   IconData get icon;                             // Page indicator + settings tile
@@ -33,7 +33,7 @@ abstract class HearthModule {
 
 ```
 lib/modules/your_id/
-  your_id_module.dart      # implements HearthModule
+  your_id_module.dart      # implements YahkModule
   your_id_screen.dart      # the UI
   your_id_service.dart     # API client / state (if needed)
   models.dart              # data models (if needed)
@@ -55,7 +55,7 @@ Don't reach into other modules' folders. If your module needs something that's c
 
 ### What gets auto-wired
 
-Once you're in `allModules`, Hearth handles:
+Once you're in `allModules`, YAHK handles:
 - Settings → Screens placement UI (swipe / menu1 / menu2 toggles per module)
 - Per-module section under Settings (your `buildSettingsSection()` widget is rendered automatically)
 - Setup prompt when `isConfigured()` returns false
@@ -92,13 +92,13 @@ Modules **should ask before using**:
 
 - **Security**: does the module exfiltrate data, expose tokens, or escalate privilege? Does it call HA services without user awareness?
 - **Reliability**: does it crash on a flaky network? Leak resources? Block the UI thread?
-- **Fit**: does it serve a kiosk audience? (Hearth is not a phone — touch targets must be large, text must be readable from across the room.)
+- **Fit**: does it serve a kiosk audience? (YAHK is not a phone — touch targets must be large, text must be readable from across the room.)
 - **Maintenance**: are you committing to maintain it? Modules without an active maintainer that break against a third-party API can be marked broken or removed.
 - **Tests**: at minimum, a widget smoke test that doesn't crash.
 
 ### Dependency policy
 
-Hearth has a single `pubspec.yaml`. If two community modules depend on incompatible versions of the same package, the build breaks for everyone. To avoid that:
+YAHK has a single `pubspec.yaml`. If two community modules depend on incompatible versions of the same package, the build breaks for everyone. To avoid that:
 
 - Prefer existing dependencies (`dio`, `flutter_riverpod`, `cached_network_image`, etc) over adding new ones.
 - If you must add a dep, pick a well-maintained package with a permissive license.
@@ -106,7 +106,7 @@ Hearth has a single `pubspec.yaml`. If two community modules depend on incompati
 
 ### After your PR is merged
 
-- Your module ships in the next Hearth release, **disabled by default**.
+- Your module ships in the next YAHK release, **disabled by default**.
 - Users see it in Settings → Screens under "Community Contributed" with a description noting it's community-authored.
 - You get a credit in the release notes.
 - If your module breaks against a third-party API change, you're the first contact for fixing it.
@@ -125,4 +125,4 @@ verification.
 
 ## Questions
 
-Open an issue with the `question` label, or start a discussion. Module ideas welcome before you write code — we'll tell you up front if a module is in or out of scope for Hearth.
+Open an issue with the `question` label, or start a discussion. Module ideas welcome before you write code — we'll tell you up front if a module is in or out of scope for YAHK.

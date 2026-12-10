@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../app/theme/hearth_colors.dart';
+import '../app/theme/yahk_colors.dart';
 import '../app/theme/theme_providers.dart';
 import '../config/screen_background.dart';
 import '../services/photo_providers.dart';
@@ -29,7 +29,7 @@ class ThemedBackground extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final s = strength;
     if (s != null) return Material(color: c.photoTint(s), child: child);
 
@@ -135,7 +135,7 @@ class _BlurredPhotoLayerState extends State<_BlurredPhotoLayer>
           opacity: _fade,
           child: RawImage(image: current, fit: BoxFit.cover),
         ),
-        ColoredBox(color: context.hearthColors.blurTint),
+        ColoredBox(color: context.yahkColors.blurTint),
       ],
     );
   }

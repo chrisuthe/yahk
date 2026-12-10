@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/calendar/calendar_layout.dart';
-import 'package:hearth/modules/calendar/models.dart';
+import 'package:yahk/modules/calendar/calendar_layout.dart';
+import 'package:yahk/modules/calendar/models.dart';
 
 CalendarEvent timed(String summary, DateTime start, Duration length) =>
     CalendarEvent(

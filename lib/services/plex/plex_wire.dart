@@ -33,7 +33,7 @@ const int kPlexGdmPort = 32412;
 const int kPlexGdmRegistrationPort = 32413;
 
 /// Player advertisement identity.
-const String kPlexProduct = 'Hearth';
+const String kPlexProduct = 'YAHK';
 const String kPlexVersion = '1.0';
 
 /// Advertised capabilities: timeline reporting, playback control, and play-queue
@@ -48,7 +48,7 @@ const String kPlexTimelineUnsubscribePath = '/player/timeline/unsubscribe';
 const String kPlexTimelinePollPath = '/player/timeline/poll';
 const String kPlexPlaybackPrefix = '/player/playback/';
 
-/// `controllable` attribute per timeline type (the actions Hearth honors).
+/// `controllable` attribute per timeline type (the actions YAHK honors).
 const String _videoControllable =
     'playPause,stop,volume,seekTo,skipPrevious,skipNext,stepBack,stepForward,'
     // audioStream/subtitleStream tell the Plex controller it can switch streams
@@ -225,7 +225,7 @@ String plexServerBase({
   return '$scheme://$address:$port';
 }
 
-/// Build the universal HLS transcode URL fed to [HearthVideoPlayer]. Confirmed
+/// Build the universal HLS transcode URL fed to [YahkVideoPlayer]. Confirmed
 /// against a live PMS: the transcoder needs the full identity + a named
 /// capability profile ("Plex Home Theater", a built-in H.264 profile) plus an
 /// `X-Plex-Session-Identifier` — without them PMS returns a bare 400. The
@@ -532,7 +532,7 @@ PlexRouteDecision parseDecision(String xml) {
   return PlexRouteDecision.unknown;
 }
 
-/// Codecs Hearth lets Plex direct-play — the conservative safety cap. H.264 only:
+/// Codecs YAHK lets Plex direct-play — the conservative safety cap. H.264 only:
 /// the Pi 5 software-decodes progressive 8-bit H.264 ≤1080p reliably; HEVC/AV1/
 /// VP9/4K/10-bit/HDR/interlaced all transcode. See the transcode-decision design.
 const Set<String> kPlexDirectPlayCodecs = {'h264'};

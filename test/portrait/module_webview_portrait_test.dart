@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/config/webview_config.dart';
-import 'package:hearth/modules/module_registry.dart';
-import 'package:hearth/modules/webview/gst_webview_session.dart';
-import 'package:hearth/modules/webview/webview_session.dart';
-import 'package:hearth/modules/webview/webview_session_pool.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/webview_config.dart';
+import 'package:yahk/modules/module_registry.dart';
+import 'package:yahk/modules/webview/gst_webview_session.dart';
+import 'package:yahk/modules/webview/webview_session.dart';
+import 'package:yahk/modules/webview/webview_session_pool.dart';
 
 import 'module_support.dart';
 import 'portrait_harness.dart';

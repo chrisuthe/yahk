@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/media_tokens.dart';
-import '../../../app/theme/hearth_colors.dart';
+import '../../../app/theme/yahk_colors.dart';
 import '../../../app/tokens/tokens.dart';
 import '../../../models/music_state.dart';
 import '../../../widgets/glass_panel.dart';
@@ -27,28 +27,28 @@ class TopChrome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: HearthSpacing.x5),
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: YahkSpacing.x5),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           _GlassChip(
             onTap: onSearchTap,
             children: [
-              Icon(Icons.search, size: HearthIcon.xs, color: c.text),
+              Icon(Icons.search, size: YahkIcon.xs, color: c.text),
               const SizedBox(width: 6),
               Text('Search & Browse', style: _chipTextStyle(context)),
             ],
           ),
-          const SizedBox(width: HearthSpacing.x2),
+          const SizedBox(width: YahkSpacing.x2),
           _GlassChip(
             onTap: onSleepTap,
             children: [
-              Icon(Icons.bedtime_outlined, size: HearthIcon.xs, color: c.text),
+              Icon(Icons.bedtime_outlined, size: YahkIcon.xs, color: c.text),
             ],
           ),
-          const SizedBox(width: HearthSpacing.x2),
+          const SizedBox(width: YahkSpacing.x2),
           // The only chip with unbounded text: a long player name gives way
           // rather than pushing the row off a narrow canvas.
           Flexible(
@@ -64,9 +64,9 @@ class TopChrome extends StatelessWidget {
 }
 
 TextStyle _chipTextStyle(BuildContext context) => TextStyle(
-      fontSize: HearthFont.caption,
+      fontSize: YahkFont.caption,
       fontWeight: FontWeight.w600,
-      color: context.hearthColors.text,
+      color: context.yahkColors.text,
     );
 
 class _GlassChip extends StatelessWidget {
@@ -77,7 +77,7 @@ class _GlassChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return GlassPanel(
       fill: c.glassFill,
       borderColor: c.glassBorder,
@@ -86,7 +86,7 @@ class _GlassChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(MediaRadii.pill),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: HearthSpacing.x2),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: YahkSpacing.x2),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: children,
@@ -105,7 +105,7 @@ class _PlayersChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final ap = activePlayer;
     final name = ap?.activeZoneName ?? 'No player';
     final extras = (ap?.isSyncLeader ?? false)
@@ -115,7 +115,7 @@ class _PlayersChip extends StatelessWidget {
     return _GlassChip(
       onTap: onTap,
       children: [
-        Icon(Icons.speaker_group, size: HearthIcon.xs, color: c.text),
+        Icon(Icons.speaker_group, size: YahkIcon.xs, color: c.text),
         const SizedBox(width: 6),
         Flexible(
           child: Text(
@@ -130,14 +130,14 @@ class _PlayersChip extends StatelessWidget {
           Text(
             '+$extras',
             style: TextStyle(
-              fontSize: HearthFont.caption,
+              fontSize: YahkFont.caption,
               fontWeight: FontWeight.w600,
               color: c.textMuted,
             ),
           ),
         ],
         if (playing) ...[
-          const SizedBox(width: HearthSpacing.x2),
+          const SizedBox(width: YahkSpacing.x2),
           Container(
             width: 6,
             height: 6,

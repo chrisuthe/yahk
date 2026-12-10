@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/screens/ambient/photo_carousel.dart';
-import 'package:hearth/services/immich_service.dart';
+import 'package:yahk/screens/ambient/photo_carousel.dart';
+import 'package:yahk/services/immich_service.dart';
 
 void main() {
   test('photoDecodeWidth is the longer physical side', () {

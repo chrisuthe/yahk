@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/models/frigate_event.dart';
+import 'package:yahk/models/frigate_event.dart';
 
 void main() {
   group('FrigateEvent', () {

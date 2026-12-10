@@ -1,8 +1,8 @@
 // Design tokens for the notification bottom-deck surface.
 //
-// Mapped from the "Hearth — Notifications & Alerts" handoff (Direction 1B,
-// "Hearthstones"). The handoff is authored portrait 1200x1920; Hearth renders
-// landscape 1184x864, so spacing/type come from the shared Hearth tokens
+// Mapped from the "YAHK — Notifications & Alerts" handoff (Direction 1B,
+// "YAHKstones"). The handoff is authored portrait 1200x1920; YAHK renders
+// landscape 1184x864, so spacing/type come from the shared YAHK tokens
 // (already calibrated for this canvas) — only the warm palette, radii, and
 // motion curve are lifted verbatim here.
 //
@@ -48,7 +48,7 @@ class NotifColors {
 class NotifRadii {
   NotifRadii._();
 
-  /// Card corner radius (Direction 1B uses 30px; snapped to Hearth's card
+  /// Card corner radius (Direction 1B uses 30px; snapped to YAHK's card
   /// vocabulary at 26 for the smaller landscape canvas).
   static const double card = 26;
 

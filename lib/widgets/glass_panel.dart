@@ -26,12 +26,12 @@
 import 'package:flutter/material.dart';
 
 import '../app/media_tokens.dart';
-import '../app/theme/hearth_colors.dart';
+import '../app/theme/yahk_colors.dart';
 
 /// The glass fill and hairline in theme roles, for the cinematic chrome that
 /// also shows idle. Classic lands within a shade of [MediaColors.glassFill]
 /// and [MediaColors.glassBorder]; the dark-glass overlays keep those.
-extension HearthGlass on HearthColors {
+extension YahkGlass on YahkColors {
   Color get glassFill => card.withValues(alpha: 0.55);
   Color get glassBorder => inkAt(0.08);
 }

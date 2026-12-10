@@ -1,6 +1,6 @@
 # Installation
 
-This page takes you from a **bare Raspberry Pi** to a **paired, running Hearth kiosk**.
+This page takes you from a **bare Raspberry Pi** to a **paired, running YAHK kiosk**.
 The whole install is a single script — you don't build anything by hand.
 
 > Installing on an **Android tablet** instead? See **[[Android Tablet]]** — it's an APK
@@ -25,7 +25,7 @@ In the Imager's **OS customisation** settings (the gear / "Edit Settings" button
 - **Enable SSH** — so you can connect remotely to run the setup script.
 - **Set a username and password.**
 - **Configure WiFi** — if you're not using ethernet.
-- **Set the locale / timezone** if you like (you can also set the timezone later from Hearth).
+- **Set the locale / timezone** if you like (you can also set the timezone later from YAHK).
 
 Flash the card, put it in the Pi, connect the display, and power it on.
 
@@ -34,7 +34,7 @@ Flash the card, put it in the Pi, connect the display, and power it on.
 SSH into the Pi and run:
 
 ```bash
-curl -sL https://raw.githubusercontent.com/chrisuthe/Hearth-Home/main/scripts/setup-pi.sh | sudo bash
+curl -sL https://raw.githubusercontent.com/chrisuthe/yahk/main/scripts/setup-pi.sh | sudo bash
 ```
 
 > **`sudo` is required** — the script installs system packages and creates systemd
@@ -44,16 +44,16 @@ The script does everything automatically:
 
 - **Installs dependencies** — Mesa/DRM graphics, GStreamer, WPE WebKit, PipeWire audio,
   NetworkManager, Avahi (mDNS), and build tools.
-- **Creates a dedicated `hearth` user** with the right groups (video, input, render,
+- **Creates a dedicated `yahk` user** with the right groups (video, input, render,
   audio, netdev) so the kiosk runs unprivileged.
-- **Builds flutter-pi** from the [Hearth fork](https://github.com/chrisuthe/flutter-pi-hearth/tree/hearth)
+- **Builds flutter-pi** from the [YAHK fork](https://github.com/chrisuthe/flutter-pi-hearth/tree/hearth)
   (patched for a live video pipeline).
-- **Downloads the latest app bundle** from GitHub Releases into `/opt/hearth/bundle`.
-- **Sets the hostname to `hearth`** and publishes `hearth.local` over mDNS.
-- **Installs systemd services** — the kiosk (`hearth.service`), a daily/boot
+- **Downloads the latest app bundle** from GitHub Releases into `/opt/yahk/bundle`.
+- **Sets the hostname to `yahk`** and publishes `yahk.local` over mDNS.
+- **Installs systemd services** — the kiosk (`yahk.service`), a daily/boot
   **updater**, and a **rollback** service that reverts to the previous bundle if the app
   fails to start repeatedly.
-- **Installs the launcher** (`/usr/local/bin/hearth-launch`) that `hearth.service` starts
+- **Installs the launcher** (`/usr/local/bin/yahk-launch`) that `yahk.service` starts
   flutter-pi through, so the [[screen orientation|Display & Night Mode]] you pick is applied
   at startup.
 
@@ -68,22 +68,22 @@ Once the kiosk is up, it shows a **PIN** on its display. On any device on the sa
 network, open:
 
 ```
-http://hearth.local:8090
+http://yahk.local:8090
 ```
 
-(If `hearth.local` doesn't resolve from your phone, use the Pi's IP address instead —
+(If `yahk.local` doesn't resolve from your phone, use the Pi's IP address instead —
 `http://<pi-ip>:8090`. The kiosk's **[[Network|Network & System]]** panel shows both the
 IP URL and a QR code.)
 
 Enter the PIN shown on the kiosk. That unlocks the **[[web portal|The Web Portal]]** — the
 plugin sidebar that mirrors the on-device Settings, where you set up every integration.
 
-![The Hearth web portal PIN prompt at hearth.local:8090](images/portal-pin.png)
+![The YAHK web portal PIN prompt at yahk.local:8090](images/portal-pin.png)
 *📷 Planned screenshot — the portal's PIN entry screen. See [[SHOTLIST]].*
 
 ## Step 4 — Set up your integrations
 
-From the portal sidebar, configure what you want (all optional except that Hearth is most
+From the portal sidebar, configure what you want (all optional except that YAHK is most
 useful with Home Assistant and Immich):
 
 - **[[Home Assistant|Home Assistant Controls]]** — URL + long-lived token; unlocks
@@ -100,9 +100,9 @@ Every setting saves immediately — there's no "save" button.
 
 | Path | What it is |
 | --- | --- |
-| `/opt/hearth/bundle` | The running app bundle (`bundle.prev` is the rollback copy) |
-| `/home/hearth/.local/share/com.hearth.hearth/hub_config.json` | Your configuration |
-| `/etc/hearth-version` | The installed version string |
+| `/opt/yahk/bundle` | The running app bundle (`bundle.prev` is the rollback copy) |
+| `/home/yahk/.local/share/io.yahk.app/hub_config.json` | Your configuration |
+| `/etc/yahk-version` | The installed version string |
 
 You rarely need these — everything is configured from the portal — but they're handy for
 [[troubleshooting|Troubleshooting & FAQ]].

@@ -3,12 +3,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/plugins/hearth_plugin.dart';
-import 'package:hearth/plugins/framework/plugin_router.dart';
-import 'package:hearth/plugins/framework/web_context.dart';
-import 'package:hearth/services/display_mode_service.dart';
-import 'package:hearth/services/local_api_server.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/plugins/framework/plugin_router.dart';
+import 'package:yahk/plugins/framework/web_context.dart';
+import 'package:yahk/services/display_mode_service.dart';
+import 'package:yahk/services/local_api_server.dart';
 
 /// Stands in for a service singleton (HA, Immich, ...) reached through the
 /// provider bridge. The route proves reachability by echoing [marker].
@@ -23,9 +23,9 @@ final _probeServiceProvider =
 /// Minimal plugin that exercises the Enabler-B bridge from inside a real
 /// plugin route: it writes HubConfig via [PluginRequest.updateConfig] and
 /// reads a service via [PluginRequest.readProvider].
-class _BridgeTestPlugin extends HearthPlugin {
+class _BridgeTestPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.bridge_test';
+  String get id => 'yahk.bridge_test';
   @override
   String get name => 'Bridge Test';
   @override
@@ -104,7 +104,7 @@ void main() {
 
     test('a plugin route persists config and reaches a service provider',
         () async {
-      final r = await post('/api/plugin/hearth.bridge_test/apply',
+      final r = await post('/api/plugin/yahk.bridge_test/apply',
           body: jsonEncode({'haUrl': 'http://bridge.local:8123'}),
           headers: authHeaders);
 

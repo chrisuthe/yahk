@@ -14,7 +14,7 @@ val keyProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.hearth.hearth"
+    namespace = "io.yahk.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -25,7 +25,7 @@ android {
 
     defaultConfig {
         // Matches APPLICATION_ID in linux/CMakeLists.txt.
-        applicationId = "com.hearth.hearth"
+        applicationId = "io.yahk.app"
         // Android 10: the oldest release the kiosk target supports.
         minSdk = 29
         targetSdk = flutter.targetSdkVersion
@@ -97,6 +97,6 @@ dependencies {
     implementation(ava.androidx.lifecycle.service)
     implementation(ava.timber)
     // Sendspin: SendspinDroid's player (see settings.gradle.kts), hosted by
-    // HearthAudioService.
+    // YahkAudioService.
     implementation(project(":sendspin-player"))
 }

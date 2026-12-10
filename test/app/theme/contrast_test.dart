@@ -1,8 +1,8 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/theme/hearth_colors.dart';
-import 'package:hearth/config/hearth_theme_id.dart';
+import 'package:yahk/app/theme/yahk_colors.dart';
+import 'package:yahk/config/yahk_theme_id.dart';
 
 import 'contrast_helpers.dart';
 
@@ -10,8 +10,8 @@ const _black = Color(0xFF000000);
 const _white = Color(0xFFFFFFFF);
 
 void main() {
-  for (final id in HearthThemeId.values) {
-    final c = HearthColors.forTheme(id);
+  for (final id in YahkThemeId.values) {
+    final c = YahkColors.forTheme(id);
 
     final solids = <String, Color>{
       'canvas': c.canvas,

@@ -53,7 +53,7 @@ class ChoreGlance extends ConsumerWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: HearthSpacing.x3),
+        padding: const EdgeInsets.only(bottom: YahkSpacing.x3),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -88,7 +88,7 @@ class _GlanceLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final dim = Colors.white.withValues(alpha: 0.8);
     return Padding(
-      padding: const EdgeInsets.only(bottom: HearthSpacing.x1),
+      padding: const EdgeInsets.only(bottom: YahkSpacing.x1),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -106,7 +106,7 @@ class _GlanceLine extends StatelessWidget {
                 ],
               ),
             ),
-          const SizedBox(width: HearthSpacing.x3),
+          const SizedBox(width: YahkSpacing.x3),
           // A long name gives way to the summary rather than overflowing.
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 200),
@@ -115,30 +115,30 @@ class _GlanceLine extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: HearthFont.title,
+                fontSize: YahkFont.title,
                 color: dim,
                 shadows: _textShadows,
               ),
             ),
           ),
-          const SizedBox(width: HearthSpacing.x3),
+          const SizedBox(width: YahkSpacing.x3),
           Flexible(
             child: Text(
               line.late ? '${line.item.summary} · late' : line.item.summary,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: HearthFont.title,
+                fontSize: YahkFont.title,
                 shadows: _textShadows,
               ),
             ),
           ),
           if (more > 0) ...[
-            const SizedBox(width: HearthSpacing.x3),
+            const SizedBox(width: YahkSpacing.x3),
             Text(
               '+$more more',
               style: TextStyle(
-                fontSize: HearthFont.title,
+                fontSize: YahkFont.title,
                 color: dim,
                 shadows: _textShadows,
               ),

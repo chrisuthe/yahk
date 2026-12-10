@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/alarm_clock/alarm_audio.dart';
-import 'package:hearth/modules/alarm_clock/alarm_models.dart';
-import 'package:hearth/modules/alarm_clock/alarm_service.dart';
+import 'package:yahk/modules/alarm_clock/alarm_audio.dart';
+import 'package:yahk/modules/alarm_clock/alarm_models.dart';
+import 'package:yahk/modules/alarm_clock/alarm_service.dart';
 
 /// Records what the service asks for, with no audio behind it.
 class _FakeAudio extends AlarmAudioPlayer {

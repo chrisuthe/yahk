@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/utils/weather_icons.dart';
-import 'package:hearth/utils/weather_icon_mapping.dart';
+import 'package:yahk/utils/weather_icons.dart';
+import 'package:yahk/utils/weather_icon_mapping.dart';
 
 void main() {
   group('weatherIconForCondition', () {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/tokens.dart';
 import 'lists_widgets.dart';
 import 'models.dart';
@@ -128,19 +128,19 @@ class _TodoEditDialogState extends State<TodoEditDialog> {
     final f = _features;
     final canDue = f.canUpdate && (f.canSetDueDate || f.canSetDueTime);
     final narrow = MediaQuery.sizeOf(context).width < 600;
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final muted = c.textMuted;
 
     return Dialog(
       insetPadding: narrow
           ? const EdgeInsets.symmetric(
-              horizontal: HearthSpacing.x2, vertical: HearthSpacing.x6)
+              horizontal: YahkSpacing.x2, vertical: YahkSpacing.x6)
           : const EdgeInsets.symmetric(
-              horizontal: HearthSpacing.x10, vertical: HearthSpacing.x6),
+              horizontal: YahkSpacing.x10, vertical: YahkSpacing.x6),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: SingleChildScrollView(
-          padding: HearthSpacing.allX6,
+          padding: YahkSpacing.allX6,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -150,20 +150,20 @@ class _TodoEditDialogState extends State<TodoEditDialog> {
                   controller: _name,
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => _save(),
-                  style: const TextStyle(fontSize: HearthFont.title),
+                  style: const TextStyle(fontSize: YahkFont.title),
                   decoration: const InputDecoration(labelText: 'Name'),
                 )
               else
                 Text(
                   widget.item.summary,
                   style: TextStyle(
-                    fontSize: HearthFont.title,
+                    fontSize: YahkFont.title,
                     fontWeight: FontWeight.w600,
                     color: c.text,
                   ),
                 ),
               if (f.canUpdate && f.canSetDescription) ...[
-                const SizedBox(height: HearthSpacing.x4),
+                const SizedBox(height: YahkSpacing.x4),
                 TextField(
                   controller: _description,
                   keyboardType: TextInputType.multiline,
@@ -173,11 +173,11 @@ class _TodoEditDialogState extends State<TodoEditDialog> {
                 ),
               ],
               if (canDue) ...[
-                const SizedBox(height: HearthSpacing.x4),
+                const SizedBox(height: YahkSpacing.x4),
                 Row(
                   children: [
-                    Icon(Icons.event, size: HearthIcon.sm, color: muted),
-                    const SizedBox(width: HearthSpacing.x3),
+                    Icon(Icons.event, size: YahkIcon.sm, color: muted),
+                    const SizedBox(width: YahkSpacing.x3),
                     Expanded(
                       child: Text(
                         _due == null
@@ -185,7 +185,7 @@ class _TodoEditDialogState extends State<TodoEditDialog> {
                             : 'Due ${todoDueLabel(_due!, DateTime.now(), widget.use24h)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: HearthFont.body),
+                        style: const TextStyle(fontSize: YahkFont.body),
                       ),
                     ),
                     if (_due != null)
@@ -197,7 +197,7 @@ class _TodoEditDialogState extends State<TodoEditDialog> {
                   ],
                 ),
                 Wrap(
-                  spacing: HearthSpacing.x2,
+                  spacing: YahkSpacing.x2,
                   children: [
                     TextButton.icon(
                       onPressed: _pickDate,
@@ -213,7 +213,7 @@ class _TodoEditDialogState extends State<TodoEditDialog> {
                   ],
                 ),
               ],
-              const SizedBox(height: HearthSpacing.x6),
+              const SizedBox(height: YahkSpacing.x6),
               Row(
                 children: [
                   if (f.canDelete)
@@ -221,9 +221,9 @@ class _TodoEditDialogState extends State<TodoEditDialog> {
                       onPressed: () =>
                           Navigator.of(context).pop(const TodoEdit.delete()),
                       icon: Icon(Icons.delete_outline,
-                          color: context.hearthColors.danger),
+                          color: context.yahkColors.danger),
                       label: Text('Delete',
-                          style: TextStyle(color: context.hearthColors.danger)),
+                          style: TextStyle(color: context.yahkColors.danger)),
                     ),
                   const Spacer(),
                   TextButton(
@@ -231,7 +231,7 @@ class _TodoEditDialogState extends State<TodoEditDialog> {
                     child: const Text('Cancel'),
                   ),
                   if (f.canUpdate) ...[
-                    const SizedBox(width: HearthSpacing.x2),
+                    const SizedBox(width: YahkSpacing.x2),
                     FilledButton(onPressed: _save, child: const Text('Save')),
                   ],
                 ],

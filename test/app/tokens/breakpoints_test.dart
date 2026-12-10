@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/tokens/breakpoints.dart';
+import 'package:yahk/app/tokens/breakpoints.dart';
 
 Widget _harness(Size size, void Function(BuildContext) capture) {
   return MaterialApp(
@@ -15,32 +15,32 @@ Widget _harness(Size size, void Function(BuildContext) capture) {
 }
 
 void main() {
-  group('HearthBreakpoints', () {
+  group('YahkBreakpoints', () {
     testWidgets('compact when shortest side < 600', (tester) async {
-      late HearthBreakpoint result;
+      late YahkBreakpoint result;
       await tester.pumpWidget(_harness(
         const Size(800, 480),
-        (ctx) => result = HearthBreakpoints.of(ctx),
+        (ctx) => result = YahkBreakpoints.of(ctx),
       ));
-      expect(result, HearthBreakpoint.compact);
+      expect(result, YahkBreakpoint.compact);
     });
 
     testWidgets('regular when 600 <= shortest side < 1080', (tester) async {
-      late HearthBreakpoint result;
+      late YahkBreakpoint result;
       await tester.pumpWidget(_harness(
         const Size(1184, 864),
-        (ctx) => result = HearthBreakpoints.of(ctx),
+        (ctx) => result = YahkBreakpoints.of(ctx),
       ));
-      expect(result, HearthBreakpoint.regular);
+      expect(result, YahkBreakpoint.regular);
     });
 
     testWidgets('wide when shortest side >= 1080', (tester) async {
-      late HearthBreakpoint result;
+      late YahkBreakpoint result;
       await tester.pumpWidget(_harness(
         const Size(1920, 1200),
-        (ctx) => result = HearthBreakpoints.of(ctx),
+        (ctx) => result = YahkBreakpoints.of(ctx),
       ));
-      expect(result, HearthBreakpoint.wide);
+      expect(result, YahkBreakpoint.wide);
     });
   });
 }

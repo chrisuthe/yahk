@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 
 /// N-entry list primitive: ADD button at the header, each row has summary
 /// + edit + delete actions. Plugin owns the item type [T] and provides
@@ -119,7 +119,7 @@ class _ListSectionWidgetState<T> extends ConsumerState<_ListSectionWidget<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(

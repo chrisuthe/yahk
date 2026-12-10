@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme/hearth_colors.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../config/display_orientation.dart';
-import '../../config/hearth_theme_id.dart';
+import '../../config/yahk_theme_id.dart';
 import '../../config/hub_config.dart';
 import '../../screens/settings/display_settings.dart';
 import '../../services/display_rotation_service.dart';
@@ -18,7 +18,7 @@ import '../framework/fields/slider_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/plugin_router.dart';
 import '../framework/web_context.dart';
-import '../hearth_plugin.dart';
+import '../yahk_plugin.dart';
 
 /// Display & Behavior plugin — second device-category plugin.
 ///
@@ -50,9 +50,9 @@ import '../hearth_plugin.dart';
 ///
 /// Status: always [PluginConfigStatus.configured] — every field has a sane
 /// default; there's nothing the user must fill in.
-class DisplayPlugin extends HearthPlugin {
+class DisplayPlugin extends YahkPlugin {
   @override
-  String get id => 'hearth.display';
+  String get id => 'yahk.display';
 
   @override
   String get name => 'Display';
@@ -277,7 +277,7 @@ class DisplayPlugin extends HearthPlugin {
 <div class="field">
   <label>Timezone</label>
   <input type="text"
-         class="hearth-field"
+         class="yahk-field"
          data-config-path="timezone"
          list="timezone-zones"
          value="$current"
@@ -291,7 +291,7 @@ class DisplayPlugin extends HearthPlugin {
 }
 
 final _themeOptions = {
-  for (final t in HearthThemeId.values) t.wire: t.label,
+  for (final t in YahkThemeId.values) t.wire: t.label,
 };
 
 const _backgroundOptions = {'solid': 'Solid', 'blurred': 'Blurred photo'};
@@ -301,7 +301,7 @@ final _orientationOptions = {
 };
 
 const _launcherMissingNote =
-    'Rotation on the Pi needs the Hearth launcher, which the next update '
+    'Rotation on the Pi needs the YAHK launcher, which the next update '
     'installs. Until then the screen stays as it is.';
 
 /// Status line under the orientation select. Server-rendered HTML cannot know
@@ -319,10 +319,10 @@ const _rotationStatusHtml = '''
   const btn = document.getElementById('rotation-restart-btn');
   async function refresh() {
     let s;
-    try { s = await hearth.action('rotation'); } catch (e) { return; }
+    try { s = await yahk.action('rotation'); } catch (e) { return; }
     btn.disabled = false;
     if (s.status === 'restartNeeded') {
-      note.textContent = 'Hearth must restart to turn the screen.';
+      note.textContent = 'YAHK must restart to turn the screen.';
       btn.style.display = '';
       box.style.display = '';
     } else if (s.status === 'launcherMissing') {
@@ -335,8 +335,8 @@ const _rotationStatusHtml = '''
   }
   btn.addEventListener('click', async () => {
     btn.disabled = true;
-    note.textContent = 'Restarting Hearth…';
-    try { await hearth.action('restart', {}); } catch (e) {}
+    note.textContent = 'Restarting YAHK…';
+    try { await yahk.action('restart', {}); } catch (e) {}
     // Either the kiosk is back at the new rotation or the restart never ran.
     setTimeout(refresh, 10000);
   });
@@ -501,7 +501,7 @@ class _RotationStatusTileState extends ConsumerState<_RotationStatusTile> {
     setState(() => _restarting = false);
     if (!ok) {
       ref.read(toastProvider.notifier).show(
-            'Could not restart Hearth',
+            'Could not restart YAHK',
             icon: Icons.error_outline,
             type: ToastType.error,
           );
@@ -510,7 +510,7 @@ class _RotationStatusTileState extends ConsumerState<_RotationStatusTile> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final status = ref
         .watch(displayRotationServiceProvider)
         .statusFor(widget.orientation);
@@ -532,7 +532,7 @@ class _RotationStatusTileState extends ConsumerState<_RotationStatusTile> {
             spacing: 12,
             runSpacing: 4,
             children: [
-              Text('Hearth must restart to turn the screen.',
+              Text('YAHK must restart to turn the screen.',
                   style: hintStyle),
               FilledButton.tonal(
                 onPressed: _restarting ? null : _restart,
@@ -571,7 +571,7 @@ class _TimezoneTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     final subtitle =
         currentTimezone.isEmpty ? 'System default' : currentTimezone;
     return ListTile(
@@ -598,7 +598,7 @@ class _NightModeEntityTile extends ConsumerWidget {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: context.hearthColors.raised,
+        backgroundColor: context.yahkColors.raised,
         title: const Text('HA Entity ID for Night Mode'),
         content: TextField(
           controller: controller,
@@ -628,7 +628,7 @@ class _NightModeEntityTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return ListTile(
       leading: Icon(Icons.developer_board, color: c.textMuted),
       title: const Text('Night Mode Entity'),
@@ -662,7 +662,7 @@ class _NightModeClockTile extends StatelessWidget {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: context.hearthColors.raised,
+        backgroundColor: context.yahkColors.raised,
         title: Text('$label (HH:MM)'),
         content: TextField(
           controller: controller,
@@ -697,7 +697,7 @@ class _NightModeClockTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.hearthColors;
+    final c = context.yahkColors;
     return ListTile(
       leading: Icon(Icons.schedule, color: c.textMuted),
       title: Text(label),

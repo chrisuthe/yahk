@@ -4,20 +4,20 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/idle_controller.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/models/frigate_event.dart';
-import 'package:hearth/modules/cameras/camera_feed_overlay.dart';
-import 'package:hearth/modules/cameras/cameras_screen.dart';
-import 'package:hearth/modules/cameras/frigate_service.dart';
-import 'package:hearth/services/dlna/dlna_renderer_state.dart';
-import 'package:hearth/services/dlna/dlna_service.dart';
-import 'package:hearth/services/plex/livetv/plex_livetv_service.dart';
-import 'package:hearth/services/plex/livetv/plex_livetv_state.dart';
-import 'package:hearth/services/plex/plex_player_state.dart';
-import 'package:hearth/services/plex/plex_service.dart';
-import 'package:hearth/services/toast_service.dart';
-import 'package:hearth/services/video/hearth_video_player.dart';
+import 'package:yahk/app/idle_controller.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/models/frigate_event.dart';
+import 'package:yahk/modules/cameras/camera_feed_overlay.dart';
+import 'package:yahk/modules/cameras/cameras_screen.dart';
+import 'package:yahk/modules/cameras/frigate_service.dart';
+import 'package:yahk/services/dlna/dlna_renderer_state.dart';
+import 'package:yahk/services/dlna/dlna_service.dart';
+import 'package:yahk/services/plex/livetv/plex_livetv_service.dart';
+import 'package:yahk/services/plex/livetv/plex_livetv_state.dart';
+import 'package:yahk/services/plex/plex_player_state.dart';
+import 'package:yahk/services/plex/plex_service.dart';
+import 'package:yahk/services/toast_service.dart';
+import 'package:yahk/services/video/yahk_video_player.dart';
 
 import '../../portrait/module_support.dart';
 import '../../portrait/portrait_harness.dart';
@@ -33,7 +33,7 @@ final Uint8List _png = Uint8List.fromList(const [
 
 const _videoKey = Key('fake-video');
 
-class _FakePlayer implements HearthVideoPlayer {
+class _FakePlayer implements YahkVideoPlayer {
   final size = ValueNotifier<Size?>(null);
   final playResult = Completer<bool>();
   final urls = <String>[];

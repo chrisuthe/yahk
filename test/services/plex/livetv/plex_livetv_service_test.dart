@@ -4,11 +4,11 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/services/plex/livetv/plex_livetv_service.dart';
-import 'package:hearth/services/plex/livetv/plex_livetv_state.dart';
-import 'package:hearth/services/video/hearth_video_player.dart';
+import 'package:yahk/services/plex/livetv/plex_livetv_service.dart';
+import 'package:yahk/services/plex/livetv/plex_livetv_state.dart';
+import 'package:yahk/services/video/yahk_video_player.dart';
 
-class _FakePlayer implements HearthVideoPlayer {
+class _FakePlayer implements YahkVideoPlayer {
   _FakePlayer([this.log]);
 
   /// Shared call log, so a test can assert playback ordering against the HTTP

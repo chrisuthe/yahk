@@ -38,5 +38,5 @@ Then put **Recipes** on the swipe row (or a menu) in **Screens & Order** — see
 
 - **Recipes don't load** — confirm the URL is reachable from the kiosk and the token is valid.
   Tokens are created per-user in Mealie. See [[Troubleshooting & FAQ]].
-- **Today's Menu never appears** — it only shows when today has a meal plan entry, and Hearth
+- **Today's Menu never appears** — it only shows when today has a meal plan entry, and YAHK
   reads the meal plan the way Mealie 2.0 and newer serve it. Update an older Mealie.

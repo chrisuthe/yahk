@@ -3,15 +3,15 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/app/screen_navigator.dart';
-import 'package:hearth/config/hub_config.dart';
-import 'package:hearth/models/hearth_notification.dart';
-import 'package:hearth/modules/alarm_clock/alarm_models.dart';
-import 'package:hearth/modules/alarm_clock/alarm_service.dart';
-import 'package:hearth/modules/alarm_clock/sunrise_controller.dart';
-import 'package:hearth/services/mqtt_service.dart';
-import 'package:hearth/services/notification_service.dart';
-import 'package:hearth/services/timer_service.dart';
+import 'package:yahk/app/screen_navigator.dart';
+import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/models/yahk_notification.dart';
+import 'package:yahk/modules/alarm_clock/alarm_models.dart';
+import 'package:yahk/modules/alarm_clock/alarm_service.dart';
+import 'package:yahk/modules/alarm_clock/sunrise_controller.dart';
+import 'package:yahk/services/mqtt_service.dart';
+import 'package:yahk/services/notification_service.dart';
+import 'package:yahk/services/timer_service.dart';
 
 /// Keeps config in memory: the real notifier writes to the app-support dir.
 class _MemoryConfigNotifier extends HubConfigNotifier {
@@ -78,15 +78,15 @@ void main() {
   });
 
   group('MqttService.resolveDeviceId', () {
-    final generated = RegExp(r'^hearth_[0-9a-f]{8}$');
+    final generated = RegExp(r'^yahk_[0-9a-f]{8}$');
     ({String id, String? legacyId}) resolve(String Function() host) =>
         MqttService.resolveDeviceId(hostname: host, random: Random(1));
 
     test('a Pi hostname keeps its sanitized id', () {
-      expect(resolve(() => 'hearth').id, 'hearth');
-      expect(resolve(() => 'hearthDev').id, 'hearthdev');
+      expect(resolve(() => 'yahk').id, 'yahk');
+      expect(resolve(() => 'yahkDev').id, 'yahkdev');
       expect(resolve(() => 'kitchen-pi').id, 'kitchen_pi');
-      expect(resolve(() => 'hearth').legacyId, isNull);
+      expect(resolve(() => 'yahk').legacyId, isNull);
     });
 
     test('localhost gets a generated id and clears the old one', () {
@@ -95,7 +95,7 @@ void main() {
       expect(r.legacyId, 'localhost');
     });
 
-    test('an empty hostname gets a generated id, never bare hearth', () {
+    test('an empty hostname gets a generated id, never bare yahk', () {
       expect(resolve(() => '').id, matches(generated));
       expect(resolve(() => '-').id, matches(generated));
       expect(resolve(() => '').legacyId, isNull);
@@ -104,25 +104,25 @@ void main() {
     test('a failed lookup gets a generated id and clears nothing', () {
       final r = resolve(() => throw const SocketException('no hostname'));
       expect(r.id, matches(generated));
-      // The fallback used to be `hearth`, which a Pi may still own.
+      // The fallback used to be `yahk`, which a Pi may still own.
       expect(r.legacyId, isNull);
     });
   });
 
   group('MqttService.defaultDeviceName', () {
-    test('a Pi named hearth stays Hearth', () {
-      expect(MqttService.defaultDeviceName(hostname: 'hearth'), 'Hearth');
+    test('a Pi named yahk stays YAHK', () {
+      expect(MqttService.defaultDeviceName(hostname: 'yahk'), 'YAHK');
     });
 
     test('another hostname is shown', () {
-      expect(MqttService.defaultDeviceName(hostname: 'hearthDev'),
-          'Hearth (hearthDev)');
+      expect(MqttService.defaultDeviceName(hostname: 'yahkDev'),
+          'YAHK (yahkDev)');
     });
 
     test('without a hostname the model is shown', () {
       expect(MqttService.defaultDeviceName(model: 'Apolosign Calendar'),
-          'Hearth (Apolosign Calendar)');
-      expect(MqttService.defaultDeviceName(), 'Hearth');
+          'YAHK (Apolosign Calendar)');
+      expect(MqttService.defaultDeviceName(), 'YAHK');
     });
   });
 
@@ -159,7 +159,7 @@ void main() {
       final first = start(broker, () => 'localhost');
       await settle();
       final id = first.config.state.mqttDeviceId;
-      expect(id, matches(RegExp(r'^hearth_[0-9a-f]{8}$')));
+      expect(id, matches(RegExp(r'^yahk_[0-9a-f]{8}$')));
       expect(first.service.deviceId, id);
       expect(first.config.writes, 1);
 
@@ -171,16 +171,16 @@ void main() {
 
     test('a stored id wins over the hostname', () async {
       final r = start(
-          broker.copyWith(mqttDeviceId: 'hearth_0a1b2c3d'), () => 'hearthDev');
+          broker.copyWith(mqttDeviceId: 'yahk_0a1b2c3d'), () => 'yahkDev');
       await settle();
-      expect(r.service.deviceId, 'hearth_0a1b2c3d');
+      expect(r.service.deviceId, 'yahk_0a1b2c3d');
       expect(r.config.writes, 0);
     });
 
     test('a Pi persists its hostname id', () async {
-      final r = start(broker, () => 'hearth');
+      final r = start(broker, () => 'yahk');
       await settle();
-      expect(r.config.state.mqttDeviceId, 'hearth');
+      expect(r.config.state.mqttDeviceId, 'yahk');
     });
 
     test('persisting the id does not reconnect', () async {
@@ -191,7 +191,7 @@ void main() {
     });
 
     test('renaming the device does not reconnect', () async {
-      final r = start(broker, () => 'hearth');
+      final r = start(broker, () => 'yahk');
       await settle();
       await r.config.update((c) => c.copyWith(mqttDeviceName: 'Kitchen'));
       expect(r.service.connects, 1);
@@ -217,12 +217,12 @@ void main() {
       expect(entries.length, 6);
       final uids = entries.map((e) => e.config['unique_id']).toSet();
       expect(uids, {
-        'hearth_kitchen_current_screen',
-        'hearth_kitchen_now_playing',
-        'hearth_kitchen_timer',
-        'hearth_kitchen_next_alarm',
-        'hearth_kitchen_screen',
-        'hearth_kitchen_volume',
+        'yahk_kitchen_current_screen',
+        'yahk_kitchen_now_playing',
+        'yahk_kitchen_timer',
+        'yahk_kitchen_next_alarm',
+        'yahk_kitchen_screen',
+        'yahk_kitchen_volume',
       });
     });
 
@@ -233,11 +233,11 @@ void main() {
         swVersion: '1.2.3',
         configurationUrl: null,
         screenOptions: const ['Music', 'Home', 'Settings'],
-      ).firstWhere((e) => e.config['unique_id'] == 'hearth_kitchen_screen');
-      expect(e.topic, 'homeassistant/select/hearth_kitchen/screen/config');
+      ).firstWhere((e) => e.config['unique_id'] == 'yahk_kitchen_screen');
+      expect(e.topic, 'homeassistant/select/yahk_kitchen/screen/config');
       expect(e.config['options'], ['Music', 'Home', 'Settings']);
-      expect(e.config['command_topic'], 'hearth/kitchen/screen/set');
-      expect(e.config['state_topic'], 'hearth/kitchen/screen/state');
+      expect(e.config['command_topic'], 'yahk/kitchen/screen/set');
+      expect(e.config['state_topic'], 'yahk/kitchen/screen/state');
     });
 
     test('screen options name each screen once', () {
@@ -258,8 +258,8 @@ void main() {
         expect(d, devices.first);
       }
       final device = devices.first as Map<String, dynamic>;
-      expect(device['identifiers'], ['hearth_kitchen']);
-      expect(device['name'], 'Hearth');
+      expect(device['identifiers'], ['yahk_kitchen']);
+      expect(device['name'], 'YAHK');
       expect(device['sw_version'], '1.2.3');
       expect(device['configuration_url'], 'http://kitchen:8090');
     });
@@ -268,17 +268,17 @@ void main() {
       final byUid = {
         for (final e in entries) e.config['unique_id'] as String: e.topic,
       };
-      expect(byUid['hearth_kitchen_current_screen'],
-          'homeassistant/sensor/hearth_kitchen/current_screen/config');
-      expect(byUid['hearth_kitchen_volume'],
-          'homeassistant/number/hearth_kitchen/volume/config');
+      expect(byUid['yahk_kitchen_current_screen'],
+          'homeassistant/sensor/yahk_kitchen/current_screen/config');
+      expect(byUid['yahk_kitchen_volume'],
+          'homeassistant/number/yahk_kitchen/volume/config');
     });
 
     test('volume number carries a command topic and 0-100 range', () {
       final volume = entries
-          .firstWhere((e) => e.config['unique_id'] == 'hearth_kitchen_volume')
+          .firstWhere((e) => e.config['unique_id'] == 'yahk_kitchen_volume')
           .config;
-      expect(volume['command_topic'], 'hearth/kitchen/volume/set');
+      expect(volume['command_topic'], 'yahk/kitchen/volume/set');
       expect(volume['min'], 0);
       expect(volume['max'], 100);
     });
@@ -289,10 +289,10 @@ void main() {
         discoveryPrefix: 'homeassistant',
         swVersion: '1.2.3',
         configurationUrl: 'http://10.0.1.80:8090',
-        deviceName: 'Hearth (Apolosign Calendar)',
+        deviceName: 'YAHK (Apolosign Calendar)',
       );
       expect((e.first.config['device'] as Map)['name'],
-          'Hearth (Apolosign Calendar)');
+          'YAHK (Apolosign Calendar)');
     });
 
     test('no configuration_url is sent when none is known', () {
@@ -336,7 +336,7 @@ void main() {
     late TimerService timers;
     late AlarmService alarms;
     late NotificationService notifications;
-    String topic(String suffix) => 'hearth/kitchen/$suffix';
+    String topic(String suffix) => 'yahk/kitchen/$suffix';
 
     setUp(() {
       container = ProviderContainer(overrides: [

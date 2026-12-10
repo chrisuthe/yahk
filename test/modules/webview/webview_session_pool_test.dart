@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/modules/webview/android_webview_session.dart';
-import 'package:hearth/modules/webview/gst_webview_session.dart';
-import 'package:hearth/modules/webview/webview_session.dart';
-import 'package:hearth/modules/webview/webview_session_pool.dart';
+import 'package:yahk/modules/webview/android_webview_session.dart';
+import 'package:yahk/modules/webview/gst_webview_session.dart';
+import 'package:yahk/modules/webview/webview_session.dart';
+import 'package:yahk/modules/webview/webview_session_pool.dart';
 
 /// A test session whose [shutdown] can be held open with a [Completer] so tests
 /// can observe that the pool awaits an outgoing session's teardown before it

@@ -1,6 +1,6 @@
 import com.android.build.api.dsl.ApplicationExtension
 
-// Hearth's build of SendspinDroid's :player: protocol client, sync audio
+// YAHK's build of SendspinDroid's :player: protocol client, sync audio
 // output, decoders and the listener for server-initiated connections. Sources
 // and R8 rules are in the submodule; the dependency list mirrors SendspinDroid's
 // player/build.gradle.kts.

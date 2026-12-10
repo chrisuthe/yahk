@@ -12,7 +12,7 @@ import '../../services/dlna/dlna_service.dart';
 import '../../services/plex/livetv/plex_livetv_service.dart';
 import '../../services/plex/plex_service.dart';
 import '../../services/toast_service.dart';
-import '../../services/video/hearth_video_player.dart';
+import '../../services/video/yahk_video_player.dart';
 import '../../utils/logger.dart';
 import 'frigate_service.dart';
 
@@ -89,7 +89,7 @@ class _FeedViewState extends ConsumerState<_FeedView> {
   static const _stallPollLimit = 4;
 
   late final IdleController _idle;
-  HearthVideoPlayer? _player;
+  YahkVideoPlayer? _player;
   Timer? _maxDuration;
   Timer? _stallWatchdog;
   Timer? _noticeTimer;
@@ -134,9 +134,9 @@ class _FeedViewState extends ConsumerState<_FeedView> {
       _closeWithToast('$_camera stream unavailable');
       return;
     }
-    final HearthVideoPlayer player;
+    final YahkVideoPlayer player;
     try {
-      player = HearthVideoPlayer.create();
+      player = YahkVideoPlayer.create();
     } catch (e) {
       Log.e('Cameras', 'video player failed for $_camera: $e');
       _closeWithToast('$_camera stream unavailable');
@@ -212,16 +212,16 @@ class _FeedViewState extends ConsumerState<_FeedView> {
                         children: [
                           player.buildView(fit: BoxFit.contain),
                           const Positioned(
-                            top: HearthSpacing.x4,
-                            right: HearthSpacing.x4,
+                            top: YahkSpacing.x4,
+                            right: YahkSpacing.x4,
                             child: _LiveBadge(),
                           ),
                         ],
                       ),
               ),
             Positioned(
-              top: HearthSpacing.x4,
-              left: HearthSpacing.x4,
+              top: YahkSpacing.x4,
+              left: YahkSpacing.x4,
               right: 96,
               child: Align(
                 alignment: Alignment.centerLeft,
@@ -230,9 +230,9 @@ class _FeedViewState extends ConsumerState<_FeedView> {
             ),
             if (_showNotice)
               Positioned(
-                left: HearthSpacing.x4,
-                right: HearthSpacing.x4,
-                bottom: HearthSpacing.x6,
+                left: YahkSpacing.x4,
+                right: YahkSpacing.x4,
+                bottom: YahkSpacing.x6,
                 child: Center(child: FeedNotice(widget.request.notice!)),
               ),
           ],
@@ -252,7 +252,7 @@ class _CameraLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
-          horizontal: HearthSpacing.x3, vertical: 6),
+          horizontal: YahkSpacing.x3, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.black54, // theme-exempt: video
         borderRadius: BorderRadius.circular(8),
@@ -261,7 +261,7 @@ class _CameraLabel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(Icons.arrow_back,
-              size: HearthIcon.xs, color: Colors.white70), // theme-exempt: video
+              size: YahkIcon.xs, color: Colors.white70), // theme-exempt: video
           const SizedBox(width: 6),
           Flexible(
             child: Text(
@@ -289,7 +289,7 @@ class FeedNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
-          horizontal: HearthSpacing.x4, vertical: HearthSpacing.x2),
+          horizontal: YahkSpacing.x4, vertical: YahkSpacing.x2),
       decoration: BoxDecoration(
         color: Colors.black87, // theme-exempt: video
         borderRadius: BorderRadius.circular(12),
@@ -298,13 +298,13 @@ class FeedNotice extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(Icons.videocam_off,
-              size: HearthIcon.sm, color: Colors.white70), // theme-exempt: video
-          const SizedBox(width: HearthSpacing.x2),
+              size: YahkIcon.sm, color: Colors.white70), // theme-exempt: video
+          const SizedBox(width: YahkSpacing.x2),
           Flexible(
             child: Text(
               message,
               style: const TextStyle(
-                  fontSize: HearthFont.body,
+                  fontSize: YahkFont.body,
                   color: Colors.white), // theme-exempt: video
             ),
           ),
@@ -321,7 +321,7 @@ class _LiveBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
-          horizontal: HearthSpacing.x2, vertical: HearthSpacing.x1),
+          horizontal: YahkSpacing.x2, vertical: YahkSpacing.x1),
       decoration: BoxDecoration(
         color: Colors.red.withValues(alpha: 0.8), // theme-exempt: video
         borderRadius: BorderRadius.circular(4),
@@ -330,10 +330,10 @@ class _LiveBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.circle, size: 8, color: Colors.white), // theme-exempt: video
-          SizedBox(width: HearthSpacing.x1),
+          SizedBox(width: YahkSpacing.x1),
           Text('LIVE',
               style: TextStyle(
-                  fontSize: HearthFont.caption,
+                  fontSize: YahkFont.caption,
                   fontWeight: FontWeight.w600,
                   color: Colors.white)), // theme-exempt: video
         ],

@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hearth/config/webview_config.dart';
-import 'package:hearth/modules/webview/ha_token_injector.dart';
+import 'package:yahk/config/webview_config.dart';
+import 'package:yahk/modules/webview/ha_token_injector.dart';
 
 void main() {
   // Strips all whitespace so structural assertions on the generated JS don't
