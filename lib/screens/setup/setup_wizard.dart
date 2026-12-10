@@ -250,11 +250,11 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
     final spacedPin = pin.split('').join(' ');
     final spacious = MediaQuery.sizeOf(context).height >= 760;
 
-    final yakHeight = spacious ? 140.0 : 96.0;
-    final yakTopOffset = spacious ? -119.0 : -82.0;
-    final topPad = spacious ? 124.0 : 84.0;
+    final yakHeight = spacious ? 140.0 : 88.0;
+    final yakTopOffset = spacious ? -119.0 : -75.0;
+    final topPad = spacious ? 124.0 : 76.0;
     final maxCardWidth = spacious ? 520.0 : 440.0;
-    final qrSize = spacious ? 196.0 : 132.0;
+    final qrSize = spacious ? 196.0 : 116.0;
 
     return Material(
       color: const Color(0xFF09090B),
@@ -307,7 +307,18 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
                             color: const Color(0xFFF8FAFC),
                           ),
                         ),
-                        SizedBox(height: spacious ? 10 : 6),
+                        const SizedBox(height: 4),
+                        Text(
+                          "Yahkity Yahk, don't send data back.",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: spacious ? 16 : 13,
+                            fontStyle: FontStyle.italic,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFFFBBF24),
+                          ),
+                        ),
+                        SizedBox(height: spacious ? 8 : 4),
                         Text(
                           "YAHK uses this device's Wi-Fi connection",
                           textAlign: TextAlign.center,
