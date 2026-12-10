@@ -4,6 +4,7 @@
     <!-- mDNS (Sendspin), SSDP (DLNA) and GDM (Plex) all need multicast receive. -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <!-- Voice satellite: wake-word capture and voice output from a
          foreground service. RECORD_AUDIO and POST_NOTIFICATIONS are asked
          for at runtime when the satellite is first enabled. -->

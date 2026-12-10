@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../../app/app.dart' show kDialogBackground;
 import '../../config/hub_config.dart';
+import '../../services/android_kiosk_setup.dart';
 import '../../services/local_api_server.dart';
 import '../../services/wifi_service.dart';
 import '../../app/tokens/tokens.dart';
@@ -24,21 +25,56 @@ class SetupWizard extends ConsumerStatefulWidget {
   ConsumerState<SetupWizard> createState() => _SetupWizardState();
 }
 
-class _SetupWizardState extends ConsumerState<SetupWizard> {
+class _SetupWizardState extends ConsumerState<SetupWizard>
+    with WidgetsBindingObserver {
   List<WifiNetwork> _networks = [];
   bool _scanning = false;
   String? _connectedSsid;
   String? _error;
   String? _ipAddress;
+  AndroidKioskSetupStatus? _kioskStatus;
+  int _androidStep = 0; // 0 = Kiosk Checklist, 1 = Web Portal QR
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (wifiManagedBySystem) {
       _resolveIp();
+      _refreshKioskStatus();
     } else {
       _scan();
     }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && wifiManagedBySystem) {
+      _refreshKioskStatus();
+    }
+  }
+
+  Future<void> _refreshKioskStatus() async {
+    final setup = ref.read(androidKioskSetupProvider);
+    if (!setup.supported) return;
+    final status = await setup.getStatus();
+    if (mounted && status != null) {
+      setState(() {
+        _kioskStatus = status;
+      });
+    }
+  }
+
+  Future<void> _openKioskSetting(String key) async {
+    final setup = ref.read(androidKioskSetupProvider);
+    await setup.openSetting(key);
+    await _refreshKioskStatus();
   }
 
   Future<void> _resolveIp() async {
@@ -249,11 +285,13 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
         : 'http://yahk.local:8090';
     final spacedPin = pin.split('').join(' ');
     final spacious = MediaQuery.sizeOf(context).height >= 760;
+    final hasKioskChecklist = ref.read(androidKioskSetupProvider).supported;
+    final showChecklist = hasKioskChecklist && _androidStep == 0;
 
     final yakHeight = spacious ? 140.0 : 88.0;
     final yakTopOffset = spacious ? -119.0 : -75.0;
     final topPad = spacious ? 124.0 : 76.0;
-    final maxCardWidth = spacious ? 520.0 : 440.0;
+    final maxCardWidth = showChecklist ? 580.0 : (spacious ? 520.0 : 440.0);
     final qrSize = spacious ? 196.0 : 116.0;
 
     return Material(
@@ -302,7 +340,7 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
                           'Welcome to YAHK',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: spacious ? 36 : 28,
+                            fontSize: spacious ? 34 : 28,
                             fontWeight: FontWeight.w600,
                             color: const Color(0xFFF8FAFC),
                           ),
@@ -312,112 +350,143 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
                           "Yahkity Yahk, don't send data back.",
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: spacious ? 16 : 13,
+                            fontSize: spacious ? 15 : 13,
                             fontStyle: FontStyle.italic,
                             fontWeight: FontWeight.w500,
                             color: const Color(0xFFFBBF24),
                           ),
                         ),
-                        SizedBox(height: spacious ? 8 : 4),
-                        Text(
-                          "YAHK uses this device's Wi-Fi connection",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: spacious ? 18 : YahkFont.body,
-                            color: const Color(0xFF94A3B8),
-                          ),
-                        ),
-                        SizedBox(height: spacious ? 16 : 10),
-                        Text(
-                          'Continue setup from a browser:',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: spacious ? 17 : YahkFont.body,
-                            color: const Color(0xFFCBD5E1),
-                          ),
-                        ),
-                        SizedBox(height: spacious ? 12 : 10),
-                        Container(
-                          padding: EdgeInsets.all(spacious ? 12 : 8),
-                          decoration: BoxDecoration(
-                            color: Colors.white, // theme-exempt: QR code needs a white field
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: QrImageView(
-                            data: portalUrl,
-                            version: QrVersions.auto,
-                            size: qrSize,
-                            backgroundColor: Colors.white, // theme-exempt: QR code needs a white field
-                          ),
-                        ),
-                        SizedBox(height: spacious ? 14 : 10),
-                        Text(
-                          portalUrl,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: spacious ? 22 : YahkFont.bodyLg,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFFFBBF24),
-                          ),
-                        ),
-                        SizedBox(height: spacious ? 12 : 10),
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: spacious ? 22 : 16,
-                            vertical: spacious ? 9 : 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF09090B),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: const Color(0x26FFFFFF),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'PIN  ',
-                                style: TextStyle(
-                                  fontSize: spacious ? 17 : YahkFont.body,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF94A3B8),
+                        if (hasKioskChecklist) ...[
+                          const SizedBox(height: 14),
+                          _buildStepSwitcher(),
+                        ],
+                        if (showChecklist) ...[
+                          const SizedBox(height: 16),
+                          _buildKioskChecklist(),
+                          const SizedBox(height: 18),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton(
+                              onPressed: () => setState(() => _androidStep = 1),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: const Color(0xFFF59E0B),
+                                foregroundColor: const Color(0xFF09090B),
+                                padding: EdgeInsets.symmetric(
+                                  vertical: spacious ? 16 : 14,
                                 ),
-                              ),
-                              Text(
-                                spacedPin,
-                                style: TextStyle(
-                                  fontSize: spacious ? 22 : YahkFont.bodyLg,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                textStyle: TextStyle(
+                                  fontSize: spacious ? 18 : YahkFont.bodyLg,
                                   fontWeight: FontWeight.w700,
-                                  letterSpacing: 3,
-                                  color: const Color(0xFFF8FAFC),
                                 ),
                               ),
-                            ],
+                              child: const Text('Next: Web Portal'),
+                            ),
                           ),
-                        ),
-                        SizedBox(height: spacious ? 18 : 16),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed: _finishSetup,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: const Color(0xFFF59E0B),
-                              foregroundColor: const Color(0xFF09090B),
-                              padding: EdgeInsets.symmetric(
-                                vertical: spacious ? 18 : 14,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              textStyle: TextStyle(
-                                fontSize: spacious ? 19 : YahkFont.bodyLg,
-                                fontWeight: FontWeight.w700,
+                        ] else ...[
+                          SizedBox(height: spacious ? 8 : 4),
+                          Text(
+                            "YAHK uses this device's Wi-Fi connection",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: spacious ? 17 : YahkFont.body,
+                              color: const Color(0xFF94A3B8),
+                            ),
+                          ),
+                          SizedBox(height: spacious ? 16 : 10),
+                          Text(
+                            'Continue setup from a browser:',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: spacious ? 17 : YahkFont.body,
+                              color: const Color(0xFFCBD5E1),
+                            ),
+                          ),
+                          SizedBox(height: spacious ? 12 : 10),
+                          Container(
+                            padding: EdgeInsets.all(spacious ? 12 : 8),
+                            decoration: BoxDecoration(
+                              color: Colors.white, // theme-exempt: QR code needs a white field
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: QrImageView(
+                              data: portalUrl,
+                              version: QrVersions.auto,
+                              size: qrSize,
+                              backgroundColor: Colors.white, // theme-exempt: QR code needs a white field
+                            ),
+                          ),
+                          SizedBox(height: spacious ? 14 : 10),
+                          Text(
+                            portalUrl,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: spacious ? 22 : YahkFont.bodyLg,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFFFBBF24),
+                            ),
+                          ),
+                          SizedBox(height: spacious ? 12 : 10),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: spacious ? 22 : 16,
+                              vertical: spacious ? 9 : 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF09090B),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: const Color(0x26FFFFFF),
                               ),
                             ),
-                            child: const Text('Continue'),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'PIN  ',
+                                  style: TextStyle(
+                                    fontSize: spacious ? 17 : YahkFont.body,
+                                    fontWeight: FontWeight.w600,
+                                    color: const Color(0xFF94A3B8),
+                                  ),
+                                ),
+                                Text(
+                                  spacedPin,
+                                  style: TextStyle(
+                                    fontSize: spacious ? 22 : YahkFont.bodyLg,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 3,
+                                    color: const Color(0xFFF8FAFC),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
+                          SizedBox(height: spacious ? 18 : 16),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton(
+                              onPressed: _finishSetup,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: const Color(0xFFF59E0B),
+                                foregroundColor: const Color(0xFF09090B),
+                                padding: EdgeInsets.symmetric(
+                                  vertical: spacious ? 18 : 14,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                textStyle: TextStyle(
+                                  fontSize: spacious ? 19 : YahkFont.bodyLg,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              child: const Text('Continue'),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -436,6 +505,201 @@ class _SetupWizardState extends ConsumerState<SetupWizard> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildStepSwitcher() {
+    final s = _kioskStatus;
+    final countLabel = s != null
+        ? '1. Kiosk Setup (${s.completedCount}/${AndroidKioskSetupStatus.totalCount})'
+        : '1. Kiosk Setup';
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFF09090B),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: const Color(0x1FFFFFFF)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _stepTab(label: countLabel, active: _androidStep == 0, onTap: () => setState(() => _androidStep = 0)),
+          const SizedBox(width: 4),
+          _stepTab(label: '2. Web Portal', active: _androidStep == 1, onTap: () => setState(() => _androidStep = 1)),
+        ],
+      ),
+    );
+  }
+
+  Widget _stepTab({required String label, required bool active, required VoidCallback onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        decoration: BoxDecoration(
+          color: active ? const Color(0x26F59E0B) : Colors.transparent,
+          borderRadius: BorderRadius.circular(999),
+          border: active ? Border.all(color: const Color(0x66FBBF24)) : null,
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: active ? const Color(0xFFFBBF24) : const Color(0xFF94A3B8),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildKioskChecklist() {
+    final s = _kioskStatus ?? const AndroidKioskSetupStatus();
+    final items = <(String key, String title, String subtitle, bool ok, String action)>[
+      (
+        'isDefaultHome',
+        'Default Home App',
+        'Stay on YAHK when Home is pressed',
+        s.isDefaultHome,
+        'Set',
+      ),
+      (
+        'screenSaverOff',
+        'Screen Saver Off',
+        'Prevent Android from covering the kiosk',
+        s.screenSaverOff,
+        'Disable',
+      ),
+      (
+        'lockScreenOff',
+        'No Lock Screen',
+        'Remove PIN or pattern lock on wake',
+        s.lockScreenOff,
+        'Settings',
+      ),
+      (
+        'batteryUnrestricted',
+        'Unrestricted Battery',
+        'Keep voice, MQTT, and :8090 alive',
+        s.batteryUnrestricted,
+        'Allow',
+      ),
+      (
+        'canDrawOverlays',
+        'Display Over Other Apps',
+        'Bring YAHK back over launched apps',
+        s.canDrawOverlays,
+        'Allow',
+      ),
+      (
+        'canInstallApps',
+        'Install Unknown Apps',
+        'Allow self-updates from GitHub/Gitea',
+        s.canInstallApps,
+        'Allow',
+      ),
+      (
+        'micAndNotifications',
+        'Microphone & Notifications',
+        'Voice satellite & foreground service',
+        s.micAndNotifications,
+        'Grant',
+      ),
+    ];
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(height: 8),
+          _kioskCheckRow(
+            title: items[i].$2,
+            subtitle: items[i].$3,
+            ok: items[i].$4,
+            actionLabel: items[i].$5,
+            onTap: () => _openKioskSetting(items[i].$1),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _kioskCheckRow({
+    required String title,
+    required String subtitle,
+    required bool ok,
+    required String actionLabel,
+    required VoidCallback onTap,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0B0D12),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: ok ? const Color(0x4034D399) : const Color(0x1FFFFFFF),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            ok ? Icons.check_circle : Icons.radio_button_unchecked,
+            color: ok ? const Color(0xFF34D399) : const Color(0xFFFBBF24),
+            size: 22,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFFF8FAFC),
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: Color(0xFF94A3B8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          if (ok)
+            const Text(
+              'Ready',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF34D399),
+              ),
+            )
+          else
+            OutlinedButton(
+              onPressed: onTap,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFFFBBF24),
+                side: const BorderSide(color: Color(0x66FBBF24)),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                minimumSize: const Size(72, 34),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              child: Text(actionLabel),
+            ),
+        ],
       ),
     );
   }

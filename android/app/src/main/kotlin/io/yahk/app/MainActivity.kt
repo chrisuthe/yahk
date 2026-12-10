@@ -21,6 +21,7 @@ class MainActivity : FlutterActivity() {
     private var apps: AppsChannel? = null
     private var sounds: SoundsChannel? = null
     private var doorbell: DoorbellChannel? = null
+    private var kioskSetup: KioskSetupChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         live++
@@ -55,6 +56,7 @@ class MainActivity : FlutterActivity() {
         apps = AppsChannel(this, messenger)
         sounds = SoundsChannel(this, messenger)
         doorbell = DoorbellChannel(this, messenger)
+        kioskSetup = KioskSetupChannel(this, messenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -74,6 +76,8 @@ class MainActivity : FlutterActivity() {
         sounds = null
         doorbell?.dispose()
         doorbell = null
+        kioskSetup?.dispose()
+        kioskSetup = null
         // Dart owns the satellite and Sendspin; without it nothing could
         // configure, mute or stop them. A newer instance (a relaunch with
         // CLEAR_TASK) already owns them.
@@ -101,6 +105,7 @@ class MainActivity : FlutterActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         voice?.onRequestPermissionsResult(requestCode)
+        kioskSetup?.onRequestPermissionsResult(requestCode)
     }
 
     companion object {
