@@ -91,8 +91,8 @@ YAHK runs on ARM Android 10+ tablets meant to stay on the wall: arm64, or 32-bit
 
 YAHK updates itself from later releases. Grant it **Install unknown apps** when it asks; Android then confirms each update.
 
-**Works:** fullscreen kiosk launch, Calendar, Lists & Chores, web dashboards (system WebView), the built-in voice satellite, Sendspin, MQTT, the web portal, screenshots and screen recording, display orientation, and self-update. Camera streams, Plex casting and Live TV have not been tested on a tablet.
-**Does not work yet:** alarm and timer sounds (a timer rings through the voice satellite when it is running), notification chimes, WiFi management from YAHK, and the timezone setting (the tablet's own timezone is used).
+**Works:** fullscreen kiosk launch, photos and weather, Home Assistant controls, Music Assistant, Calendar, Lists & Chores, web dashboards (system WebView), the built-in voice satellite, Sendspin, alarms and timers, notifications, MQTT (except the Volume entity), the web portal, screenshots and screen recording, display orientation, and self-update. Camera streams, Plex casting, Live TV and DLNA casting have not been tested on a tablet.
+**Does not work yet:** WiFi management from YAHK, the timezone setting (the tablet's own timezone is used), volume over MQTT, the portal's logs page, and rollback to the previous version.
 
 Per-subsystem status: [`docs/specs/2026-10-13-android-apk-requirements.md`](docs/specs/2026-10-13-android-apk-requirements.md).
 
