@@ -94,7 +94,7 @@ class BackupService {
   /// Validates [backup] and, only if all of it is good, writes it back.
   /// Throws [BackupRejected] without writing anything otherwise.
   Future<SendspinRestore> restore(Map<String, dynamic> backup) async {
-    final format = backup['yahkBackup'];
+    final format = backup['yahkBackup'] ?? backup['hearthBackup'];
     if (format is! int) throw const BackupRejected(_invalid);
     if (format > formatVersion) {
       throw const BackupRejected('This backup needs a newer version of YAHK.');
@@ -102,9 +102,8 @@ class BackupService {
 
     // A newer build's settings would be dropped by fromJson and then lost
     // for good on the next save, so it is refused rather than half-restored.
-    final from = backup['yahkVersion'] is String
-        ? backup['yahkVersion'] as String
-        : '';
+    final rawFrom = backup['yahkVersion'] ?? backup['hearthVersion'];
+    final from = rawFrom is String ? rawFrom : '';
     final fromNumbers = _versionNumbers(from);
     final runningNumbers = _versionNumbers(await _installedVersion());
     if (fromNumbers != null &&
