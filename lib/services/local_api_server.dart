@@ -17,6 +17,7 @@ import '../plugins/framework/plugin_router.dart';
 import '../plugins/framework/web_assets.dart' show yahkFaviconLink, yahkMarkSvg;
 import '../plugins/framework/web_renderer.dart';
 import 'display_mode_service.dart';
+import 'ha_oauth_service.dart';
 import 'third_party_licenses.dart';
 import 'timezone_service.dart';
 import 'wifi_service.dart';
@@ -56,6 +57,7 @@ class LocalApiServer {
   final AlarmService? _alarmService;
   final NotificationService? _notificationService;
   final ScreenNavigator? _screenNavigator;
+  final HaOAuthService _haOAuthService;
 
   /// Android routes the update endpoints to [_appUpdater] instead of
   /// `yahk-updater.service`.
@@ -121,6 +123,7 @@ class LocalApiServer {
     AlarmService? alarmService,
     NotificationService? notificationService,
     ScreenNavigator? screenNavigator,
+    HaOAuthService? haOAuthService,
     bool? android,
     AppUpdater? appUpdater,
     Future<String> Function()? installedVersion,
@@ -137,6 +140,7 @@ class LocalApiServer {
         _alarmService = alarmService,
         _notificationService = notificationService,
         _screenNavigator = screenNavigator,
+        _haOAuthService = haOAuthService ?? HaOAuthService(),
         _android = android ?? Platform.isAndroid,
         _appUpdater = appUpdater,
         _installedVersion = installedVersion ??
@@ -148,7 +152,21 @@ class LocalApiServer {
         _webPin = webPin ?? (Random.secure().nextInt(9000) + 1000).toString();
 
   Future<int> start({int port = 8090}) async {
-    _server = await HttpServer.bind(InternetAddress.anyIPv4, port);
+    // When Android finishes a stale MainActivity (e.g., transitioning from a
+    // standard launch to the Home launcher task), the old isolate can take a
+    // moment to release port 8090. Retry briefly before failing.
+    HttpServer? bound;
+    const maxAttempts = 6;
+    for (var attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        bound = await HttpServer.bind(InternetAddress.anyIPv4, port);
+        break;
+      } on SocketException {
+        if (attempt == maxAttempts || port == 0) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      }
+    }
+    _server = bound!;
     _pluginRouter = PluginRouter();
     for (final plugin in _plugins) {
       _pluginRouter.register(plugin.id);
@@ -194,6 +212,12 @@ class LocalApiServer {
       // --- PIN auth endpoint (unauthenticated) ---
       if (path == '/auth/pin' && request.method == 'POST') {
         await _handlePinAuth(request);
+        return;
+      }
+
+      // --- Home Assistant OAuth2 callback (authenticated via single-use state nonce) ---
+      if (path == '/auth/ha/callback' && request.method == 'GET') {
+        await _handleHaOAuthCallback(request);
         return;
       }
 
@@ -466,6 +490,143 @@ class LocalApiServer {
     request.response.statusCode = 200;
     request.response.headers.contentType = ContentType.json;
     request.response.write(jsonEncode({'apiKey': apiKey}));
+    await request.response.close();
+  }
+
+  // --- Home Assistant OAuth2 callback ---
+
+  String _haClientName() {
+    final c = _configNotifier.current;
+    for (final candidate in [
+      c.mqttDeviceName,
+      c.sendspinPlayerName,
+      c.voiceSatelliteName,
+      c.dlnaRendererName,
+    ]) {
+      final trimmed = candidate.trim();
+      if (trimmed.isNotEmpty) return 'YAHK ($trimmed)';
+    }
+    return 'YAHK';
+  }
+
+  /// Completes a Home Assistant IndieAuth OAuth2 redirect.
+  ///
+  /// Uses a same-origin HTML redirect (instead of a 302) so the browser
+  /// sends the `SameSite=Strict` `yahk_session` cookie on the return to
+  /// `/?panel=yahk.ha` without bouncing the user back to the PIN screen.
+  Future<void> _handleHaOAuthCallback(HttpRequest request) async {
+    final params = request.uri.queryParameters;
+    final oauthError = params['error'];
+    if (oauthError != null && oauthError.isNotEmpty) {
+      final desc = params['error_description'] ?? oauthError;
+      await _sendHaOAuthRedirect(
+        request,
+        success: false,
+        message: 'Home Assistant sign-in cancelled: $desc',
+      );
+      return;
+    }
+
+    final code = params['code'] ?? '';
+    final state = params['state'] ?? '';
+    if (code.isEmpty || state.isEmpty) {
+      await _sendHaOAuthRedirect(
+        request,
+        success: false,
+        message: 'Missing authorization code or state from Home Assistant.',
+      );
+      return;
+    }
+
+    try {
+      final result = await _haOAuthService.completeAuth(
+        code: code,
+        state: state,
+        clientName: _haClientName(),
+      );
+      await _configNotifier.update(
+        (c) => c.copyWith(
+          haUrl: result.haUrl,
+          haToken: result.longLivedToken,
+        ),
+      );
+      Log.i('HA-OAuth', 'Linked Home Assistant at ${result.haUrl}');
+      await _sendHaOAuthRedirect(
+        request,
+        success: true,
+        message: 'Connected to Home Assistant! Returning to YAHK…',
+      );
+    } on HaOAuthException catch (e) {
+      Log.w('HA-OAuth', 'Sign-in failed: ${e.message}');
+      await _sendHaOAuthRedirect(
+        request,
+        success: false,
+        message: e.message,
+      );
+    } catch (e) {
+      Log.e('HA-OAuth', 'Unexpected callback error: $e');
+      await _sendHaOAuthRedirect(
+        request,
+        success: false,
+        message: 'Could not finish linking Home Assistant.',
+      );
+    }
+  }
+
+  Future<void> _sendHaOAuthRedirect(
+    HttpRequest request, {
+    required bool success,
+    required String message,
+  }) async {
+    final target = success
+        ? '/?panel=yahk.ha&ha_linked=1'
+        : '/?panel=yahk.ha&ha_error=${Uri.encodeQueryComponent(message)}';
+    final escapedMsg = const HtmlEscape().convert(message);
+    final escapedTarget = const HtmlEscape(HtmlEscapeMode.attribute).convert(target);
+    final jsTarget = jsonEncode(target);
+    final accent = success ? '#4ade80' : '#f87171';
+
+    request.response.statusCode = 200;
+    request.response.headers.contentType = ContentType.html;
+    request.response.headers.set('Cache-Control', 'no-store');
+    request.response.write('''
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YAHK — Home Assistant</title>
+$yahkFaviconLink
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #09090b; color: #f8fafc; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center; margin: 0;
+  }
+  .card {
+    background: #13161f; border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px; padding: 32px 28px; max-width: 420px; width: 90%;
+    text-align: center;
+  }
+  .mark { width: 48px; height: 48px; margin: 0 auto 14px; }
+  .status { font-size: 15px; color: $accent; margin-bottom: 16px; line-height: 1.45; }
+  a {
+    display: inline-block; padding: 10px 20px; border-radius: 999px;
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #f97316 100%);
+    color: #09090b; font-weight: 700; text-decoration: none; font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="mark">$yahkMarkSvg</div>
+  <div class="status">$escapedMsg</div>
+  <a href="$escapedTarget">Continue to YAHK</a>
+</div>
+<script>window.location.replace($jsTarget);</script>
+</body>
+</html>
+''');
     await request.response.close();
   }
 
@@ -1184,6 +1345,7 @@ final localApiServerProvider = Provider<LocalApiServer>((ref) {
     alarmService: alarmService,
     notificationService: notificationService,
     screenNavigator: ref.read(screenNavigatorProvider),
+    haOAuthService: ref.read(haOAuthServiceProvider),
     android: android,
     appUpdater: android ? ref.read(appUpdaterProvider.notifier) : null,
     // Generic tearoff: lets plugin routes reach any service provider

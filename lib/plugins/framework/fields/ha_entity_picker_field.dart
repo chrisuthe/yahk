@@ -41,11 +41,19 @@ class HaEntityPickerField {
   /// night mode, which accepts any entity, mirroring the on-device free-text.
   final String? domains;
 
+  /// When non-null, an empty value represents an automatic mode (e.g.
+  /// `"Auto-detect (matches this kiosk automatically)"`). Renders a clean
+  /// status badge + "Use Auto-detect" reset button and tucks the manual search
+  /// picker inside a collapsible `<details>` (collapsed while in auto mode,
+  /// expanded when an explicit entity is set).
+  final String? emptyLabel;
+
   const HaEntityPickerField({
     required String this.configPath,
     required this.label,
     this.hint,
     this.domains,
+    this.emptyLabel,
   }) : formId = null;
 
   const HaEntityPickerField.form({
@@ -53,6 +61,7 @@ class HaEntityPickerField {
     required this.label,
     this.hint,
     this.domains,
+    this.emptyLabel,
   }) : configPath = null;
 
   String buildHtml(WebContext ctx) {
@@ -70,9 +79,7 @@ class HaEntityPickerField {
     final url = (d == null || d.isEmpty)
         ? _haEntitiesRoute
         : '$_haEntitiesRoute?domains=${Uri.encodeQueryComponent(d)}';
-    return '''
-<div class="field">
-  <label>$escapedLabel</label>
+    final pickerBody = '''
   <input type="text"
          class="yahk-field"
          id="$slug-input"
@@ -86,7 +93,40 @@ class HaEntityPickerField {
          autocomplete="off"
          style="margin-top:6px">
   <div id="$slug-list" style="margin-top:6px;max-height:220px;overflow-y:auto"></div>
-  <div id="$slug-status" style="font-size:11px;color:#666;margin-top:6px"></div>
+  <div id="$slug-status" style="font-size:11px;color:#666;margin-top:6px"></div>''';
+
+    if (emptyLabel != null) {
+      final isAuto = current.isEmpty;
+      final escapedEmpty = _escapeHtml(emptyLabel!);
+      final modeText = isAuto ? escapedEmpty : escapedValue;
+      final dotColor = isAuto ? '#4ade80' : '#fbbf24';
+      final openAttr = isAuto ? '' : ' open';
+      final resetStyle = isAuto ? 'display:none;' : '';
+      return '''
+<div class="field">
+  <label>$escapedLabel</label>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;background:var(--card,#13161f);border:1px solid var(--rule-strong,rgba(255,255,255,0.14));border-radius:10px">
+    <span style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink,#f8fafc)">
+      <span id="$slug-dot" style="width:8px;height:8px;border-radius:999px;background:$dotColor;flex-shrink:0"></span>
+      <span id="$slug-mode">$modeText</span>
+    </span>
+    <button type="button" id="$slug-reset" style="${resetStyle}padding:5px 10px;border-radius:8px;background:transparent;border:1px solid var(--rule-strong,rgba(255,255,255,0.14));color:var(--mute,#94a3b8);font-size:12px;cursor:pointer">Use Auto-detect</button>
+  </div>
+  <details style="margin-top:8px"$openAttr>
+    <summary style="cursor:pointer;font-size:12.5px;color:var(--mute,#94a3b8);user-select:none">Choose a specific entity manually</summary>
+    <div style="margin-top:8px">
+$pickerBody
+    </div>
+  </details>
+  <script>${_pickerScript(slug, url, emptyLabel: emptyLabel)}</script>
+</div>
+''';
+    }
+
+    return '''
+<div class="field">
+  <label>$escapedLabel</label>
+$pickerBody
   <script>${_pickerScript(slug, url)}</script>
 </div>
 ''';
@@ -95,15 +135,41 @@ class HaEntityPickerField {
 
 /// The client-side picker behaviour. Kept free of `\$` and `\\` so it can be a
 /// plain interpolated string (only [slug] and [url] are substituted).
-String _pickerScript(String slug, String url) => '''
+String _pickerScript(String slug, String url, {String? emptyLabel}) {
+  final escapedEmptyJs =
+      (emptyLabel ?? '').replaceAll('\\', '\\\\').replaceAll("'", "\\'");
+  return '''
 (function () {
   function init() {
     var valueInput = document.getElementById('$slug-input');
     var search = document.getElementById('$slug-search');
     var list = document.getElementById('$slug-list');
     var status = document.getElementById('$slug-status');
+    var modeEl = document.getElementById('$slug-mode');
+    var dotEl = document.getElementById('$slug-dot');
+    var resetBtn = document.getElementById('$slug-reset');
+    var emptyLabel = '$escapedEmptyJs';
     if (!valueInput || !list) return;
     var all = [];
+
+    function syncMode() {
+      if (!modeEl) return;
+      var v = (valueInput.value || '').trim();
+      var isAuto = !v;
+      modeEl.textContent = isAuto ? emptyLabel : v;
+      if (dotEl) dotEl.style.background = isAuto ? '#4ade80' : '#fbbf24';
+      if (resetBtn) resetBtn.style.display = isAuto ? 'none' : '';
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        valueInput.value = '';
+        valueInput.dispatchEvent(new Event('input', { bubbles: true }));
+        syncMode();
+        render();
+      });
+    }
+    valueInput.addEventListener('input', syncMode);
 
     function render() {
       var q = (search.value || '').toLowerCase();
@@ -134,6 +200,7 @@ String _pickerScript(String slug, String url) => '''
           valueInput.value = e.id;
           valueInput.dispatchEvent(new Event('input', { bubbles: true }));
           status.textContent = 'Selected: ' + e.name;
+          syncMode();
           render();
         });
         list.appendChild(row);
@@ -165,6 +232,7 @@ String _pickerScript(String slug, String url) => '''
   }
 })();
 ''';
+}
 
 String _escapeHtml(String value) => value
     .replaceAll('&', '&amp;')

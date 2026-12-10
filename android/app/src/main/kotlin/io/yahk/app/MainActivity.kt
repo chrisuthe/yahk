@@ -2,6 +2,7 @@ package io.yahk.app
 
 import android.content.Intent
 import android.os.Bundle
+import java.lang.ref.WeakReference
 import io.yahk.app.apps.AppSessionService
 import io.yahk.app.apps.AppsChannel
 import io.yahk.app.capture.CaptureChannel
@@ -24,11 +25,23 @@ class MainActivity : FlutterActivity() {
     private var kioskSetup: KioskSetupChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Android places HOME launches in a separate Home task from LAUNCHER
+        // launches, so `singleTask` can still create a second MainActivity
+        // alongside an existing one. Finish the stale instance so its Flutter
+        // engine tears down and releases port 8090 before the new one binds.
+        val previous = activeInstance?.get()
+        if (previous != null && previous !== this && !previous.isFinishing) {
+            previous.finish()
+        }
+        activeInstance = WeakReference(this)
         live++
         super.onCreate(savedInstanceState)
     }
 
     override fun onDestroy() {
+        if (activeInstance?.get() === this) {
+            activeInstance = null
+        }
         super.onDestroy()
         live--
     }
@@ -121,5 +134,8 @@ class MainActivity : FlutterActivity() {
 
         /** Instances between onCreate and onDestroy, for the service stop. */
         private var live = 0
+
+        /** Most recently created MainActivity; used to finish stale duplicates. */
+        private var activeInstance: WeakReference<MainActivity>? = null
     }
 }

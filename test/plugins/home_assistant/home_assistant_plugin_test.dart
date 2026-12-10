@@ -59,8 +59,8 @@ void main() {
     test('buildSettingsHtml emits URL, token, voice satellite, and pinned',
         () {
       final p = HomeAssistantPlugin();
-      final html = p.buildSettingsHtml(WebContext(
-        config: const HubConfig(
+      final html = p.buildSettingsHtml(const WebContext(
+        config: HubConfig(
           haUrl: 'http://ha.local:8123',
           haToken: 'tok',
           voiceAssistantEntityId: 'assist_satellite.yahk',
@@ -103,6 +103,25 @@ void main() {
       expect(html, contains('data-domains="light,switch'));
       expect(html, contains("yahk.action('entities?domains='"));
       expect(html, contains("yahk.action('pinned'"));
+      // Sign-in card: linked state shows Connected, Re-link, Disconnect, and
+      // mDNS discovery scaffold.
+      expect(html, contains('Connected'));
+      expect(html, contains('Re-link Home Assistant'));
+      expect(html, contains('id="ha-disconnect-btn"'));
+      expect(html, contains('id="ha-discover-list"'));
+      expect(html, contains('/oauth/start'));
+    });
+
+    test('buildSettingsHtml shows Sign in CTA when not yet linked', () {
+      final p = HomeAssistantPlugin();
+      final html = p.buildSettingsHtml(const WebContext(
+        config: HubConfig(),
+        apiBearerToken: 'auth',
+        pluginActionPrefix: '/api/plugin/yahk.ha',
+      ));
+      expect(html, contains('Not linked'));
+      expect(html, contains('Sign in to Home Assistant'));
+      expect(html, isNot(contains('id="ha-disconnect-btn"')));
     });
 
     HaEntity entity(String id, String name) => HaEntity(

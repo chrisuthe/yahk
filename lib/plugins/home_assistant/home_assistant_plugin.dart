@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/yahk_colors.dart';
 import '../../config/hub_config.dart';
 import '../../models/ha_entity.dart';
+import '../../services/ha_oauth_service.dart';
 import '../../services/home_assistant_service.dart';
 import '../../widgets/entity_picker_dialog.dart';
 import '../framework/fields/ha_entity_picker_field.dart';
@@ -77,6 +78,8 @@ class HomeAssistantPlugin extends YahkPlugin {
 
   @override
   String buildSettingsHtml(WebContext ctx) {
+    final linked = ctx.config.haUrl.isNotEmpty && ctx.config.haToken.isNotEmpty;
+
     final urlHtml = const TextSettingField(
       configPath: 'haUrl',
       label: 'Home Assistant URL',
@@ -96,18 +99,64 @@ class HomeAssistantPlugin extends YahkPlugin {
     final satelliteHtml = const HaEntityPickerField(
       configPath: 'voiceAssistantEntityId',
       label: 'Voice Assistant Satellite Entity',
-      hint: 'assist_satellite.yahk_kiosk (blank = auto-detect by MAC)',
+      hint: 'assist_satellite.yahk_kiosk (blank = auto-detect)',
       domains: 'assist_satellite',
+      emptyLabel: 'Auto-detect (matches this kiosk automatically)',
     ).buildHtml(ctx);
 
-    return urlHtml +
-        tokenHtml +
+    return _haConnectionHtml(
+          linked: linked,
+          urlHtml: urlHtml,
+          tokenHtml: tokenHtml,
+        ) +
         satelliteHtml +
         _pinnedDevicesHtml(_pinnableDomains.join(','));
   }
 
   @override
   void registerHttpRoutes(PluginRouter router) {
+    // GET discover — browse mDNS `_home-assistant._tcp` on the LAN so the user
+    // can pick their HA instance in one click instead of typing an IP.
+    router.get('discover', (req) async {
+      final oauth = req.readProvider(haOAuthServiceProvider);
+      final instances = await oauth.discoverInstances();
+      await req.respondJson({
+        'instances': [for (final i in instances) i.toJson()],
+      });
+    });
+
+    // POST oauth/start — start IndieAuth OAuth2 sign-in against the chosen HA
+    // URL and return the `<haUrl>/auth/authorize?...` redirect URL.
+    router.post('oauth/start', (req) async {
+      final oauth = req.readProvider(haOAuthServiceProvider);
+      final rawUrl = (req.body['haUrl'] as String?) ?? req.config.haUrl;
+      final bodyOrigin = (req.body['origin'] as String?)?.trim() ?? '';
+      final hostHeader = req.raw.headers.value('host') ?? '';
+      final origin = bodyOrigin.isNotEmpty
+          ? bodyOrigin
+          : (hostHeader.isNotEmpty ? 'http://$hostHeader' : '');
+      try {
+        await oauth.verifyReachable(rawUrl);
+        final started = oauth.startAuth(
+          rawHaUrl: rawUrl,
+          clientOrigin: origin,
+        );
+        await req.respondJson({
+          'authorizeUrl': started.authorizeUrl,
+          'haUrl': started.haUrl,
+        });
+      } on HaOAuthException catch (e) {
+        await req.respondError(400, e.message);
+      }
+    });
+
+    // POST disconnect — clear the stored HA token while keeping the URL so
+    // re-linking is one click.
+    router.post('disconnect', (req) async {
+      await req.updateConfig((c) => c.copyWith(haToken: ''));
+      await req.respondJson({'status': 'disconnected'});
+    });
+
     // GET entities — the live HA entity list (id + friendly name) shared by the
     // three web pickers: pinned devices, the voice satellite, and night mode.
     // An optional `?domains=a,b,c` query filters to those domains (pinned →
@@ -169,6 +218,314 @@ class HomeAssistantPlugin extends YahkPlugin {
     ];
   }
 }
+
+/// Connection card for Home Assistant: LAN discovery chips, 1-click IndieAuth
+/// "Sign in to Home Assistant" button (auto-mints a Long-Lived Access Token),
+/// and a collapsible manual token fallback.
+String _haConnectionHtml({
+  required bool linked,
+  required String urlHtml,
+  required String tokenHtml,
+}) {
+  final statusDot = linked ? '#4ade80' : '#fbbf24';
+  final statusText = linked ? 'Connected' : 'Not linked';
+  final ctaLabel =
+      linked ? 'Re-link Home Assistant' : 'Sign in to Home Assistant';
+  final disconnectBtn = linked
+      ? '<button type="button" id="ha-disconnect-btn" class="ha-btn-ghost">Disconnect</button>'
+      : '';
+
+  return '''
+<style>
+  .ha-banner {
+    display: none; padding: 12px 14px; border-radius: 10px;
+    margin-bottom: 16px; font-size: 13.5px; line-height: 1.4;
+  }
+  .ha-banner.ok {
+    display: block; background: rgba(74, 222, 128, 0.12);
+    border: 1px solid rgba(74, 222, 128, 0.35); color: #86efac;
+  }
+  .ha-banner.err {
+    display: block; background: rgba(248, 113, 113, 0.12);
+    border: 1px solid rgba(248, 113, 113, 0.35); color: #fca5a5;
+  }
+  .ha-card {
+    background: var(--surface, #0e1016);
+    border: 1px solid var(--rule-strong, rgba(255,255,255,0.14));
+    border-radius: 14px; padding: 18px 20px; margin-bottom: 22px;
+  }
+  .ha-card-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .ha-status-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; color: var(--ink, #f8fafc);
+  }
+  .ha-status-dot {
+    width: 9px; height: 9px; border-radius: 999px; background: $statusDot;
+    box-shadow: 0 0 8px $statusDot;
+  }
+  .ha-discover-row {
+    margin-bottom: 14px;
+  }
+  .ha-discover-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--mute, #94a3b8); margin-bottom: 8px;
+  }
+  .ha-chips {
+    display: flex; flex-wrap: wrap; gap: 8px; min-height: 28px;
+    align-items: center;
+  }
+  .ha-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(251, 191, 36, 0.10);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    color: var(--amber, #fbbf24); font-size: 12.5px; font-weight: 500;
+    cursor: pointer; transition: background 140ms ease, border-color 140ms ease;
+  }
+  .ha-chip:hover {
+    background: rgba(251, 191, 36, 0.18);
+    border-color: rgba(251, 191, 36, 0.5);
+  }
+  .ha-chip-sub { color: var(--mute, #94a3b8); font-weight: 400; font-size: 11.5px; }
+  .ha-discover-empty { font-size: 12px; color: #64748b; font-style: italic; }
+  .ha-scanning {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(251, 191, 36, 0.08);
+    border: 1px solid rgba(251, 191, 36, 0.24);
+    color: var(--amber, #fbbf24); font-size: 12.5px; font-weight: 500;
+  }
+  .ha-spinner {
+    width: 13px; height: 13px; border-radius: 999px;
+    border: 2px solid rgba(251, 191, 36, 0.28);
+    border-top-color: var(--amber, #fbbf24);
+    animation: ha-spin 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes ha-spin { to { transform: rotate(360deg); } }
+  .ha-actions {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .ha-btn-primary {
+    padding: 11px 20px; border-radius: 999px; border: none;
+    background: var(--brand-grad, linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #f97316 100%));
+    color: #09090b; font-weight: 700; font-size: 14px; cursor: pointer;
+    box-shadow: 0 6px 20px -6px rgba(245, 158, 11, 0.55);
+    transition: transform 140ms ease, filter 140ms ease, opacity 140ms ease;
+  }
+  .ha-btn-primary:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
+  .ha-btn-primary:disabled { opacity: 0.6; cursor: wait; }
+  .ha-btn-ghost {
+    padding: 6px 12px; border-radius: 8px;
+    background: transparent; border: 1px solid var(--rule-strong, rgba(255,255,255,0.14));
+    color: var(--mute, #94a3b8); font-size: 12px; cursor: pointer;
+  }
+  .ha-btn-ghost:hover { color: #fff; border-color: rgba(255,255,255,0.28); }
+  .ha-oauth-error {
+    margin-top: 10px; font-size: 12.5px; color: #f87171; min-height: 0;
+  }
+  .ha-manual-token {
+    margin-top: 14px; padding-top: 12px;
+    border-top: 1px solid var(--rule, rgba(255,255,255,0.08));
+  }
+  .ha-manual-token summary {
+    cursor: pointer; font-size: 12.5px; color: var(--mute, #94a3b8);
+    user-select: none;
+  }
+  .ha-manual-token summary:hover { color: var(--ink, #f8fafc); }
+  .ha-manual-token .field { margin-top: 12px; margin-bottom: 0; }
+</style>
+<div id="ha-oauth-banner" class="ha-banner" role="status"></div>
+<div class="ha-card">
+  <div class="ha-card-top">
+    <div class="ha-status-pill">
+      <span class="ha-status-dot"></span>
+      <span>$statusText</span>
+    </div>
+    $disconnectBtn
+  </div>
+  <div class="ha-discover-row">
+    <div class="ha-discover-head">
+      <span>Discovered on your network</span>
+      <button type="button" id="ha-scan-btn" class="ha-btn-ghost">Scan</button>
+    </div>
+    <div id="ha-discover-list" class="ha-chips">
+      <span class="ha-scanning"><span class="ha-spinner"></span>Scanning your network for Home Assistant…</span>
+    </div>
+  </div>
+  $urlHtml
+  <div class="ha-actions">
+    <button type="button" id="ha-oauth-btn" class="ha-btn-primary">$ctaLabel</button>
+  </div>
+  <div id="ha-oauth-error" class="ha-oauth-error"></div>
+  <details class="ha-manual-token">
+    <summary>Or paste a Long-Lived Access Token manually</summary>
+    $tokenHtml
+  </details>
+</div>
+<script>$_haConnectionScript</script>
+''';
+}
+
+const _haConnectionScript = r'''
+(function () {
+  function init() {
+    var banner = document.getElementById('ha-oauth-banner');
+    var discoverList = document.getElementById('ha-discover-list');
+    var scanBtn = document.getElementById('ha-scan-btn');
+    var oauthBtn = document.getElementById('ha-oauth-btn');
+    var oauthErr = document.getElementById('ha-oauth-error');
+    var disconnectBtn = document.getElementById('ha-disconnect-btn');
+    var urlInput = document.querySelector('input[data-config-path="haUrl"]');
+    if (!oauthBtn) return;
+
+    // Show callback status banner from ?ha_linked=1 or ?ha_error=...
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('ha_linked') === '1') {
+      banner.className = 'ha-banner ok';
+      banner.textContent = 'Connected to Home Assistant! A long-lived access token was created and saved.';
+      params.delete('ha_linked');
+      var cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+      window.history.replaceState({}, '', cleanUrl);
+    } else if (params.get('ha_error')) {
+      banner.className = 'ha-banner err';
+      banner.textContent = params.get('ha_error');
+      params.delete('ha_error');
+      var cleanErrUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+      window.history.replaceState({}, '', cleanErrUrl);
+    }
+
+    function runScan() {
+      if (!discoverList) return;
+      discoverList.textContent = '';
+      var scanning = document.createElement('span');
+      scanning.className = 'ha-scanning';
+      var spinner = document.createElement('span');
+      spinner.className = 'ha-spinner';
+      scanning.appendChild(spinner);
+      scanning.appendChild(document.createTextNode('Scanning your network for Home Assistant…'));
+      discoverList.appendChild(scanning);
+      if (scanBtn) {
+        scanBtn.disabled = true;
+        scanBtn.textContent = 'Scanning…';
+      }
+
+      yahk.action('discover').then(function (data) {
+        var instances = (data && data.instances) || [];
+        discoverList.textContent = '';
+        if (!instances.length) {
+          var empty = document.createElement('span');
+          empty.className = 'ha-discover-empty';
+          empty.textContent = 'No Home Assistant instances found via mDNS — enter your URL below.';
+          discoverList.appendChild(empty);
+          return;
+        }
+        instances.forEach(function (inst) {
+          var chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'ha-chip';
+          var nm = document.createElement('span');
+          nm.textContent = inst.name || 'Home Assistant';
+          var sub = document.createElement('span');
+          sub.className = 'ha-chip-sub';
+          sub.textContent = inst.url;
+          chip.appendChild(nm);
+          chip.appendChild(sub);
+          chip.addEventListener('click', function () {
+            if (urlInput) {
+              urlInput.value = inst.url;
+              yahk.save('haUrl', inst.url);
+            }
+          });
+          discoverList.appendChild(chip);
+        });
+      }).catch(function () {
+        discoverList.textContent = '';
+        var fail = document.createElement('span');
+        fail.className = 'ha-discover-empty';
+        fail.textContent = 'Auto-discovery unavailable — enter your URL below.';
+        discoverList.appendChild(fail);
+      }).finally(function () {
+        if (scanBtn) {
+          scanBtn.disabled = false;
+          scanBtn.textContent = 'Scan';
+        }
+      });
+    }
+
+    if (scanBtn) scanBtn.addEventListener('click', runScan);
+    runScan();
+
+    var origLabel = oauthBtn.textContent;
+    var navFallbackTimer = null;
+    function resetOauthBtn() {
+      if (navFallbackTimer) {
+        clearTimeout(navFallbackTimer);
+        navFallbackTimer = null;
+      }
+      oauthBtn.disabled = false;
+      oauthBtn.textContent = origLabel;
+    }
+    window.addEventListener('pageshow', resetOauthBtn);
+
+    oauthBtn.addEventListener('click', function () {
+      oauthErr.textContent = '';
+      var haUrl = urlInput ? urlInput.value.trim() : '';
+      if (!haUrl) {
+        oauthErr.textContent = 'Enter your Home Assistant URL or select a discovered server above.';
+        if (urlInput) urlInput.focus();
+        return;
+      }
+      oauthBtn.disabled = true;
+      oauthBtn.textContent = 'Checking Home Assistant…';
+      fetch(window.__YAHK_PLUGIN_PREFIX__ + '/oauth/start', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + window.__YAHK_BEARER__,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ haUrl: haUrl, origin: window.location.origin }),
+      }).then(function (res) {
+        return res.json().then(function (data) {
+          if (!res.ok) throw new Error((data && data.error) || 'Could not start sign-in');
+          return data;
+        });
+      }).then(function (data) {
+        oauthBtn.textContent = 'Redirecting to Home Assistant…';
+        navFallbackTimer = setTimeout(function () {
+          resetOauthBtn();
+          oauthErr.textContent = 'Could not open Home Assistant in this browser — check the URL and try again.';
+        }, 6000);
+        window.location.href = data.authorizeUrl;
+      }).catch(function (err) {
+        oauthErr.textContent = (err && err.message) || 'Could not start Home Assistant sign-in.';
+        resetOauthBtn();
+      });
+    });
+
+    if (disconnectBtn) {
+      disconnectBtn.addEventListener('click', function () {
+        disconnectBtn.disabled = true;
+        yahk.action('disconnect', {}).then(function () {
+          window.location.reload();
+        }).catch(function () {
+          disconnectBtn.disabled = false;
+        });
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+''';
 
 /// Web pinned-device picker: a searchable checkbox list bound to
 /// `pinnedEntityIds`. The container carries `data-config-path="pinnedEntityIds"`
