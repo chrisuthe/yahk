@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/hub_config.dart';
+import '../../services/service_auth_linker.dart';
 import '../framework/fields/password_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
+import '../framework/plugin_router.dart';
+import '../framework/service_link_card.dart';
 import '../framework/web_context.dart';
 import '../yahk_plugin.dart';
 
@@ -62,15 +65,60 @@ class MealiePlugin extends YahkPlugin {
 
   @override
   String buildSettingsHtml(WebContext ctx) {
-    return const TextSettingField(
+    final linked =
+        ctx.config.mealieUrl.isNotEmpty && ctx.config.mealieToken.isNotEmpty;
+    final urlHtml = const TextSettingField(
       configPath: 'mealieUrl',
       label: 'Mealie URL',
       hint: 'http://192.168.1.x:9925',
-    ).buildHtml(ctx) +
-        const PasswordSettingField(
-          configPath: 'mealieToken',
-          label: 'Mealie Token',
-          hint: 'Paste your Mealie API token',
-        ).buildHtml(ctx);
+    ).buildHtml(ctx);
+    final tokenHtml = const PasswordSettingField(
+      configPath: 'mealieToken',
+      label: 'Mealie Token',
+      hint: 'Paste your Mealie API token',
+    ).buildHtml(ctx);
+    return buildServiceLinkCardHtml(
+      idPrefix: 'mealie',
+      serviceName: 'Mealie',
+      linked: linked,
+      urlConfigPath: 'mealieUrl',
+      urlHtml: urlHtml,
+      tokenHtml: tokenHtml,
+      usernameLabel: 'Username or Email',
+      usernameHint: 'you@example.com',
+      manualSummary: 'Or paste a Mealie API token manually',
+    );
+  }
+
+  @override
+  void registerHttpRoutes(PluginRouter router) {
+    router.post('link', (req) async {
+      final linker = req.readProvider(serviceAuthLinkerProvider);
+      final url = (req.body['url'] as String?) ?? req.config.mealieUrl;
+      final username = (req.body['username'] as String?) ?? '';
+      final password = (req.body['password'] as String?) ?? '';
+      try {
+        final result = await linker.linkMealie(
+          rawUrl: url,
+          username: username,
+          password: password,
+          tokenName: yahkDeviceTokenName(req.config),
+        );
+        await req.updateConfig(
+          (c) => c.copyWith(
+            mealieUrl: result.url,
+            mealieToken: result.token,
+          ),
+        );
+        await req.respondJson({'status': 'linked', 'url': result.url});
+      } on ServiceLinkException catch (e) {
+        await req.respondError(400, e.message);
+      }
+    });
+
+    router.post('disconnect', (req) async {
+      await req.updateConfig((c) => c.copyWith(mealieToken: ''));
+      await req.respondJson({'status': 'disconnected'});
+    });
   }
 }

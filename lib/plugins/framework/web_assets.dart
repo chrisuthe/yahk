@@ -11,6 +11,12 @@ const yahkFaviconLink =
 const yahkMarkSvg =
     r'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="yahk-g" x1="256" y1="48" x2="256" y2="464" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FBBF24"/><stop offset="55%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#F97316"/></linearGradient></defs><rect x="48" y="48" width="416" height="416" rx="88" fill="none" stroke="url(#yahk-g)" stroke-width="28"/><path d="M 136 134 L 196 134 L 196 160 C 196 200 234 214 256 240 C 278 214 316 200 316 160 L 316 134 L 376 134 L 376 162 C 376 228 288 238 288 294 L 288 382 L 224 382 L 224 294 C 224 238 136 228 136 162 Z" fill="none" stroke="url(#yahk-g)" stroke-width="28" stroke-linejoin="round" stroke-linecap="round"/></svg>''';
 
+/// Returns [yahkMarkSvg] with a unique `<linearGradient>` ID so multiple
+/// instances in the same HTML document (e.g. a `display:none` mobile bar and
+/// a visible desktop sidebar) never collide on `#yahk-g`.
+String yahkMarkSvgWithId(String gradId) =>
+    yahkMarkSvg.replaceAll('yahk-g', gradId);
+
 /// CSS served alongside plugin panels in the web portal (AMOLED YAHK theme).
 const yahkCss = r'''
 :root {
@@ -176,6 +182,52 @@ a { color: var(--amber); }
   border-radius: 999px;
   margin-left: auto;
 }
+.sidebar .ha-dep-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--amber);
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  padding: 1px 6px;
+  border-radius: 999px;
+  margin-left: auto;
+}
+.ha-prereq-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 13px 16px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.ha-prereq-banner.required {
+  background: rgba(251, 191, 36, 0.10);
+  border: 1px solid rgba(251, 191, 36, 0.32);
+  color: #fde68a;
+}
+.ha-prereq-banner.partial {
+  background: rgba(56, 189, 248, 0.09);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #bae6fd;
+}
+.ha-prereq-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--brand-grad);
+  color: #09090b !important;
+  font-weight: 700;
+  font-size: 12.5px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ha-prereq-cta:hover { filter: brightness(1.06); }
 
 /* Main panel */
 .panel {

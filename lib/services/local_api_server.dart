@@ -1248,7 +1248,7 @@ $yahkFaviconLink
     final config = _configNotifier.current;
     final panel = request.uri.queryParameters['panel'];
     final plugins =
-        firstPartyPlugins.where((p) => p.isVisible(config)).toList();
+        sortPlugins(firstPartyPlugins).where((p) => p.isVisible(config)).toList();
     final selectedId =
         panel ?? (plugins.isNotEmpty ? plugins.first.id : '');
 

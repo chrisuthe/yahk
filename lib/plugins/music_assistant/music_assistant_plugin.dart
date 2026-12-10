@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/hub_config.dart';
+import '../../services/service_auth_linker.dart';
 import '../framework/fields/password_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
+import '../framework/plugin_router.dart';
+import '../framework/service_link_card.dart';
 import '../framework/web_context.dart';
 import '../yahk_plugin.dart';
 
@@ -72,20 +75,76 @@ class MusicAssistantPlugin extends YahkPlugin {
 
   @override
   String buildSettingsHtml(WebContext ctx) {
-    return const TextSettingField(
+    final linked = ctx.config.musicAssistantUrl.isNotEmpty &&
+        ctx.config.musicAssistantToken.isNotEmpty;
+    final urlHtml = const TextSettingField(
       configPath: 'musicAssistantUrl',
       label: 'Music Assistant URL',
       hint: 'http://192.168.1.x:8095',
-    ).buildHtml(ctx) +
-        const PasswordSettingField(
-          configPath: 'musicAssistantToken',
-          label: 'Music Assistant Token',
-          hint: 'Paste your MA long-lived token',
-        ).buildHtml(ctx) +
-        const TextSettingField(
-          configPath: 'defaultMusicZone',
-          label: 'Default Music Zone',
-          hint: 'media_player.living_room',
-        ).buildHtml(ctx);
+    ).buildHtml(ctx);
+    final tokenHtml = const PasswordSettingField(
+      configPath: 'musicAssistantToken',
+      label: 'Music Assistant Token',
+      hint: 'Paste your MA long-lived token',
+    ).buildHtml(ctx);
+    final zoneHtml = const TextSettingField(
+      configPath: 'defaultMusicZone',
+      label: 'Default Music Zone',
+      hint: 'media_player.living_room',
+    ).buildHtml(ctx);
+    return buildServiceLinkCardHtml(
+          idPrefix: 'ma',
+          serviceName: 'Music Assistant',
+          linked: linked,
+          urlConfigPath: 'musicAssistantUrl',
+          urlHtml: urlHtml,
+          tokenHtml: tokenHtml,
+          usernameLabel: 'Username',
+          usernameHint: 'admin',
+          manualSummary: 'Or paste a Music Assistant token manually',
+          supportsDiscover: true,
+        ) +
+        zoneHtml;
+  }
+
+  @override
+  void registerHttpRoutes(PluginRouter router) {
+    router.get('discover', (req) async {
+      final linker = req.readProvider(serviceAuthLinkerProvider);
+      final instances = await linker.discoverMusicAssistant();
+      await req.respondJson({
+        'instances': [for (final i in instances) i.toJson()],
+      });
+    });
+
+    router.post('link', (req) async {
+      final linker = req.readProvider(serviceAuthLinkerProvider);
+      final url =
+          (req.body['url'] as String?) ?? req.config.musicAssistantUrl;
+      final username = (req.body['username'] as String?) ?? '';
+      final password = (req.body['password'] as String?) ?? '';
+      try {
+        final result = await linker.linkMusicAssistant(
+          rawUrl: url,
+          username: username,
+          password: password,
+          tokenName: yahkDeviceTokenName(req.config),
+        );
+        await req.updateConfig(
+          (c) => c.copyWith(
+            musicAssistantUrl: result.url,
+            musicAssistantToken: result.token,
+          ),
+        );
+        await req.respondJson({'status': 'linked', 'url': result.url});
+      } on ServiceLinkException catch (e) {
+        await req.respondError(400, e.message);
+      }
+    });
+
+    router.post('disconnect', (req) async {
+      await req.updateConfig((c) => c.copyWith(musicAssistantToken: ''));
+      await req.respondJson({'status': 'disconnected'});
+    });
   }
 }

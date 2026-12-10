@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/hub_config.dart';
+import '../framework/fields/ha_entity_picker_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/web_context.dart';
 import '../yahk_plugin.dart';
@@ -53,10 +54,11 @@ class WeatherPlugin extends YahkPlugin {
 
   @override
   String buildSettingsHtml(WebContext ctx) {
-    return const TextSettingField(
+    return const HaEntityPickerField(
       configPath: 'weatherEntityId',
       label: 'Weather Entity ID',
-      hint: 'weather.pirate',
+      hint: 'weather.forecast_home',
+      domains: 'weather',
     ).buildHtml(ctx);
   }
 }

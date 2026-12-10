@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/hub_config.dart';
 import '../../screens/settings/photo_sources_section.dart';
 import '../../services/immich_service.dart';
+import '../../services/service_auth_linker.dart';
 import '../framework/fields/password_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/plugin_router.dart';
+import '../framework/service_link_card.dart';
 import '../framework/web_context.dart';
 import '../yahk_plugin.dart';
 
@@ -71,25 +73,69 @@ class ImmichPlugin extends YahkPlugin {
   // chosen sources via updateConfig.
   @override
   String buildSettingsHtml(WebContext ctx) {
-    return const TextSettingField(
-          configPath: 'immichUrl',
-          label: 'Immich URL',
-          hint: 'http://192.168.1.x:2283',
-        ).buildHtml(ctx) +
-        const PasswordSettingField(
-          configPath: 'immichApiKey',
-          label: 'API Key',
-          hint: 'Paste your Immich API key',
-        ).buildHtml(ctx) +
+    final linked =
+        ctx.config.immichUrl.isNotEmpty && ctx.config.immichApiKey.isNotEmpty;
+    final urlHtml = const TextSettingField(
+      configPath: 'immichUrl',
+      label: 'Immich URL',
+      hint: 'http://192.168.1.x:2283',
+    ).buildHtml(ctx);
+    final tokenHtml = const PasswordSettingField(
+      configPath: 'immichApiKey',
+      label: 'API Key',
+      hint: 'Paste your Immich API key',
+    ).buildHtml(ctx);
+    return buildServiceLinkCardHtml(
+          idPrefix: 'immich',
+          serviceName: 'Immich',
+          linked: linked,
+          urlConfigPath: 'immichUrl',
+          urlHtml: urlHtml,
+          tokenHtml: tokenHtml,
+          usernameLabel: 'Email',
+          usernameHint: 'you@example.com',
+          manualSummary: 'Or paste an Immich API key manually',
+        ) +
         _photoSourcesHtml;
   }
 
-  /// Routes backing the web photo-source picker:
+  /// Routes backing Immich sign-in and the web photo-source picker:
+  ///   * POST link          — sign in once, mint a scoped API key, save config.
+  ///   * POST disconnect    — clear `immichApiKey` while keeping `immichUrl`.
   ///   * GET  photo-sources — live album/people lists (via readProvider) plus
   ///     the current selection, so the picker can hydrate.
   ///   * POST photo-sources — persist the chosen sources via updateConfig.
   @override
   void registerHttpRoutes(PluginRouter router) {
+    router.post('link', (req) async {
+      final linker = req.readProvider(serviceAuthLinkerProvider);
+      final url = (req.body['url'] as String?) ?? req.config.immichUrl;
+      final username = (req.body['username'] as String?) ?? '';
+      final password = (req.body['password'] as String?) ?? '';
+      try {
+        final result = await linker.linkImmich(
+          rawUrl: url,
+          email: username,
+          password: password,
+          keyName: yahkDeviceTokenName(req.config),
+        );
+        await req.updateConfig(
+          (c) => c.copyWith(
+            immichUrl: result.url,
+            immichApiKey: result.token,
+          ),
+        );
+        await req.respondJson({'status': 'linked', 'url': result.url});
+      } on ServiceLinkException catch (e) {
+        await req.respondError(400, e.message);
+      }
+    });
+
+    router.post('disconnect', (req) async {
+      await req.updateConfig((c) => c.copyWith(immichApiKey: ''));
+      await req.respondJson({'status': 'disconnected'});
+    });
+
     router.get('photo-sources', (req) async {
       final immich = req.readProvider(immichServiceProvider);
 
