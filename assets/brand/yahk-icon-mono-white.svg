@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="YAHK monochrome white icon">
+  <rect x="48" y="48" width="416" height="416" rx="88" fill="none" stroke="#F8FAFC" stroke-width="26" />
+  <path
+    d="M 136 134 L 196 134 L 196 160 C 196 200 234 214 256 240 C 278 214 316 200 316 160 L 316 134 L 376 134 L 376 162 C 376 228 288 238 288 294 L 288 382 L 224 382 L 224 294 C 224 238 136 228 136 162 Z"
+    fill="none"
+    stroke="#F8FAFC"
+    stroke-width="26"
+    stroke-linejoin="round"
+    stroke-linecap="round"
+  />
+</svg>
