@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yahk/config/hub_config.dart';
 import 'package:yahk/services/music_assistant_service.dart';
 import 'package:yahk/models/music_state.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -764,6 +765,112 @@ void main() {
 
       final items = await future;
       expect(items, isEmpty);
+    });
+
+    test('setShuffle sends shuffle_enabled argument', () {
+      service.connect('test-token');
+      final authMsgId = channel.sentMessages[0]['message_id'] as String;
+      channel.simulateServerMessage({'message_id': authMsgId, 'result': true});
+      channel.sentMessages.clear();
+
+      service.setShuffle('player_kitchen', true);
+      expect(channel.sentMessages, hasLength(1));
+      final cmd = channel.sentMessages.last;
+      expect(cmd['command'], 'player_queues/shuffle');
+      expect(cmd['args'], {
+        'queue_id': 'player_kitchen',
+        'shuffle_enabled': true,
+      });
+    });
+
+    test('getLibraryItems omits favorite filter unless true', () async {
+      service.connect('test-token');
+      final authMsgId = channel.sentMessages[0]['message_id'] as String;
+      channel.simulateServerMessage({'message_id': authMsgId, 'result': true});
+      channel.sentMessages.clear();
+
+      final allFuture = service.getLibraryItems('tracks');
+      final allMsg = channel.sentMessages.last;
+      expect(allMsg['command'], 'music/tracks/library_items');
+      expect((allMsg['args'] as Map).containsKey('favorite'), isFalse);
+      channel.simulateServerMessage({
+        'message_id': allMsg['message_id'],
+        'result': [],
+      });
+      expect(await allFuture, isEmpty);
+
+      final favFuture = service.getLibraryItems('tracks', favorite: true);
+      final favMsg = channel.sentMessages.last;
+      expect(favMsg['args']['favorite'], isTrue);
+      channel.simulateServerMessage({
+        'message_id': favMsg['message_id'],
+        'result': [],
+      });
+      expect(await favFuture, isEmpty);
+    });
+
+    test('getQueueItems fails immediately on server error_code', () async {
+      service.connect('test-token');
+      final authMsgId = channel.sentMessages[0]['message_id'] as String;
+      channel.simulateServerMessage({'message_id': authMsgId, 'result': true});
+
+      final future = service.getQueueItems('player_kitchen');
+      final queueMsg = channel.sentMessages.last;
+      channel.simulateServerMessage({
+        'message_id': queueMsg['message_id'],
+        'error_code': 404,
+        'details': 'Queue not found',
+      });
+
+      await expectLater(
+        future,
+        throwsA(isA<StateError>()
+            .having((e) => e.message, 'message', contains('Queue not found'))),
+      );
+    });
+
+    test('getQueueItems fails immediately when socket closes', () async {
+      service.connect('test-token');
+      final authMsgId = channel.sentMessages[0]['message_id'] as String;
+      channel.simulateServerMessage({'message_id': authMsgId, 'result': true});
+
+      final future = service.getQueueItems('player_kitchen');
+      channel.close();
+
+      await expectLater(future, throwsA(isA<StateError>()));
+    });
+
+    test('connectionStateStream emits true on auth and false on disconnect',
+        () async {
+      final events = <bool>[];
+      final sub = service.connectionStateStream.listen(events.add);
+      addTearDown(sub.cancel);
+
+      service.connect('test-token');
+      final authMsgId = channel.sentMessages[0]['message_id'] as String;
+      channel.simulateServerMessage({'message_id': authMsgId, 'result': true});
+      await Future<void>.delayed(Duration.zero);
+
+      channel.close();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(events, [true, false]);
+    });
+
+    test('pickDefaultPlayer ignores unknown configured defaultMusicZone', () {
+      final players = {
+        'kitchen': const MusicPlayerState(
+          activeZoneId: 'kitchen',
+          activeZoneName: 'Kitchen',
+          playbackState: PlaybackState.playing,
+        ),
+        'office': const MusicPlayerState(
+          activeZoneId: 'office',
+          activeZoneName: 'Office',
+        ),
+      };
+      const config = HubConfig(defaultMusicZone: 'media_player.deleted');
+      expect(pickDefaultPlayer(players, config), 'kitchen');
     });
   });
 }

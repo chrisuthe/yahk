@@ -16,7 +16,7 @@ import '../../../models/music_state.dart';
 class PlayerRow extends StatelessWidget {
   final MusicPlayerState player;
   final bool inGroup;
-  final ValueChanged<bool> onMembershipToggle;
+  final ValueChanged<bool>? onMembershipToggle;
   final ValueChanged<double> onVolumeChanged;
   final ValueChanged<bool> onMuteToggle;
 
@@ -41,7 +41,9 @@ class PlayerRow extends StatelessWidget {
             children: [
               _Checkbox(
                 checked: inGroup,
-                onTap: () => onMembershipToggle(!inGroup),
+                onTap: onMembershipToggle == null
+                    ? null
+                    : () => onMembershipToggle!(!inGroup),
               ),
               const SizedBox(width: YahkSpacing.x3),
               Expanded(child: _NameAndStatus(player: player)),
@@ -94,7 +96,7 @@ class PlayerRow extends StatelessWidget {
 
 class _Checkbox extends StatelessWidget {
   final bool checked;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _Checkbox({required this.checked, required this.onTap});
 

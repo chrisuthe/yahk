@@ -43,6 +43,7 @@ class _CinematicScreenState extends ConsumerState<CinematicScreen>
   bool _browseOpen = false;
 
   late final AnimationController _snapController;
+  CurvedAnimation? _snapCurve;
   Animation<double>? _snapAnim;
 
   @override
@@ -51,13 +52,21 @@ class _CinematicScreenState extends ConsumerState<CinematicScreen>
     _snapController = AnimationController(
       vsync: this,
       duration: kDrawerTransitionDuration,
-    );
+    )..addListener(_onSnapTick);
   }
 
   @override
   void dispose() {
+    _snapController.removeListener(_onSnapTick);
+    _snapCurve?.dispose();
     _snapController.dispose();
     super.dispose();
+  }
+
+  void _onSnapTick() {
+    final anim = _snapAnim;
+    if (!mounted || anim == null) return;
+    setState(() => _shelfHeight = anim.value);
   }
 
   void _onDrawerDragStart(DragStartDetails _) {
@@ -77,12 +86,12 @@ class _CinematicScreenState extends ConsumerState<CinematicScreen>
     final from = _shelfHeight;
     final target = DrawerDetents.nearest(_shelfHeight);
     if ((from - target).abs() < 0.5) return;
-    _snapAnim = Tween<double>(begin: from, end: target).animate(
-      CurvedAnimation(parent: _snapController, curve: Curves.easeOutCubic),
-    )..addListener(() {
-        if (!mounted) return;
-        setState(() => _shelfHeight = _snapAnim!.value);
-      });
+    _snapCurve?.dispose();
+    _snapCurve = CurvedAnimation(
+      parent: _snapController,
+      curve: Curves.easeOutCubic,
+    );
+    _snapAnim = Tween<double>(begin: from, end: target).animate(_snapCurve!);
     _snapController.forward(from: 0);
   }
 
@@ -110,6 +119,8 @@ class _CinematicScreenState extends ConsumerState<CinematicScreen>
   @override
   Widget build(BuildContext context) {
     final music = ref.watch(musicAssistantServiceProvider);
+    final isConnected =
+        ref.watch(maConnectedProvider).valueOrNull ?? music.isConnected;
     final allPlayers =
         ref.watch(maAllPlayersProvider).valueOrNull ?? const {};
     final config = ref.watch(hubConfigProvider);
@@ -117,11 +128,13 @@ class _CinematicScreenState extends ConsumerState<CinematicScreen>
 
     final validPlayers = Map.fromEntries(
         allPlayers.entries.where((e) => e.key.isNotEmpty && e.value.available));
-    final playerId =
-        manualSelection ?? pickDefaultPlayer(validPlayers, config);
+    final playerId = (manualSelection != null &&
+            validPlayers.containsKey(manualSelection))
+        ? manualSelection
+        : pickDefaultPlayer(validPlayers, config);
     final state = playerId != null ? validPlayers[playerId] : null;
 
-    if (!music.isConnected) {
+    if (!isConnected) {
       return const _NotConnected();
     }
 

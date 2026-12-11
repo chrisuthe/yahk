@@ -21,6 +21,7 @@ class MusicAssistantService {
   WebSocketChannel? _channel;
   final _stateController = StreamController<MusicPlayerState>.broadcast();
   final _zonesController = StreamController<List<MusicZone>>.broadcast();
+  final _connectionController = StreamController<bool>.broadcast();
   final Map<String, MusicPlayerState> _playerStates = {};
 
   /// Ids MA has reported a queue for. Their track position is the queue's:
@@ -32,6 +33,7 @@ class MusicAssistantService {
   /// Completers) ensures they run inline when the stream delivers a message,
   /// which matters for tests that drive the fake channel synchronously.
   final Map<String, void Function(dynamic result)> _pendingCommands = {};
+  final Map<String, void Function(Object error)> _pendingErrors = {};
 
   StreamSubscription? _streamSub;
   int _messageCounter = 0;
@@ -59,8 +61,19 @@ class MusicAssistantService {
   Future<void> connectToUrl(String url, String token) async {
     _url = url;
     _token = token;
-    _channel = WebSocketChannel.connect(Uri.parse(toWsUrl(url)));
-    await _channel!.ready.timeout(_connectTimeout);
+    _streamSub?.cancel();
+    _streamSub = null;
+    try {
+      await _channel?.sink.close();
+    } catch (_) {}
+    try {
+      _channel = WebSocketChannel.connect(Uri.parse(toWsUrl(url)));
+      await _channel!.ready.timeout(_connectTimeout);
+    } catch (e) {
+      _setConnected(false);
+      _scheduleReconnect();
+      rethrow;
+    }
     _reconnectDelay = 1;
     _listenToChannel();
     connect(token);
@@ -70,9 +83,27 @@ class MusicAssistantService {
 
   Stream<MusicPlayerState> get playerStateStream => _stateController.stream;
   Stream<List<MusicZone>> get zonesStream => _zonesController.stream;
+  Stream<bool> get connectionStateStream => _connectionController.stream;
   Map<String, MusicPlayerState> get playerStates =>
       Map.unmodifiable(_playerStates);
   bool get isConnected => _isConnected;
+
+  void _setConnected(bool value) {
+    if (_isConnected == value) return;
+    _isConnected = value;
+    if (!_connectionController.isClosed) {
+      _connectionController.add(value);
+    }
+  }
+
+  void _failPending(Object error) {
+    final errors = List<void Function(Object)>.from(_pendingErrors.values);
+    _pendingCommands.clear();
+    _pendingErrors.clear();
+    for (final onErr in errors) {
+      onErr(error);
+    }
+  }
 
   /// Authenticate with [token] and fetch initial state.
   /// Call this after construction.
@@ -80,7 +111,7 @@ class MusicAssistantService {
     _token = token;
     final msgId = _nextMsgId();
     _pendingCommands[msgId] = (result) {
-      _isConnected = true;
+      _setConnected(true);
       _fetchInitialState();
     };
     _send({'message_id': msgId, 'command': 'auth', 'args': {'token': token}});
@@ -105,7 +136,8 @@ class MusicAssistantService {
   }
 
   void setShuffle(String queueId, bool shuffle) => sendCommand(
-      'player_queues/shuffle', {'queue_id': queueId, 'shuffle': shuffle});
+      'player_queues/shuffle',
+      {'queue_id': queueId, 'shuffle_enabled': shuffle});
 
   void setRepeat(String queueId, String mode) => sendCommand(
       'player_queues/repeat', {'queue_id': queueId, 'repeat_mode': mode});
@@ -136,7 +168,7 @@ class MusicAssistantService {
       {
         'limit': limit,
         'offset': offset,
-        'favorite': favorite,
+        if (favorite) 'favorite': true,
         'order_by': 'name',
       },
       (result) {
@@ -285,8 +317,10 @@ class MusicAssistantService {
     _disposed = true;
     _reconnectTimer?.cancel();
     _streamSub?.cancel();
+    _failPending(StateError('MusicAssistantService disposed'));
     _stateController.close();
     _zonesController.close();
+    _connectionController.close();
     _channel?.sink.close();
   }
 
@@ -298,14 +332,14 @@ class MusicAssistantService {
       _onMessage,
       onError: (error) {
         Log.e('MA', 'WebSocket error: $error');
-        _isConnected = false;
-        _pendingCommands.clear();
+        _setConnected(false);
+        _failPending(StateError('MA WebSocket error: $error'));
         _scheduleReconnect();
       },
       onDone: () {
         Log.i('MA', 'WebSocket closed');
-        _isConnected = false;
-        _pendingCommands.clear();
+        _setConnected(false);
+        _failPending(StateError('MA WebSocket closed'));
         _scheduleReconnect();
       },
     );
@@ -339,10 +373,15 @@ class MusicAssistantService {
             player,
             imageBaseUrl: _url,
           );
-          final id = state.activeZoneId;
+          // Key by player_id (matching _handleEvent's object_id) so players
+          // whose active_source differs from player_id don't split entries.
+          final id = (player['player_id'] as String?) ?? state.activeZoneId;
           if (id != null && id.isNotEmpty) {
-            _playerStates[id] = state;
-            _stateController.add(state);
+            final normalized = state.activeZoneId == id
+                ? state
+                : state.copyWith(activeZoneId: id);
+            _playerStates[id] = normalized;
+            _stateController.add(normalized);
           }
         }
         _emitZones();
@@ -363,11 +402,12 @@ class MusicAssistantService {
           if (id != null && id.isNotEmpty) {
             _queueIds.add(id);
             final existing = _playerStates[id];
-            _playerStates[id] = existing == null
+            final merged = existing == null
                 ? queueState
                 : existing.copyWith(
                     playbackState: queueState.playbackState,
-                    currentTrack: queueState.currentTrack,
+                    currentTrack: _mergeTrackMetadata(
+                        queueState.currentTrack, existing.currentTrack),
                     position: queueState.position,
                     positionAsOf: queueState.positionAsOf,
                     shuffle: queueState.shuffle,
@@ -375,6 +415,8 @@ class MusicAssistantService {
                     nextTrack: queueState.nextTrack,
                     queueSize: queueState.queueSize,
                   );
+            _playerStates[id] = merged;
+            _stateController.add(merged);
           }
         }
         _emitZones();
@@ -400,8 +442,12 @@ class MusicAssistantService {
       _handleEvent(msg);
     } else if (msg.containsKey('error_code')) {
       final msgId = msg['message_id'] as String?;
-      Log.e('MA', 'Command $msgId failed: ${msg['details'] ?? msg}');
-      if (msgId != null) _pendingCommands.remove(msgId);
+      final details = msg['details'] ?? msg['error_code'];
+      Log.e('MA', 'Command $msgId failed: $details');
+      if (msgId != null) {
+        _pendingCommands.remove(msgId);
+        _pendingErrors.remove(msgId)?.call(StateError('MA error: $details'));
+      }
     } else if (msg.containsKey('result')) {
       _handleResponse(msg);
     }
@@ -411,6 +457,7 @@ class MusicAssistantService {
     final msgId = msg['message_id'] as String?;
     if (msgId == null) return;
 
+    _pendingErrors.remove(msgId);
     final handler = _pendingCommands.remove(msgId);
     handler?.call(msg['result']);
   }
@@ -574,6 +621,11 @@ class MusicAssistantService {
     Map<String, dynamic> args,
     T Function(dynamic result) parser,
   ) {
+    if (_channel == null) {
+      return Future<T>.error(
+        StateError('MA command "$command" failed: not connected'),
+      );
+    }
     final completer = Completer<T>();
     final msgId = _nextMsgId();
     _pendingCommands[msgId] = (result) {
@@ -585,11 +637,15 @@ class MusicAssistantService {
         completer.completeError(e);
       }
     };
+    _pendingErrors[msgId] = (error) {
+      if (!completer.isCompleted) completer.completeError(error);
+    };
     _send({'message_id': msgId, 'command': command, 'args': args});
     return completer.future.timeout(
       _commandTimeout,
       onTimeout: () {
         _pendingCommands.remove(msgId);
+        _pendingErrors.remove(msgId);
         throw TimeoutException(
             'MA command "$command" timed out after ${_commandTimeout.inSeconds}s',
             _commandTimeout);
@@ -630,6 +686,20 @@ final maPlayerStateProvider = StreamProvider<MusicPlayerState>((ref) {
   return service.playerStateStream;
 });
 
+/// Emits the current MA WebSocket connection state and updates live on
+/// auth / disconnect / reconnect.
+final maConnectedProvider = StreamProvider<bool>((ref) {
+  final service = ref.watch(musicAssistantServiceProvider);
+  final controller = StreamController<bool>();
+  controller.add(service.isConnected);
+  final sub = service.connectionStateStream.listen(controller.add);
+  ref.onDispose(() {
+    sub.cancel();
+    controller.close();
+  });
+  return controller.stream;
+});
+
 /// Emits the full map of all player states whenever any player updates.
 /// Uses [mapEquals] to skip emissions where nothing actually changed
 /// (e.g. duplicate player_updated events with identical data).
@@ -659,9 +729,12 @@ String? pickDefaultPlayer(
     }
   }
 
-  // Configured default zone.
-  if (config.defaultMusicZone?.isNotEmpty == true) {
-    return config.defaultMusicZone;
+  // Configured default zone (only when that player actually exists in MA).
+  final configured = config.defaultMusicZone;
+  if (configured != null &&
+      configured.isNotEmpty &&
+      players.containsKey(configured)) {
+    return configured;
   }
 
   // First player that's actively playing.

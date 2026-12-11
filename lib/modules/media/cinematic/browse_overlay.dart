@@ -461,6 +461,7 @@ class _LibraryGrid extends StatelessWidget {
         return _Grid(
           items: items,
           isCircle: section == _Section.artists,
+          scrollable: true,
           onTileTap: onTileTap,
         );
       },
@@ -591,11 +592,13 @@ class _SearchSection extends StatelessWidget {
 class _Grid extends StatelessWidget {
   final List<MaMediaItem> items;
   final bool isCircle;
+  final bool scrollable;
   final ValueChanged<MaMediaItem> onTileTap;
 
   const _Grid({
     required this.items,
     required this.isCircle,
+    this.scrollable = false,
     required this.onTileTap,
   });
 
@@ -611,8 +614,10 @@ class _Grid extends StatelessWidget {
           .floor();
       final cols = fit.clamp(2, isCircle ? 7 : 5);
       return GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
+        shrinkWrap: !scrollable,
+        physics: scrollable
+            ? const AlwaysScrollableScrollPhysics()
+            : const NeverScrollableScrollPhysics(),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: cols,
           crossAxisSpacing: YahkSpacing.x4,

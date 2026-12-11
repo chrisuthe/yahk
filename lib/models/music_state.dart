@@ -386,11 +386,13 @@ class MusicPlayerState {
         syncedTo,
       );
 
+  static const Object _unset = Object();
+
   MusicPlayerState copyWith({
     PlaybackState? playbackState,
-    MusicTrack? currentTrack,
+    Object? currentTrack = _unset,
     Duration? position,
-    DateTime? positionAsOf,
+    Object? positionAsOf = _unset,
     double? volume,
     bool? muted,
     String? activeZoneId,
@@ -398,17 +400,21 @@ class MusicPlayerState {
     bool? available,
     bool? shuffle,
     String? repeatMode,
-    MusicTrack? nextTrack,
+    Object? nextTrack = _unset,
     int? queueSize,
     String? provider,
     List<String>? groupMembers,
-    String? syncedTo,
+    Object? syncedTo = _unset,
   }) {
     return MusicPlayerState(
       playbackState: playbackState ?? this.playbackState,
-      currentTrack: currentTrack ?? this.currentTrack,
+      currentTrack: identical(currentTrack, _unset)
+          ? this.currentTrack
+          : currentTrack as MusicTrack?,
       position: position ?? this.position,
-      positionAsOf: positionAsOf ?? this.positionAsOf,
+      positionAsOf: identical(positionAsOf, _unset)
+          ? this.positionAsOf
+          : positionAsOf as DateTime?,
       volume: volume ?? this.volume,
       muted: muted ?? this.muted,
       activeZoneId: activeZoneId ?? this.activeZoneId,
@@ -416,11 +422,15 @@ class MusicPlayerState {
       available: available ?? this.available,
       shuffle: shuffle ?? this.shuffle,
       repeatMode: repeatMode ?? this.repeatMode,
-      nextTrack: nextTrack ?? this.nextTrack,
+      nextTrack: identical(nextTrack, _unset)
+          ? this.nextTrack
+          : nextTrack as MusicTrack?,
       queueSize: queueSize ?? this.queueSize,
       provider: provider ?? this.provider,
       groupMembers: groupMembers ?? this.groupMembers,
-      syncedTo: syncedTo ?? this.syncedTo,
+      syncedTo: identical(syncedTo, _unset)
+          ? this.syncedTo
+          : syncedTo as String?,
     );
   }
 

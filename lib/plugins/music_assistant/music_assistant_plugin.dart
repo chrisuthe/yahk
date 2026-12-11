@@ -67,7 +67,7 @@ class MusicAssistantPlugin extends YahkPlugin {
         const TextSettingField(
           configPath: 'defaultMusicZone',
           label: 'Default Music Zone',
-          hint: 'media_player.living_room',
+          hint: 'Player ID (optional)',
         ).buildWidget(ref),
       ],
     );
@@ -90,7 +90,7 @@ class MusicAssistantPlugin extends YahkPlugin {
     final zoneHtml = const TextSettingField(
       configPath: 'defaultMusicZone',
       label: 'Default Music Zone',
-      hint: 'media_player.living_room',
+      hint: 'Player ID (optional)',
     ).buildHtml(ctx);
     return buildServiceLinkCardHtml(
           idPrefix: 'ma',

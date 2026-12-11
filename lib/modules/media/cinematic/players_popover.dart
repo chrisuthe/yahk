@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/media_tokens.dart';
 import '../../../app/tokens/tokens.dart';
+import '../../../config/hub_config.dart';
 import '../../../models/music_state.dart';
 import '../../../services/music_assistant_service.dart';
 import '../../../widgets/glass_panel.dart';
@@ -36,6 +37,7 @@ class _PlayersPopoverState extends ConsumerState<PlayersPopover> {
   Widget build(BuildContext context) {
     final allPlayers =
         ref.watch(maAllPlayersProvider).valueOrNull ?? const {};
+    final config = ref.watch(hubConfigProvider);
     final music = ref.watch(musicAssistantServiceProvider);
     final selectedId = ref.watch(selectedPlayerProvider);
 
@@ -44,13 +46,27 @@ class _PlayersPopoverState extends ConsumerState<PlayersPopover> {
 
     final activePlayerId = selectedId != null && players.containsKey(selectedId)
         ? selectedId
-        : (players.isNotEmpty ? players.keys.first : null);
+        : pickDefaultPlayer(players, config);
     final activePlayer = activePlayerId != null ? players[activePlayerId] : null;
 
     // Resolve the leader of the active player's sync group. If the active
     // player is itself a leader (or solo), it IS the leader.
     final leaderId = activePlayer?.syncedTo ?? activePlayerId;
     final leader = leaderId != null ? players[leaderId] : null;
+
+    // Find another distinct player/group with an active queue that could be
+    // transferred onto this group (preferring one currently playing).
+    MusicPlayerState? transferSource;
+    for (final p in players.values) {
+      final id = p.activeZoneId;
+      if (id == null || id == leaderId || p.syncedTo == leaderId) continue;
+      if (p.currentTrack == null) continue;
+      if (p.isPlaying) {
+        transferSource = p;
+        break;
+      }
+      transferSource ??= p;
+    }
 
     // All sync leaders + solo players become group chips. A "solo"
     // player is one with no group_members AND no synced_to.
@@ -128,7 +144,7 @@ class _PlayersPopoverState extends ConsumerState<PlayersPopover> {
                       leader: leader,
                       inGroupPlayers: inGroupPlayers,
                       availablePlayers: availablePlayers,
-                      activePlayerId: activePlayerId,
+                      transferSource: transferSource,
                       onClose: widget.onClose,
                       onSelectGroup: (gid) =>
                           ref.read(selectedPlayerProvider.notifier).state = gid,
@@ -189,7 +205,7 @@ class _PopoverContent extends StatelessWidget {
   final MusicPlayerState? leader;
   final List<MusicPlayerState> inGroupPlayers;
   final List<MusicPlayerState> availablePlayers;
-  final String? activePlayerId;
+  final MusicPlayerState? transferSource;
   final VoidCallback onClose;
   final ValueChanged<String> onSelectGroup;
   final void Function(String sourceQueueId, String targetQueueId) onTransferHere;
@@ -206,7 +222,7 @@ class _PopoverContent extends StatelessWidget {
     required this.leader,
     required this.inGroupPlayers,
     required this.availablePlayers,
-    required this.activePlayerId,
+    required this.transferSource,
     required this.onClose,
     required this.onSelectGroup,
     required this.onTransferHere,
@@ -220,7 +236,11 @@ class _PopoverContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final track = leader?.currentTrack;
+    final track = leader?.currentTrack ?? transferSource?.currentTrack;
+    final canTransfer = leader?.activeZoneId != null &&
+        transferSource?.activeZoneId != null &&
+        transferSource!.activeZoneId != leader!.activeZoneId &&
+        !(leader?.isPlaying ?? false);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -241,15 +261,17 @@ class _PopoverContent extends StatelessWidget {
             ],
           ),
         ),
-        if (track != null && leader != null && activePlayerId != null) ...[
+        if (track != null && leader != null) ...[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: _NowPlayingSummary(
               track: track,
-              onTransferHere: () => onTransferHere(
-                activePlayerId!,
-                leader!.activeZoneId!,
-              ),
+              onTransferHere: canTransfer
+                  ? () => onTransferHere(
+                        transferSource!.activeZoneId!,
+                        leader!.activeZoneId!,
+                      )
+                  : null,
             ),
           ),
           const SizedBox(height: 14),
@@ -280,8 +302,9 @@ class _PopoverContent extends StatelessWidget {
                   PlayerRow(
                     player: p,
                     inGroup: true,
-                    onMembershipToggle: (_) =>
-                        onMembershipToggle(p.activeZoneId!, false),
+                    onMembershipToggle: p.activeZoneId == activeLeaderId
+                        ? null
+                        : (_) => onMembershipToggle(p.activeZoneId!, false),
                     onVolumeChanged: (v) => onPlayerVolume(p.activeZoneId!, v),
                     onMuteToggle: (m) => onMute(p.activeZoneId!, m),
                   ),
@@ -436,7 +459,7 @@ class _GroupChip extends StatelessWidget {
 
 class _NowPlayingSummary extends StatelessWidget {
   final MusicTrack track;
-  final VoidCallback onTransferHere;
+  final VoidCallback? onTransferHere;
 
   const _NowPlayingSummary({
     required this.track,
@@ -488,26 +511,28 @@ class _NowPlayingSummary extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
-          Material(
-            color: const Color.fromRGBO(255, 255, 255, 0.08),
-            borderRadius: BorderRadius.circular(MediaRadii.pill),
-            child: InkWell(
-              onTap: onTransferHere,
+          if (onTransferHere != null) ...[
+            const SizedBox(width: 10),
+            Material(
+              color: const Color.fromRGBO(255, 255, 255, 0.08),
               borderRadius: BorderRadius.circular(MediaRadii.pill),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                child: Text(
-                  'Transfer here',
-                  style: TextStyle(
-                    fontSize: YahkFont.caption,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
+              child: InkWell(
+                onTap: onTransferHere,
+                borderRadius: BorderRadius.circular(MediaRadii.pill),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  child: Text(
+                    'Transfer here',
+                    style: TextStyle(
+                      fontSize: YahkFont.caption,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );

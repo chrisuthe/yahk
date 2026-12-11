@@ -48,6 +48,40 @@ void main() {
       expect(updated.volume, 0.6);
       expect(updated.shuffle, true);
     });
+
+    test('copyWith can explicitly clear nullable fields to null', () {
+      final state = MusicPlayerState(
+        currentTrack: const MusicTrack(
+          title: 'Song',
+          artist: 'Artist',
+          album: 'Album',
+          duration: Duration(seconds: 180),
+        ),
+        nextTrack: const MusicTrack(
+          title: 'Next',
+          artist: 'Artist',
+          album: 'Album',
+          duration: Duration(seconds: 200),
+        ),
+        positionAsOf: DateTime(2026, 1, 1),
+        syncedTo: 'leader_1',
+        activeZoneId: 'kitchen',
+        activeZoneName: 'Kitchen',
+      );
+      final cleared = state.copyWith(
+        currentTrack: null,
+        nextTrack: null,
+        positionAsOf: null,
+        syncedTo: null,
+      );
+
+      expect(cleared.currentTrack, isNull);
+      expect(cleared.nextTrack, isNull);
+      expect(cleared.positionAsOf, isNull);
+      expect(cleared.syncedTo, isNull);
+      expect(cleared.activeZoneId, 'kitchen');
+      expect(cleared.activeZoneName, 'Kitchen');
+    });
   });
 
   group('MusicZone', () {
