@@ -8,16 +8,17 @@ class MealieService {
   final Dio _dio;
   final String _baseUrl;
 
-  MealieService({required String baseUrl, required String token})
+  MealieService({required String baseUrl, required String token, Dio? dio})
       : _baseUrl = baseUrl.replaceAll(RegExp(r'/+$'), ''),
-        _dio = Dio(BaseOptions(
-          headers: {
-            'Authorization': 'Bearer $token',
-            'Accept': 'application/json',
-          },
-          connectTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 10),
-        ));
+        _dio = dio ??
+            Dio(BaseOptions(
+              headers: {
+                'Authorization': 'Bearer $token',
+                'Accept': 'application/json',
+              },
+              connectTimeout: const Duration(seconds: 10),
+              receiveTimeout: const Duration(seconds: 10),
+            ));
 
   Future<List<MealieMealPlanEntry>> getMealPlanToday() async {
     try {
@@ -29,6 +30,143 @@ class MealieService {
     } catch (e) {
       Log.e('Mealie', 'Failed to fetch meal plan: $e');
       return [];
+    }
+  }
+
+  /// Fetches household meal plan entries between [start] and [end] inclusive.
+  Future<List<MealieMealPlanEntry>> getMealPlanRange(
+    DateTime start,
+    DateTime end,
+  ) async {
+    try {
+      final response = await _dio.get(
+        '$_baseUrl/api/households/mealplans',
+        queryParameters: {
+          'start_date': formatMealieDate(start),
+          'end_date': formatMealieDate(end),
+          'perPage': 100,
+          'orderBy': 'date',
+          'orderDirection': 'asc',
+        },
+      );
+      final data = response.data;
+      final items = data is Map<String, dynamic>
+          ? (data['items'] as List<dynamic>? ?? const [])
+          : (data is List<dynamic> ? data : const []);
+      return items
+          .map((e) => MealieMealPlanEntry.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      Log.e('Mealie', 'Failed to fetch meal plan range: $e');
+      return [];
+    }
+  }
+
+  /// Assigns a recipe (or custom title) to [date] in [slot].
+  Future<MealieMealPlanEntry?> createMealPlanEntry({
+    required DateTime date,
+    required MealSlot slot,
+    String? recipeId,
+    String? title,
+    String? text,
+  }) async {
+    try {
+      final note = slot == MealSlot.brunch
+          ? ((text != null && text.trim().isNotEmpty) ? text.trim() : 'Brunch')
+          : (text ?? '');
+      final payload = <String, dynamic>{
+        'date': formatMealieDate(date),
+        'entryType': slot.apiEntryType,
+        'title': title ?? '',
+        'text': note,
+        if (recipeId != null && recipeId.isNotEmpty) 'recipeId': recipeId,
+      };
+      final response = await _dio.post(
+        '$_baseUrl/api/households/mealplans',
+        data: payload,
+      );
+      if (response.data is Map<String, dynamic>) {
+        return MealieMealPlanEntry.fromJson(
+          response.data as Map<String, dynamic>,
+        );
+      }
+      return null;
+    } catch (e) {
+      Log.e('Mealie', 'Failed to create meal plan entry: $e');
+      return null;
+    }
+  }
+
+  /// Asks Mealie to pick a random recipe for [date] and [slot].
+  Future<MealieMealPlanEntry?> createRandomMealPlanEntry({
+    required DateTime date,
+    required MealSlot slot,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '$_baseUrl/api/households/mealplans/random',
+        data: {
+          'date': formatMealieDate(date),
+          'entryType': slot.apiEntryType,
+        },
+      );
+      if (response.data is Map<String, dynamic>) {
+        return MealieMealPlanEntry.fromJson(
+          response.data as Map<String, dynamic>,
+        );
+      }
+      return null;
+    } catch (e) {
+      Log.e('Mealie', 'Failed to create random meal plan entry: $e');
+      return null;
+    }
+  }
+
+  /// Removes a meal plan entry by its Mealie numeric ID.
+  Future<bool> deleteMealPlanEntry(int id) async {
+    try {
+      await _dio.delete('$_baseUrl/api/households/mealplans/$id');
+      return true;
+    } catch (e) {
+      Log.e('Mealie', 'Failed to delete meal plan entry $id: $e');
+      return false;
+    }
+  }
+
+  /// Lists household shopping lists.
+  Future<List<MealieShoppingList>> getShoppingLists() async {
+    try {
+      final response = await _dio.get(
+        '$_baseUrl/api/households/shopping/lists',
+        queryParameters: {'perPage': 50},
+      );
+      final data = response.data as Map<String, dynamic>?;
+      final items = data?['items'] as List<dynamic>? ?? const [];
+      return items
+          .map((e) => MealieShoppingList.fromJson(e as Map<String, dynamic>))
+          .where((l) => l.id.isNotEmpty)
+          .toList();
+    } catch (e) {
+      Log.e('Mealie', 'Failed to fetch shopping lists: $e');
+      return [];
+    }
+  }
+
+  /// Adds all ingredients from [recipeId] to the Mealie shopping list [listId].
+  Future<bool> addRecipeToShoppingList({
+    required String listId,
+    required String recipeId,
+    double scale = 1,
+  }) async {
+    try {
+      await _dio.post(
+        '$_baseUrl/api/households/shopping/lists/$listId/recipe/$recipeId',
+        data: {'recipeIncrementQuantity': scale},
+      );
+      return true;
+    } catch (e) {
+      Log.e('Mealie', 'Failed to add recipe $recipeId to list $listId: $e');
+      return false;
     }
   }
 
@@ -102,4 +240,14 @@ final mealieServiceProvider = Provider<MealieService?>((ref) {
   final config = ref.watch(hubConfigProvider);
   if (config.mealieUrl.isEmpty || config.mealieToken.isEmpty) return null;
   return MealieService(baseUrl: config.mealieUrl, token: config.mealieToken);
+});
+
+/// Shared today's meal plan provider so Calendar and Recipes stay in sync.
+final mealieTodayMealPlanProvider =
+    FutureProvider<List<MealieMealPlanEntry>>((ref) async {
+  final service = ref.watch(mealieServiceProvider);
+  if (service == null) return const [];
+  final entries = await service.getMealPlanToday();
+  return entries.where((e) => e.hasContent).toList()
+    ..sort((a, b) => a.slot.sortOrder.compareTo(b.slot.sortOrder));
 });
