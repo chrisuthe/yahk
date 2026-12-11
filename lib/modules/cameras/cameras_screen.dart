@@ -177,7 +177,35 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
     });
 
     final frigate = ref.watch(frigateServiceProvider);
+    return ValueListenableBuilder<int>(
+      valueListenable: frigate.camerasListenable,
+      builder: (context, _, _) => _buildContent(context, frigate),
+    );
+  }
+
+  Widget _buildContent(BuildContext context, FrigateService frigate) {
     final cameras = frigate.cameras;
+
+    // --- Loading state (initial auth + /api/config still in flight) ---
+    if (cameras.isEmpty && frigate.isLoading) {
+      final c = context.yahkColors;
+      return ThemedBackground.photo(
+        strength: TintStrength.medium,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(color: c.accent),
+              const SizedBox(height: YahkSpacing.x3),
+              Text('Loading cameras…',
+                  style: TextStyle(
+                      fontSize: YahkFont.bodyLg,
+                      color: c.textMuted)),
+            ],
+          ),
+        ),
+      );
+    }
 
     // --- Empty state ---
     if (cameras.isEmpty) {

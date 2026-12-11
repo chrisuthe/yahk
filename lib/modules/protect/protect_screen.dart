@@ -103,7 +103,36 @@ class _ProtectScreenState extends ConsumerState<ProtectScreen> {
       if (next != null && _expandedCamera != null) _collapseCamera();
     });
 
-    final cameras = ref.watch(protectServiceProvider).cameras;
+    final protect = ref.watch(protectServiceProvider);
+    return ValueListenableBuilder<int>(
+      valueListenable: protect.camerasListenable,
+      builder: (context, _, _) => _buildContent(context, protect),
+    );
+  }
+
+  Widget _buildContent(BuildContext context, ProtectService protect) {
+    final cameras = protect.cameras;
+
+    // --- Loading state (initial /cameras fetch still in flight) ---
+    if (cameras.isEmpty && protect.isLoading) {
+      final c = context.yahkColors;
+      return ThemedBackground.photo(
+        strength: TintStrength.medium,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(color: c.accent),
+              const SizedBox(height: YahkSpacing.x3),
+              Text('Loading cameras…',
+                  style: TextStyle(
+                      fontSize: YahkFont.bodyLg,
+                      color: c.textMuted)),
+            ],
+          ),
+        ),
+      );
+    }
 
     // --- Empty state ---
     if (cameras.isEmpty) {

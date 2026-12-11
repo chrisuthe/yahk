@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Socket;
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../utils/logger.dart';
 import '../../models/frigate_event.dart';
@@ -22,6 +23,9 @@ class FrigateService {
   final HomeAssistantService _ha;
   final _eventController = StreamController<FrigateEvent>.broadcast();
   final List<FrigateCamera> _cameras = [];
+  final _camerasChanged = ValueNotifier<int>(0);
+  bool _loading = false;
+  bool _disposed = false;
   StreamSubscription? _entitySub;
   String? _jwtToken;
   DateTime? _tokenExpiry;
@@ -102,6 +106,12 @@ class FrigateService {
 
   Stream<FrigateEvent> get eventStream => _eventController.stream;
   List<FrigateCamera> get cameras => List.unmodifiable(_cameras);
+  ValueListenable<int> get camerasListenable => _camerasChanged;
+  bool get isLoading => _loading;
+
+  void _notifyCameras() {
+    if (!_disposed) _camerasChanged.value++;
+  }
 
   /// Auth headers for image/video requests against Frigate (Bearer + cookie
   /// so both Frigate's API and nginx `auth_request` accept them).
@@ -184,6 +194,7 @@ class FrigateService {
       configJson: response.data as Map<String, dynamic>,
       baseUrl: _baseUrl,
     ));
+    _notifyCameras();
     unawaited(_probeRtsp());
   }
 
@@ -268,8 +279,10 @@ class FrigateService {
   }
 
   void dispose() {
+    _disposed = true;
     _entitySub?.cancel();
     _eventController.close();
+    _camerasChanged.dispose();
     _dio.close();
   }
 }
@@ -288,14 +301,22 @@ final frigateServiceProvider = Provider<FrigateService>((ref) {
   );
   ref.onDispose(() => service.dispose());
   if (frigateUrl.isNotEmpty) {
+    service._loading = true;
     // Authenticate first if credentials are configured, then load cameras.
     Future<void> init() async {
-      if (service._hasCredentials) {
-        await service._authenticate();
+      try {
+        if (service._hasCredentials) {
+          await service._authenticate();
+        }
+        await service.loadCameras();
+      } catch (e) {
+        Log.e('Frigate', 'Initialization failed: $e');
+      } finally {
+        service._loading = false;
+        service._notifyCameras();
       }
-      await service.loadCameras();
     }
-    init().catchError((e) => Log.e('Frigate', 'Initialization failed: $e'));
+    unawaited(init());
     service.listenForHaEvents();
   }
   return service;
