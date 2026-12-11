@@ -63,25 +63,34 @@ class SelectSettingField extends SettingField<String> {
     return Builder(builder: (context) {
       final c = context.yahkColors;
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 7),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label,
-                style: TextStyle(color: c.textSecondary, fontSize: 13)),
-            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(
+                color: c.textSecondary,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 6),
             Container(
               decoration: BoxDecoration(
                 color: c.card,
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: c.inkAt(0.10), width: 1),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: current,
                   isExpanded: true,
                   dropdownColor: c.menu,
-                  style: TextStyle(color: c.text),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  borderRadius: BorderRadius.circular(10),
+                  style: TextStyle(color: c.text, fontSize: 14),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
                   items: options.entries.map((e) {
                     return DropdownMenuItem(
                         value: e.key, child: Text(e.value));

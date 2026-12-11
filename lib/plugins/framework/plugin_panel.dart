@@ -16,30 +16,64 @@ class PluginPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.yahkColors;
+    final compact = MediaQuery.sizeOf(context).width < 640;
+    final outerH = compact ? 12.0 : 28.0;
+    final cardPad = compact ? 12.0 : 20.0;
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      padding: EdgeInsets.symmetric(horizontal: outerH, vertical: 24),
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 780),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(plugin.icon, color: c.textSecondary, size: 28),
-              const SizedBox(width: 12),
-              Flexible(
-                child: Text(
-                  plugin.name,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      color: c.text,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w300),
+              Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: c.accent.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: c.accent.withValues(alpha: 0.25),
+                        width: 1,
+                      ),
+                    ),
+                    child: Icon(plugin.icon, color: c.accentText, size: 22),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      plugin.name,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: c.text,
+                        fontSize: 23,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Material(
+                color: c.surface.withValues(alpha: 0.82),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: c.inkAt(0.09), width: 1),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Padding(
+                  padding: EdgeInsets.all(cardPad),
+                  child: plugin.buildSettingsWidget(ref),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          plugin.buildSettingsWidget(ref),
-        ],
+        ),
       ),
     );
   }

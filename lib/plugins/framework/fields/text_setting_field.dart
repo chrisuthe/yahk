@@ -110,25 +110,41 @@ class _TextFieldRowState extends ConsumerState<_TextFieldRow> {
   Widget build(BuildContext context) {
     final c = context.yahkColors;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 7),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(widget.field.label,
-              style: TextStyle(color: c.textSecondary, fontSize: 13)),
-          const SizedBox(height: 4),
+          Text(
+            widget.field.label,
+            style: TextStyle(
+              color: c.textSecondary,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 6),
           TextField(
             controller: _controller,
-            style: TextStyle(color: c.text),
+            style: TextStyle(color: c.text, fontSize: 14),
             decoration: InputDecoration(
               hintText: widget.field.hint,
               hintStyle: TextStyle(color: c.textMuted),
               errorText: _error,
               filled: true,
               fillColor: c.card,
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6),
-                borderSide: BorderSide.none,
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: c.inkAt(0.10), width: 1),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: c.inkAt(0.10), width: 1),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: c.accent, width: 1.5),
               ),
             ),
             onChanged: _onChanged,

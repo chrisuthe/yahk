@@ -174,18 +174,45 @@ class _SliderRowState extends ConsumerState<_SliderRow> {
         ? widget.field.labelBuilder!(_value)
         : _value.round().toString();
     final c = context.yahkColors;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+      decoration: BoxDecoration(
+        color: c.card,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: c.inkAt(0.08), width: 1),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text(widget.field.label,
-                  style: TextStyle(color: c.textSecondary, fontSize: 13)),
-              const Spacer(),
-              Text(display,
-                  style: TextStyle(color: c.text, fontSize: 13)),
+              Expanded(
+                child: Text(
+                  widget.field.label,
+                  style: TextStyle(
+                    color: c.text,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: c.accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  display,
+                  style: TextStyle(
+                    color: c.accentText,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
             ],
           ),
           Slider(

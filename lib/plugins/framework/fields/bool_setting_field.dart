@@ -69,15 +69,42 @@ class BoolSettingField extends SettingField<bool> {
     final disabled = disabledReason?.call(config);
     return Builder(builder: (context) {
       final c = context.yahkColors;
-      return SwitchListTile(
-        secondary: icon != null ? Icon(icon, color: c.textMuted) : null,
-        title: Text(label),
-        subtitle: Text(
-          disabled ?? subtitle ?? (value ? 'Enabled' : 'Disabled'),
-          style: TextStyle(color: c.textMuted),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Material(
+          color: c.card,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+            side: BorderSide(color: c.inkAt(0.08), width: 1),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: SwitchListTile(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            secondary: icon != null
+                ? Icon(icon, color: value ? c.accentText : c.textMuted, size: 20)
+                : null,
+            title: Text(
+              label,
+              style: TextStyle(
+                color: c.text,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            subtitle: Text(
+              disabled ?? subtitle ?? (value ? 'Enabled' : 'Disabled'),
+              style: TextStyle(color: c.textMuted, fontSize: 12.5),
+            ),
+            value: value,
+            activeThumbColor: c.onAccent,
+            activeTrackColor: c.accentFill,
+            onChanged: disabled != null ? null : (v) => writeValue(ref, v),
+          ),
         ),
-        value: value,
-        onChanged: disabled != null ? null : (v) => writeValue(ref, v),
       );
     });
   }
