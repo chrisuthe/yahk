@@ -1,4 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yahk/app/screen_navigator.dart';
 import 'package:yahk/config/hub_config.dart';
 import 'package:yahk/config/webview_config.dart';
 import 'package:yahk/plugins/framework/web_context.dart';
@@ -87,6 +89,31 @@ void main() {
       // is escaped so it can't terminate the script block.
       expect(html, isNot(contains('</script><b>x')));
       expect(html, contains('\\u003c/script>\\u003cb>x'));
+    });
+
+    test('shellLayoutProvider positions Home freely when moduleOrder has "home"',
+        () {
+      final container = ProviderContainer(overrides: [
+        hubConfigProvider.overrideWith((ref) => HubConfigNotifier()
+          ..state = const HubConfig(
+            modulePlacements: {
+              'media': ['swipe'],
+              'controls': ['swipe'],
+              'cameras': ['swipe'],
+            },
+            moduleOrder: ['controls', 'home', 'media', 'cameras'],
+          )),
+      ]);
+      addTearDown(container.dispose);
+
+      final layout = container.read(shellLayoutProvider);
+      expect(layout.left.map((m) => m.id).toList(), ['controls']);
+      expect(layout.right.map((m) => m.id).toList(), ['media', 'cameras']);
+      expect(layout.homeIndex, 1);
+      expect(
+        layout.screens.map((s) => s.id).toList(),
+        ['controls', 'home', 'media', 'cameras', 'settings'],
+      );
     });
   });
 }
