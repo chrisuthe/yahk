@@ -65,8 +65,10 @@ class ServiceAuthLinker {
     'asset.read',
     'asset.view',
     'asset.download',
+    'face.read',
     'memory.read',
     'person.read',
+    'person.statistics',
     'server.about',
   ];
 
