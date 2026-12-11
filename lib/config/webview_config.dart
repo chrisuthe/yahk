@@ -52,15 +52,30 @@ class WebviewConfig {
   /// fall after existing modules (Cameras=20, etc.) by default.
   int get defaultOrder => 100 + order;
 
-  /// Reconstructed IconData for UI use.
-  ///
-  /// [iconCodePoint] is loaded from JSON at runtime, so it can't be a constant —
-  /// the analyzer's const-codePoint hint (needed only for `--tree-shake-icons`,
-  /// which is disabled for dynamic icons) doesn't apply here. The ignore must
-  /// sit on the same line as the constructor call for the analyzer to honor it.
-  IconData get icon =>
-      // ignore: non_const_argument_for_const_parameter
-      IconData(iconCodePoint, fontFamily: 'MaterialIcons');
+  /// All Material icons selectable for webviews (custom URL editor + HA
+  /// dashboard mapper). Using a const lookup table instead of dynamic
+  /// `IconData(codePoint)` allows Flutter's `--tree-shake-icons` to strip
+  /// ~1.5 MB of unused glyphs from release builds.
+  static final Map<int, IconData> _knownIcons = {
+    Icons.dashboard.codePoint: Icons.dashboard,
+    Icons.web.codePoint: Icons.web,
+    Icons.analytics.codePoint: Icons.analytics,
+    Icons.show_chart.codePoint: Icons.show_chart,
+    Icons.electrical_services.codePoint: Icons.electrical_services,
+    Icons.shopping_cart.codePoint: Icons.shopping_cart,
+    Icons.print.codePoint: Icons.print,
+    Icons.cloud.codePoint: Icons.cloud,
+    Icons.security.codePoint: Icons.security,
+    Icons.thermostat.codePoint: Icons.thermostat,
+    Icons.lightbulb_outline.codePoint: Icons.lightbulb_outline,
+    Icons.home.codePoint: Icons.home,
+    Icons.bolt.codePoint: Icons.bolt,
+    Icons.map.codePoint: Icons.map,
+  };
+
+  /// Reconstructed IconData for UI use, resolved from [_knownIcons] so
+  /// Material icon tree-shaking stays enabled in release builds.
+  IconData get icon => _knownIcons[iconCodePoint] ?? Icons.web;
 
   WebviewConfig copyWith({
     String? id,

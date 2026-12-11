@@ -65,13 +65,10 @@ else
     echo "No signing secrets: signing with this machine's debug key."
 fi
 
-# --no-tree-shake-icons: WebviewConfig.icon builds IconData from a code point
-# stored in config, which a release build otherwise rejects.
 # android-arm: 32-bit Android on a 64-bit CPU (e.g. LineageOS on an Echo
 # Show) only loads armeabi-v7a libraries. One APK carries both ABIs, because
 # UpdateService takes the first yahk-android-*.apk asset it finds.
 flutter build apk --release --target-platform android-arm,android-arm64 \
-    --no-tree-shake-icons \
     --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 
 APK="yahk-android-${VERSION}.apk"

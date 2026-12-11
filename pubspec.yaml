@@ -76,9 +76,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/alarm_tones/
-    - assets/fonts/
     - assets/licenses/
-    - branding/yahk-peering.png
+    - branding/yahk-peering.webp
     - branding/empty/
   fonts:
     - family: Inter
