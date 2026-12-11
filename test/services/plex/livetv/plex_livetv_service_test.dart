@@ -17,7 +17,7 @@ class _FakePlayer implements YahkVideoPlayer {
   String? lastUrl;
   bool stopped = false;
   @override
-  Future<bool> play(String url) async {
+  Future<bool> play(String url, {Map<String, String>? headers}) async {
     log?.add('PLAY $url');
     lastUrl = url;
     return true;
@@ -53,7 +53,7 @@ class _FakePlayer implements YahkVideoPlayer {
 /// returns — so `await play(url)` hangs for the life of the app.
 class _HangingPlayer extends _FakePlayer {
   @override
-  Future<bool> play(String url) => Completer<bool>().future;
+  Future<bool> play(String url, {Map<String, String>? headers}) => Completer<bool>().future;
 }
 
 /// A player that cannot start the stream. GStreamer does exactly this when the
@@ -65,7 +65,7 @@ class _FailingPlayer extends _FakePlayer {
   _FailingPlayer([super.log]);
 
   @override
-  Future<bool> play(String url) async {
+  Future<bool> play(String url, {Map<String, String>? headers}) async {
     log?.add('PLAY-FAILED $url');
     lastUrl = null;
     return false;

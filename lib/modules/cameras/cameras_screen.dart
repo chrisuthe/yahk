@@ -8,6 +8,7 @@ import '../../services/toast_service.dart';
 import '../../services/video/yahk_video_player.dart';
 import '../../utils/logger.dart';
 import 'camera_feed_overlay.dart';
+import 'frigate_mjpeg_view.dart';
 import 'frigate_service.dart';
 import '../../app/theme/yahk_colors.dart';
 import '../../widgets/themed_background.dart';
@@ -43,6 +44,7 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
   FrigateCamera? _expandedCamera;
 
   YahkVideoPlayer? _videoPlayer;
+  bool _useMjpegStream = false;
 
   // --- Source-side stall detection ---
   // Polls Frigate's /api/stats for the expanded camera's `camera_fps` every
@@ -82,22 +84,34 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
     super.dispose();
   }
 
-  /// Opens full-screen view for the given camera with live RTSP video.
+  /// Opens full-screen view for the given camera with live video.
   void _expandCamera(FrigateCamera camera) {
     _disposePlayer();
     try {
       ref.read(idleControllerProvider).suppress();
-      final player = YahkVideoPlayer.create();
-      player.play(camera.rtspUrl);
-      setState(() {
-        _expandedCamera = camera;
-        _videoPlayer = player;
-      });
+      final frigate = ref.read(frigateServiceProvider);
+      final url = frigate.streamUrlFor(camera);
+      if (url.startsWith('rtsp://')) {
+        final player = YahkVideoPlayer.create();
+        unawaited(player.play(url));
+        setState(() {
+          _expandedCamera = camera;
+          _videoPlayer = player;
+          _useMjpegStream = false;
+        });
+      } else {
+        setState(() {
+          _expandedCamera = camera;
+          _videoPlayer = null;
+          _useMjpegStream = true;
+        });
+      }
       _startStallWatchdog(camera);
     } catch (e) {
       ref.read(idleControllerProvider).unsuppress();
       setState(() {
         _expandedCamera = camera;
+        _useMjpegStream = false;
       });
     }
   }
@@ -106,7 +120,10 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
   void _collapseCamera() {
     _disposePlayer();
     ref.read(idleControllerProvider).unsuppress();
-    setState(() => _expandedCamera = null);
+    setState(() {
+      _expandedCamera = null;
+      _useMjpegStream = false;
+    });
   }
 
   void _disposePlayer() {
@@ -197,15 +214,22 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Show snapshot as placeholder while video loads; pause polling once video is attached.
+              // Show snapshot as placeholder while video loads; pause polling once stream is active.
               _CameraSnapshotTile(
                 camera: _expandedCamera!,
-                isActive: _videoPlayer == null,
+                isActive: _videoPlayer == null && !_useMjpegStream,
                 fit: BoxFit.contain,
+                headers: frigate.authHeaders,
               ),
               // Video layers on top once playing
               if (_videoPlayer != null)
-                _videoPlayer!.buildView(fit: BoxFit.contain),
+                _videoPlayer!.buildView(fit: BoxFit.contain)
+              else if (_useMjpegStream)
+                FrigateMjpegView(
+                  key: ValueKey('mjpeg:${_expandedCamera!.name}'),
+                  camera: _expandedCamera!,
+                  fit: BoxFit.contain,
+                ),
               // Camera name + back hint overlay
               Positioned(
                 top: YahkSpacing.x4,
@@ -290,6 +314,7 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
                     _CameraSnapshotTile(
                       camera: camera,
                       isActive: widget.isActive,
+                      headers: frigate.authHeaders,
                     ),
                     // Play icon hint
                     Center(
@@ -341,7 +366,13 @@ class _CameraSnapshotTile extends StatefulWidget {
   final FrigateCamera camera;
   final bool isActive;
   final BoxFit fit;
-  const _CameraSnapshotTile({required this.camera, this.isActive = false, this.fit = BoxFit.cover});
+  final Map<String, String> headers;
+  const _CameraSnapshotTile({
+    required this.camera,
+    this.isActive = false,
+    this.fit = BoxFit.cover,
+    this.headers = const {},
+  });
 
   @override
   State<_CameraSnapshotTile> createState() => _CameraSnapshotTileState();
@@ -388,14 +419,19 @@ class _CameraSnapshotTileState extends State<_CameraSnapshotTile> {
   /// then update the tick so the next build fetches a fresh frame.
   void _evictAndRefresh() {
     final oldUrl = _snapshotUrl;
+    final headers = widget.headers.isEmpty ? null : widget.headers;
     setState(() => _tick = DateTime.now().millisecondsSinceEpoch);
-    unawaited(ResizeImage(NetworkImage(oldUrl), width: 300).evict());
+    unawaited(
+        ResizeImage(NetworkImage(oldUrl, headers: headers), width: 300).evict());
   }
 
   @override
   void dispose() {
     _refreshTimer?.cancel();
-    unawaited(ResizeImage(NetworkImage(_snapshotUrl), width: 300).evict());
+    final headers = widget.headers.isEmpty ? null : widget.headers;
+    unawaited(
+        ResizeImage(NetworkImage(_snapshotUrl, headers: headers), width: 300)
+            .evict());
     super.dispose();
   }
 
@@ -404,6 +440,7 @@ class _CameraSnapshotTileState extends State<_CameraSnapshotTile> {
     return Image.network(
       // Append timestamp to bust the HTTP cache and get a fresh frame
       _snapshotUrl,
+      headers: widget.headers.isEmpty ? null : widget.headers,
       fit: widget.fit,
       // Keep the previous frame visible while the new one loads
       gaplessPlayback: true,

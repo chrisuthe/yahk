@@ -77,28 +77,39 @@ class FrigateCamera {
   final String snapshotUrl;
   final String rtspUrl;
   final String httpStreamUrl;
+  /// Authenticated MJPEG live stream served directly by Frigate's HTTP(S) API
+  /// (`<baseUrl>/api/<name>?fps=10&height=720`). Fallback when raw go2rtc RTSP
+  /// port 8554 is not reachable (e.g. behind an HTTP/HTTPS reverse proxy).
+  final String mjpegStreamUrl;
 
   const FrigateCamera({
     required this.name,
     required this.snapshotUrl,
     required this.rtspUrl,
     required this.httpStreamUrl,
-  });
+    String? mjpegStreamUrl,
+  }) : mjpegStreamUrl = mjpegStreamUrl ?? httpStreamUrl;
 
   /// Creates a camera model from the camera name and Frigate base URL.
   /// Derives the RTSP and HTTP stream URLs from the same host — go2rtc
-  /// serves RTSP on port 8554 and its HTTP API on port 1984 by default.
+  /// serves RTSP on port 8554 and its HTTP API on port 1984 by default,
+  /// while Frigate itself serves an authenticated MJPEG feed at `/api/<name>`.
   factory FrigateCamera.fromEntry(String name, String frigateBaseUrl) {
-    // Extract host from the Frigate HTTP URL for stream URLs.
+    // Extract host from the Frigate HTTP URL for direct stream URLs.
     // e.g., "http://frigate.local:5000" → "frigate.local"
-    final uri = Uri.parse(frigateBaseUrl);
+    final base = frigateBaseUrl.endsWith('/')
+        ? frigateBaseUrl.substring(0, frigateBaseUrl.length - 1)
+        : frigateBaseUrl;
+    final uri = Uri.parse(base);
     final rtspHost = uri.host;
+    final encoded = Uri.encodeQueryComponent(name);
 
     return FrigateCamera(
       name: name,
-      snapshotUrl: '$frigateBaseUrl/api/$name/latest.jpg',
+      snapshotUrl: '$base/api/$name/latest.jpg',
       rtspUrl: 'rtsp://$rtspHost:8554/$name',
-      httpStreamUrl: 'http://$rtspHost:1984/api/stream.mp4?src=$name',
+      httpStreamUrl: 'http://$rtspHost:1984/api/stream.mp4?src=$encoded',
+      mjpegStreamUrl: '$base/api/$name?fps=10&height=720',
     );
   }
 }

@@ -16,7 +16,7 @@ abstract class YahkVideoPlayer {
   /// would surface there as an unhandled async error. Returning void was worse
   /// — a failed start was indistinguishable from a good one, so Live TV
   /// announced "Playing" over a black screen. Callers that care must check.
-  Future<bool> play(String url);
+  Future<bool> play(String url, {Map<String, String>? headers});
   Future<void> stop();
 
   /// Pause playback, keeping the current position. No-op if not playing.

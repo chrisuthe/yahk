@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Socket;
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../utils/logger.dart';
@@ -76,6 +77,7 @@ class FrigateService {
         if (_jwtToken != null) {
           _tokenExpiry = DateTime.now().add(const Duration(hours: 12));
           _dio.options.headers['Authorization'] = 'Bearer $_jwtToken';
+          _dio.options.headers['Cookie'] = 'frigate_token=$_jwtToken';
           Log.d('Frigate', 'Authenticated successfully');
           return true;
         }
@@ -100,6 +102,57 @@ class FrigateService {
 
   Stream<FrigateEvent> get eventStream => _eventController.stream;
   List<FrigateCamera> get cameras => List.unmodifiable(_cameras);
+
+  /// Auth headers for image/video requests against Frigate (Bearer + cookie
+  /// so both Frigate's API and nginx `auth_request` accept them).
+  Map<String, String> get authHeaders => _jwtToken == null
+      ? const {}
+      : {
+          'Authorization': 'Bearer $_jwtToken',
+          'Cookie': 'frigate_token=$_jwtToken',
+        };
+
+  bool? _rtspReachable;
+
+  /// Probes TCP port 8554 once in the background so we know whether go2rtc's
+  /// direct RTSP port is reachable before the user taps a camera.
+  Future<void> _probeRtsp() async {
+    if (_rtspReachable != null) return;
+    final host = Uri.tryParse(_baseUrl)?.host ?? '';
+    if (host.isEmpty) {
+      _rtspReachable = false;
+      return;
+    }
+    try {
+      final sock = await Socket.connect(
+        host,
+        8554,
+        timeout: const Duration(milliseconds: 800),
+      );
+      sock.destroy();
+      _rtspReachable = true;
+    } catch (_) {
+      _rtspReachable = false;
+    }
+    Log.d('Frigate',
+        'RTSP port 8554 on $host: ${_rtspReachable! ? "reachable" : "unreachable (using HTTP MJPEG)"}');
+  }
+
+  /// Resolves the best live stream URL for [camera] synchronously:
+  /// - Uses direct go2rtc RTSP (`rtsp://<host>:8554/<name>`) when port 8554
+  ///   was probed reachable (non-HTTPS LAN and direct-LAN HTTPS installs).
+  /// - Uses Frigate's authenticated HTTP(S) MJPEG feed
+  ///   (`<baseUrl>/api/<name>?fps=10&height=720`) when port 8554 is unreachable
+  ///   (e.g. behind Nginx Proxy Manager).
+  String streamUrlFor(FrigateCamera camera) {
+    if (_rtspReachable == true) return camera.rtspUrl;
+    if (_rtspReachable == false) return camera.mjpegStreamUrl;
+    // Probe still in flight (or unit test): default to MJPEG for HTTPS/auth,
+    // RTSP for plain LAN HTTP.
+    return (_baseUrl.startsWith('https://') || _hasCredentials)
+        ? camera.mjpegStreamUrl
+        : camera.rtspUrl;
+  }
 
   /// Parses camera names from Frigate's /api/config response.
   /// Cameras are sorted alphabetically for consistent grid ordering.
@@ -131,6 +184,7 @@ class FrigateService {
       configJson: response.data as Map<String, dynamic>,
       baseUrl: _baseUrl,
     ));
+    unawaited(_probeRtsp());
   }
 
   Future<List<FrigateEvent>> getRecentEvents({int limit = 20}) async {
@@ -174,6 +228,24 @@ class FrigateService {
 
   String snapshotUrl(String cameraName) =>
       '$_baseUrl/api/$cameraName/latest.jpg';
+
+  /// Opens Frigate's authenticated MJPEG live stream (`/api/<camera>?fps=10&height=720`)
+  /// as a byte stream. Used when raw RTSP port 8554 is unreachable behind a proxy.
+  Future<Stream<List<int>>> openMjpegStream(
+    FrigateCamera camera, {
+    CancelToken? cancelToken,
+  }) async {
+    await _refreshTokenIfNeeded();
+    final response = await _dio.get<ResponseBody>(
+      camera.mjpegStreamUrl,
+      cancelToken: cancelToken,
+      options: Options(
+        responseType: ResponseType.stream,
+        receiveTimeout: Duration.zero,
+      ),
+    );
+    return response.data!.stream;
+  }
 
   /// Queries Frigate's /api/stats and returns the current camera_fps for the
   /// named camera, or null if unavailable. A value at or near 0 means
