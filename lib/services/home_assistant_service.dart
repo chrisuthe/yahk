@@ -91,7 +91,7 @@ class HomeAssistantService {
           _msgChain = _msgChain.then((_) async {
             if (_disposed) return;
             try {
-              final decoded = await Isolate.run(() => jsonDecode(raw));
+              final decoded = await _decodeJsonInIsolate(raw);
               if (!_disposed) _handleMessage(decoded, token);
             } catch (e) {
               Log.e('HA', 'Message parse error: $e');
@@ -537,6 +537,11 @@ class _Subscription {
 
   _Subscription(this.message, this.onEvent, this.onError);
 }
+
+/// Top-level helper so `Isolate.run`'s closure captures only [raw] and never
+/// an enclosing `HomeAssistantService` instance (`this`).
+Future<dynamic> _decodeJsonInIsolate(String raw) =>
+    Isolate.run(() => jsonDecode(raw));
 
 final homeAssistantServiceProvider = Provider<HomeAssistantService>((ref) {
   final haUrl = ref.watch(hubConfigProvider.select((c) => c.haUrl));
