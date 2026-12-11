@@ -35,6 +35,13 @@ class _CannedMealie extends MealieService {
       ];
 
   @override
+  Future<List<MealieMealPlanEntry>> getMealPlanRange(
+    DateTime start,
+    DateTime end,
+  ) =>
+      getMealPlanToday();
+
+  @override
   Future<List<MealieCategory>> getCategories() async => [
         for (final n in [
           'Breakfast',
