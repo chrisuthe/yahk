@@ -38,14 +38,24 @@ class ShellLayout {
 /// page index means the same thing to the API, MQTT and the PageView.
 final shellLayoutProvider = Provider<ShellLayout>((ref) {
   final modules = ref.watch(swipeModulesProvider);
-  final hasCustomOrder =
-      ref.watch(hubConfigProvider.select((c) => c.moduleOrder.isNotEmpty));
-  // With custom ordering, all modules go right of Home.
-  // With default ordering, negative defaultOrder goes left.
-  if (hasCustomOrder) return ShellLayout(left: const [], right: modules);
+  final order = ref.watch(hubConfigProvider.select((c) => c.moduleOrder));
+  if (order.isEmpty) {
+    // Default ordering: negative defaultOrder goes left of Home.
+    return ShellLayout(
+      left: modules.where((m) => m.defaultOrder < 0).toList(),
+      right: modules.where((m) => m.defaultOrder >= 0).toList(),
+    );
+  }
+  final homePos = order.indexOf('home');
+  if (homePos < 0) {
+    // Legacy custom ordering without an explicit 'home' marker: all modules
+    // go right of Home.
+    return ShellLayout(left: const [], right: modules);
+  }
+  final leftIds = order.sublist(0, homePos).toSet();
   return ShellLayout(
-    left: modules.where((m) => m.defaultOrder < 0).toList(),
-    right: modules.where((m) => m.defaultOrder >= 0).toList(),
+    left: modules.where((m) => leftIds.contains(m.id)).toList(),
+    right: modules.where((m) => !leftIds.contains(m.id)).toList(),
   );
 });
 

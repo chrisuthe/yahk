@@ -374,20 +374,26 @@ class _HubShellState extends ConsumerState<HubShell> {
     final rightModules = layout.right;
     final homeIndex = layout.homeIndex;
 
+    // Remember which screen the user is currently viewing before the page list
+    // shifts (e.g., adding/removing a Swipe module while inside Settings).
+    final prevScreenId =
+        (_currentPage >= 0 && _currentPage < _screenIds.length)
+            ? _screenIds[_currentPage]
+            : null;
+    final newScreenIds = [for (final s in layout.screens) s.id];
+
     // Mirror the page order as ids so the page listener can resolve an index
     // to a screen id for currentScreenProvider (consumed by MqttService).
-    _screenIds = [for (final s in layout.screens) s.id];
+    _screenIds = newScreenIds;
     _pageCount = _screenIds.length;
+    _homeIndex = homeIndex;
 
-    // Recreate PageController when the module layout changes.
-    if (_pageController == null || _homeIndex != homeIndex) {
-      _homeIndex = homeIndex;
-      _pageController?.dispose();
+    if (_pageController == null) {
       _pageController = PageController(initialPage: homeIndex);
       _currentPage = homeIndex;
       _pageController!.addListener(() {
         final page = _pageController!.page?.round() ?? _homeIndex;
-        if (page != _currentPage) {
+        if (page != _currentPage && page >= 0 && page < _pageCount) {
           setState(() => _currentPage = page);
           _publishCurrentScreen(page);
         }
@@ -414,19 +420,50 @@ class _HubShellState extends ConsumerState<HubShell> {
           curve: Curves.easeInOut,
         );
       };
+    } else if (prevScreenId != null) {
+      // Keep the user pinned to the same screen when modules are added,
+      // removed, or reordered in the Swipe row (e.g., staying on Settings
+      // instead of flashing the newly inserted page for a frame).
+      final targetIndex = newScreenIds.indexOf(prevScreenId);
+      final nextPage = targetIndex >= 0 ? targetIndex : homeIndex;
+      if (nextPage != _currentPage) {
+        _currentPage = nextPage;
+        final ctrl = _pageController!;
+        if (ctrl.hasClients && ctrl.position.hasViewportDimension) {
+          // Adjust scroll offset synchronously before PageView lays out so
+          // the viewport never paints a frame of the shifted neighbor page.
+          ctrl.position.correctPixels(
+            nextPage * ctrl.position.viewportDimension,
+          );
+        }
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          if (_pageController?.hasClients ?? false) {
+            final current = _pageController!.page?.round();
+            if (current != nextPage) {
+              _pageController!.jumpToPage(nextPage);
+            }
+          }
+          _publishCurrentScreen(nextPage);
+        });
+      }
     }
 
     final pages = <Widget>[
-      ...leftModules.map((m) => m.buildScreen(
-          isActive: _currentPage == leftModules.indexOf(m))),
+      ...leftModules.map((m) => KeyedSubtree(
+            key: ValueKey('module:${m.id}'),
+            child: m.buildScreen(
+                isActive: _currentPage == leftModules.indexOf(m)),
+          )),
       HomeScreen(
+        key: const ValueKey('home'),
         dateLabel: _currentMemory?.dateLabel,
         onSkipPhoto: () => _ambientKey.currentState?.skipForward(),
         onSkipPhotoBack: () => _ambientKey.currentState?.skipBack(),
         onChevronTap: () => _onUserActivity(),
         onNowPlayingTap: () {
-          // Navigate to Media screen (first left module)
-          final mediaIndex = leftModules.indexWhere((m) => m.id == 'media');
+          // Navigate to Media screen regardless of whether it's left or right of Home.
+          final mediaIndex = _screenIds.indexOf('media');
           if (mediaIndex >= 0) {
             _onUserActivity();
             _pageController!.animateToPage(
@@ -440,9 +477,12 @@ class _HubShellState extends ConsumerState<HubShell> {
             _moduleTap('calendar', leftModules, rightModules, homeIndex),
         onListsTap: _choresTap(leftModules, rightModules, homeIndex),
       ),
-      ...rightModules.map((m) => m.buildScreen(
-          isActive: _currentPage == homeIndex + 1 + rightModules.indexOf(m))),
-      const SettingsScreen(),
+      ...rightModules.map((m) => KeyedSubtree(
+            key: ValueKey('module:${m.id}'),
+            child: m.buildScreen(
+                isActive: _currentPage == homeIndex + 1 + rightModules.indexOf(m)),
+          )),
+      const SettingsScreen(key: ValueKey('settings')),
     ];
 
     return KeyboardListener(
