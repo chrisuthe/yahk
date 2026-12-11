@@ -135,5 +135,35 @@ void main() {
       expect(entry.text, isNull);
       expect(entry.hasContent, isFalse);
     });
+
+    test('parses id, date, and recognizes Brunch marker on lunch entries', () {
+      final entry = MealieMealPlanEntry.fromJson({
+        'id': 7,
+        'date': '2026-12-12',
+        'entryType': 'lunch',
+        'text': 'Brunch',
+        'recipe': {'id': '2', 'slug': 'pancakes', 'name': 'Pancakes'},
+      });
+      expect(entry.id, 7);
+      expect(entry.dateKey, '2026-12-12');
+      expect(entry.slot, MealSlot.brunch);
+      expect(entry.slotLabel, 'Brunch');
+    });
+  });
+
+  group('extractStepDurations', () {
+    test('extracts compound, range, and single durations', () {
+      final durs = extractStepDurations(
+        'Roast for 1 hour 30 minutes, then rest 10-15 min and sear 45 seconds.',
+      );
+      expect(durs.map((d) => d.label).toList(), ['1h 30m', '15m', '45s']);
+      expect(durs[0].duration, const Duration(hours: 1, minutes: 30));
+      expect(durs[1].duration, const Duration(minutes: 15));
+      expect(durs[2].duration, const Duration(seconds: 45));
+    });
+
+    test('returns empty list when no durations appear', () {
+      expect(extractStepDurations('Mix flour and water until smooth.'), isEmpty);
+    });
   });
 }

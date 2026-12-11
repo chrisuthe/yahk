@@ -108,7 +108,138 @@ class MealieInstruction {
   }
 }
 
+/// Meal slots supported by YAHK's Mealie meal planner.
+///
+/// Mealie's REST API `PlanEntryType` enum accepts `breakfast`, `lunch`,
+/// `dinner`, `side`, `snack`, `drink`, and `dessert`. `brunch` maps safely
+/// onto `lunch` with a `'Brunch'` note marker so Mealie never rejects it while
+/// YAHK renders it distinctly as Brunch.
+enum MealSlot {
+  breakfast('Breakfast', 'breakfast'),
+  brunch('Brunch', 'lunch'),
+  lunch('Lunch', 'lunch'),
+  dinner('Dinner', 'dinner'),
+  snack('Snack', 'snack');
+
+  final String label;
+  final String apiEntryType;
+
+  const MealSlot(this.label, this.apiEntryType);
+
+  /// Display order for sorting entries within a day.
+  int get sortOrder => index;
+
+  /// Resolves a [MealieMealPlanEntry] to its matching [MealSlot] (defaulting
+  /// unknown Mealie types like `side`/`dessert` to `snack` or `dinner`).
+  static MealSlot fromEntry(MealieMealPlanEntry entry) {
+    final t = entry.entryType.toLowerCase();
+    if (t == 'breakfast') return MealSlot.breakfast;
+    if (t == 'lunch') {
+      if ((entry.text ?? '').trim().toLowerCase() == 'brunch') {
+        return MealSlot.brunch;
+      }
+      return MealSlot.lunch;
+    }
+    if (t == 'dinner') return MealSlot.dinner;
+    return MealSlot.snack;
+  }
+}
+
+/// Formats a [DateTime] as Mealie's `YYYY-MM-DD` date string.
+String formatMealieDate(DateTime date) {
+  final y = date.year.toString().padLeft(4, '0');
+  final m = date.month.toString().padLeft(2, '0');
+  final d = date.day.toString().padLeft(2, '0');
+  return '$y-$m-$d';
+}
+
+/// A duration parsed from a recipe instruction step (e.g. "25 minutes").
+class RecipeStepDuration {
+  final Duration duration;
+  final String label;
+
+  const RecipeStepDuration({required this.duration, required this.label});
+}
+
+/// Extracts tappable timer durations from a recipe instruction string
+/// (e.g. "bake for 25 minutes", "simmer 1 hr 15 min", "sear 45 seconds").
+List<RecipeStepDuration> extractStepDurations(String text) {
+  final found = <RecipeStepDuration>[];
+  final seenSeconds = <int>{};
+
+  // Match compound "1 hour 30 minutes" / "1 hr 15 min" first.
+  final compound = RegExp(
+    r'\b(\d+)\s*(?:hours?|hrs?)\s*(?:and\s*)?(\d+)\s*(?:minutes?|mins?)\b',
+    caseSensitive: false,
+  );
+  final consumedRanges = <(int, int)>[];
+  for (final m in compound.allMatches(text)) {
+    final h = int.tryParse(m.group(1) ?? '') ?? 0;
+    final mins = int.tryParse(m.group(2) ?? '') ?? 0;
+    final dur = Duration(hours: h, minutes: mins);
+    if (dur.inSeconds > 0 && seenSeconds.add(dur.inSeconds)) {
+      found.add(RecipeStepDuration(duration: dur, label: '${h}h ${mins}m'));
+      consumedRanges.add((m.start, m.end));
+    }
+  }
+
+  // Match single units: "25 minutes", "10-15 min" (takes the upper bound or first),
+  // "2 hours", "45 seconds".
+  final single = RegExp(
+    r'\b(\d+)(?:\s*[-–to]+\s*(\d+))?\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b',
+    caseSensitive: false,
+  );
+  for (final m in single.allMatches(text)) {
+    final overlaps =
+        consumedRanges.any((r) => m.start < r.$2 && m.end > r.$1);
+    if (overlaps) continue;
+    final first = int.tryParse(m.group(1) ?? '') ?? 0;
+    final second = int.tryParse(m.group(2) ?? '');
+    final value = second ?? first;
+    final unit = (m.group(3) ?? '').toLowerCase();
+    if (value <= 0) continue;
+    Duration dur;
+    String label;
+    if (unit.startsWith('h')) {
+      dur = Duration(hours: value);
+      label = '${value}h';
+    } else if (unit.startsWith('m')) {
+      dur = Duration(minutes: value);
+      label = '${value}m';
+    } else {
+      dur = Duration(seconds: value);
+      label = '${value}s';
+    }
+    if (dur.inSeconds > 0 &&
+        dur.inHours <= 24 &&
+        seenSeconds.add(dur.inSeconds)) {
+      found.add(RecipeStepDuration(duration: dur, label: label));
+    }
+  }
+
+  return found;
+}
+
+/// A household shopping list in Mealie.
+class MealieShoppingList {
+  final String id;
+  final String name;
+
+  const MealieShoppingList({required this.id, required this.name});
+
+  factory MealieShoppingList.fromJson(Map<String, dynamic> json) {
+    return MealieShoppingList(
+      id: json['id']?.toString() ?? '',
+      name: (json['name'] as String?)?.trim().isNotEmpty == true
+          ? (json['name'] as String).trim()
+          : 'Shopping List',
+    );
+  }
+}
+
 class MealieMealPlanEntry {
+  final int? id;
+  final DateTime? date;
   final String entryType;
   /// For "custom" meal-plan entries that aren't linked to a saved recipe.
   /// Mealie returns these with `recipe: null` and a free-form `title`.
@@ -118,6 +249,8 @@ class MealieMealPlanEntry {
   final MealieRecipeSummary? recipe;
 
   const MealieMealPlanEntry({
+    this.id,
+    this.date,
     required this.entryType,
     this.title,
     this.text,
@@ -132,11 +265,30 @@ class MealieMealPlanEntry {
   bool get hasContent =>
       recipe != null || (title != null && title!.isNotEmpty);
 
+  /// `YYYY-MM-DD` key for grouping entries by day.
+  String get dateKey => date != null ? formatMealieDate(date!) : '';
+
+  /// Human-friendly meal slot label (e.g., "Breakfast", "Brunch", "Dinner").
+  String get slotLabel {
+    if (entryType.toLowerCase() == 'lunch' &&
+        (text ?? '').trim().toLowerCase() == 'brunch') {
+      return 'Brunch';
+    }
+    if (entryType.isEmpty) return 'Meal';
+    return entryType[0].toUpperCase() + entryType.substring(1).toLowerCase();
+  }
+
+  MealSlot get slot => MealSlot.fromEntry(this);
+
   factory MealieMealPlanEntry.fromJson(Map<String, dynamic> json) {
     final recipeJson = json['recipe'] as Map<String, dynamic>?;
     final rawTitle = json['title'] as String?;
     final rawText = json['text'] as String?;
+    final rawDate = json['date'] as String?;
+    final rawId = json['id'];
     return MealieMealPlanEntry(
+      id: rawId is int ? rawId : int.tryParse(rawId?.toString() ?? ''),
+      date: rawDate != null ? DateTime.tryParse(rawDate) : null,
       entryType: json['entryType'] as String? ?? '',
       title: (rawTitle != null && rawTitle.isNotEmpty) ? rawTitle : null,
       text: (rawText != null && rawText.isNotEmpty) ? rawText : null,

@@ -7,6 +7,9 @@ import '../../app/tokens/calendar_tokens.dart';
 import '../../app/tokens/tokens.dart';
 import '../../config/hub_config.dart';
 import '../../utils/time_format.dart';
+import '../../app/theme/yahk_colors.dart';
+import '../mealie/meal_plan_assign_dialog.dart' show iconForMealSlot;
+import '../mealie/mealie_service.dart';
 import '../../widgets/themed_background.dart';
 import '../../widgets/yahk_empty_mascot.dart';
 import 'calendar_layout.dart';
@@ -166,6 +169,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                   status: merged.sources,
                   use24h: use24h,
                 ),
+                const _TodayMealsStrip(),
                 Divider(height: 1, color: CalendarColors.of(context).divider),
                 Expanded(child: _body(view, range, events, ctx, narrow)),
               ],
@@ -227,6 +231,60 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
           ],
         );
     }
+  }
+}
+
+class _TodayMealsStrip extends ConsumerWidget {
+  const _TodayMealsStrip();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final meals = ref.watch(mealieTodayMealPlanProvider).valueOrNull;
+    if (meals == null || meals.isEmpty) return const SizedBox.shrink();
+    final c = context.yahkColors;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: YahkSpacing.x4,
+        vertical: YahkSpacing.x2,
+      ),
+      color: c.accent.withValues(alpha: 0.08),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            Icon(Icons.restaurant_menu, size: 15, color: c.accentText),
+            const SizedBox(width: 8),
+            Text(
+              "Today's meals:",
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: c.accentText,
+              ),
+            ),
+            const SizedBox(width: 10),
+            for (var i = 0; i < meals.length; i++) ...[
+              if (i > 0)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text('•', style: TextStyle(color: c.textMuted)),
+                ),
+              Icon(iconForMealSlot(meals[i].slot),
+                  size: 14, color: c.textSecondary),
+              const SizedBox(width: 4),
+              Text(
+                '${meals[i].slotLabel}: ${meals[i].displayName}',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                  color: c.text,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }
 
