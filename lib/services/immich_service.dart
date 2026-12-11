@@ -131,17 +131,36 @@ class ImmichService {
     if (!kIsWeb) _evictOldCache();
   }
 
-  /// Evicts cached photos beyond the 200 most recent by modification time.
+  /// Evicts cached photos beyond 200 files or 100 MiB (keeping most recent).
   Future<void> _evictOldCache() async {
     try {
       final dir = await getApplicationSupportDirectory();
       final cacheDir = Directory('${dir.path}/photo_cache');
-      if (!cacheDir.existsSync()) return;
-      final files = cacheDir.listSync().whereType<File>().toList();
-      if (files.length <= 200) return;
-      files.sort((a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()));
-      for (final file in files.skip(200)) {
-        file.deleteSync();
+      if (!await cacheDir.exists()) return;
+      final files = <File>[];
+      await for (final entity in cacheDir.list()) {
+        if (entity is File) files.add(entity);
+      }
+      if (files.isEmpty) return;
+
+      // Stat each file once asynchronously instead of O(N log N) sync stats.
+      final entries = await Future.wait(files.map((f) async {
+        final stat = await f.stat();
+        return (file: f, modified: stat.modified, size: stat.size);
+      }));
+      entries.sort((a, b) => b.modified.compareTo(a.modified));
+
+      const maxFiles = 200;
+      const maxBytes = 100 * 1024 * 1024; // 100 MiB
+      var totalBytes = 0;
+      for (var i = 0; i < entries.length; i++) {
+        final e = entries[i];
+        totalBytes += e.size;
+        if (i >= maxFiles || totalBytes > maxBytes) {
+          try {
+            await e.file.delete();
+          } catch (_) {}
+        }
       }
     } catch (e) {
       Log.w('Immich', 'Cache eviction failed: $e');
@@ -273,11 +292,11 @@ class ImmichService {
     }
     final dir = await getApplicationSupportDirectory();
     final cacheDir = Directory('${dir.path}/photo_cache');
-    if (!cacheDir.existsSync()) cacheDir.createSync(recursive: true);
+    if (!await cacheDir.exists()) await cacheDir.create(recursive: true);
 
     final filePath = '${cacheDir.path}/${memory.assetId}.jpg';
     final file = File(filePath);
-    if (file.existsSync()) return filePath;
+    if (await file.exists()) return filePath;
 
     final response = await _dio.get(
       '/api/assets/${memory.assetId}/thumbnail',
@@ -324,9 +343,22 @@ class ImmichService {
         .map(ImmichPerson.fromJson)
         .where((p) => p.name.isNotEmpty)
         .toList();
-    final counted = await Future.wait(named.map(_withAssetCount));
-    counted.sort((a, b) => b.numberOfAssets.compareTo(a.numberOfAssets));
-    return counted;
+    // Fetch per-person counts with bounded concurrency (8 workers) instead of
+    // firing up to 500 simultaneous requests against Immich.
+    final counted = List<ImmichPerson?>.filled(named.length, null);
+    var nextIndex = 0;
+    const maxConcurrency = 8;
+    final workerCount =
+        named.length < maxConcurrency ? named.length : maxConcurrency;
+    await Future.wait(List.generate(workerCount, (_) async {
+      while (nextIndex < named.length) {
+        final i = nextIndex++;
+        counted[i] = await _withAssetCount(named[i]);
+      }
+    }));
+    final result = counted.whereType<ImmichPerson>().toList()
+      ..sort((a, b) => b.numberOfAssets.compareTo(a.numberOfAssets));
+    return result;
   }
 
   /// Enriches [person] with its asset count from `/api/people/:id/statistics`.

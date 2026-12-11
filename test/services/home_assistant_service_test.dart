@@ -565,5 +565,31 @@ void main() {
         {'entity_id': 'todo.a'}
       ]);
     });
+
+    test('decodes large (>64KB) get_states payloads in a background isolate',
+        () async {
+      await connect();
+      final getStatesMsg = fakeChannel.sentMessages
+          .map((m) => jsonDecode(m) as Map<String, dynamic>)
+          .firstWhere((m) => m['type'] == 'get_states');
+      final padding = 'x' * 70000;
+      fakeChannel.simulateMessage({
+        'id': getStatesMsg['id'],
+        'type': 'result',
+        'success': true,
+        'result': [
+          {
+            'entity_id': 'light.kitchen',
+            'state': 'on',
+            'attributes': {'friendly_name': 'Kitchen', 'pad': padding},
+            'last_changed': '2026-12-11T00:00:00Z',
+            'last_updated': '2026-12-11T00:00:00Z',
+          },
+        ],
+      });
+      // Give Isolate.run time to decode and deliver back to the main isolate.
+      await Future.delayed(const Duration(milliseconds: 200));
+      expect(service.entity('light.kitchen')?.state, 'on');
+    });
   });
 }

@@ -203,16 +203,19 @@ class FrigateService {
 }
 
 final frigateServiceProvider = Provider<FrigateService>((ref) {
-  final config = ref.watch(hubConfigProvider);
+  final creds = ref.watch(hubConfigProvider.select(
+    (c) => (c.frigateUrl, c.frigateUsername, c.frigatePassword),
+  ));
+  final (frigateUrl, frigateUsername, frigatePassword) = creds;
   final ha = ref.watch(homeAssistantServiceProvider);
   final service = FrigateService(
-    baseUrl: config.frigateUrl,
+    baseUrl: frigateUrl,
     ha: ha,
-    username: config.frigateUsername,
-    password: config.frigatePassword,
+    username: frigateUsername,
+    password: frigatePassword,
   );
   ref.onDispose(() => service.dispose());
-  if (config.frigateUrl.isNotEmpty) {
+  if (frigateUrl.isNotEmpty) {
     // Authenticate first if credentials are configured, then load cameras.
     Future<void> init() async {
       if (service._hasCredentials) {

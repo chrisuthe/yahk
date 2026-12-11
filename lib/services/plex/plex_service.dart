@@ -230,7 +230,13 @@ class PlexService {
 
     await _httpServer?.close(force: true);
     _httpServer = null;
+    _httpClient?.close(force: true);
+    _httpClient = null;
   }
+
+  HttpClient? _httpClient;
+  HttpClient get _pooledClient =>
+      _httpClient ??= HttpClient()..connectionTimeout = const Duration(seconds: 5);
 
   Future<void> dispose() async {
     await _stop();
@@ -1064,12 +1070,9 @@ class PlexService {
 
   Future<void> _fireGet(String url) async {
     try {
-      final client = HttpClient()
-        ..connectionTimeout = const Duration(seconds: 5);
-      final req = await client.getUrl(Uri.parse(url));
+      final req = await _pooledClient.getUrl(Uri.parse(url));
       final resp = await req.close();
       await resp.drain();
-      client.close();
     } catch (_) {}
   }
 
@@ -1346,14 +1349,11 @@ class PlexService {
     if (!_running) return;
     final body = _currentTimelineXml(sub.commandID);
     try {
-      final client = HttpClient()
-        ..connectionTimeout = const Duration(seconds: 5);
-      final req = await client.postUrl(Uri.parse(sub.uri));
+      final req = await _pooledClient.postUrl(Uri.parse(sub.uri));
       req.headers.contentType = ContentType('text', 'xml', charset: 'utf-8');
       req.write(body);
       final resp = await req.close();
       await resp.drain();
-      client.close();
     } catch (_) {
       // Controller unreachable — it will re-subscribe or poll.
     }

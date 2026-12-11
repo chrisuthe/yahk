@@ -125,14 +125,16 @@ class ProtectService {
 /// Long-lived Protect service. Self-initializes (loads cameras) when a Protect
 /// URL and API key are configured, mirroring [frigateServiceProvider].
 final protectServiceProvider = Provider<ProtectService>((ref) {
-  final config = ref.watch(hubConfigProvider);
+  final creds = ref.watch(hubConfigProvider.select(
+    (c) => (c.unifiProtectUrl, c.unifiProtectApiKey),
+  ));
+  final (url, apiKey) = creds;
   final service = ProtectService(
-    baseUrl: config.unifiProtectUrl,
-    apiKey: config.unifiProtectApiKey,
+    baseUrl: url,
+    apiKey: apiKey,
   );
   ref.onDispose(service.dispose);
-  if (config.unifiProtectUrl.isNotEmpty &&
-      config.unifiProtectApiKey.isNotEmpty) {
+  if (url.isNotEmpty && apiKey.isNotEmpty) {
     service
         .loadCameras()
         .catchError((e) => Log.e('Protect', 'Initialization failed: $e'));

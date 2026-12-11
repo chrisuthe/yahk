@@ -35,8 +35,9 @@ final todoListProvider =
 final todoFeaturesProvider =
     Provider.family<TodoFeatures, String>((ref, entityId) {
   final ha = ref.watch(homeAssistantServiceProvider);
-  ref.watch(haEntitiesProvider);
-  return TodoFeatures.of(ha.entities[entityId]);
+  final entity =
+      ref.watch(haEntityProvider(entityId)).valueOrNull ?? ha.entity(entityId);
+  return TodoFeatures.of(entity);
 });
 
 final todoActionsProvider = Provider<TodoActions>((ref) => TodoActions(

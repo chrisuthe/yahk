@@ -234,12 +234,19 @@ class MealieService {
 
   String imageUrl(String recipeId) =>
       '$_baseUrl/api/media/recipes/$recipeId/images/min-original.webp';
+
+  void dispose() => _dio.close();
 }
 
 final mealieServiceProvider = Provider<MealieService?>((ref) {
-  final config = ref.watch(hubConfigProvider);
-  if (config.mealieUrl.isEmpty || config.mealieToken.isEmpty) return null;
-  return MealieService(baseUrl: config.mealieUrl, token: config.mealieToken);
+  final creds = ref.watch(hubConfigProvider.select(
+    (c) => (c.mealieUrl, c.mealieToken),
+  ));
+  final (url, token) = creds;
+  if (url.isEmpty || token.isEmpty) return null;
+  final service = MealieService(baseUrl: url, token: token);
+  ref.onDispose(service.dispose);
+  return service;
 });
 
 /// Shared today's meal plan provider so Calendar and Recipes stay in sync.

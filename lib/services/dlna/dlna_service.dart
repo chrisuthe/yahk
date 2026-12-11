@@ -130,7 +130,13 @@ class DlnaService {
 
     await _httpServer?.close(force: true);
     _httpServer = null;
+    _httpClient?.close(force: true);
+    _httpClient = null;
   }
+
+  HttpClient? _httpClient;
+  HttpClient get _pooledClient =>
+      _httpClient ??= HttpClient()..connectionTimeout = const Duration(seconds: 5);
 
   Future<void> dispose() async {
     await _stop();
@@ -768,9 +774,7 @@ class DlnaService {
       String callback, String sid, int seq, String body) async {
     try {
       final uri = Uri.parse(callback);
-      final client = HttpClient()
-        ..connectionTimeout = const Duration(seconds: 5);
-      final req = await client.openUrl('NOTIFY', uri);
+      final req = await _pooledClient.openUrl('NOTIFY', uri);
       req.headers.contentType = ContentType('text', 'xml', charset: 'utf-8');
       req.headers.set('NT', 'upnp:event');
       req.headers.set('NTS', 'upnp:propchange');
@@ -779,7 +783,6 @@ class DlnaService {
       req.write(body);
       final resp = await req.close();
       await resp.drain();
-      client.close();
     } catch (_) {
       // Control point unreachable — drop silently (it will re-subscribe).
     }

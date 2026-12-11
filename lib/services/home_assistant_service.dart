@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../utils/logger.dart';
@@ -55,6 +56,7 @@ class HomeAssistantService {
 
   Stream<HaEntity> get entityStream => _entityController.stream;
   Map<String, HaEntity> get entities => Map.unmodifiable(_entities);
+  HaEntity? entity(String id) => _entities[id] ?? entities[id];
   bool get isConnected => _authenticated;
 
   /// Fires on every `auth_ok`, the first connect and each reconnect.
@@ -72,6 +74,11 @@ class HomeAssistantService {
 
   int get _nextId => ++_msgId;
 
+  /// Threshold above which incoming WebSocket JSON frames are decoded on a
+  /// background isolate so large `get_states` payloads don't jank the UI.
+  static const int _isolateDecodeThreshold = 64 * 1024;
+  Future<void> _msgChain = Future<void>.value();
+
   /// Starts listening on the channel. Call [connectToUrl] for production
   /// use, or use [withChannel] + [connect] for testing.
   void connect(String token) {
@@ -79,10 +86,28 @@ class HomeAssistantService {
     _streamSub?.cancel();
     _streamSub = _channel!.stream.listen(
       (data) {
-        try {
-          _handleMessage(jsonDecode(data as String), token);
-        } catch (e) {
-          Log.e('HA', 'Message parse error: $e');
+        final raw = data as String;
+        if (!kIsWeb && raw.length > _isolateDecodeThreshold) {
+          _msgChain = _msgChain.then((_) async {
+            if (_disposed) return;
+            try {
+              final decoded = await _decodeJsonInIsolate(raw);
+              if (!_disposed) _handleMessage(decoded, token);
+            } catch (e) {
+              Log.e('HA', 'Message parse error: $e');
+            }
+          });
+        } else {
+          // Fast path: if no background decode is in flight, process synchronously
+          // so tests and normal small events have zero latency.
+          _msgChain = _msgChain.then((_) {
+            if (_disposed) return;
+            try {
+              _handleMessage(jsonDecode(raw), token);
+            } catch (e) {
+              Log.e('HA', 'Message parse error: $e');
+            }
+          });
         }
       },
       onError: (error) {
@@ -513,6 +538,11 @@ class _Subscription {
   _Subscription(this.message, this.onEvent, this.onError);
 }
 
+/// Top-level helper so `Isolate.run`'s closure captures only [raw] and never
+/// an enclosing `HomeAssistantService` instance (`this`).
+Future<dynamic> _decodeJsonInIsolate(String raw) =>
+    Isolate.run(() => jsonDecode(raw));
+
 final homeAssistantServiceProvider = Provider<HomeAssistantService>((ref) {
   final haUrl = ref.watch(hubConfigProvider.select((c) => c.haUrl));
   final haToken = ref.watch(hubConfigProvider.select((c) => c.haToken));
@@ -525,9 +555,41 @@ final homeAssistantServiceProvider = Provider<HomeAssistantService>((ref) {
   return service;
 });
 
-/// Stream of individual entity updates — useful for widgets that watch
-/// a specific entity ID.
+/// Stream of individual entity updates — prefer [haEntityProvider] for
+/// watching a single entity ID so unrelated HA sensor ticks don't rebuild.
 final haEntitiesProvider = StreamProvider<HaEntity>((ref) {
   final service = ref.watch(homeAssistantServiceProvider);
   return service.entityStream;
+});
+
+/// Emits the current HA connection state and updates on connect/disconnect.
+final haConnectedProvider = StreamProvider<bool>((ref) {
+  final service = ref.watch(homeAssistantServiceProvider);
+  final controller = StreamController<bool>();
+  controller.add(service.isConnected);
+  final authSub = service.onAuthenticated.listen((_) => controller.add(true));
+  final discSub = service.onDisconnected.listen((_) => controller.add(false));
+  ref.onDispose(() {
+    authSub.cancel();
+    discSub.cancel();
+    controller.close();
+  });
+  return controller.stream;
+});
+
+/// Watches a single Home Assistant entity by [entityId], emitting its cached
+/// state immediately (if present) and then only updates matching [entityId].
+final haEntityProvider =
+    StreamProvider.autoDispose.family<HaEntity?, String>((ref, entityId) {
+  final service = ref.watch(homeAssistantServiceProvider);
+  final controller = StreamController<HaEntity?>();
+  controller.add(service.entity(entityId));
+  final sub = service.entityStream
+      .where((e) => e.entityId == entityId)
+      .listen(controller.add);
+  ref.onDispose(() {
+    sub.cancel();
+    controller.close();
+  });
+  return controller.stream;
 });

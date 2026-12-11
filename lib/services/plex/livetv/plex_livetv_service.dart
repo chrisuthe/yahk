@@ -307,8 +307,8 @@ class PlexLiveTvService {
 /// Default HTTP: GET/POST/DELETE, optional `Accept: application/json`.
 Future<String?> _defaultHttp(String url,
     {String method = 'GET', bool json = false}) async {
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 12);
   try {
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 12);
     final req = await client.openUrl(method, Uri.parse(url));
     // The identity PMS keys the grab on comes from the URL's
     // X-Plex-Client-Identifier; sending a different one in the header risks the
@@ -318,14 +318,13 @@ Future<String?> _defaultHttp(String url,
     final resp = await req.close();
     if (resp.statusCode >= 400) {
       await resp.drain<void>();
-      client.close();
       return null;
     }
-    final body = await resp.transform(utf8.decoder).join();
-    client.close();
-    return body;
+    return await resp.transform(utf8.decoder).join();
   } catch (_) {
     return null;
+  } finally {
+    client.close();
   }
 }
 

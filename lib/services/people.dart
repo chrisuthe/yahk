@@ -101,9 +101,8 @@ final personViewProvider =
   final haUrl = ref.watch(hubConfigProvider.select((c) => c.haUrl));
   final ha = ref.watch(homeAssistantServiceProvider);
   if (person.isLinked) {
-    // Recomputed on every entity push and connection change; dependents
-    // rebuild only when the view itself changes.
-    ref.watch(haEntitiesProvider);
+    // Only recompute when this person's entity or HA connection changes.
+    ref.watch(haEntityProvider(person.haPersonEntityId));
     ref.watch(_haConnectionProvider);
   }
   return resolvePerson(person, haUrl, ha);
