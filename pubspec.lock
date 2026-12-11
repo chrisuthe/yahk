@@ -834,11 +834,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.1.0"
-      resolved-ref: "0704099486b45cacaa95edb3d601084073da7a18"
+      ref: "v0.2.0"
+      resolved-ref: "9afb58a7f68da1372788348c1e4c3cc87b45f633"
       url: "https://github.com/chrisuthe/sendspin_dart.git"
     source: git
-    version: "0.1.0"
+    version: "0.2.0"
   sky_engine:
     dependency: transitive
     description: flutter

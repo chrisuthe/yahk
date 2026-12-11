@@ -39,16 +39,12 @@ class _Session {
   final WebSocket socket;
   StreamSubscription<SendspinPlayerState>? stateSub;
 
-  /// True once this connection's first `server/activate` has been weighed
-  /// against the current holder. Later activations do not reopen that.
-  bool arbitrated = false;
-
   _Session(this.player, this.socket);
 }
 
 /// Top-level Sendspin player service.
 ///
-/// Speaks Sendspin 1.0.0-rc1 through `sendspin_dart`. With a server URL
+/// Speaks Sendspin 1.0.0-rc2 through `sendspin_dart`. With a server URL
 /// configured it connects out to that server; without one it listens on port
 /// 8928, advertises itself over mDNS, and lets servers connect to it. Either
 /// way it owns the socket, the audio output and the device's stored identity,
@@ -65,6 +61,12 @@ class SendspinService {
   @visibleForTesting
   static int nextReconnectDelay(int current) =>
       (current * 2).clamp(1, maxReconnectDelaySeconds);
+
+  /// Per Sendspin 1.0.0-rc2 (#324): WebSocket upgrade requests carrying an
+  /// `Origin` header MUST be rejected to prevent cross-origin browser access.
+  @visibleForTesting
+  static bool hasForbiddenOrigin(HttpRequest request) =>
+      request.headers.value('origin') != null;
 
   /// The port and WebSocket path servers connect to in listening mode. Both
   /// are the spec's recommended values.
@@ -262,6 +264,15 @@ class SendspinService {
       _httpServer!.listen((request) {
         if (request.uri.path == wsPath &&
             WebSocketTransformer.isUpgradeRequest(request)) {
+          // Per Sendspin 1.0.0-rc2 (#324): reject WebSocket upgrade requests
+          // that include an Origin header to prevent cross-origin browser access.
+          if (hasForbiddenOrigin(request)) {
+            Log.w('Sendspin', 'Rejected WebSocket upgrade with Origin header');
+            request.response
+              ..statusCode = HttpStatus.forbidden
+              ..close();
+            return;
+          }
           _handleWebSocketUpgrade(request);
         } else {
           request.response
@@ -396,12 +407,16 @@ class SendspinService {
     };
     player.onStreamError =
         (error) => Log.e('Sendspin', 'Stream cannot be played: $error');
-    // A seek or track jump: the player has dropped its buffer, so drop what
-    // is already queued in the device too instead of letting it play out.
+    // A seek or track jump: on a full clear (fromTimestampUs == null), the
+    // player has dropped its buffer, so drop what is already queued in the
+    // device too instead of letting it play out. On a partial clear with
+    // from_timestamp (RC2), keep already-queued audio playing smoothly.
     final clearBuffer = player.protocol.onStreamClear;
-    player.protocol.onStreamClear = () {
-      clearBuffer?.call();
-      if (identical(_admitted, session)) _flushOutput();
+    player.protocol.onStreamClear = (fromTimestampUs) {
+      clearBuffer?.call(fromTimestampUs);
+      if (fromTimestampUs == null && identical(_admitted, session)) {
+        _flushOutput();
+      }
     };
 
     player.onVolumeChanged = (volume, muted) async {
@@ -467,35 +482,34 @@ class SendspinService {
     // An unpair leaves through here too, as the server drops to no roles.
     _publishPairingInfo();
 
-    if (!session.arbitrated) {
-      session.arbitrated = true;
-      if (_listening && !identical(_admitted, session)) {
-        final current = _admitted;
-        final decision = decideAdmission(
-          current: current == null
-              ? null
-              : AdmissionCandidate(
-                  activities: current.player.state.activities,
-                  serverId: current.player.serverId,
-                ),
-          incoming: AdmissionCandidate(
-            activities: activities,
-            serverId: session.player.serverId,
-          ),
-          lastPlaybackServerId: _lastPlaybackServerId,
-        );
-        switch (decision) {
-          case AdmissionDecision.admit:
-            _admit(session);
-          case AdmissionDecision.displaceCurrent:
-            Log.i('Sendspin', 'Another server took over the player');
-            _dismiss(current!, displaced: true);
-            _admit(session);
-          case AdmissionDecision.rejectIncoming:
-            Log.i('Sendspin', 'Refused a second server: player is in use');
-            _dismiss(session, displaced: false);
-            return;
-        }
+    // Per Sendspin 1.0.0-rc2 (#314): arbitrate every server/activate on a
+    // listening-mode connection, not just the first.
+    if (_listening && !identical(_admitted, session)) {
+      final current = _admitted;
+      final decision = decideAdmission(
+        current: current == null
+            ? null
+            : AdmissionCandidate(
+                activities: current.player.state.activities,
+                serverId: current.player.serverId,
+              ),
+        incoming: AdmissionCandidate(
+          activities: activities,
+          serverId: session.player.serverId,
+        ),
+        lastPlaybackServerId: _lastPlaybackServerId,
+      );
+      switch (decision) {
+        case AdmissionDecision.admit:
+          _admit(session);
+        case AdmissionDecision.displaceCurrent:
+          Log.i('Sendspin', 'Another server took over the player');
+          _dismiss(current!, displaced: true);
+          _admit(session);
+        case AdmissionDecision.rejectIncoming:
+          Log.i('Sendspin', 'Refused a second server: player is in use');
+          _dismiss(session, displaced: false);
+          return;
       }
     }
 

@@ -2,7 +2,7 @@
 ///
 /// Only matters in listening mode (no server URL configured), where any
 /// Sendspin server on the network may open a connection. The rules are
-/// Sendspin 1.0.0-rc1's "Multiple servers (server-initiated)": a client holds
+/// Sendspin 1.0.0-rc2's "Multiple servers (server-initiated)": a client holds
 /// one admitted connection, ranked by its declared activities.
 library;
 
