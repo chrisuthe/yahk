@@ -38,7 +38,10 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./scripts/build-android-apk.sh
+        run: |
+          ./scripts/build-android-apk.sh
+          mv hearth-android-*.apk hearth-android-2.9.0.apk
+          sha256sum hearth-android-2.9.0.apk > hearth-android-2.9.0.sha256
 
       - name: Attach Hearth Bridge APK to v2.9.0 release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
