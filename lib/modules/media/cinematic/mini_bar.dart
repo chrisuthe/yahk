@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/media_tokens.dart';
@@ -8,7 +10,7 @@ import '../../../widgets/glass_panel.dart';
 
 /// Compact transport bar shown at the bottom while the BrowseOverlay
 /// is open. 72 px tall, glass token with rounded-14 corners. Tapping
-/// the album-art tile calls [onExpand] to close the overlay and
+/// the art or track title calls [onExpand] to close the overlay and
 /// return to the regular cinematic stage.
 class MiniBar extends StatelessWidget {
   final MusicPlayerState state;
@@ -32,10 +34,6 @@ class MiniBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.yahkColors;
     final track = state.currentTrack;
-    final duration = track?.duration ?? Duration.zero;
-    final progress = duration.inSeconds > 0
-        ? (state.position.inSeconds / duration.inSeconds).clamp(0.0, 1.0)
-        : 0.0;
     return DecoratedBox(
       decoration: BoxDecoration(
         boxShadow: MediaShadows.miniBar,
@@ -52,12 +50,19 @@ class MiniBar extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                _Art(track: track, onTap: onExpand),
-                const SizedBox(width: YahkSpacing.x3),
                 Expanded(
-                  child: _TitleAndProgress(
-                    track: track,
-                    progress: progress,
+                  child: InkWell(
+                    onTap: onExpand,
+                    borderRadius: BorderRadius.circular(MediaRadii.smallArt),
+                    child: Row(
+                      children: [
+                        _Art(track: track),
+                        const SizedBox(width: YahkSpacing.x3),
+                        Expanded(
+                          child: _LiveTitleAndProgress(state: state),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(width: YahkSpacing.x4),
@@ -92,44 +97,92 @@ class MiniBar extends StatelessWidget {
 
 class _Art extends StatelessWidget {
   final MusicTrack? track;
-  final VoidCallback onTap;
 
-  const _Art({required this.track, required this.onTap});
+  const _Art({required this.track});
 
   @override
   Widget build(BuildContext context) {
     final c = context.yahkColors;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(MediaRadii.smallArt),
-      child: Container(
-        width: YahkSpacing.x12,
-        height: YahkSpacing.x12,
-        decoration: BoxDecoration(
-          color: c.inkAt(0.04),
-          borderRadius: BorderRadius.circular(MediaRadii.smallArt),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: track?.imageUrl == null
-            ? Center(
-                child: Icon(
-                  Icons.music_note,
-                  size: YahkIcon.sm,
-                  color: c.textMuted,
-                ),
-              )
-            : Image.network(
-                track!.imageUrl!,
-                fit: BoxFit.cover,
-                cacheWidth: 96,
-                errorBuilder: (_, _, _) => Icon(
-                  Icons.broken_image,
-                  size: YahkIcon.sm,
-                  color: c.textMuted,
-                ),
-              ),
+    return Container(
+      width: YahkSpacing.x12,
+      height: YahkSpacing.x12,
+      decoration: BoxDecoration(
+        color: c.inkAt(0.04),
+        borderRadius: BorderRadius.circular(MediaRadii.smallArt),
       ),
+      clipBehavior: Clip.antiAlias,
+      child: track?.imageUrl == null
+          ? Center(
+              child: Icon(
+                Icons.music_note,
+                size: YahkIcon.sm,
+                color: c.textMuted,
+              ),
+            )
+          : Image.network(
+              track!.imageUrl!,
+              fit: BoxFit.cover,
+              cacheWidth: 96,
+              errorBuilder: (_, _, _) => Icon(
+                Icons.broken_image,
+                size: YahkIcon.sm,
+                color: c.textMuted,
+              ),
+            ),
     );
+  }
+}
+
+class _LiveTitleAndProgress extends StatefulWidget {
+  final MusicPlayerState state;
+
+  const _LiveTitleAndProgress({required this.state});
+
+  @override
+  State<_LiveTitleAndProgress> createState() => _LiveTitleAndProgressState();
+}
+
+class _LiveTitleAndProgressState extends State<_LiveTitleAndProgress> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncTicker();
+  }
+
+  @override
+  void didUpdateWidget(covariant _LiveTitleAndProgress oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncTicker();
+  }
+
+  void _syncTicker() {
+    if (widget.state.isPlaying && _ticker == null) {
+      _ticker = Timer.periodic(const Duration(milliseconds: 500), (_) {
+        if (mounted) setState(() {});
+      });
+    } else if (!widget.state.isPlaying && _ticker != null) {
+      _ticker!.cancel();
+      _ticker = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final track = widget.state.currentTrack;
+    final duration = track?.duration ?? Duration.zero;
+    final pos = widget.state.correctedPosition();
+    final progress = duration.inMilliseconds > 0
+        ? (pos.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0)
+        : 0.0;
+    return _TitleAndProgress(track: track, progress: progress);
   }
 }
 

@@ -223,12 +223,68 @@ class MusicAssistantService {
     );
   }
 
+  Future<List<MaMediaItem>> getRecentlyPlayed({int limit = 15}) {
+    return _sendWithResult(
+      'music/recently_played_items',
+      {'limit': limit},
+      (result) {
+        if (result is! List) return <MaMediaItem>[];
+        return result
+            .whereType<Map<String, dynamic>>()
+            .map((e) => MaMediaItem.fromMaJson(e, imageBaseUrl: _url))
+            .toList();
+      },
+    );
+  }
+
+  Future<List<MaMediaItem>> getArtistAlbums(String itemId, String provider) {
+    return _sendWithResult(
+      'music/artists/artist_albums',
+      {'item_id': itemId, 'provider_instance_id_or_domain': provider},
+      (result) {
+        if (result is! List) return <MaMediaItem>[];
+        return result
+            .whereType<Map<String, dynamic>>()
+            .map((e) => MaMediaItem.fromMaJson(e, imageBaseUrl: _url))
+            .toList();
+      },
+    );
+  }
+
+  Future<List<MaMediaItem>> getAlbumTracks(String itemId, String provider) {
+    return _sendWithResult(
+      'music/albums/album_tracks',
+      {'item_id': itemId, 'provider_instance_id_or_domain': provider},
+      (result) {
+        if (result is! List) return <MaMediaItem>[];
+        return result
+            .whereType<Map<String, dynamic>>()
+            .map((e) => MaMediaItem.fromMaJson(e, imageBaseUrl: _url))
+            .toList();
+      },
+    );
+  }
+
+  Future<List<MaMediaItem>> getPlaylistTracks(String itemId, String provider) {
+    return _sendWithResult(
+      'music/playlists/playlist_tracks',
+      {'item_id': itemId, 'provider_instance_id_or_domain': provider},
+      (result) {
+        if (result is! List) return <MaMediaItem>[];
+        return result
+            .whereType<Map<String, dynamic>>()
+            .map((e) => MaMediaItem.fromMaJson(e, imageBaseUrl: _url))
+            .toList();
+      },
+    );
+  }
+
   Future<MaSearchResults> searchLibrary(String query, {int limit = 25}) {
     return _sendWithResult(
       'music/search',
       {
         'search_query': query,
-        'media_types': ['track', 'artist', 'album', 'playlist'],
+        'media_types': ['track', 'artist', 'album', 'playlist', 'radio'],
         'limit': limit,
       },
       (result) {

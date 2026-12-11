@@ -949,5 +949,45 @@ void main() {
 
       expect(await future, 'player_kitchen');
     });
+
+    test('discovery and drill-down RPCs send expected commands', () async {
+      service.connect('test-token');
+      final authMsgId = channel.sentMessages[0]['message_id'] as String;
+      channel.simulateServerMessage({'message_id': authMsgId, 'result': true});
+      channel.sentMessages.clear();
+
+      final recentF = service.getRecentlyPlayed(limit: 10);
+      final recentMsg = channel.sentMessages.last;
+      expect(recentMsg['command'], 'music/recently_played_items');
+      expect(recentMsg['args'], {'limit': 10});
+      channel.simulateServerMessage(
+          {'message_id': recentMsg['message_id'], 'result': []});
+      expect(await recentF, isEmpty);
+
+      final artistF = service.getArtistAlbums('7', 'library');
+      final artistMsg = channel.sentMessages.last;
+      expect(artistMsg['command'], 'music/artists/artist_albums');
+      expect(artistMsg['args'], {
+        'item_id': '7',
+        'provider_instance_id_or_domain': 'library',
+      });
+      channel.simulateServerMessage(
+          {'message_id': artistMsg['message_id'], 'result': []});
+      expect(await artistF, isEmpty);
+
+      final albumF = service.getAlbumTracks('12', 'library');
+      final albumMsg = channel.sentMessages.last;
+      expect(albumMsg['command'], 'music/albums/album_tracks');
+      channel.simulateServerMessage(
+          {'message_id': albumMsg['message_id'], 'result': []});
+      expect(await albumF, isEmpty);
+
+      final plF = service.getPlaylistTracks('99', 'spotify');
+      final plMsg = channel.sentMessages.last;
+      expect(plMsg['command'], 'music/playlists/playlist_tracks');
+      channel.simulateServerMessage(
+          {'message_id': plMsg['message_id'], 'result': []});
+      expect(await plF, isEmpty);
+    });
   });
 }

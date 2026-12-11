@@ -30,18 +30,22 @@ String? _extractImageUrl(
     if (url != null && url.isNotEmpty) return url;
   }
 
-  // Already-resolved metadata images list with url field.
+  // Already-resolved metadata images list with url field (prefer `thumb`).
   final metadata = json['metadata'];
-  Map<String, dynamic>? firstMetadataImage;
+  Map<String, dynamic>? preferredMetadataImage;
   if (metadata is Map<String, dynamic>) {
     final images = metadata['images'];
     if (images is List && images.isNotEmpty) {
-      final first = images[0];
-      if (first is Map<String, dynamic>) {
-        firstMetadataImage = first;
-        final url = first['url'] as String?;
-        if (url != null && url.isNotEmpty) return url;
+      for (final raw in images) {
+        if (raw is! Map<String, dynamic>) continue;
+        preferredMetadataImage ??= raw;
+        if (raw['type'] == 'thumb') {
+          preferredMetadataImage = raw;
+          break;
+        }
       }
+      final url = preferredMetadataImage?['url'] as String?;
+      if (url != null && url.isNotEmpty) return url;
     }
   }
 
@@ -51,13 +55,16 @@ String? _extractImageUrl(
 
   // Raw {path, provider} shape — construct imageproxy URL when we have
   // the MA base URL. Prefer the top-level image object (the queue
-  // controller's "main" image) over metadata.images[0].
+  // controller's "main" image) over metadata.images.
   if (imageBaseUrl != null) {
     Map<String, dynamic>? rawImage;
-    if (image is Map<String, dynamic> && image['path'] is String) {
+    if (image is Map<String, dynamic> &&
+        (image['path'] is String || image['proxy_id'] is String)) {
       rawImage = image;
-    } else if (firstMetadataImage != null && firstMetadataImage['path'] is String) {
-      rawImage = firstMetadataImage;
+    } else if (preferredMetadataImage != null &&
+        (preferredMetadataImage['path'] is String ||
+            preferredMetadataImage['proxy_id'] is String)) {
+      rawImage = preferredMetadataImage;
     }
     if (rawImage != null) {
       final built = _buildImageProxyUrl(rawImage, imageBaseUrl);
@@ -90,9 +97,18 @@ String? _extractImageUrl(
 /// and so does a size other than 80, 160, 256, 512 or 1024. An image with a
 /// `proxy_id` uses the new form; one without is from an older server.
 String? _buildImageProxyUrl(Map<String, dynamic> image, String baseUrl) {
-  final base = baseUrl.endsWith('/')
-      ? baseUrl.substring(0, baseUrl.length - 1)
-      : baseUrl;
+  var base = baseUrl.trim();
+  if (base.startsWith('ws://')) {
+    base = 'http://${base.substring(5)}';
+  } else if (base.startsWith('wss://')) {
+    base = 'https://${base.substring(6)}';
+  }
+  if (base.endsWith('/ws')) {
+    base = base.substring(0, base.length - 3);
+  }
+  if (base.endsWith('/')) {
+    base = base.substring(0, base.length - 1);
+  }
   final proxyId = image['proxy_id'] as String?;
   if (proxyId != null && proxyId.isNotEmpty) {
     return '$base/imageproxy/$proxyId?size=512&fmt=jpg';
@@ -732,21 +748,25 @@ class MaMediaItem {
     String? imageBaseUrl,
   }) {
     final artists = json['artists'] as List<dynamic>?;
-    final artistName = artists != null && artists.isNotEmpty
-        ? (artists[0] as Map<String, dynamic>)['name'] as String? ?? ''
-        : '';
-    final album = json['album'] as Map<String, dynamic>?;
+    final firstArtist = (artists != null && artists.isNotEmpty && artists[0] is Map<String, dynamic>)
+        ? artists[0] as Map<String, dynamic>
+        : null;
+    final artistName = firstArtist?['name'] as String? ?? '';
+    final album = json['album'] is Map<String, dynamic>
+        ? json['album'] as Map<String, dynamic>
+        : null;
+    final rawDuration = json['duration'];
 
     return MaMediaItem(
-      itemId: json['item_id'] as String? ?? '',
+      itemId: json['item_id']?.toString() ?? '',
       provider: json['provider'] as String? ?? '',
       name: json['name'] as String? ?? 'Unknown',
       mediaType: json['media_type'] as String? ?? 'track',
       imageUrl: _extractImageUrl(json, imageBaseUrl: imageBaseUrl),
       artist: artistName.isNotEmpty ? artistName : null,
       albumName: album?['name'] as String?,
-      duration: json['duration'] != null
-          ? Duration(seconds: (json['duration'] as num).toInt())
+      duration: rawDuration is num
+          ? Duration(seconds: rawDuration.toInt())
           : null,
       uri: json['uri'] as String?,
     );
@@ -787,8 +807,8 @@ class MaSearchResults {
       List<dynamic>? items, String? imageBaseUrl) {
     if (items == null) return const [];
     return items
-        .map((e) =>
-            MaMediaItem.fromMaJson(e as Map<String, dynamic>, imageBaseUrl: imageBaseUrl))
+        .whereType<Map<String, dynamic>>()
+        .map((e) => MaMediaItem.fromMaJson(e, imageBaseUrl: imageBaseUrl))
         .toList();
   }
 }

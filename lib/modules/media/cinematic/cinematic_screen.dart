@@ -14,6 +14,7 @@ import 'cinematic_backdrop.dart';
 import 'cinematic_bottom_shelf.dart';
 import 'cinematic_hero.dart';
 import 'drawer_state.dart';
+import 'idle_quick_start.dart';
 import 'mini_bar.dart';
 import 'players_popover.dart';
 import 'top_chrome.dart';
@@ -222,14 +223,20 @@ class _CinematicScreenState extends ConsumerState<CinematicScreen>
         ),
         Positioned(
           top: metrics.heroTop,
-          bottom: metrics.heroBottom,
+          bottom: (playerId != null && state != null) ? metrics.heroBottom : 24,
           left: 0,
           right: 0,
-          child: CinematicHero(
-            track: state?.currentTrack,
-            metrics: metrics,
-            isSendspinPlayer: state?.isSendspinPlayer ?? false,
-          ),
+          child: state?.currentTrack != null
+              ? CinematicHero(
+                  track: state!.currentTrack,
+                  metrics: metrics,
+                  isSendspinPlayer: state.isSendspinPlayer,
+                )
+              : IdleQuickStart(
+                  playerId: playerId,
+                  playerName: state?.activeZoneName,
+                  onOpenBrowse: _toggleBrowse,
+                ),
         ),
         if (playerId != null && state != null)
           Positioned(

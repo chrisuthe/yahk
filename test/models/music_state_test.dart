@@ -82,6 +82,30 @@ void main() {
       expect(cleared.activeZoneId, 'kitchen');
       expect(cleared.activeZoneName, 'Kitchen');
     });
+
+    test('MaMediaItem.fromMaJson handles numeric item_id, ws:// base, and thumb preference',
+        () {
+      final item = MaMediaItem.fromMaJson({
+        'item_id': 42,
+        'provider': 'library',
+        'name': 'Hardened Track',
+        'media_type': 'track',
+        'artists': ['not-a-map'],
+        'metadata': {
+          'images': [
+            {'type': 'fanart', 'path': 'fanart.jpg', 'provider': 'spotify'},
+            {'type': 'thumb', 'path': 'thumb.jpg', 'provider': 'spotify'},
+          ],
+        },
+      }, imageBaseUrl: 'wss://ma.local/ws');
+
+      expect(item.itemId, '42');
+      expect(item.artist, isNull);
+      expect(
+        item.imageUrl,
+        'https://ma.local/imageproxy?provider=spotify&size=500&fmt=jpeg&path=thumb.jpg',
+      );
+    });
   });
 
   group('MusicZone', () {

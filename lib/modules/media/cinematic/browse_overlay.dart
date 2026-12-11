@@ -12,10 +12,9 @@ import '../../../services/toast_service.dart';
 import '../../../widgets/glass_panel.dart';
 import 'browse_tile.dart';
 
-/// Full-screen browse overlay — search + library shelves. Replaces
-/// the regular cinematic stage when `_browseOpen` is true. The
-/// MiniBar persists at the bottom (not handled here; see
-/// CinematicScreen for layout).
+/// Full-screen browse overlay — search, kiosk discovery shelves ("For You"),
+/// library tabs (Albums, Artists, Playlists, Tracks, Radio, Podcasts),
+/// Favorites filter, and Artist → Album → Track / Playlist → Track drill-down.
 class BrowseOverlay extends ConsumerStatefulWidget {
   final String? playerId;
   final VoidCallback onClose;
@@ -30,16 +29,42 @@ class BrowseOverlay extends ConsumerStatefulWidget {
   ConsumerState<BrowseOverlay> createState() => _BrowseOverlayState();
 }
 
-enum _Section { albums, artists, playlists, tracks }
+enum _Section { forYou, albums, artists, playlists, tracks, radio, podcasts }
+
+enum _DrillKind { artistAlbums, albumTracks, playlistTracks }
+
+class _DrillNode {
+  final MaMediaItem parent;
+  final _DrillKind kind;
+  final Future<List<MaMediaItem>> future;
+
+  const _DrillNode({
+    required this.parent,
+    required this.kind,
+    required this.future,
+  });
+}
+
+class _ForYouData {
+  final List<MaMediaItem> recent;
+  final List<MaMediaItem> favorites;
+
+  const _ForYouData({required this.recent, required this.favorites});
+
+  bool get isEmpty => recent.isEmpty && favorites.isEmpty;
+}
 
 class _BrowseOverlayState extends ConsumerState<BrowseOverlay> {
   _Section _section = _Section.albums;
+  bool _favoritesOnly = false;
   final _searchCtrl = TextEditingController();
   Timer? _debounce;
   String _query = '';
   Future<List<MaMediaItem>>? _libraryFuture;
+  Future<_ForYouData>? _forYouFuture;
   Future<MaSearchResults>? _searchFuture;
   _Section? _libraryFor;
+  final List<_DrillNode> _drillStack = [];
 
   @override
   void initState() {
@@ -57,15 +82,41 @@ class _BrowseOverlayState extends ConsumerState<BrowseOverlay> {
   Future<List<MaMediaItem>> _loadLibrary() {
     _libraryFor = _section;
     final music = ref.read(musicAssistantServiceProvider);
-    return music.getLibraryItems(_typeForApi(_section), limit: 80);
+    return music
+        .getLibraryItems(
+          _typeForApi(_section),
+          limit: 80,
+          favorite: _favoritesOnly,
+        )
+        .catchError((_) => <MaMediaItem>[]);
+  }
+
+  Future<_ForYouData> _loadForYou() async {
+    final music = ref.read(musicAssistantServiceProvider);
+    final results = await Future.wait([
+      music.getRecentlyPlayed(limit: 15).catchError((_) => <MaMediaItem>[]),
+      music
+          .getLibraryItems('playlists', favorite: true, limit: 10)
+          .catchError((_) => <MaMediaItem>[]),
+      music
+          .getLibraryItems('albums', favorite: true, limit: 10)
+          .catchError((_) => <MaMediaItem>[]),
+    ]);
+    return _ForYouData(
+      recent: results[0],
+      favorites: [...results[1], ...results[2]],
+    );
   }
 
   String _typeForApi(_Section s) {
     return switch (s) {
+      _Section.forYou => 'albums',
       _Section.albums => 'albums',
       _Section.artists => 'artists',
       _Section.playlists => 'playlists',
       _Section.tracks => 'tracks',
+      _Section.radio => 'radios',
+      _Section.podcasts => 'podcasts',
     };
   }
 
@@ -78,7 +129,10 @@ class _BrowseOverlayState extends ConsumerState<BrowseOverlay> {
       });
       return;
     }
-    setState(() => _query = q);
+    setState(() {
+      _query = q;
+      _drillStack.clear();
+    });
     _debounce = Timer(const Duration(milliseconds: 400), () {
       if (!mounted) return;
       final music = ref.read(musicAssistantServiceProvider);
@@ -89,14 +143,82 @@ class _BrowseOverlayState extends ConsumerState<BrowseOverlay> {
   }
 
   void _selectSection(_Section s) {
-    if (_section == s) return;
+    if (_section == s && _drillStack.isEmpty) return;
     setState(() {
+      _drillStack.clear();
       _section = s;
-      _libraryFuture = _loadLibrary();
+      if (s == _Section.forYou) {
+        _forYouFuture = _loadForYou();
+      } else {
+        _libraryFuture = _loadLibrary();
+      }
     });
   }
 
+  void _toggleFavoritesOnly() {
+    setState(() {
+      _favoritesOnly = !_favoritesOnly;
+      _drillStack.clear();
+      if (_section != _Section.forYou) {
+        _libraryFuture = _loadLibrary();
+      }
+    });
+  }
+
+  void _handleBack() {
+    if (_drillStack.isNotEmpty) {
+      setState(() => _drillStack.removeLast());
+      return;
+    }
+    widget.onClose();
+  }
+
   void _onTileTap(MaMediaItem item) {
+    // Drill into containers (artists, albums, playlists) when they have an id
+    // & provider; otherwise open the playback action sheet directly.
+    if (item.itemId.isNotEmpty && item.provider.isNotEmpty) {
+      final music = ref.read(musicAssistantServiceProvider);
+      if (item.mediaType == 'artist') {
+        setState(() {
+          _drillStack.add(_DrillNode(
+            parent: item,
+            kind: _DrillKind.artistAlbums,
+            future: music
+                .getArtistAlbums(item.itemId, item.provider)
+                .catchError((_) => <MaMediaItem>[]),
+          ));
+        });
+        return;
+      }
+      if (item.mediaType == 'album') {
+        setState(() {
+          _drillStack.add(_DrillNode(
+            parent: item,
+            kind: _DrillKind.albumTracks,
+            future: music
+                .getAlbumTracks(item.itemId, item.provider)
+                .catchError((_) => <MaMediaItem>[]),
+          ));
+        });
+        return;
+      }
+      if (item.mediaType == 'playlist') {
+        setState(() {
+          _drillStack.add(_DrillNode(
+            parent: item,
+            kind: _DrillKind.playlistTracks,
+            future: music
+                .getPlaylistTracks(item.itemId, item.provider)
+                .catchError((_) => <MaMediaItem>[]),
+          ));
+        });
+        return;
+      }
+    }
+    _showPlaySheet(item);
+  }
+
+  void _showPlaySheet(MaMediaItem item) {
     final id = widget.playerId;
     if (id == null) return;
     showModalBottomSheet<void>(
@@ -125,22 +247,22 @@ class _BrowseOverlayState extends ConsumerState<BrowseOverlay> {
             _ActionTile(
               icon: Icons.play_arrow,
               label: 'Play Now',
-              onTap: () => _commitAction(item, 'play'),
+              onTap: () => _commitAction(item, 'play', popSheet: true),
             ),
             _ActionTile(
               icon: Icons.skip_next,
               label: 'Play Next',
-              onTap: () => _commitAction(item, 'next'),
+              onTap: () => _commitAction(item, 'next', popSheet: true),
             ),
             _ActionTile(
               icon: Icons.add_to_queue,
               label: 'Add to Queue',
-              onTap: () => _commitAction(item, 'add'),
+              onTap: () => _commitAction(item, 'add', popSheet: true),
             ),
             _ActionTile(
               icon: Icons.playlist_remove,
               label: 'Clear Queue & Play',
-              onTap: () => _commitAction(item, 'replace'),
+              onTap: () => _commitAction(item, 'replace', popSheet: true),
             ),
             const SizedBox(height: YahkSpacing.x2),
           ],
@@ -149,10 +271,10 @@ class _BrowseOverlayState extends ConsumerState<BrowseOverlay> {
     );
   }
 
-  void _commitAction(MaMediaItem item, String option) {
+  void _commitAction(MaMediaItem item, String option, {required bool popSheet}) {
     final id = widget.playerId;
     if (id == null) return;
-    Navigator.of(context).pop();
+    if (popSheet) Navigator.of(context).pop();
     final music = ref.read(musicAssistantServiceProvider);
     music.playMedia(id, item, option: option);
     final label = switch (option) {
@@ -172,6 +294,7 @@ class _BrowseOverlayState extends ConsumerState<BrowseOverlay> {
 
   @override
   Widget build(BuildContext context) {
+    final activeDrill = _drillStack.isNotEmpty ? _drillStack.last : null;
     return DecoratedBox(
       decoration: BoxDecoration(
         boxShadow: MediaShadows.popover,
@@ -180,39 +303,77 @@ class _BrowseOverlayState extends ConsumerState<BrowseOverlay> {
       child: GlassPanel(
         borderRadius: BorderRadius.circular(MediaRadii.shelf),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(YahkSpacing.x6, YahkSpacing.x5, YahkSpacing.x6, 18),
+          padding: const EdgeInsets.fromLTRB(
+              YahkSpacing.x6, YahkSpacing.x5, YahkSpacing.x6, 18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _Header(
                 controller: _searchCtrl,
                 onChanged: _onSearchChanged,
-                onBack: widget.onClose,
+                onBack: _handleBack,
+                backLabel: activeDrill != null ? 'Up' : 'Back',
               ),
               const SizedBox(height: YahkSpacing.x4),
-              _SectionTabs(
-                active: _section,
-                onSelect: _query.isEmpty ? _selectSection : null,
-                searching: _query.isNotEmpty,
-              ),
+              if (activeDrill != null)
+                _DrillHeader(
+                  parent: activeDrill.parent,
+                  onPlayAll: widget.playerId == null
+                      ? null
+                      : () => _commitAction(
+                            activeDrill.parent,
+                            'replace',
+                            popSheet: false,
+                          ),
+                  onMore: widget.playerId == null
+                      ? null
+                      : () => _showPlaySheet(activeDrill.parent),
+                )
+              else
+                _SectionTabs(
+                  active: _section,
+                  onSelect: _query.isEmpty ? _selectSection : null,
+                  searching: _query.isNotEmpty,
+                  favoritesOnly: _favoritesOnly,
+                  onToggleFavorites: _query.isEmpty && _section != _Section.forYou
+                      ? _toggleFavoritesOnly
+                      : null,
+                ),
               const SizedBox(height: 18),
               Expanded(
-                child: _query.isEmpty
-                    ? _LibraryGrid(
-                        section: _section,
-                        future: _libraryFuture,
-                        builtFor: _libraryFor,
-                        onTileTap: _onTileTap,
-                      )
-                    : _SearchResults(
-                        future: _searchFuture,
-                        onTileTap: _onTileTap,
-                      ),
+                child: _buildBody(activeDrill),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildBody(_DrillNode? activeDrill) {
+    if (activeDrill != null) {
+      return _DrillContent(
+        node: activeDrill,
+        onTileTap: _onTileTap,
+      );
+    }
+    if (_query.isNotEmpty) {
+      return _SearchResults(
+        future: _searchFuture,
+        onTileTap: _onTileTap,
+      );
+    }
+    if (_section == _Section.forYou) {
+      return _ForYouView(
+        future: _forYouFuture,
+        onTileTap: _onTileTap,
+      );
+    }
+    return _LibraryGrid(
+      section: _section,
+      future: _libraryFuture,
+      builtFor: _libraryFor,
+      onTileTap: _onTileTap,
     );
   }
 }
@@ -221,11 +382,13 @@ class _Header extends StatelessWidget {
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final VoidCallback onBack;
+  final String backLabel;
 
   const _Header({
     required this.controller,
     required this.onChanged,
     required this.onBack,
+    this.backLabel = 'Back',
   });
 
   @override
@@ -283,16 +446,16 @@ class _Header extends StatelessWidget {
           child: InkWell(
             onTap: onBack,
             borderRadius: BorderRadius.circular(MediaRadii.pill),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.arrow_back, size: YahkIcon.xs, color: Colors.white),
-                  SizedBox(width: 6),
+                  const Icon(Icons.arrow_back, size: YahkIcon.xs, color: Colors.white),
+                  const SizedBox(width: 6),
                   Text(
-                    'Back',
-                    style: TextStyle(
+                    backLabel,
+                    style: const TextStyle(
                       fontSize: YahkFont.caption,
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
@@ -308,52 +471,350 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _SectionTabs extends StatelessWidget {
-  final _Section active;
-  final ValueChanged<_Section>? onSelect;
-  final bool searching;
+class _DrillHeader extends StatelessWidget {
+  final MaMediaItem parent;
+  final VoidCallback? onPlayAll;
+  final VoidCallback? onMore;
 
-  const _SectionTabs({
-    required this.active,
-    required this.onSelect,
-    required this.searching,
+  const _DrillHeader({
+    required this.parent,
+    this.onPlayAll,
+    this.onMore,
   });
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        for (final s in _Section.values) ...[
-          _Tab(
-            label: switch (s) {
-              _Section.albums => 'Albums',
-              _Section.artists => 'Artists',
-              _Section.playlists => 'Playlists',
-              _Section.tracks => 'Tracks',
-            },
-            icon: switch (s) {
-              _Section.albums => Icons.album,
-              _Section.artists => Icons.person,
-              _Section.playlists => Icons.queue_music,
-              _Section.tracks => Icons.music_note,
-            },
-            active: !searching && active == s,
-            disabled: searching,
-            onTap: onSelect == null ? null : () => onSelect!(s),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                parent.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: YahkFont.bodyLg,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+              if (parent.artist != null && parent.artist!.isNotEmpty)
+                Text(
+                  parent.artist!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: YahkFont.caption,
+                    color: Color.fromRGBO(
+                        255, 255, 255, MediaTextOpacity.tertiary),
+                  ),
+                ),
+            ],
           ),
-          const SizedBox(width: YahkSpacing.x2),
-        ],
-        const Spacer(),
-        if (searching)
-          const Text(
-            'Search results',
-            style: TextStyle(
-              fontSize: YahkFont.caption,
-              fontWeight: FontWeight.w600,
-              color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.tertiary),
+        ),
+        if (onPlayAll != null) ...[
+          const SizedBox(width: YahkSpacing.x3),
+          Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(MediaRadii.pill),
+            child: InkWell(
+              onTap: onPlayAll,
+              borderRadius: BorderRadius.circular(MediaRadii.pill),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.play_arrow, size: 16, color: Colors.black),
+                    SizedBox(width: 4),
+                    Text(
+                      'Play All',
+                      style: TextStyle(
+                        fontSize: YahkFont.caption,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
+        ],
+        if (onMore != null) ...[
+          const SizedBox(width: YahkSpacing.x2),
+          Material(
+            color: const Color.fromRGBO(255, 255, 255, 0.08),
+            borderRadius: BorderRadius.circular(MediaRadii.pill),
+            child: InkWell(
+              onTap: onMore,
+              borderRadius: BorderRadius.circular(MediaRadii.pill),
+              child: const Padding(
+                padding: EdgeInsets.all(8),
+                child: Icon(Icons.more_horiz, size: 18, color: Colors.white),
+              ),
+            ),
+          ),
+        ],
       ],
+    );
+  }
+}
+
+class _DrillContent extends StatelessWidget {
+  final _DrillNode node;
+  final ValueChanged<MaMediaItem> onTileTap;
+
+  const _DrillContent({required this.node, required this.onTileTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<MaMediaItem>>(
+      future: node.future,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const Center(
+            child: SizedBox(
+              width: YahkSpacing.x6,
+              height: YahkSpacing.x6,
+              child: CircularProgressIndicator(strokeWidth: 1.5),
+            ),
+          );
+        }
+        final items = snap.data ?? const <MaMediaItem>[];
+        if (items.isEmpty) {
+          return const Center(
+            child: Text(
+              'No items found',
+              style: TextStyle(
+                fontSize: YahkFont.label,
+                color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.section),
+              ),
+            ),
+          );
+        }
+        if (node.kind == _DrillKind.artistAlbums) {
+          return _Grid(
+            items: items,
+            isCircle: false,
+            scrollable: true,
+            onTileTap: onTileTap,
+          );
+        }
+        // Album or Playlist track list
+        return ListView.separated(
+          itemCount: items.length,
+          separatorBuilder: (_, _) => const Divider(
+            height: 1,
+            thickness: 1,
+            color: Color.fromRGBO(255, 255, 255, 0.06),
+          ),
+          itemBuilder: (_, i) {
+            final item = items[i];
+            final dur = item.duration;
+            return InkWell(
+              onTap: () => onTileTap(item),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 28,
+                      child: Text(
+                        '${i + 1}',
+                        textAlign: TextAlign.right,
+                        style: MediaTextStyles.tabular(
+                          YahkFont.caption,
+                          color: const Color.fromRGBO(
+                              255, 255, 255, MediaTextOpacity.section),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: YahkSpacing.x4),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            item.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: YahkFont.label,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                          if (item.artist != null && item.artist!.isNotEmpty)
+                            Text(
+                              item.artist!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: YahkFont.caption,
+                                color: Color.fromRGBO(
+                                    255, 255, 255, MediaTextOpacity.tertiary),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (dur != null && dur.inSeconds > 0) ...[
+                      const SizedBox(width: YahkSpacing.x3),
+                      Text(
+                        '${dur.inMinutes}:${(dur.inSeconds % 60).toString().padLeft(2, '0')}',
+                        style: MediaTextStyles.tabular(
+                          YahkFont.caption,
+                          color: const Color.fromRGBO(
+                              255, 255, 255, MediaTextOpacity.section),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _ForYouView extends StatelessWidget {
+  final Future<_ForYouData>? future;
+  final ValueChanged<MaMediaItem> onTileTap;
+
+  const _ForYouView({required this.future, required this.onTileTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<_ForYouData>(
+      future: future,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const Center(
+            child: SizedBox(
+              width: YahkSpacing.x6,
+              height: YahkSpacing.x6,
+              child: CircularProgressIndicator(strokeWidth: 1.5),
+            ),
+          );
+        }
+        final data = snap.data;
+        if (data == null || data.isEmpty) {
+          return const Center(
+            child: Text(
+              'Nothing here yet — play or favorite something to populate For You',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: YahkFont.label,
+                color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.section),
+              ),
+            ),
+          );
+        }
+        return SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (data.recent.isNotEmpty)
+                _SearchSection(
+                  label: 'Recently Played',
+                  items: data.recent,
+                  isCircle: false,
+                  onTileTap: onTileTap,
+                ),
+              if (data.favorites.isNotEmpty)
+                _SearchSection(
+                  label: 'Favorites',
+                  items: data.favorites,
+                  isCircle: false,
+                  onTileTap: onTileTap,
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _SectionTabs extends StatelessWidget {
+  final _Section active;
+  final ValueChanged<_Section>? onSelect;
+  final bool searching;
+  final bool favoritesOnly;
+  final VoidCallback? onToggleFavorites;
+
+  const _SectionTabs({
+    required this.active,
+    required this.onSelect,
+    required this.searching,
+    required this.favoritesOnly,
+    required this.onToggleFavorites,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final s in _Section.values) ...[
+            _Tab(
+              label: switch (s) {
+                _Section.forYou => 'For You',
+                _Section.albums => 'Albums',
+                _Section.artists => 'Artists',
+                _Section.playlists => 'Playlists',
+                _Section.tracks => 'Tracks',
+                _Section.radio => 'Radio',
+                _Section.podcasts => 'Podcasts',
+              },
+              icon: switch (s) {
+                _Section.forYou => Icons.auto_awesome,
+                _Section.albums => Icons.album,
+                _Section.artists => Icons.person,
+                _Section.playlists => Icons.queue_music,
+                _Section.tracks => Icons.music_note,
+                _Section.radio => Icons.radio,
+                _Section.podcasts => Icons.podcasts,
+              },
+              active: !searching && active == s,
+              disabled: searching,
+              onTap: onSelect == null ? null : () => onSelect!(s),
+            ),
+            const SizedBox(width: YahkSpacing.x2),
+          ],
+          if (onToggleFavorites != null) ...[
+            const SizedBox(width: YahkSpacing.x2),
+            _Tab(
+              label: 'Favorites',
+              icon: favoritesOnly ? Icons.favorite : Icons.favorite_border,
+              active: favoritesOnly,
+              disabled: false,
+              onTap: onToggleFavorites,
+            ),
+          ],
+          if (searching) ...[
+            const SizedBox(width: YahkSpacing.x3),
+            const Text(
+              'Search results',
+              style: TextStyle(
+                fontSize: YahkFont.caption,
+                fontWeight: FontWeight.w600,
+                color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.tertiary),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -377,7 +838,9 @@ class _Tab extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = disabled
         ? const Color.fromRGBO(255, 255, 255, 0.30)
-        : (active ? Colors.white : const Color.fromRGBO(255, 255, 255, MediaTextOpacity.eyebrow));
+        : (active
+            ? Colors.white
+            : const Color.fromRGBO(255, 255, 255, MediaTextOpacity.eyebrow));
     return Material(
       color: active
           ? const Color.fromRGBO(255, 255, 255, 0.16)
@@ -387,7 +850,8 @@ class _Tab extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(MediaRadii.pill),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x3, vertical: 6),
+          padding:
+              const EdgeInsets.symmetric(horizontal: YahkSpacing.x3, vertical: 6),
           decoration: BoxDecoration(
             border: Border.all(
               color: active
@@ -469,10 +933,13 @@ class _LibraryGrid extends StatelessWidget {
   }
 
   static String _typeLabel(_Section s) => switch (s) {
+        _Section.forYou => 'items',
         _Section.albums => 'albums',
         _Section.artists => 'artists',
         _Section.playlists => 'playlists',
         _Section.tracks => 'tracks',
+        _Section.radio => 'radio stations',
+        _Section.podcasts => 'podcasts',
       };
 }
 
@@ -640,7 +1107,8 @@ class _ActionTile extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
-  const _ActionTile({required this.icon, required this.label, required this.onTap});
+  const _ActionTile(
+      {required this.icon, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
