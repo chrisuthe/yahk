@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -147,30 +146,24 @@ class _CalendarGlanceState extends ConsumerState<CalendarGlance> {
             ),
             child: ClipRRect(
               borderRadius: radius,
-              child: BackdropFilter(
-                filter: ImageFilter.blur(
-                  sigmaX: CalendarSizes.glanceBlur,
-                  sigmaY: CalendarSizes.glanceBlur,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(
+                  YahkSpacing.x3,
+                  YahkSpacing.x3,
+                  YahkSpacing.x3,
+                  YahkSpacing.x2,
                 ),
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(
-                    YahkSpacing.x3,
-                    YahkSpacing.x3,
-                    YahkSpacing.x3,
-                    YahkSpacing.x2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: CalendarColors.classic.glanceCard,
-                    border: Border.all(color: CalendarColors.classic.glanceBorder),
-                    borderRadius: radius,
-                  ),
-                  child: DefaultTextStyle.merge(
-                    style: CalendarType.base,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: rows,
-                    ),
+                decoration: BoxDecoration(
+                  color: CalendarColors.classic.glanceCard,
+                  border: Border.all(color: CalendarColors.classic.glanceBorder),
+                  borderRadius: radius,
+                ),
+                child: DefaultTextStyle.merge(
+                  style: CalendarType.base,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: rows,
                   ),
                 ),
               ),

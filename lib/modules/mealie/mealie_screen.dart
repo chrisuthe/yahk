@@ -494,182 +494,203 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
         final cols = constraints.maxWidth >= 960
             ? 4
             : (constraints.maxWidth >= 640 ? 3 : 2);
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(
-            YahkSpacing.x5,
-            YahkSpacing.x2,
-            YahkSpacing.x5,
-            YahkSpacing.x6,
-          ),
-          children: [
-            // Today's Menu strip
-            if (todayEntries.isNotEmpty) ...[
-              Row(
-                children: [
-                  Text(
-                    "Today's Menu",
-                    style: TextStyle(
-                      fontSize: YahkFont.title,
-                      fontWeight: FontWeight.w600,
-                      color: c.text,
-                    ),
-                  ),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: () =>
-                        setState(() => _activeTab = _MealieTab.mealPlan),
-                    child: Text(
-                      'Full week →',
-                      style: TextStyle(
-                        color: c.accentText,
-                        fontWeight: FontWeight.w600,
+        return CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                YahkSpacing.x5,
+                YahkSpacing.x2,
+                YahkSpacing.x5,
+                0,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Today's Menu strip
+                    if (todayEntries.isNotEmpty) ...[
+                      Row(
+                        children: [
+                          Text(
+                            "Today's Menu",
+                            style: TextStyle(
+                              fontSize: YahkFont.title,
+                              fontWeight: FontWeight.w600,
+                              color: c.text,
+                            ),
+                          ),
+                          const Spacer(),
+                          TextButton(
+                            onPressed: () =>
+                                setState(() => _activeTab = _MealieTab.mealPlan),
+                            child: Text(
+                              'Full week →',
+                              style: TextStyle(
+                                color: c.accentText,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: YahkSpacing.x2),
+                      SizedBox(
+                        height: 156,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: todayEntries.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(width: YahkSpacing.x3),
+                          itemBuilder: (context, index) => _buildTodayMenuCard(
+                              todayEntries[index], service, token),
+                        ),
+                      ),
+                      const SizedBox(height: YahkSpacing.x5),
+                    ],
+
+                    // Search bar
+                    TextField(
+                      controller: _searchController,
+                      onChanged: _onSearchChanged,
+                      style: TextStyle(color: c.text),
+                      decoration: InputDecoration(
+                        prefixIcon: Icon(Icons.search, color: c.textMuted),
+                        suffixIcon: _searchController.text.isNotEmpty
+                            ? IconButton(
+                                onPressed: () {
+                                  _searchController.clear();
+                                  _onSearchChanged('');
+                                },
+                                icon: Icon(Icons.close,
+                                    color: c.textMuted, size: 18),
+                              )
+                            : null,
+                        hintText: 'Search recipes…',
+                        hintStyle: TextStyle(color: c.textMuted),
+                        filled: true,
+                        fillColor: c.raised,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(color: c.inkAt(0.1)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(color: c.inkAt(0.1)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(color: c.accent),
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: YahkSpacing.x2),
-              SizedBox(
-                height: 156,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: todayEntries.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(width: YahkSpacing.x3),
-                  itemBuilder: (context, index) =>
-                      _buildTodayMenuCard(todayEntries[index], service, token),
-                ),
-              ),
-              const SizedBox(height: YahkSpacing.x5),
-            ],
+                    const SizedBox(height: YahkSpacing.x3),
 
-            // Search bar
-            TextField(
-              controller: _searchController,
-              onChanged: _onSearchChanged,
-              style: TextStyle(color: c.text),
-              decoration: InputDecoration(
-                prefixIcon: Icon(Icons.search, color: c.textMuted),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        onPressed: () {
-                          _searchController.clear();
-                          _onSearchChanged('');
-                        },
-                        icon: Icon(Icons.close, color: c.textMuted, size: 18),
-                      )
-                    : null,
-                hintText: 'Search recipes…',
-                hintStyle: TextStyle(color: c.textMuted),
-                filled: true,
-                fillColor: c.raised,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: c.inkAt(0.1)),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: c.inkAt(0.1)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: c.accent),
+                    // Category pills
+                    if (_categories.isNotEmpty) ...[
+                      SizedBox(
+                        height: 38,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: _categories.length + 1,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(width: YahkSpacing.x2),
+                          itemBuilder: (context, index) {
+                            if (index == 0) {
+                              final isAll = _activeCategory == null;
+                              return FilterChip(
+                                label: const Text('All'),
+                                selected: isAll,
+                                onSelected: (_) => _filterByCategory(null),
+                                selectedColor: c.accentFill,
+                                backgroundColor: c.raised,
+                                labelStyle: TextStyle(
+                                  color: isAll ? c.onAccent : c.textSecondary,
+                                  fontSize: YahkFont.label,
+                                  fontWeight: isAll
+                                      ? FontWeight.w600
+                                      : FontWeight.w400,
+                                ),
+                                side: BorderSide(color: c.inkAt(0.08)),
+                              );
+                            }
+                            final cat = _categories[index - 1];
+                            final isActive = _activeCategory == cat.slug;
+                            return FilterChip(
+                              label: Text(cat.name),
+                              selected: isActive,
+                              onSelected: (selected) =>
+                                  _filterByCategory(selected ? cat : null),
+                              selectedColor: c.accentFill,
+                              backgroundColor: c.raised,
+                              labelStyle: TextStyle(
+                                color: isActive ? c.onAccent : c.textSecondary,
+                                fontSize: YahkFont.label,
+                                fontWeight: isActive
+                                    ? FontWeight.w600
+                                    : FontWeight.w400,
+                              ),
+                              side: BorderSide(color: c.inkAt(0.08)),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: YahkSpacing.x4),
+                    ],
+                  ],
                 ),
               ),
             ),
-            const SizedBox(height: YahkSpacing.x3),
-
-            // Category pills
-            if (_categories.isNotEmpty) ...[
-              SizedBox(
-                height: 38,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: _categories.length + 1,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(width: YahkSpacing.x2),
-                  itemBuilder: (context, index) {
-                    if (index == 0) {
-                      final isAll = _activeCategory == null;
-                      return FilterChip(
-                        label: const Text('All'),
-                        selected: isAll,
-                        onSelected: (_) => _filterByCategory(null),
-                        selectedColor: c.accentFill,
-                        backgroundColor: c.raised,
-                        labelStyle: TextStyle(
-                          color: isAll ? c.onAccent : c.textSecondary,
-                          fontSize: YahkFont.label,
-                          fontWeight:
-                              isAll ? FontWeight.w600 : FontWeight.w400,
-                        ),
-                        side: BorderSide(color: c.inkAt(0.08)),
-                      );
-                    }
-                    final cat = _categories[index - 1];
-                    final isActive = _activeCategory == cat.slug;
-                    return FilterChip(
-                      label: Text(cat.name),
-                      selected: isActive,
-                      onSelected: (selected) =>
-                          _filterByCategory(selected ? cat : null),
-                      selectedColor: c.accentFill,
-                      backgroundColor: c.raised,
-                      labelStyle: TextStyle(
-                        color: isActive ? c.onAccent : c.textSecondary,
-                        fontSize: YahkFont.label,
-                        fontWeight:
-                            isActive ? FontWeight.w600 : FontWeight.w400,
-                      ),
-                      side: BorderSide(color: c.inkAt(0.08)),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: YahkSpacing.x4),
-            ],
-
             if (_loading)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: YahkSpacing.x8),
-                child: Center(
-                  child: CircularProgressIndicator(color: c.accent),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: YahkSpacing.x8),
+                  child: Center(
+                    child: CircularProgressIndicator(color: c.accent),
+                  ),
                 ),
               )
             else if (_displayedRecipes.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: YahkSpacing.x8),
-                child: Center(
-                  child: Text(
-                    _searchController.text.isNotEmpty
-                        ? 'No matching recipes found'
-                        : 'No recipes in Mealie yet',
-                    style: TextStyle(
-                      color: c.textMuted,
-                      fontSize: YahkFont.body,
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: YahkSpacing.x8),
+                  child: Center(
+                    child: Text(
+                      _searchController.text.isNotEmpty
+                          ? 'No matching recipes found'
+                          : 'No recipes in Mealie yet',
+                      style: TextStyle(
+                        color: c.textMuted,
+                        fontSize: YahkFont.body,
+                      ),
                     ),
                   ),
                 ),
               )
             else
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: cols,
-                  crossAxisSpacing: YahkSpacing.x3,
-                  mainAxisSpacing: YahkSpacing.x3,
-                  childAspectRatio: 0.92,
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  YahkSpacing.x5,
+                  0,
+                  YahkSpacing.x5,
+                  YahkSpacing.x6,
                 ),
-                itemCount: _displayedRecipes.length,
-                itemBuilder: (context, index) => _buildRecipeCard(
-                  _displayedRecipes[index],
-                  service,
-                  token,
+                sliver: SliverGrid.builder(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: cols,
+                    crossAxisSpacing: YahkSpacing.x3,
+                    mainAxisSpacing: YahkSpacing.x3,
+                    childAspectRatio: 0.92,
+                  ),
+                  itemCount: _displayedRecipes.length,
+                  itemBuilder: (context, index) => _buildRecipeCard(
+                    _displayedRecipes[index],
+                    service,
+                    token,
+                  ),
                 ),
               ),
           ],
@@ -702,6 +723,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
               CachedNetworkImage(
                 imageUrl: service.imageUrl(recipe.id),
                 httpHeaders: {'Authorization': 'Bearer $token'},
+                memCacheWidth: 420,
                 fit: BoxFit.cover,
                 errorWidget: (_, _, _) => Container(
                   color: c.raised,
@@ -814,6 +836,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
             CachedNetworkImage(
               imageUrl: service.imageUrl(recipe.id),
               httpHeaders: {'Authorization': 'Bearer $token'},
+              memCacheWidth: 420,
               fit: BoxFit.cover,
               placeholder: (_, _) => Container(color: c.raised),
               errorWidget: (_, _, _) => Container(
@@ -1161,6 +1184,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                                   httpHeaders: {
                                     'Authorization': 'Bearer $token'
                                   },
+                                  memCacheWidth: 120,
                                   fit: BoxFit.cover,
                                   errorWidget: (_, _, _) => Container(
                                     color: c.inkAt(0.08),
@@ -1244,6 +1268,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                     CachedNetworkImage(
                       imageUrl: service.imageUrl(recipe.id),
                       httpHeaders: {'Authorization': 'Bearer $token'},
+                      memCacheWidth: 900,
                       fit: BoxFit.cover,
                       errorWidget: (_, _, _) => Container(
                         color: c.raised,

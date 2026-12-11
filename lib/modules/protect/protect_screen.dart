@@ -140,10 +140,10 @@ class _ProtectScreenState extends ConsumerState<ProtectScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Snapshot placeholder while the RTSPS stream resolves and loads.
+              // Snapshot placeholder while the RTSPS stream resolves and loads; pause polling once video is attached.
               _ProtectSnapshotTile(
                 camera: _expandedCamera!,
-                isActive: true,
+                isActive: _videoPlayer == null,
                 fit: BoxFit.contain,
               ),
               // Video layers on top once playing.
@@ -332,7 +332,13 @@ class _ProtectSnapshotTileState extends ConsumerState<_ProtectSnapshotTile> {
     try {
       final bytes =
           await ref.read(protectServiceProvider).snapshotBytes(widget.camera.id);
-      if (mounted && bytes != null) setState(() => _bytes = bytes);
+      if (mounted && bytes != null) {
+        final prev = _bytes;
+        setState(() => _bytes = bytes);
+        if (prev != null) {
+          unawaited(ResizeImage(MemoryImage(prev), width: 300).evict());
+        }
+      }
     } finally {
       _fetching = false;
     }
@@ -341,6 +347,10 @@ class _ProtectSnapshotTileState extends ConsumerState<_ProtectSnapshotTile> {
   @override
   void dispose() {
     _refreshTimer?.cancel();
+    final prev = _bytes;
+    if (prev != null) {
+      unawaited(ResizeImage(MemoryImage(prev), width: 300).evict());
+    }
     super.dispose();
   }
 

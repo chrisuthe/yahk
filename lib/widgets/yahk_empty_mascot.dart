@@ -40,12 +40,14 @@ class YahkEmptyMascot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fallbackColor = context.yahkColors.inkAt(0.24);
+    final cachePx = (size * MediaQuery.devicePixelRatioOf(context)).round().clamp(64, 512);
     return Opacity(
       opacity: opacity,
       child: Image.asset(
         kind.assetPath,
         width: size,
         height: size,
+        cacheWidth: cachePx,
         fit: BoxFit.contain,
         excludeFromSemantics: true,
         errorBuilder: (_, _, _) => Icon(

@@ -9,7 +9,6 @@ import 'idle_controller.dart';
 import 'page_visibility.dart';
 import 'page_indicator.dart';
 import 'screen_navigator.dart';
-import '../models/photo_memory.dart';
 import '../modules/yahk_module.dart';
 import '../modules/module_registry.dart';
 import '../screens/ambient/ambient_screen.dart';
@@ -68,7 +67,6 @@ class _HubShellState extends ConsumerState<HubShell> {
   List<String> _screenIds = const [];
   late final FocusNode _focusNode;
   final _ambientKey = GlobalKey<AmbientScreenState>();
-  PhotoMemory? _currentMemory;
   int _currentPage = 0;
   bool _menu1Open = false;
   bool _menu2Open = false;
@@ -93,8 +91,6 @@ class _HubShellState extends ConsumerState<HubShell> {
 
   void _onUserActivity() {
     ref.read(idleControllerProvider).onUserActivity();
-    // Resume any paused webviews.
-    ref.read(webviewSessionPoolProvider).resumeAll();
   }
 
   /// Shows screen [id] for [ScreenNavigator] (the local API and MQTT). It
@@ -450,39 +446,55 @@ class _HubShellState extends ConsumerState<HubShell> {
     }
 
     final pages = <Widget>[
-      ...leftModules.map((m) => KeyedSubtree(
-            key: ValueKey('module:${m.id}'),
-            child: m.buildScreen(
-                isActive: _currentPage == leftModules.indexOf(m)),
-          )),
-      HomeScreen(
+      ...leftModules.map((m) {
+        final active = _currentPage == leftModules.indexOf(m);
+        return KeyedSubtree(
+          key: ValueKey('module:${m.id}'),
+          child: TickerMode(
+            enabled: active,
+            child: m.buildScreen(isActive: active),
+          ),
+        );
+      }),
+      TickerMode(
         key: const ValueKey('home'),
-        dateLabel: _currentMemory?.dateLabel,
-        onSkipPhoto: () => _ambientKey.currentState?.skipForward(),
-        onSkipPhotoBack: () => _ambientKey.currentState?.skipBack(),
-        onChevronTap: () => _onUserActivity(),
-        onNowPlayingTap: () {
-          // Navigate to Media screen regardless of whether it's left or right of Home.
-          final mediaIndex = _screenIds.indexOf('media');
-          if (mediaIndex >= 0) {
-            _onUserActivity();
-            _pageController!.animateToPage(
-              mediaIndex,
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeInOut,
-            );
-          }
-        },
-        onCalendarTap:
-            _moduleTap('calendar', leftModules, rightModules, homeIndex),
-        onListsTap: _choresTap(leftModules, rightModules, homeIndex),
+        enabled: _currentPage == homeIndex,
+        child: HomeScreen(
+          onSkipPhoto: () => _ambientKey.currentState?.skipForward(),
+          onSkipPhotoBack: () => _ambientKey.currentState?.skipBack(),
+          onChevronTap: () => _onUserActivity(),
+          onNowPlayingTap: () {
+            // Navigate to Media screen regardless of whether it's left or right of Home.
+            final mediaIndex = _screenIds.indexOf('media');
+            if (mediaIndex >= 0) {
+              _onUserActivity();
+              _pageController!.animateToPage(
+                mediaIndex,
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeInOut,
+              );
+            }
+          },
+          onCalendarTap:
+              _moduleTap('calendar', leftModules, rightModules, homeIndex),
+          onListsTap: _choresTap(leftModules, rightModules, homeIndex),
+        ),
       ),
-      ...rightModules.map((m) => KeyedSubtree(
-            key: ValueKey('module:${m.id}'),
-            child: m.buildScreen(
-                isActive: _currentPage == homeIndex + 1 + rightModules.indexOf(m)),
-          )),
-      const SettingsScreen(key: ValueKey('settings')),
+      ...rightModules.map((m) {
+        final active = _currentPage == homeIndex + 1 + rightModules.indexOf(m);
+        return KeyedSubtree(
+          key: ValueKey('module:${m.id}'),
+          child: TickerMode(
+            enabled: active,
+            child: m.buildScreen(isActive: active),
+          ),
+        );
+      }),
+      TickerMode(
+        key: const ValueKey('settings'),
+        enabled: _currentPage == _pageCount - 1,
+        child: const SettingsScreen(),
+      ),
     ];
 
     return KeyboardListener(
@@ -496,12 +508,7 @@ class _HubShellState extends ConsumerState<HubShell> {
           children: [
             // Layer 1: Photo background — always visible behind everything.
             // The AmbientScreen handles its own photo rotation and caching.
-            AmbientScreen(
-              key: _ambientKey,
-              onMemoryChanged: (memory) {
-                setState(() => _currentMemory = memory);
-              },
-            ),
+            AmbientScreen(key: _ambientKey),
 
             // Sunrise gradient — overlays the photo background when an alarm
             // sunrise is active. Fades from black through dawn colors.

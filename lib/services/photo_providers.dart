@@ -7,12 +7,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../app/theme/theme_providers.dart';
 import '../config/yahk_theme_id.dart';
 import '../config/screen_background.dart';
+import '../models/photo_memory.dart';
 import '../screens/ambient/photo_carousel.dart';
 import 'photo_blur.dart';
 
 /// The photo the ambient carousel is showing, shared so the active screens
 /// can sit over a blur of it.
 final currentPhotoProvider = StateProvider<PhotoFrame?>((ref) => null);
+
+/// Metadata for the currently displayed memory (e.g. "3 years ago today"),
+/// watched directly by the Home clock so photo rotation never rebuilds HubShell.
+final currentMemoryProvider = StateProvider<PhotoMemory?>((ref) => null);
 
 /// The photo whose crossfade has started (visible or becoming visible), as
 /// opposed to [currentPhotoProvider], which is set as soon as a photo loads.

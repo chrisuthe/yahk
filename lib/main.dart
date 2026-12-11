@@ -41,6 +41,10 @@ const double kWindowHeight = 864;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Cap decoded image memory for 24/7 operation on Pi 5 and budget Android tablets.
+  PaintingBinding.instance.imageCache
+    ..maximumSize = 100
+    ..maximumSizeBytes = 40 << 20; // 40 MiB
   installFrameTimingLog();
   registerThirdPartyLicenses();
 

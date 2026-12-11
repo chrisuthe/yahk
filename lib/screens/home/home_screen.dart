@@ -10,6 +10,7 @@ import '../../modules/calendar/calendar_glance.dart';
 import '../../modules/lists/chore_glance.dart';
 import '../../services/music_assistant_service.dart';
 import '../../services/people.dart';
+import '../../services/photo_providers.dart';
 import '../../services/weather_service.dart';
 import '../../utils/weather_icon_mapping.dart';
 import '../../utils/weather_utils.dart';
@@ -232,7 +233,12 @@ class _ClockDisplayState extends ConsumerState<_ClockDisplay> {
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      setState(() => _now = DateTime.now());
+      final now = DateTime.now();
+      if (now.minute != _now.minute ||
+          now.hour != _now.hour ||
+          now.day != _now.day) {
+        setState(() => _now = now);
+      }
     });
   }
 
@@ -245,6 +251,8 @@ class _ClockDisplayState extends ConsumerState<_ClockDisplay> {
   @override
   Widget build(BuildContext context) {
     final use24h = ref.watch(hubConfigProvider.select((c) => c.use24HourClock));
+    final dateLabel = widget.dateLabel ??
+        ref.watch(currentMemoryProvider.select((m) => m?.dateLabel));
     final timeStr = formatTime(_now, use24h);
     final dateStr = formatDateShort(_now);
 
@@ -271,10 +279,10 @@ class _ClockDisplayState extends ConsumerState<_ClockDisplay> {
             shadows: _textShadows,
           ),
         ),
-        if (widget.dateLabel != null) ...[
+        if (dateLabel != null) ...[
           const SizedBox(height: YahkSpacing.x1),
           Text(
-            widget.dateLabel!,
+            dateLabel,
             style: TextStyle(
               fontSize: YahkFont.body,
               fontWeight: FontWeight.w500,
@@ -471,6 +479,7 @@ class _NowPlayingPillState extends ConsumerState<_NowPlayingPill> {
                               track.imageUrl!,
                               width: YahkSpacing.x20,
                               height: YahkSpacing.x20,
+                              cacheWidth: 160,
                               fit: BoxFit.cover,
                               errorBuilder: (_, _, _) => Container(
                                 width: YahkSpacing.x20,

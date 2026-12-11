@@ -46,12 +46,19 @@ class _SunSceneState extends State<SunScene> with SingleTickerProviderStateMixin
         // Rotating rays
         Positioned(
           left: cx - 140, top: cy - 140,
-          child: AnimatedBuilder(animation: _rays, builder: (_, __) {
-            return Transform.rotate(
+          child: AnimatedBuilder(
+            animation: _rays,
+            builder: (_, child) => Transform.rotate(
               angle: _rays.value * 2 * math.pi,
-              child: CustomPaint(size: const Size(280, 280), painter: _SunRaysPainter()),
-            );
-          }),
+              child: child,
+            ),
+            child: RepaintBoundary(
+              child: CustomPaint(
+                size: const Size(280, 280),
+                painter: _SunRaysPainter(),
+              ),
+            ),
+          ),
         ),
         // Core
         Positioned(
