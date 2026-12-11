@@ -4,14 +4,14 @@ import '../app/theme/yahk_colors.dart';
 
 /// Mascot empty-state illustration variants bundled under `branding/empty/`.
 enum YahkEmptyMascotKind {
-  photos('branding/empty/yahk-empty-photos.png', Icons.photo_library_outlined),
-  cameras('branding/empty/yahk-empty-cameras.png', Icons.videocam_off),
-  homeAssistant('branding/empty/yahk-empty-ha.png', Icons.cloud_off),
-  music('branding/empty/yahk-empty-music.png', Icons.music_off),
-  recipes('branding/empty/yahk-empty-recipes.png', Icons.restaurant_menu),
-  calendar('branding/empty/yahk-empty-calendar.png', Icons.calendar_month_outlined),
-  lists('branding/empty/yahk-empty-lists.png', Icons.checklist),
-  liveTv('branding/empty/yahk-empty-tv.png', Icons.live_tv);
+  photos('branding/empty/yahk-empty-photos.webp', Icons.photo_library_outlined),
+  cameras('branding/empty/yahk-empty-cameras.webp', Icons.videocam_off),
+  homeAssistant('branding/empty/yahk-empty-ha.webp', Icons.cloud_off),
+  music('branding/empty/yahk-empty-music.webp', Icons.music_off),
+  recipes('branding/empty/yahk-empty-recipes.webp', Icons.restaurant_menu),
+  calendar('branding/empty/yahk-empty-calendar.webp', Icons.calendar_month_outlined),
+  lists('branding/empty/yahk-empty-lists.webp', Icons.checklist),
+  liveTv('branding/empty/yahk-empty-tv.webp', Icons.live_tv);
 
   final String assetPath;
   final IconData fallbackIcon;

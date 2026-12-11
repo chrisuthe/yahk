@@ -494,7 +494,7 @@ class _SetupWizardState extends ConsumerState<SetupWizard>
                     top: yakTopOffset,
                     child: IgnorePointer(
                       child: Image.asset(
-                        'branding/yahk-peering.png',
+                        'branding/yahk-peering.webp',
                         height: yakHeight,
                         fit: BoxFit.contain,
                       ),
