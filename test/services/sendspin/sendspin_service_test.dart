@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -148,6 +149,42 @@ void main() {
       }
       // 1s doubling to the 3600s cap: 12 failures, ~68 minutes of retrying.
       expect(attempts, 12);
+    });
+  });
+
+  group('SendspinService RC2 Origin header check', () {
+    test('rejects requests carrying an Origin header and accepts those without',
+        () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(server.close);
+
+      final results = <bool>[];
+      server.listen((request) {
+        results.add(SendspinService.hasForbiddenOrigin(request));
+        request.response
+          ..statusCode = SendspinService.hasForbiddenOrigin(request)
+              ? HttpStatus.forbidden
+              : HttpStatus.ok
+          ..close();
+      });
+
+      final client = HttpClient();
+      addTearDown(client.close);
+
+      final reqWithOrigin =
+          await client.get(InternetAddress.loopbackIPv4.address, server.port, '/sendspin');
+      reqWithOrigin.headers.set('Origin', 'http://evil.example');
+      final resWithOrigin = await reqWithOrigin.close();
+      await resWithOrigin.drain<void>();
+      expect(resWithOrigin.statusCode, HttpStatus.forbidden);
+
+      final reqWithoutOrigin =
+          await client.get(InternetAddress.loopbackIPv4.address, server.port, '/sendspin');
+      final resWithoutOrigin = await reqWithoutOrigin.close();
+      await resWithoutOrigin.drain<void>();
+      expect(resWithoutOrigin.statusCode, HttpStatus.ok);
+
+      expect(results, [true, false]);
     });
   });
 }

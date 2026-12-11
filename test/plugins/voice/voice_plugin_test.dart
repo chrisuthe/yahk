@@ -265,6 +265,8 @@ void main() {
       expect(notifier.state.voiceWakeWords, ['okay_nabu']);
 
       // First wake word -> Hey Jarvis.
+      await tester.ensureVisible(find.text('Okay Nabu'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Okay Nabu'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hey Jarvis').last);
