@@ -1,0 +1,159 @@
+blueprint:
+  name: YAHK — Camera Motion / Person Alert Card (MQTT)
+  description: >-
+    Shows a live-refreshing camera notification card on one or more YAHK kiosks
+    whenever a person or motion sensor triggers. Tapping the card opens the
+    Frigate live stream; the card updates in place while activity continues and
+    auto-clears once the sensor returns to off.
+  domain: automation
+  source_url: https://github.com/chrisuthe/yahk/blob/main/blueprints/automation/yahk/camera_alert.yaml
+  input:
+    detection_sensor:
+      name: Detection binary sensor
+      description: >-
+        Person, vehicle, or motion binary sensor (e.g.
+        binary_sensor.driveway_person_occupancy).
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+    camera_entity:
+      name: Home Assistant camera entity
+      description: >-
+        Camera entity used for refreshing card snapshots
+        (/api/camera_proxy/<entity_id>).
+      selector:
+        entity:
+          filter:
+            - domain: camera
+    frigate_camera:
+      name: Frigate camera name (optional)
+      description: >-
+        Exact Frigate camera name so tapping the card opens its live stream.
+        Leave blank for a snapshot-only card.
+      default: ""
+      selector:
+        text:
+    yahk_device_ids:
+      name: YAHK MQTT device ID(s)
+      description: >-
+        One or more YAHK Device IDs from Settings → MQTT, separated by commas
+        (e.g. yahk_kitchen, yahk_3f9a1c07).
+      selector:
+        text:
+    card_tag:
+      name: Notification tag
+      description: >-
+        Stable tag for this camera so repeated triggers update the same card.
+      default: driveway_camera
+      selector:
+        text:
+    title:
+      name: Card title
+      default: Person Detected in Driveway
+      selector:
+        text:
+    priority:
+      name: Priority
+      default: info
+      selector:
+        select:
+          options:
+            - info
+            - alert
+    source:
+      name: Source chip
+      default: frigate
+      selector:
+        select:
+          options:
+            - frigate
+            - unifi
+            - ha
+    image_refresh:
+      name: Snapshot refresh interval (seconds)
+      default: 3
+      selector:
+        number:
+          min: 1
+          max: 30
+          unit_of_measurement: s
+    timeout:
+      name: Card timeout (seconds)
+      default: 180
+      selector:
+        number:
+          min: 30
+          max: 600
+          unit_of_measurement: s
+    clear_delay:
+      name: Clear delay after activity stops (seconds)
+      default: 30
+      selector:
+        number:
+          min: 5
+          max: 180
+          unit_of_measurement: s
+
+mode: queued
+max: 10
+
+variables:
+  detection_sensor: !input detection_sensor
+  camera_entity: !input camera_entity
+  frigate_camera: !input frigate_camera
+  raw_device_ids: !input yahk_device_ids
+  device_ids: >-
+    {{ raw_device_ids.split(',') | map('trim') | reject('eq', '') | list }}
+  card_tag: !input card_tag
+  title: !input title
+  priority: !input priority
+  source: !input source
+  image_refresh: !input image_refresh
+  timeout: !input timeout
+
+triggers:
+  - trigger: state
+    entity_id: !input detection_sensor
+    to: "on"
+    id: seen
+  - trigger: state
+    entity_id: !input detection_sensor
+    to: "off"
+    for:
+      seconds: !input clear_delay
+    id: gone
+  - trigger: time_pattern
+    minutes: "/1"
+    id: heartbeat
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.id != 'heartbeat' or is_state(detection_sensor, 'on') }}
+
+actions:
+  - repeat:
+      for_each: "{{ device_ids }}"
+      sequence:
+        - action: mqtt.publish
+          data:
+            topic: "yahk/{{ repeat.item }}/notify"
+            payload: >-
+              {% if trigger.id == 'gone' %}
+                {{ {"tag": card_tag, "clear": true} | to_json }}
+              {% else %}
+                {% set msg = {
+                  "tag": card_tag,
+                  "title": title,
+                  "priority": priority,
+                  "image": "/api/camera_proxy/" ~ camera_entity,
+                  "image_refresh": image_refresh | int,
+                  "source": source,
+                  "timeout": timeout | int
+                } %}
+                {% if frigate_camera | trim != '' %}
+                  {% set msg = msg | combine({"camera": frigate_camera | trim}) %}
+                {% endif %}
+                {{ msg | to_json }}
+              {% endif %}

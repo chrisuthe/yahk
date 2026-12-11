@@ -1,0 +1,188 @@
+blueprint:
+  name: YAHK — Doorbell Call & Person Alert (MQTT)
+  description: >-
+    Rings one or more YAHK kiosks when your doorbell button is pressed, opening
+    the full-screen live video & two-way Talk call view on Android tablets (and
+    a live camera card on Raspberry Pi). Optionally tracks a person-detected
+    sensor so the card stays updated while a visitor is at the door and
+    auto-clears after they leave.
+  domain: automation
+  source_url: https://github.com/chrisuthe/yahk/blob/main/blueprints/automation/yahk/doorbell_call.yaml
+  input:
+    doorbell_sensor:
+      name: Doorbell press sensor
+      description: >-
+        Binary sensor that turns "on" when the doorbell button is pressed
+        (e.g. binary_sensor.front_doorbell_visitor).
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+    person_sensor:
+      name: Person detected sensor (optional)
+      description: >-
+        Optional binary sensor for person detection at the door. When set, YAHK
+        shows a refreshing camera card before/after a ring and automatically
+        clears it once the person leaves.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: binary_sensor
+    camera_entity:
+      name: Home Assistant camera entity
+      description: >-
+        Camera entity used for card snapshots (/api/camera_proxy/<entity_id>).
+      selector:
+        entity:
+          filter:
+            - domain: camera
+    frigate_camera:
+      name: Frigate / go2rtc camera name
+      description: >-
+        Exact camera name in Frigate (and go2rtc stream name for Android
+        two-way Talk), e.g. FrontDoorbell.
+      selector:
+        text:
+    yahk_device_ids:
+      name: YAHK MQTT device ID(s)
+      description: >-
+        One or more YAHK Device IDs from Settings → MQTT, separated by commas
+        (e.g. yahk_kitchen, yahk_3f9a1c07).
+      selector:
+        text:
+    card_tag:
+      name: Notification tag
+      description: >-
+        Stable tag so person updates and doorbell presses share one card.
+      default: front_doorbell
+      selector:
+        text:
+    ring_title:
+      name: Doorbell press title
+      default: Doorbell rang at Front Door
+      selector:
+        text:
+    person_title:
+      name: Person detected title
+      default: Person Detected at Front Door
+      selector:
+        text:
+    source:
+      name: Source chip
+      default: frigate
+      selector:
+        select:
+          options:
+            - frigate
+            - unifi
+            - ha
+    image_refresh:
+      name: Snapshot refresh interval (seconds)
+      default: 3
+      selector:
+        number:
+          min: 1
+          max: 30
+          unit_of_measurement: s
+    timeout:
+      name: Card & call timeout (seconds)
+      description: >-
+        How long the card (and unattended doorbell call view) stays open after
+        the last update.
+      default: 180
+      selector:
+        number:
+          min: 30
+          max: 600
+          unit_of_measurement: s
+    clear_delay:
+      name: Clear delay after person leaves (seconds)
+      default: 30
+      selector:
+        number:
+          min: 5
+          max: 180
+          unit_of_measurement: s
+
+mode: queued
+max: 10
+
+variables:
+  doorbell_sensor: !input doorbell_sensor
+  person_sensors: !input person_sensor
+  camera_entity: !input camera_entity
+  frigate_camera: !input frigate_camera
+  raw_device_ids: !input yahk_device_ids
+  device_ids: >-
+    {{ raw_device_ids.split(',') | map('trim') | reject('eq', '') | list }}
+  card_tag: !input card_tag
+  ring_title: !input ring_title
+  person_title: !input person_title
+  source: !input source
+  image_refresh: !input image_refresh
+  timeout: !input timeout
+
+triggers:
+  - trigger: state
+    entity_id: !input doorbell_sensor
+    to: "on"
+    id: ring
+  - trigger: state
+    entity_id: !input person_sensor
+    to: "on"
+    id: person_seen
+  - trigger: state
+    entity_id: !input person_sensor
+    to: "off"
+    for:
+      seconds: !input clear_delay
+    id: person_gone
+  - trigger: time_pattern
+    minutes: "/1"
+    id: heartbeat
+
+conditions:
+  - condition: template
+    value_template: >-
+      {% if trigger.id == 'heartbeat' %}
+        {{ person_sensors | length > 0 and expand(person_sensors) | selectattr('state', 'eq', 'on') | list | length > 0 }}
+      {% else %}
+        true
+      {% endif %}
+
+actions:
+  - repeat:
+      for_each: "{{ device_ids }}"
+      sequence:
+        - action: mqtt.publish
+          data:
+            topic: "yahk/{{ repeat.item }}/notify"
+            payload: >-
+              {% if trigger.id == 'person_gone' %}
+                {{ {"tag": card_tag, "clear": true} | to_json }}
+              {% elif trigger.id == 'ring' %}
+                {{ {
+                  "tag": card_tag,
+                  "title": ring_title,
+                  "priority": "alert",
+                  "image": "/api/camera_proxy/" ~ camera_entity,
+                  "image_refresh": image_refresh | int,
+                  "camera": frigate_camera,
+                  "source": source,
+                  "timeout": timeout | int,
+                  "ring": true
+                } | to_json }}
+              {% else %}
+                {{ {
+                  "tag": card_tag,
+                  "title": person_title,
+                  "priority": "alert",
+                  "image": "/api/camera_proxy/" ~ camera_entity,
+                  "image_refresh": image_refresh | int,
+                  "camera": frigate_camera,
+                  "source": source,
+                  "timeout": timeout | int
+                } | to_json }}
+              {% endif %}

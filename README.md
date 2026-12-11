@@ -36,7 +36,7 @@ Open-source Flutter smart home kiosk — a Google Nest Hub replacement. It is bu
 **Everything else**
 - [Recipes](https://github.com/chrisuthe/yahk/wiki/Recipes-%28Mealie%29) from Mealie.
 - [Alarms & timers](https://github.com/chrisuthe/yahk/wiki/Alarms-%26-Timers) — recurring alarms with sunrise lights and snooze; countdown timers that alert over any screen.
-- [Notifications](https://github.com/chrisuthe/yahk/wiki/Notifications) pushed over MQTT or HTTP.
+- [Notifications](https://github.com/chrisuthe/yahk/wiki/Notifications) pushed over MQTT or HTTP — including camera alerts, an Android full-screen **doorbell call view with two-way Talk**, and one-click [Home Assistant Blueprints](blueprints/automation/yahk/).
 - [Display & night mode](https://github.com/chrisuthe/yahk/wiki/Display-%26-Night-Mode) — display profiles, UI scale, landscape or portrait orientation, and night mode by clock, HA entity or API.
 - [Navigation & gestures](https://github.com/chrisuthe/yahk/wiki/Navigation-%26-Gestures) — swipe screens and configurable edge menus.
 - [Web portal](https://github.com/chrisuthe/yahk/wiki/The-Web-Portal) at `http://yahk.local:8090`, at near-full parity with on-device Settings; on-device screenshot and screen-recording tools.

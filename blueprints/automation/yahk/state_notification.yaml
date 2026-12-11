@@ -1,0 +1,146 @@
+blueprint:
+  name: YAHK — Entity State Notification Card (MQTT)
+  description: >-
+    Sends a styled notification card to one or more YAHK kiosks when any Home
+    Assistant entity enters a target state (e.g. washer finished, garage door
+    open, leak detected). Optionally auto-clears the card when the entity leaves
+    that state.
+  domain: automation
+  source_url: https://github.com/chrisuthe/yahk/blob/main/blueprints/automation/yahk/state_notification.yaml
+  input:
+    target_entity:
+      name: Trigger entity
+      description: Entity to watch (binary sensor, sensor, cover, lock, etc.).
+      selector:
+        entity: {}
+    trigger_state:
+      name: Trigger state
+      description: State value that triggers the notification (e.g. "on", "open", "Idle").
+      default: "on"
+      selector:
+        text:
+    trigger_for:
+      name: Trigger duration (seconds)
+      description: >-
+        How long the entity must stay in the trigger state before notifying
+        (0 = immediately).
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 3600
+          unit_of_measurement: s
+    yahk_device_ids:
+      name: YAHK MQTT device ID(s)
+      description: >-
+        One or more YAHK Device IDs from Settings → MQTT, separated by commas
+        (e.g. yahk_kitchen, yahk_3f9a1c07).
+      selector:
+        text:
+    title:
+      name: Card title
+      default: Home Alert
+      selector:
+        text:
+    message:
+      name: Card message
+      default: Check Home Assistant
+      selector:
+        text:
+    priority:
+      name: Priority
+      description: >-
+        "alert" plays the urgent chime and defaults to sticky; "info" plays the
+        soft ping and auto-dismisses unless sticky is enabled.
+      default: info
+      selector:
+        select:
+          options:
+            - info
+            - alert
+    sticky:
+      name: Keep card until dismissed (sticky)
+      default: false
+      selector:
+        boolean:
+    source_label:
+      name: Source chip label (optional)
+      description: Custom uppercase chip label (leave blank for "HOME ASST").
+      default: ""
+      selector:
+        text:
+    card_tag:
+      name: Notification tag (optional)
+      description: >-
+        Required if you want the card to auto-clear when the entity leaves the
+        trigger state.
+      default: ""
+      selector:
+        text:
+    auto_clear:
+      name: Auto-clear when entity leaves trigger state
+      description: >-
+        When enabled (and a Notification tag is set), closes the card once the
+        entity is no longer in the trigger state.
+      default: false
+      selector:
+        boolean:
+
+mode: queued
+max: 10
+
+variables:
+  raw_device_ids: !input yahk_device_ids
+  device_ids: >-
+    {{ raw_device_ids.split(',') | map('trim') | reject('eq', '') | list }}
+  title: !input title
+  message: !input message
+  priority: !input priority
+  sticky: !input sticky
+  source_label: !input source_label
+  card_tag: !input card_tag
+  auto_clear: !input auto_clear
+
+triggers:
+  - trigger: state
+    entity_id: !input target_entity
+    to: !input trigger_state
+    for:
+      seconds: !input trigger_for
+    id: notify
+  - trigger: state
+    entity_id: !input target_entity
+    from: !input trigger_state
+    id: cleared
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.id == 'notify' or (auto_clear and card_tag | trim != '') }}
+
+actions:
+  - repeat:
+      for_each: "{{ device_ids }}"
+      sequence:
+        - action: mqtt.publish
+          data:
+            topic: "yahk/{{ repeat.item }}/notify"
+            payload: >-
+              {% if trigger.id == 'cleared' %}
+                {{ {"tag": card_tag | trim, "clear": true} | to_json }}
+              {% else %}
+                {% set msg = {
+                  "title": title,
+                  "message": message,
+                  "priority": priority,
+                  "sticky": sticky,
+                  "source": "ha"
+                } %}
+                {% if card_tag | trim != '' %}
+                  {% set msg = msg | combine({"tag": card_tag | trim}) %}
+                {% endif %}
+                {% if source_label | trim != '' %}
+                  {% set msg = msg | combine({"source_label": source_label | trim}) %}
+                {% endif %}
+                {{ msg | to_json }}
+              {% endif %}

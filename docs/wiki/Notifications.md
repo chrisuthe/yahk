@@ -15,6 +15,19 @@ payload:
 - **HTTP** — `POST` to the kiosk's local API. The fallback when you don't have
   an MQTT broker.
 
+## Quick start: Home Assistant Blueprints
+
+If you use **MQTT**, you don't have to write YAML by hand. Import one of YAHK's
+Home Assistant Blueprints, pick your sensors/cameras and paste your kiosk's
+**Device ID** from **Settings → MQTT** (comma-separate multiple IDs to notify
+several kiosks at once):
+
+| Blueprint | Best for | Import |
+| --- | --- | --- |
+| **Doorbell Call & Person Alert** ([`doorbell_call.yaml`](https://github.com/chrisuthe/yahk/blob/main/blueprints/automation/yahk/doorbell_call.yaml)) | Rings Android kiosks into the full-screen live video + two-way Talk call view on doorbell press, updates with person detection, and auto-clears when the visitor leaves. | [![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fchrisuthe%2Fyahk%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fyahk%2Fdoorbell_call.yaml) |
+| **Camera Motion / Person Alert** ([`camera_alert.yaml`](https://github.com/chrisuthe/yahk/blob/main/blueprints/automation/yahk/camera_alert.yaml)) | Refreshing snapshot card for driveway, porch, or yard cameras with tap-to-live-feed and auto-clear. | [![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fchrisuthe%2Fyahk%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fyahk%2Fcamera_alert.yaml) |
+| **Entity State Notification** ([`state_notification.yaml`](https://github.com/chrisuthe/yahk/blob/main/blueprints/automation/yahk/state_notification.yaml)) | Appliance finished, garage door left open, leak alerts, etc. — with optional auto-clear when the entity resets. | [![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fchrisuthe%2Fyahk%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fyahk%2Fstate_notification.yaml) |
+
 ## Send over MQTT
 
 Publish a JSON payload to:
@@ -263,6 +276,22 @@ API) and `8555` (WebRTC). Talk also needs the doorbell's two-way audio set up in
 go2rtc (a backchannel source); without it, Talk shows **Talk unavailable** and the
 view keeps listening. If the live connection can't be made within 5 seconds, YAHK
 falls back to the ordinary listen-only feed and shows **Talk unavailable**.
+
+An example Frigate `go2rtc:` config for a Reolink / ONVIF doorbell with two-way
+audio:
+
+```yaml
+go2rtc:
+  streams:
+    FrontDoorbell:
+      - rtsp://user:pass@192.168.1.40:554/h264Preview_01_main
+      - ffmpeg:FrontDoorbell#audio=opus  # browser/WebRTC-friendly audio
+      - rtsp://user:pass@192.168.1.40:554/h264Preview_01_sub#backchannel=1
+```
+
+> Make sure your Frigate container exposes `1984:1984` (go2rtc API) and
+> `8555:8555` (TCP + UDP for WebRTC), and that the stream name (`FrontDoorbell`)
+> matches the `camera` field in your notification or blueprint.
 
 On the Pi, `ring` changes nothing: the card works as described above, and
 tapping it opens the listen-only feed.
