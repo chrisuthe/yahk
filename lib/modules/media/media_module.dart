@@ -10,7 +10,9 @@ class MediaModule implements YahkModule {
   @override int get defaultOrder => -10;
 
   @override
-  bool isConfigured(HubConfig config) => config.musicAssistantUrl.isNotEmpty;
+  bool isConfigured(HubConfig config) =>
+      config.musicAssistantUrl.isNotEmpty &&
+      config.musicAssistantToken.isNotEmpty;
 
   @override
   Widget buildScreen({required bool isActive}) => const CinematicScreen();

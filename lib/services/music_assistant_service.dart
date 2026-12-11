@@ -22,6 +22,7 @@ class MusicAssistantService {
   final _stateController = StreamController<MusicPlayerState>.broadcast();
   final _zonesController = StreamController<List<MusicZone>>.broadcast();
   final _connectionController = StreamController<bool>.broadcast();
+  final _queueItemsUpdatedController = StreamController<String>.broadcast();
   final Map<String, MusicPlayerState> _playerStates = {};
 
   /// Ids MA has reported a queue for. Their track position is the queue's:
@@ -84,6 +85,8 @@ class MusicAssistantService {
   Stream<MusicPlayerState> get playerStateStream => _stateController.stream;
   Stream<List<MusicZone>> get zonesStream => _zonesController.stream;
   Stream<bool> get connectionStateStream => _connectionController.stream;
+  Stream<String> get queueItemsUpdatedStream =>
+      _queueItemsUpdatedController.stream;
   Map<String, MusicPlayerState> get playerStates =>
       Map.unmodifiable(_playerStates);
   bool get isConnected => _isConnected;
@@ -127,6 +130,43 @@ class MusicAssistantService {
 
   void previousTrack(String queueId) =>
       sendCommand('player_queues/previous', {'queue_id': queueId});
+
+  /// Seek to an absolute position (in seconds) within the current track.
+  void seek(String queueId, int positionSeconds) {
+    final pos = positionSeconds < 0 ? 0 : positionSeconds;
+    sendCommand('player_queues/seek', {
+      'queue_id': _resolveQueueId(queueId),
+      'position': pos,
+    });
+  }
+
+  /// Remove a single item from a player queue by queue item ID.
+  void removeQueueItem(String queueId, String queueItemId) {
+    sendCommand('player_queues/delete_item', {
+      'queue_id': _resolveQueueId(queueId),
+      'item_id_or_index': queueItemId,
+    });
+  }
+
+  /// Clear all upcoming items from a player queue.
+  void clearQueue(String queueId) {
+    sendCommand('player_queues/clear', {
+      'queue_id': _resolveQueueId(queueId),
+    });
+  }
+
+  /// Mark a media item as favorite by its canonical MA URI.
+  void addFavorite(String uri) {
+    sendCommand('music/favorites/add_item', {'item': uri});
+  }
+
+  /// Remove a media item from favorites by media type and library item ID.
+  void removeFavorite(String mediaType, String itemId) {
+    sendCommand('music/favorites/remove_item', {
+      'media_type': mediaType,
+      'library_item_id': itemId,
+    });
+  }
 
   void setVolume(String playerId, double volume) {
     final level = (volume * 100).round();
@@ -321,6 +361,7 @@ class MusicAssistantService {
     _stateController.close();
     _zonesController.close();
     _connectionController.close();
+    _queueItemsUpdatedController.close();
     _channel?.sink.close();
   }
 
@@ -469,6 +510,13 @@ class MusicAssistantService {
 
     if (event == null || objectId == null) return;
 
+    if (event == 'queue_items_updated') {
+      if (!_queueItemsUpdatedController.isClosed) {
+        _queueItemsUpdatedController.add(objectId);
+      }
+      return;
+    }
+
     // queue_time_updated fires roughly once per second while a track is
     // playing. MA emits the elapsed seconds as a bare number (not a
     // map), so it slips past the map-shape filter below — we handle
@@ -592,6 +640,10 @@ class MusicAssistantService {
       provider: incoming.provider ?? existing.provider,
       format: incoming.format ?? existing.format,
       year: incoming.year ?? existing.year,
+      uri: incoming.uri ?? existing.uri,
+      mediaType: incoming.mediaType ?? existing.mediaType,
+      itemId: incoming.itemId ?? existing.itemId,
+      favorite: incoming.favorite ?? existing.favorite,
     );
   }
 
@@ -716,16 +768,30 @@ final maAllPlayersProvider =
 final selectedPlayerProvider = StateProvider<String?>((ref) => null);
 
 /// Pick the default player using a consistent priority across all screens:
-/// sendspin > configured default zone > first currently playing > first available.
+/// sendspin (clientId first, then display name) > configured default zone >
+/// first currently playing > first available.
 String? pickDefaultPlayer(
-    Map<String, MusicPlayerState> players, HubConfig config) {
+  Map<String, MusicPlayerState> players,
+  HubConfig config, {
+  String? sendspinClientId,
+}) {
   // Sendspin player takes top priority when enabled.
-  if (config.sendspinEnabled && config.sendspinPlayerName.isNotEmpty) {
-    final name = config.sendspinPlayerName.toLowerCase();
-    for (final entry in players.entries) {
-      if (entry.value.activeZoneName?.toLowerCase() == name) {
-        return entry.key;
+  if (config.sendspinEnabled) {
+    if (sendspinClientId != null &&
+        sendspinClientId.isNotEmpty &&
+        players.containsKey(sendspinClientId)) {
+      return sendspinClientId;
+    }
+    if (config.sendspinPlayerName.isNotEmpty) {
+      final name = config.sendspinPlayerName.toLowerCase();
+      String? fallbackMatch;
+      for (final entry in players.entries) {
+        if (entry.value.activeZoneName?.toLowerCase() == name) {
+          if (entry.value.isSendspinPlayer) return entry.key;
+          fallbackMatch ??= entry.key;
+        }
       }
+      if (fallbackMatch != null) return fallbackMatch;
     }
   }
 

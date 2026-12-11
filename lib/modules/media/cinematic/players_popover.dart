@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -87,7 +88,14 @@ class _PlayersPopoverState extends ConsumerState<PlayersPopover> {
         ));
       }
     }
-    groups.sort((a, b) => a.name.compareTo(b.name));
+    // Sort active group first, then playing groups, then alphabetically so
+    // the horizontal chip rail keeps relevant rooms immediately visible.
+    groups.sort((a, b) {
+      if (a.leaderId == leaderId && b.leaderId != leaderId) return -1;
+      if (b.leaderId == leaderId && a.leaderId != leaderId) return 1;
+      if (a.playing != b.playing) return a.playing ? -1 : 1;
+      return a.name.compareTo(b.name);
+    });
 
     final memberIds = leader == null
         ? <String>[]
@@ -123,22 +131,22 @@ class _PlayersPopoverState extends ConsumerState<PlayersPopover> {
           ),
         ),
         Positioned(
-          top: 70,
-          right: 28,
-          child: SizedBox(
-            width: 460,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 760),
-              child: GestureDetector(
-                onTap: () {}, // swallow taps so they don't dismiss
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    boxShadow: MediaShadows.popover,
-                    borderRadius: BorderRadius.circular(MediaRadii.popover),
-                  ),
-                  child: GlassPanel(
-                    borderRadius: BorderRadius.circular(MediaRadii.popover),
-                    child: _PopoverContent(
+          top: 12,
+          bottom: 12,
+          right: 12,
+          width: MediaQuery.sizeOf(context).width < 500
+              ? MediaQuery.sizeOf(context).width - 24
+              : 460,
+          child: GestureDetector(
+            onTap: () {}, // swallow taps so they don't dismiss
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                boxShadow: MediaShadows.popover,
+                borderRadius: BorderRadius.circular(MediaRadii.popover),
+              ),
+              child: GlassPanel(
+                borderRadius: BorderRadius.circular(MediaRadii.popover),
+                child: _PopoverContent(
                       groups: groups,
                       activeLeaderId: leader?.activeZoneId,
                       leader: leader,
@@ -168,22 +176,20 @@ class _PlayersPopoverState extends ConsumerState<PlayersPopover> {
                       onPlayerVolume: (id, v) => music.setVolume(id, v),
                       onMute: (id, m) => music.setMute(id, m),
                       onPauseAll: () => music.pauseAll(),
-                      onStopGroup: () {
-                        if (leader != null) {
-                          music.stopPlayer(leader.activeZoneId!);
-                        }
-                      },
-                    ),
+                    onStopGroup: () {
+                      if (leader != null) {
+                        music.stopPlayer(leader.activeZoneId!);
+                      }
+                    },
                   ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
-    );
+        ],
+      );
+    }
   }
-}
 
 class _Group {
   final String leaderId;
@@ -242,23 +248,24 @@ class _PopoverContent extends StatelessWidget {
         transferSource!.activeZoneId != leader!.activeZoneId &&
         !(leader?.isPlaying ?? false);
     return Column(
-      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Header(onClose: onClose),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
-          child: Wrap(
-            spacing: YahkSpacing.x2,
-            runSpacing: YahkSpacing.x2,
-            children: [
-              for (final g in groups)
-                _GroupChip(
-                  group: g,
-                  active: g.leaderId == activeLeaderId,
-                  onTap: () => onSelectGroup(g.leaderId),
-                ),
-            ],
+        SizedBox(
+          height: 44,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+            itemCount: groups.length,
+            separatorBuilder: (_, _) => const SizedBox(width: YahkSpacing.x2),
+            itemBuilder: (_, i) {
+              final g = groups[i];
+              return _GroupChip(
+                group: g,
+                active: g.leaderId == activeLeaderId,
+                onTap: () => onSelectGroup(g.leaderId),
+              );
+            },
           ),
         ),
         if (track != null && leader != null) ...[
@@ -289,7 +296,7 @@ class _PopoverContent extends StatelessWidget {
           thickness: 1,
           color: Color.fromRGBO(255, 255, 255, 0.06),
         ),
-        Flexible(
+        Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
             child: Column(
@@ -592,24 +599,64 @@ class _GroupVolume extends StatelessWidget {
   }
 }
 
-class _GroupSlider extends StatelessWidget {
+class _GroupSlider extends StatefulWidget {
   final double value;
   final ValueChanged<double> onChanged;
 
   const _GroupSlider({required this.value, required this.onChanged});
 
   @override
+  State<_GroupSlider> createState() => _GroupSliderState();
+}
+
+class _GroupSliderState extends State<_GroupSlider> {
+  double? _dragValue;
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _emit(double dx, double width, {required bool immediate}) {
+    if (width <= 0) return;
+    final v = (dx / width).clamp(0.0, 1.0);
+    setState(() => _dragValue = v);
+    _debounce?.cancel();
+    if (immediate) {
+      widget.onChanged(v);
+      _dragValue = null;
+    } else {
+      _debounce = Timer(const Duration(milliseconds: 80), () {
+        widget.onChanged(v);
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final shown = (_dragValue ?? widget.value).clamp(0.0, 1.0);
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        void emit(double dx) => onChanged((dx / width).clamp(0.0, 1.0));
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapDown: (d) => emit(d.localPosition.dx),
-          onHorizontalDragUpdate: (d) => emit(d.localPosition.dx),
+          onTapDown: (d) => _emit(d.localPosition.dx, width, immediate: true),
+          onHorizontalDragUpdate: (d) =>
+              _emit(d.localPosition.dx, width, immediate: false),
+          onHorizontalDragEnd: (_) {
+            final v = _dragValue;
+            _debounce?.cancel();
+            if (v != null) widget.onChanged(v);
+            setState(() => _dragValue = null);
+          },
+          onHorizontalDragCancel: () {
+            _debounce?.cancel();
+            setState(() => _dragValue = null);
+          },
           child: SizedBox(
-            height: 14,
+            height: 32,
             child: Stack(
               alignment: Alignment.centerLeft,
               children: [
@@ -622,14 +669,14 @@ class _GroupSlider extends StatelessWidget {
                 ),
                 Container(
                   height: 3,
-                  width: width * value.clamp(0.0, 1.0),
+                  width: width * shown,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(MediaRadii.progress),
                   ),
                 ),
                 Positioned(
-                  left: width * value.clamp(0.0, 1.0) - 6,
+                  left: width * shown - 6,
                   child: Container(
                     width: 12,
                     height: 12,

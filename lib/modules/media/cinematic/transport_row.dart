@@ -34,6 +34,10 @@ class TransportRow extends StatelessWidget {
   final VoidCallback? onShuffle;
   final VoidCallback? onRepeatCycle;
   final ValueChanged<double>? onVolumeChanged;
+  final VoidCallback? onMuteToggle;
+  final ValueChanged<Duration>? onSeek;
+  final VoidCallback? onToggleFavorite;
+  final VoidCallback? onToggleDrawer;
 
   const TransportRow({
     super.key,
@@ -45,6 +49,10 @@ class TransportRow extends StatelessWidget {
     this.onShuffle,
     this.onRepeatCycle,
     this.onVolumeChanged,
+    this.onMuteToggle,
+    this.onSeek,
+    this.onToggleFavorite,
+    this.onToggleDrawer,
   });
 
   @override
@@ -56,17 +64,22 @@ class TransportRow extends StatelessWidget {
       final controls = _Controls(
         state: state,
         compact: compact,
+        drawerOpen: metrics.queueVisible,
         onPlayPause: onPlayPause,
         onNext: onNext,
         onPrev: onPrev,
         onShuffle: onShuffle,
         onRepeatCycle: onRepeatCycle,
         onVolumeChanged: onVolumeChanged,
+        onMuteToggle: onMuteToggle,
+        onToggleFavorite: onToggleFavorite,
+        onToggleDrawer: onToggleDrawer,
       );
       if (compact) {
         return _LiveProgressAndTimes(
           state: state,
           duration: duration,
+          onSeek: onSeek,
           controls: controls,
         );
       }
@@ -77,6 +90,7 @@ class TransportRow extends StatelessWidget {
             child: _LiveProgressAndTimes(
               state: state,
               duration: duration,
+              onSeek: onSeek,
             ),
           ),
           const SizedBox(width: 18),
@@ -97,6 +111,7 @@ class TransportRow extends StatelessWidget {
 class _LiveProgressAndTimes extends StatefulWidget {
   final MusicPlayerState state;
   final Duration duration;
+  final ValueChanged<Duration>? onSeek;
 
   /// Compact layout only: the cluster to seat under the bar, beside the times.
   final Widget? controls;
@@ -104,6 +119,7 @@ class _LiveProgressAndTimes extends StatefulWidget {
   const _LiveProgressAndTimes({
     required this.state,
     required this.duration,
+    this.onSeek,
     this.controls,
   });
 
@@ -113,6 +129,7 @@ class _LiveProgressAndTimes extends StatefulWidget {
 
 class _LiveProgressAndTimesState extends State<_LiveProgressAndTimes> {
   Timer? _ticker;
+  double? _scrubProgress;
 
   @override
   void initState() {
@@ -130,7 +147,7 @@ class _LiveProgressAndTimesState extends State<_LiveProgressAndTimes> {
     final shouldRun = widget.state.isPlaying;
     if (shouldRun && _ticker == null) {
       _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) {
-        if (mounted) setState(() {});
+        if (mounted && _scrubProgress == null) setState(() {});
       });
     } else if (!shouldRun && _ticker != null) {
       _ticker!.cancel();
@@ -144,21 +161,45 @@ class _LiveProgressAndTimesState extends State<_LiveProgressAndTimes> {
     super.dispose();
   }
 
+  void _commitSeek(double fraction) {
+    final totalMs = widget.duration.inMilliseconds;
+    if (totalMs <= 0 || widget.onSeek == null) return;
+    final target = Duration(milliseconds: (totalMs * fraction.clamp(0.0, 1.0)).round());
+    widget.onSeek!(target);
+  }
+
   @override
   Widget build(BuildContext context) {
     var position = widget.state.correctedPosition();
     if (widget.duration > Duration.zero && position > widget.duration) {
       position = widget.duration;
     }
-    final progress = widget.duration.inSeconds > 0
+    final liveProgress = widget.duration.inSeconds > 0
         ? (position.inMilliseconds / widget.duration.inMilliseconds)
             .clamp(0.0, 1.0)
         : 0.0;
+    final progress = _scrubProgress ?? liveProgress;
+    final displayPosition = _scrubProgress != null
+        ? Duration(
+            milliseconds:
+                (widget.duration.inMilliseconds * _scrubProgress!).round(),
+          )
+        : position;
+    final canSeek = widget.onSeek != null && widget.duration.inSeconds > 0;
     return _ProgressAndTimes(
       progress: progress,
-      position: position,
+      position: displayPosition,
       duration: widget.duration,
       controls: widget.controls,
+      onScrubUpdate: canSeek
+          ? (f) => setState(() => _scrubProgress = f.clamp(0.0, 1.0))
+          : null,
+      onScrubEnd: canSeek
+          ? (f) {
+              setState(() => _scrubProgress = null);
+              _commitSeek(f);
+            }
+          : null,
     );
   }
 }
@@ -168,23 +209,32 @@ class _ProgressAndTimes extends StatelessWidget {
   final Duration position;
   final Duration duration;
   final Widget? controls;
+  final ValueChanged<double>? onScrubUpdate;
+  final ValueChanged<double>? onScrubEnd;
 
   const _ProgressAndTimes({
     required this.progress,
     required this.position,
     required this.duration,
     this.controls,
+    this.onScrubUpdate,
+    this.onScrubEnd,
   });
 
   @override
   Widget build(BuildContext context) {
+    final bar = _ProgressBar(
+      progress: progress,
+      onScrubUpdate: onScrubUpdate,
+      onScrubEnd: onScrubEnd,
+    );
     final controls = this.controls;
     if (controls != null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          _ProgressBar(progress: progress),
+          bar,
           const SizedBox(height: YahkSpacing.x1),
           Row(
             children: [
@@ -208,8 +258,8 @@ class _ProgressAndTimes extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _ProgressBar(progress: progress),
-        const SizedBox(height: YahkSpacing.x2),
+        bar,
+        const SizedBox(height: YahkSpacing.x1),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -229,25 +279,43 @@ TextStyle _timeStyle(BuildContext context) => MediaTextStyles.tabular(
       letterSpacing: 0.5,
     );
 
-class _ProgressBar extends StatelessWidget {
+class _ProgressBar extends StatefulWidget {
   final double progress;
-  const _ProgressBar({required this.progress});
+  final ValueChanged<double>? onScrubUpdate;
+  final ValueChanged<double>? onScrubEnd;
+
+  const _ProgressBar({
+    required this.progress,
+    this.onScrubUpdate,
+    this.onScrubEnd,
+  });
+
+  @override
+  State<_ProgressBar> createState() => _ProgressBarState();
+}
+
+class _ProgressBarState extends State<_ProgressBar> {
+  double _lastFraction = 0.0;
+
+  double _fraction(double dx, double width) =>
+      width > 0 ? (dx / width).clamp(0.0, 1.0) : 0.0;
 
   @override
   Widget build(BuildContext context) {
     final c = context.yahkColors;
-    return SizedBox(
-      height: 11,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          return Stack(
+    final p = widget.progress.clamp(0.0, 1.0);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final bar = SizedBox(
+          height: 14,
+          child: Stack(
             clipBehavior: Clip.none,
+            alignment: Alignment.centerLeft,
             children: [
               Positioned(
                 left: 0,
                 right: 0,
-                top: 4,
                 child: Container(
                   height: 3,
                   decoration: BoxDecoration(
@@ -258,10 +326,9 @@ class _ProgressBar extends StatelessWidget {
               ),
               Positioned(
                 left: 0,
-                top: 4,
                 child: Container(
                   height: 3,
-                  width: width * progress,
+                  width: width * p,
                   decoration: BoxDecoration(
                     color: c.ink,
                     borderRadius: BorderRadius.circular(MediaRadii.progress),
@@ -269,8 +336,7 @@ class _ProgressBar extends StatelessWidget {
                 ),
               ),
               Positioned(
-                left: width * progress - 5.5,
-                top: 0,
+                left: width * p - 5.5,
                 child: Container(
                   width: 11,
                   height: 11,
@@ -282,47 +348,84 @@ class _ProgressBar extends StatelessWidget {
                 ),
               ),
             ],
-          );
-        },
-      ),
+          ),
+        );
+        if (widget.onScrubEnd == null) return bar;
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (d) {
+            final f = _fraction(d.localPosition.dx, width);
+            _lastFraction = f;
+            widget.onScrubEnd?.call(f);
+          },
+          onHorizontalDragStart: (d) {
+            final f = _fraction(d.localPosition.dx, width);
+            _lastFraction = f;
+            widget.onScrubUpdate?.call(f);
+          },
+          onHorizontalDragUpdate: (d) {
+            final f = _fraction(d.localPosition.dx, width);
+            _lastFraction = f;
+            widget.onScrubUpdate?.call(f);
+          },
+          onHorizontalDragEnd: (_) => widget.onScrubEnd?.call(_lastFraction),
+          child: bar,
+        );
+      },
     );
   }
 }
 
 class _Controls extends StatelessWidget {
   final MusicPlayerState state;
+  final bool drawerOpen;
   final VoidCallback? onPlayPause;
   final VoidCallback? onNext;
   final VoidCallback? onPrev;
   final VoidCallback? onShuffle;
   final VoidCallback? onRepeatCycle;
   final ValueChanged<double>? onVolumeChanged;
+  final VoidCallback? onMuteToggle;
+  final VoidCallback? onToggleFavorite;
+  final VoidCallback? onToggleDrawer;
 
-  /// Leaves out the two buttons that are not wired to anything yet (favourite,
-  /// lyrics) so the working ones keep their full tap targets.
+  /// Compact width drops secondary buttons so primary transport controls
+  /// keep their full tap targets.
   final bool compact;
 
   const _Controls({
     required this.state,
     this.compact = false,
+    this.drawerOpen = false,
     this.onPlayPause,
     this.onNext,
     this.onPrev,
     this.onShuffle,
     this.onRepeatCycle,
     this.onVolumeChanged,
+    this.onMuteToggle,
+    this.onToggleFavorite,
+    this.onToggleDrawer,
   });
 
   @override
   Widget build(BuildContext context) {
     final c = context.yahkColors;
     final repeatActive = state.repeatMode != 'off';
+    final isFavorite = state.currentTrack?.favorite == true;
+    final canFavorite =
+        onToggleFavorite != null && state.currentTrack?.uri != null;
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         if (!compact)
-          const _CIconBtn(icon: Icons.favorite_border, size: 44, dim: true),
+          _CIconBtn(
+            icon: isFavorite ? Icons.favorite : Icons.favorite_border,
+            size: 40,
+            dim: !isFavorite,
+            onTap: canFavorite ? onToggleFavorite : null,
+          ),
         _CIconBtn(
           icon: Icons.shuffle,
           size: 44,
@@ -341,8 +444,13 @@ class _Controls extends StatelessWidget {
           dim: !repeatActive,
           onTap: onRepeatCycle,
         ),
-        if (!compact)
-          const _CIconBtn(icon: Icons.lyrics_outlined, size: 44, dim: true),
+        if (!compact && onToggleDrawer != null)
+          _CIconBtn(
+            icon: Icons.queue_music,
+            size: 40,
+            dim: !drawerOpen,
+            onTap: onToggleDrawer,
+          ),
         const SizedBox(width: YahkSpacing.x3),
         Container(
           width: 1,
@@ -350,7 +458,11 @@ class _Controls extends StatelessWidget {
           color: c.inkAt(0.15),
         ),
         const SizedBox(width: YahkSpacing.x3),
-        _VolumeIcon(volume: state.volume, muted: state.muted),
+        _VolumeIcon(
+          volume: state.volume,
+          muted: state.muted,
+          onTap: onMuteToggle,
+        ),
         const SizedBox(width: YahkSpacing.x3),
         SizedBox(
           width: 100,
@@ -438,8 +550,13 @@ class _PlayPauseButton extends StatelessWidget {
 class _VolumeIcon extends StatelessWidget {
   final double volume;
   final bool muted;
+  final VoidCallback? onTap;
 
-  const _VolumeIcon({required this.volume, required this.muted});
+  const _VolumeIcon({
+    required this.volume,
+    required this.muted,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -453,38 +570,80 @@ class _VolumeIcon extends StatelessWidget {
     } else {
       icon = Icons.volume_up;
     }
-    return Icon(icon, size: 44, color: context.yahkColors.text);
+    return InkResponse(
+      onTap: onTap,
+      radius: 28,
+      containedInkWell: true,
+      child: SizedBox(
+        width: 48,
+        height: 48,
+        child: Icon(icon, size: 38, color: context.yahkColors.text),
+      ),
+    );
   }
 }
 
-/// 100×3 volume bar. Tap or drag to scrub. The widget owns no state —
-/// the caller wires `onChanged` to its volume mutation pipeline (which
-/// in MediaScreen has its own debounce for the optimistic-update
-/// pattern).
-class _VolumeBar extends StatelessWidget {
+/// 100×3 volume bar with generous 36px touch height, optimistic local drag
+/// state, and 80ms debounce so dragging doesn't flood MA with WS messages.
+class _VolumeBar extends StatefulWidget {
   final double value;
   final ValueChanged<double>? onChanged;
 
   const _VolumeBar({required this.value, this.onChanged});
 
-  void _emit(double dx, double maxWidth) {
-    if (onChanged == null || maxWidth <= 0) return;
+  @override
+  State<_VolumeBar> createState() => _VolumeBarState();
+}
+
+class _VolumeBarState extends State<_VolumeBar> {
+  double? _dragValue;
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _emit(double dx, double maxWidth, {required bool immediate}) {
+    if (widget.onChanged == null || maxWidth <= 0) return;
     final v = (dx / maxWidth).clamp(0.0, 1.0);
-    onChanged!(v);
+    setState(() => _dragValue = v);
+    _debounce?.cancel();
+    if (immediate) {
+      widget.onChanged!(v);
+      _dragValue = null;
+    } else {
+      _debounce = Timer(const Duration(milliseconds: 80), () {
+        widget.onChanged?.call(v);
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.yahkColors;
+    final shown = (_dragValue ?? widget.value).clamp(0.0, 1.0);
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapDown: (d) => _emit(d.localPosition.dx, width),
-          onHorizontalDragUpdate: (d) => _emit(d.localPosition.dx, width),
+          onTapDown: (d) => _emit(d.localPosition.dx, width, immediate: true),
+          onHorizontalDragUpdate: (d) =>
+              _emit(d.localPosition.dx, width, immediate: false),
+          onHorizontalDragEnd: (_) {
+            final v = _dragValue;
+            _debounce?.cancel();
+            if (v != null) widget.onChanged?.call(v);
+            setState(() => _dragValue = null);
+          },
+          onHorizontalDragCancel: () {
+            _debounce?.cancel();
+            setState(() => _dragValue = null);
+          },
           child: SizedBox(
-            height: 14,
+            height: 36,
             child: Stack(
               alignment: Alignment.centerLeft,
               children: [
@@ -497,7 +656,7 @@ class _VolumeBar extends StatelessWidget {
                 ),
                 Container(
                   height: 3,
-                  width: width * value.clamp(0.0, 1.0),
+                  width: width * shown,
                   decoration: BoxDecoration(
                     color: c.ink,
                     borderRadius: BorderRadius.circular(MediaRadii.progress),

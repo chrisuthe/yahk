@@ -145,6 +145,19 @@ class MusicTrack {
   /// Null if absent (radio streams, podcasts, etc.).
   final int? year;
 
+  /// Canonical MA media URI (e.g. `library://track/42`), used for
+  /// favorites and play-similar actions.
+  final String? uri;
+
+  /// MA media type (e.g. `track`, `radio`), used for unfavoriting.
+  final String? mediaType;
+
+  /// MA library item ID, used for unfavoriting.
+  final String? itemId;
+
+  /// Whether this track is marked as a favorite in MA.
+  final bool? favorite;
+
   const MusicTrack({
     required this.title,
     required this.artist,
@@ -155,6 +168,10 @@ class MusicTrack {
     this.provider,
     this.format,
     this.year,
+    this.uri,
+    this.mediaType,
+    this.itemId,
+    this.favorite,
   });
 
   @override
@@ -169,7 +186,11 @@ class MusicTrack {
           queueItemId == other.queueItemId &&
           provider == other.provider &&
           format == other.format &&
-          year == other.year;
+          year == other.year &&
+          uri == other.uri &&
+          mediaType == other.mediaType &&
+          itemId == other.itemId &&
+          favorite == other.favorite;
 
   @override
   int get hashCode => Object.hash(
@@ -182,6 +203,10 @@ class MusicTrack {
         provider,
         format,
         year,
+        uri,
+        mediaType,
+        itemId,
+        favorite,
       );
 
   /// Parses from the track metadata attributes on an HA media_player entity.
@@ -534,6 +559,10 @@ class MusicPlayerState {
         provider: qi.provider,
         format: qi.format,
         year: qi.year,
+        uri: qi.uri,
+        mediaType: qi.mediaType,
+        itemId: qi.itemId,
+        favorite: qi.favorite,
       );
     }
 
@@ -551,6 +580,10 @@ class MusicPlayerState {
         provider: qi.provider,
         format: qi.format,
         year: qi.year,
+        uri: qi.uri,
+        mediaType: qi.mediaType,
+        itemId: qi.itemId,
+        favorite: qi.favorite,
       );
     }
 
@@ -598,6 +631,9 @@ class MaQueueItem {
   /// Track release year. Sourced from `media_item.year` first, then
   /// `media_item.album.year`. Null for radio / podcasts / undated.
   final int? year;
+  final String? mediaType;
+  final String? itemId;
+  final bool? favorite;
 
   const MaQueueItem({
     required this.queueItemId,
@@ -610,6 +646,9 @@ class MaQueueItem {
     this.provider,
     this.format,
     this.year,
+    this.mediaType,
+    this.itemId,
+    this.favorite,
   });
 
   factory MaQueueItem.fromMaJson(
@@ -646,6 +685,9 @@ class MaQueueItem {
       provider: providerDomain,
       format: _formatAudioFormatString(audioFormat),
       year: year,
+      mediaType: mediaItem?['media_type'] as String?,
+      itemId: mediaItem?['item_id']?.toString(),
+      favorite: mediaItem?['favorite'] as bool?,
     );
   }
 }

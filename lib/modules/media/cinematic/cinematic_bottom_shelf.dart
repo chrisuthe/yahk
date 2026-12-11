@@ -30,6 +30,10 @@ class CinematicBottomShelf extends StatelessWidget {
   final VoidCallback? onShuffle;
   final VoidCallback? onRepeatCycle;
   final ValueChanged<double>? onVolumeChanged;
+  final VoidCallback? onMuteToggle;
+  final ValueChanged<Duration>? onSeek;
+  final VoidCallback? onToggleFavorite;
+  final VoidCallback? onToggleDrawer;
 
   const CinematicBottomShelf({
     super.key,
@@ -45,6 +49,10 @@ class CinematicBottomShelf extends StatelessWidget {
     this.onShuffle,
     this.onRepeatCycle,
     this.onVolumeChanged,
+    this.onMuteToggle,
+    this.onSeek,
+    this.onToggleFavorite,
+    this.onToggleDrawer,
   });
 
   @override
@@ -71,7 +79,7 @@ class CinematicBottomShelf extends StatelessWidget {
             clipBehavior: Clip.hardEdge,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(YahkSpacing.x6, YahkSpacing.x6, YahkSpacing.x6, 18),
+                padding: const EdgeInsets.fromLTRB(YahkSpacing.x6, YahkSpacing.x5, YahkSpacing.x6, 18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
@@ -85,6 +93,10 @@ class CinematicBottomShelf extends StatelessWidget {
                       onShuffle: onShuffle,
                       onRepeatCycle: onRepeatCycle,
                       onVolumeChanged: onVolumeChanged,
+                      onMuteToggle: onMuteToggle,
+                      onSeek: onSeek,
+                      onToggleFavorite: onToggleFavorite,
+                      onToggleDrawer: onToggleDrawer,
                     ),
                     if (metrics.queueVisible) ...[
                       const SizedBox(height: 18),
@@ -114,6 +126,7 @@ class CinematicBottomShelf extends StatelessWidget {
                     width: 200,
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
+                      onTap: onToggleDrawer,
                       onVerticalDragStart: onDragStart,
                       onVerticalDragUpdate: onDragUpdate,
                       onVerticalDragEnd: onDragEnd,

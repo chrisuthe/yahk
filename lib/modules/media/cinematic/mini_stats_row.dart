@@ -14,8 +14,13 @@ import '../../../services/sendspin/sendspin_service.dart';
 /// no provider/format/year and no Sendspin connection).
 class MiniStatsRow extends ConsumerWidget {
   final MusicTrack track;
+  final bool isSendspinPlayer;
 
-  const MiniStatsRow({super.key, required this.track});
+  const MiniStatsRow({
+    super.key,
+    required this.track,
+    this.isSendspinPlayer = false,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,7 +46,7 @@ class MiniStatsRow extends ConsumerWidget {
       addSeparator();
       children.add(_StatText(track.year!.toString()));
     }
-    if (sendspin != null && sendspin.isActive) {
+    if (isSendspinPlayer && sendspin != null && sendspin.isActive) {
       addSeparator();
       children.add(_SendspinBadge(state: sendspin));
     }
@@ -168,8 +173,9 @@ class _SendspinBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final precisionMs = state.clockOffsetMs;
     final String label;
-    if (state.connectionState != SendspinConnectionState.streaming ||
-        precisionMs < 0) {
+    if (state.connectionState != SendspinConnectionState.streaming) {
+      label = 'Sendspin';
+    } else if (precisionMs < 0) {
       label = 'Syncing';
     } else {
       final precisionStr = precisionMs < 1 ? '<1' : '$precisionMs';

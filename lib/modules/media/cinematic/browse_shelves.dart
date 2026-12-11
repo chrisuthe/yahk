@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,85 +9,33 @@ import '../../../app/tokens/tokens.dart';
 import '../../../models/music_state.dart';
 import '../../../services/music_assistant_service.dart';
 
-/// Right-pane content for the bottom shelf when expanded. Two pill
-/// tabs: Mixer / Lyrics. Library browsing has its own dedicated mode
-/// reachable via the Search & Browse chip in the top chrome — the
-/// drawer is for now-playing controls, not library navigation.
-class BrowseShelves extends StatefulWidget {
+/// Right-pane content for the bottom shelf when expanded: live multi-room
+/// Mixer. Library browsing has its own dedicated overlay reachable via the
+/// Search & Browse chip in the top chrome.
+class BrowseShelves extends StatelessWidget {
   final String playerId;
 
   const BrowseShelves({super.key, required this.playerId});
-
-  @override
-  State<BrowseShelves> createState() => _BrowseShelvesState();
-}
-
-enum _Tab { mixer, lyrics }
-
-class _BrowseShelvesState extends State<BrowseShelves> {
-  _Tab _tab = _Tab.mixer;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            for (final t in _Tab.values) ...[
-              _TabPill(
-                label: switch (t) {
-                  _Tab.mixer => 'Mixer',
-                  _Tab.lyrics => 'Lyrics',
-                },
-                active: _tab == t,
-                onTap: () => setState(() => _tab = t),
-              ),
-              const SizedBox(width: 6),
-            ],
-          ],
+        Text(
+          'MIXER',
+          style: TextStyle(
+            fontSize: YahkFont.caption,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.4,
+            color: context.yahkColors.textMuted,
+          ),
         ),
         const SizedBox(height: YahkSpacing.x3),
         Expanded(
-          child: switch (_tab) {
-            _Tab.mixer => _MixerPane(activePlayerId: widget.playerId),
-            _Tab.lyrics => const _LyricsPlaceholder(),
-          },
+          child: _MixerPane(activePlayerId: playerId),
         ),
       ],
-    );
-  }
-}
-
-class _TabPill extends StatelessWidget {
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  const _TabPill({required this.label, required this.active, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.yahkColors;
-    return Material(
-      color: active ? c.inkAt(0.18) : c.inkAt(0.04),
-      borderRadius: BorderRadius.circular(MediaRadii.pill),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(MediaRadii.pill),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x3, vertical: YahkSpacing.x1),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: YahkFont.caption,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.4,
-              color: active ? c.text : c.textMuted,
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -251,26 +201,65 @@ class _SendspinBadge extends StatelessWidget {
   }
 }
 
-class _ThinVolumeBar extends StatelessWidget {
+class _ThinVolumeBar extends StatefulWidget {
   final double value;
   final ValueChanged<double> onChanged;
 
   const _ThinVolumeBar({required this.value, required this.onChanged});
 
   @override
+  State<_ThinVolumeBar> createState() => _ThinVolumeBarState();
+}
+
+class _ThinVolumeBarState extends State<_ThinVolumeBar> {
+  double? _dragValue;
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _emit(double dx, double width, {required bool immediate}) {
+    if (width <= 0) return;
+    final v = (dx / width).clamp(0.0, 1.0);
+    setState(() => _dragValue = v);
+    _debounce?.cancel();
+    if (immediate) {
+      widget.onChanged(v);
+      _dragValue = null;
+    } else {
+      _debounce = Timer(const Duration(milliseconds: 80), () {
+        widget.onChanged(v);
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = context.yahkColors;
+    final shown = (_dragValue ?? widget.value).clamp(0.0, 1.0);
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        void emit(double dx) =>
-            onChanged((dx / width).clamp(0.0, 1.0));
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapDown: (d) => emit(d.localPosition.dx),
-          onHorizontalDragUpdate: (d) => emit(d.localPosition.dx),
+          onTapDown: (d) => _emit(d.localPosition.dx, width, immediate: true),
+          onHorizontalDragUpdate: (d) =>
+              _emit(d.localPosition.dx, width, immediate: false),
+          onHorizontalDragEnd: (_) {
+            final v = _dragValue;
+            _debounce?.cancel();
+            if (v != null) widget.onChanged(v);
+            setState(() => _dragValue = null);
+          },
+          onHorizontalDragCancel: () {
+            _debounce?.cancel();
+            setState(() => _dragValue = null);
+          },
           child: SizedBox(
-            height: 14,
+            height: 32,
             child: Stack(
               alignment: Alignment.centerLeft,
               children: [
@@ -283,7 +272,7 @@ class _ThinVolumeBar extends StatelessWidget {
                 ),
                 Container(
                   height: 3,
-                  width: width * value.clamp(0.0, 1.0),
+                  width: width * shown,
                   decoration: BoxDecoration(
                     color: c.ink,
                     borderRadius: BorderRadius.circular(MediaRadii.progress),
@@ -294,42 +283,6 @@ class _ThinVolumeBar extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-/// Lyrics tab — placeholder. MA exposes lyrics via media_item.metadata
-/// .lyrics on some providers; live-synced lyrics need a separate
-/// integration. Wiring deferred to a later phase.
-class _LyricsPlaceholder extends StatelessWidget {
-  const _LyricsPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.yahkColors;
-    return Center(
-      child: Padding(
-        padding: YahkSpacing.allX5,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.lyrics_outlined,
-              size: YahkSpacing.x10,
-              color: c.textMuted,
-            ),
-            const SizedBox(height: YahkSpacing.x3),
-            Text(
-              'Lyrics not yet wired',
-              style: TextStyle(
-                fontSize: YahkFont.label,
-                fontWeight: FontWeight.w500,
-                color: c.textSecondary,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

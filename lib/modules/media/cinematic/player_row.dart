@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/media_tokens.dart';
@@ -263,7 +265,7 @@ class _MutePill extends StatelessWidget {
   }
 }
 
-class _ThinSlider extends StatelessWidget {
+class _ThinSlider extends StatefulWidget {
   final double value;
   final bool dim;
   final ValueChanged<double> onChanged;
@@ -275,17 +277,57 @@ class _ThinSlider extends StatelessWidget {
   });
 
   @override
+  State<_ThinSlider> createState() => _ThinSliderState();
+}
+
+class _ThinSliderState extends State<_ThinSlider> {
+  double? _dragValue;
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _emit(double dx, double width, {required bool immediate}) {
+    if (width <= 0) return;
+    final v = (dx / width).clamp(0.0, 1.0);
+    setState(() => _dragValue = v);
+    _debounce?.cancel();
+    if (immediate) {
+      widget.onChanged(v);
+      _dragValue = null;
+    } else {
+      _debounce = Timer(const Duration(milliseconds: 80), () {
+        widget.onChanged(v);
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final shown = (_dragValue ?? widget.value).clamp(0.0, 1.0);
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        void emit(double dx) => onChanged((dx / width).clamp(0.0, 1.0));
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapDown: (d) => emit(d.localPosition.dx),
-          onHorizontalDragUpdate: (d) => emit(d.localPosition.dx),
+          onTapDown: (d) => _emit(d.localPosition.dx, width, immediate: true),
+          onHorizontalDragUpdate: (d) =>
+              _emit(d.localPosition.dx, width, immediate: false),
+          onHorizontalDragEnd: (_) {
+            final v = _dragValue;
+            _debounce?.cancel();
+            if (v != null) widget.onChanged(v);
+            setState(() => _dragValue = null);
+          },
+          onHorizontalDragCancel: () {
+            _debounce?.cancel();
+            setState(() => _dragValue = null);
+          },
           child: SizedBox(
-            height: 14,
+            height: 32,
             child: Stack(
               alignment: Alignment.centerLeft,
               children: [
@@ -298,21 +340,21 @@ class _ThinSlider extends StatelessWidget {
                 ),
                 Container(
                   height: 3,
-                  width: width * value.clamp(0.0, 1.0),
+                  width: width * shown,
                   decoration: BoxDecoration(
-                    color: dim
+                    color: widget.dim
                         ? const Color.fromRGBO(255, 255, 255, 0.30)
                         : Colors.white,
                     borderRadius: BorderRadius.circular(MediaRadii.progress),
                   ),
                 ),
                 Positioned(
-                  left: width * value.clamp(0.0, 1.0) - 6,
+                  left: width * shown - 6,
                   child: Container(
                     width: 12,
                     height: 12,
                     decoration: BoxDecoration(
-                      color: dim
+                      color: widget.dim
                           ? const Color.fromRGBO(255, 255, 255, 0.50)
                           : Colors.white,
                       shape: BoxShape.circle,

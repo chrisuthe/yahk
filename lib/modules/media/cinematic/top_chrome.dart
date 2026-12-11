@@ -41,13 +41,15 @@ class TopChrome extends StatelessWidget {
               Text('Search & Browse', style: _chipTextStyle(context)),
             ],
           ),
-          const SizedBox(width: YahkSpacing.x2),
-          _GlassChip(
-            onTap: onSleepTap,
-            children: [
-              Icon(Icons.bedtime_outlined, size: YahkIcon.xs, color: c.text),
-            ],
-          ),
+          if (onSleepTap != null) ...[
+            const SizedBox(width: YahkSpacing.x2),
+            _GlassChip(
+              onTap: onSleepTap,
+              children: [
+                Icon(Icons.bedtime_outlined, size: YahkIcon.xs, color: c.text),
+              ],
+            ),
+          ],
           const SizedBox(width: YahkSpacing.x2),
           // The only chip with unbounded text: a long player name gives way
           // rather than pushing the row off a narrow canvas.

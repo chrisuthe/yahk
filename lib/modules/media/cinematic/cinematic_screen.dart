@@ -74,17 +74,16 @@ class _CinematicScreenState extends ConsumerState<CinematicScreen>
     _snapController.stop();
   }
 
-  void _onDrawerDragUpdate(DragUpdateDetails details) {
+  void _onDrawerDragUpdate(DragUpdateDetails details, double expandedHeight) {
     // Drag DOWN (positive dy) shrinks the shelf; drag UP grows it.
     setState(() {
       _shelfHeight = (_shelfHeight - details.delta.dy)
-          .clamp(DrawerDetents.minimal, DrawerDetents.expanded);
+          .clamp(DrawerDetents.minimal, expandedHeight);
     });
   }
 
-  void _onDrawerDragEnd(DragEndDetails _) {
+  void _animateShelfTo(double target) {
     final from = _shelfHeight;
-    final target = DrawerDetents.nearest(_shelfHeight);
     if ((from - target).abs() < 0.5) return;
     _snapCurve?.dispose();
     _snapCurve = CurvedAnimation(
@@ -93,6 +92,18 @@ class _CinematicScreenState extends ConsumerState<CinematicScreen>
     );
     _snapAnim = Tween<double>(begin: from, end: target).animate(_snapCurve!);
     _snapController.forward(from: 0);
+  }
+
+  void _onDrawerDragEnd(DragEndDetails _, double expandedHeight) {
+    _animateShelfTo(
+      DrawerDetents.nearest(_shelfHeight, expandedHeight: expandedHeight),
+    );
+  }
+
+  void _toggleDrawer(double expandedHeight) {
+    final isExpanded =
+        _shelfHeight > (DrawerDetents.minimal + expandedHeight) / 2;
+    _animateShelfTo(isExpanded ? DrawerDetents.minimal : expandedHeight);
   }
 
   void _togglePlayers() {
@@ -186,7 +197,14 @@ class _CinematicScreenState extends ConsumerState<CinematicScreen>
       ));
     }
 
-    final metrics = DrawerMetrics.fromShelfHeight(_shelfHeight);
+    final viewportHeight = MediaQuery.sizeOf(context).height;
+    final expandedHeight = DrawerDetents.expandedFor(viewportHeight);
+    final effectiveShelfHeight =
+        _shelfHeight.clamp(DrawerDetents.minimal, expandedHeight);
+    final metrics = DrawerMetrics.fromShelfHeight(
+      effectiveShelfHeight,
+      viewportHeight: viewportHeight,
+    );
 
     return themed(Stack(
       fit: StackFit.expand,
@@ -210,6 +228,7 @@ class _CinematicScreenState extends ConsumerState<CinematicScreen>
           child: CinematicHero(
             track: state?.currentTrack,
             metrics: metrics,
+            isSendspinPlayer: state?.isSendspinPlayer ?? false,
           ),
         ),
         if (playerId != null && state != null)
@@ -222,8 +241,8 @@ class _CinematicScreenState extends ConsumerState<CinematicScreen>
               playerId: playerId,
               metrics: metrics,
               onDragStart: _onDrawerDragStart,
-              onDragUpdate: _onDrawerDragUpdate,
-              onDragEnd: _onDrawerDragEnd,
+              onDragUpdate: (d) => _onDrawerDragUpdate(d, expandedHeight),
+              onDragEnd: (d) => _onDrawerDragEnd(d, expandedHeight),
               onPlayPause: () => music.playPause(playerId),
               onNext: () => music.nextTrack(playerId),
               onPrev: () => music.previousTrack(playerId),
@@ -237,6 +256,20 @@ class _CinematicScreenState extends ConsumerState<CinematicScreen>
                 },
               ),
               onVolumeChanged: (v) => music.setVolume(playerId, v),
+              onMuteToggle: () => music.setMute(playerId, !state.muted),
+              onSeek: (pos) => music.seek(playerId, pos.inSeconds),
+              onToggleFavorite: () {
+                final track = state.currentTrack;
+                if (track == null || track.uri == null) return;
+                if (track.favorite == true &&
+                    track.mediaType != null &&
+                    track.itemId != null) {
+                  music.removeFavorite(track.mediaType!, track.itemId!);
+                } else {
+                  music.addFavorite(track.uri!);
+                }
+              },
+              onToggleDrawer: () => _toggleDrawer(expandedHeight),
             ),
           ),
         if (_playersOpen)

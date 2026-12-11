@@ -872,5 +872,82 @@ void main() {
       const config = HubConfig(defaultMusicZone: 'media_player.deleted');
       expect(pickDefaultPlayer(players, config), 'kitchen');
     });
+
+    test('pickDefaultPlayer prefers sendspinClientId before display name', () {
+      final players = {
+        'airplay_tablet': const MusicPlayerState(
+          activeZoneId: 'airplay_tablet',
+          activeZoneName: 'TestTablet',
+          provider: 'airplay',
+        ),
+        'sp_client_123': const MusicPlayerState(
+          activeZoneId: 'sp_client_123',
+          activeZoneName: 'Different Name',
+          provider: 'sendspin',
+        ),
+      };
+      const config = HubConfig(
+        sendspinEnabled: true,
+        sendspinPlayerName: 'TestTablet',
+      );
+      expect(
+        pickDefaultPlayer(players, config, sendspinClientId: 'sp_client_123'),
+        'sp_client_123',
+      );
+    });
+
+    test('seek, removeQueueItem, clearQueue, and favorites send MA commands',
+        () {
+      service.connect('test-token');
+      final authMsgId = channel.sentMessages[0]['message_id'] as String;
+      channel.simulateServerMessage({'message_id': authMsgId, 'result': true});
+      channel.sentMessages.clear();
+
+      service.seek('kitchen', 95);
+      expect(channel.sentMessages.last['command'], 'player_queues/seek');
+      expect(channel.sentMessages.last['args'], {
+        'queue_id': 'kitchen',
+        'position': 95,
+      });
+
+      service.removeQueueItem('kitchen', 'qi-7');
+      expect(channel.sentMessages.last['command'], 'player_queues/delete_item');
+      expect(channel.sentMessages.last['args'], {
+        'queue_id': 'kitchen',
+        'item_id_or_index': 'qi-7',
+      });
+
+      service.clearQueue('kitchen');
+      expect(channel.sentMessages.last['command'], 'player_queues/clear');
+      expect(channel.sentMessages.last['args'], {'queue_id': 'kitchen'});
+
+      service.addFavorite('library://track/42');
+      expect(channel.sentMessages.last['command'], 'music/favorites/add_item');
+      expect(channel.sentMessages.last['args'], {'item': 'library://track/42'});
+
+      service.removeFavorite('track', '42');
+      expect(
+          channel.sentMessages.last['command'], 'music/favorites/remove_item');
+      expect(channel.sentMessages.last['args'], {
+        'media_type': 'track',
+        'library_item_id': '42',
+      });
+    });
+
+    test('queueItemsUpdatedStream emits queue_id on queue_items_updated',
+        () async {
+      service.connect('test-token');
+      final authMsgId = channel.sentMessages[0]['message_id'] as String;
+      channel.simulateServerMessage({'message_id': authMsgId, 'result': true});
+
+      final future = service.queueItemsUpdatedStream.first;
+      channel.simulateServerMessage({
+        'event': 'queue_items_updated',
+        'object_id': 'player_kitchen',
+        'data': [],
+      });
+
+      expect(await future, 'player_kitchen');
+    });
   });
 }

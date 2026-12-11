@@ -18,6 +18,7 @@ import 'mini_stats_row.dart';
 class CinematicHero extends StatelessWidget {
   final MusicTrack? track;
   final DrawerMetrics metrics;
+  final bool isSendspinPlayer;
 
   /// Narrowest meta column worth setting a 48–64 px title in.
   static const double _minMetaWidth = 400;
@@ -29,6 +30,7 @@ class CinematicHero extends StatelessWidget {
     super.key,
     this.track,
     required this.metrics,
+    this.isSendspinPlayer = false,
   });
 
   @override
@@ -38,7 +40,11 @@ class CinematicHero extends StatelessWidget {
     final art = _HeroArt(imageUrl: t.imageUrl, size: metrics.heroArtSize);
     final meta = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 620),
-      child: _HeroMeta(track: t, titleSize: metrics.heroTitleSize),
+      child: _HeroMeta(
+        track: t,
+        titleSize: metrics.heroTitleSize,
+        isSendspinPlayer: isSendspinPlayer,
+      ),
     );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x16),
@@ -119,8 +125,13 @@ class _HeroArt extends StatelessWidget {
 class _HeroMeta extends StatelessWidget {
   final MusicTrack track;
   final double titleSize;
+  final bool isSendspinPlayer;
 
-  const _HeroMeta({required this.track, required this.titleSize});
+  const _HeroMeta({
+    required this.track,
+    required this.titleSize,
+    this.isSendspinPlayer = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -153,7 +164,7 @@ class _HeroMeta extends StatelessWidget {
             color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.secondary),
           ),
         ),
-        MiniStatsRow(track: track),
+        MiniStatsRow(track: track, isSendspinPlayer: isSendspinPlayer),
       ],
     );
   }

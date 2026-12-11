@@ -34,23 +34,20 @@ class DrawerDetents {
   /// bottom edge with the queue lane and right pane visible.
   static const double expanded = 432;
 
+  /// Responsive expanded height for the current viewport so the drawer
+  /// never crushes the hero on 720–800 px landscape screens.
+  static double expandedFor(double viewportHeight) =>
+      (viewportHeight * 0.50).clamp(300.0, expanded);
+
   /// Threshold above which the hero begins to shrink and the right
   /// pane fades in. Approximately the midpoint of the drag range.
   static const double _heroShrinkStart = 240;
 
   static const List<double> all = [minimal, expanded];
 
-  static double nearest(double h) {
-    double best = all.first;
-    double bestDelta = (h - best).abs();
-    for (final d in all.skip(1)) {
-      final delta = (h - d).abs();
-      if (delta < bestDelta) {
-        best = d;
-        bestDelta = delta;
-      }
-    }
-    return best;
+  static double nearest(double h, {double? expandedHeight}) {
+    final top = expandedHeight ?? expanded;
+    return (h - minimal).abs() <= (h - top).abs() ? minimal : top;
   }
 }
 
@@ -103,18 +100,34 @@ class DrawerMetrics {
     required this.shelfBottomRadius,
   });
 
-  factory DrawerMetrics.fromShelfHeight(double h) {
+  factory DrawerMetrics.fromShelfHeight(
+    double h, {
+    double? viewportHeight,
+  }) {
+    final maxExpanded = viewportHeight != null
+        ? DrawerDetents.expandedFor(viewportHeight)
+        : DrawerDetents.expanded;
+    final shrinkStart =
+        DrawerDetents._heroShrinkStart.clamp(DrawerDetents.minimal + 20, maxExpanded - 20);
     // Hero starts shrinking once the drag passes the midpoint of the
     // range; below that it stays at full size (360 art / 64 title).
-    final shrink = ((h - DrawerDetents._heroShrinkStart) /
-            (DrawerDetents.expanded - DrawerDetents._heroShrinkStart))
+    final shrink = ((h - shrinkStart) / (maxExpanded - shrinkStart))
         .clamp(0.0, 1.0);
-    final heroArtSize = lerpDouble(360, 280, shrink)!;
+    var heroArtSize = lerpDouble(360, 280, shrink)!;
     final heroTitleSize = lerpDouble(64, 48, shrink)!;
     final heroTop = lerpDouble(100, 70, shrink)!;
 
     // Hero bottom hugs the shelf top edge with a small visual gap.
     final heroBottom = h + 20;
+
+    // Keep hero art strictly square within available vertical space so
+    // compact 720–800 px landscape displays never clip or squash it.
+    if (viewportHeight != null) {
+      final availableHeight = viewportHeight - heroTop - heroBottom - 16;
+      if (availableHeight > 0 && heroArtSize > availableHeight) {
+        heroArtSize = availableHeight.clamp(120.0, heroArtSize);
+      }
+    }
 
     final shelfBottomInset = lerpDouble(18, 0, shrink)!;
     final shelfBottomRadius = lerpDouble(18, 0, shrink)!;
@@ -129,8 +142,7 @@ class DrawerMetrics {
       queueVisible: h > DrawerDetents.minimal + 20,
       // Right pane appears at the midpoint of the drag, so it has
       // time to fade in before the snap-to-expanded completes.
-      rightPaneVisible:
-          h > (DrawerDetents.minimal + DrawerDetents.expanded) / 2,
+      rightPaneVisible: h > (DrawerDetents.minimal + maxExpanded) / 2,
       shelfBottomInset: shelfBottomInset,
       shelfBottomRadius: shelfBottomRadius,
     );
