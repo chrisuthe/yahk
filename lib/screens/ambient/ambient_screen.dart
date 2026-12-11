@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/page_visibility.dart';
 import '../../config/hub_config.dart';
 import '../../models/photo_memory.dart';
+import '../../services/display_mode_service.dart';
 import '../../services/immich_service.dart';
 import '../../services/photo_providers.dart';
 import '../../utils/logger.dart';
@@ -45,7 +47,24 @@ class AmbientScreenState extends ConsumerState<AmbientScreen> {
 
   void _startPhotoRotation() {
     _loadPhoto(forward: true);
+    _syncPhotoTimer(visible: ref.read(photoVisibleProvider));
+  }
+
+  bool get _isNightMode =>
+      ref.read(displayModeServiceProvider).resolveMode(
+            config: ref.read(hubConfigProvider),
+          ) ==
+      DisplayMode.night;
+
+  void _syncPhotoTimer({required bool visible}) {
+    if (!visible) {
+      _photoTimer?.cancel();
+      _photoTimer = null;
+      return;
+    }
+    if (_photoTimer != null && _photoTimer!.isActive) return;
     _photoTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (!ref.read(photoVisibleProvider) || _isNightMode) return;
       _loadPhoto(forward: true);
     });
   }
@@ -54,9 +73,8 @@ class AmbientScreenState extends ConsumerState<AmbientScreen> {
   /// an immediate auto-advance a moment later.
   void _resetAutoTimer() {
     _photoTimer?.cancel();
-    _photoTimer = Timer.periodic(const Duration(seconds: 15), (_) {
-      _loadPhoto(forward: true);
-    });
+    _photoTimer = null;
+    _syncPhotoTimer(visible: ref.read(photoVisibleProvider));
   }
 
   /// Skip to the next photo. Called from the ambient overlay buttons.
@@ -87,7 +105,8 @@ class AmbientScreenState extends ConsumerState<AmbientScreen> {
       final memory = forward ? immich.nextPhoto : immich.previousPhoto;
       if (memory == null) return;
 
-      setState(() => _currentMemory = memory);
+      _currentMemory = memory;
+      ref.read(currentMemoryProvider.notifier).state = memory;
       widget.onMemoryChanged?.call(memory);
 
       // Resolve the image and its focal point concurrently so a face fetch
@@ -115,6 +134,9 @@ class AmbientScreenState extends ConsumerState<AmbientScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<bool>(photoVisibleProvider, (_, visible) {
+      _syncPhotoTimer(visible: visible);
+    });
     return Container(
       color: Colors.black,
       child: PhotoCarousel(

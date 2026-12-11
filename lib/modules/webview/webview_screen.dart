@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
@@ -126,14 +128,19 @@ class _WebviewScreenState extends ConsumerState<WebviewScreen> {
   /// arena before HubShell's tap detector fires, so wake from here.
   void _onAndroidTouch() {
     ref.read(idleControllerProvider).onUserActivity();
-    ref.read(webviewSessionPoolProvider).resumeAll();
+    unawaited(_session?.setPaused(false));
   }
 
   @override
   void didUpdateWidget(WebviewScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isActive && !oldWidget.isActive && _lastRenderPx != null) {
-      _ensureSession(_lastRenderPx);
+    if (widget.isActive && !oldWidget.isActive) {
+      if (_lastRenderPx != null) {
+        _ensureSession(_lastRenderPx);
+      }
+      unawaited(_session?.setPaused(false));
+    } else if (!widget.isActive && oldWidget.isActive) {
+      unawaited(_session?.setPaused(true));
     }
   }
 

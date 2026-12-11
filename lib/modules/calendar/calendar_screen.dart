@@ -48,6 +48,23 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
   @override
   void initState() {
     super.initState();
+    if (widget.isActive) _startClock();
+  }
+
+  @override
+  void didUpdateWidget(CalendarScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive && !oldWidget.isActive) {
+      setState(() => _now = DateTime.now());
+      _startClock();
+    } else if (!widget.isActive && oldWidget.isActive) {
+      _clock?.cancel();
+      _clock = null;
+    }
+  }
+
+  void _startClock() {
+    _clock?.cancel();
     _clock = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) setState(() => _now = DateTime.now());
     });

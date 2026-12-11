@@ -197,10 +197,10 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Show snapshot as placeholder while video loads
+              // Show snapshot as placeholder while video loads; pause polling once video is attached.
               _CameraSnapshotTile(
                 camera: _expandedCamera!,
-                isActive: true,
+                isActive: _videoPlayer == null,
                 fit: BoxFit.contain,
               ),
               // Video layers on top once playing
@@ -389,12 +389,13 @@ class _CameraSnapshotTileState extends State<_CameraSnapshotTile> {
   void _evictAndRefresh() {
     final oldUrl = _snapshotUrl;
     setState(() => _tick = DateTime.now().millisecondsSinceEpoch);
-    PaintingBinding.instance.imageCache.evict(oldUrl);
+    unawaited(ResizeImage(NetworkImage(oldUrl), width: 300).evict());
   }
 
   @override
   void dispose() {
     _refreshTimer?.cancel();
+    unawaited(ResizeImage(NetworkImage(_snapshotUrl), width: 300).evict());
     super.dispose();
   }
 

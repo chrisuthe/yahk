@@ -43,6 +43,7 @@ class ParticleField extends StatefulWidget {
 
 class _ParticleFieldState extends State<ParticleField> with SingleTickerProviderStateMixin {
   late final Ticker _ticker;
+  final _repaint = _FrameNotifier();
   final math.Random _rng = math.Random();
   final List<_Particle> _particles = [];
   Duration _last = Duration.zero;
@@ -98,30 +99,29 @@ class _ParticleFieldState extends State<ParticleField> with SingleTickerProvider
         p.rot = fresh.rot;
       }
     }
-    setState(() {});
+    _repaint.tick();
   }
 
   @override
   void dispose() {
     _ticker.dispose();
+    _repaint.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     // SizedBox.expand forces tight infinite constraints down to CustomPaint.
-    // Previously this used CustomPaint(size: Size.infinite) directly, but
-    // RenderCustomPaint's intrinsic-height calculation returns 0 for
-    // Size.infinite, which can make ancestors that consult intrinsics
-    // (or Stack layouts that fall back to intrinsics) collapse the paint
-    // area to a small height — exactly the "rain only at the top" symptom.
-    return IgnorePointer(
-      child: SizedBox.expand(
-        child: CustomPaint(
-          painter: _ParticlePainter(
-            particles: _particles,
-            kind: widget.kind,
-            tint: widget.tint,
+    return RepaintBoundary(
+      child: IgnorePointer(
+        child: SizedBox.expand(
+          child: CustomPaint(
+            painter: _ParticlePainter(
+              particles: _particles,
+              kind: widget.kind,
+              tint: widget.tint,
+              repaint: _repaint,
+            ),
           ),
         ),
       ),
@@ -129,45 +129,56 @@ class _ParticleFieldState extends State<ParticleField> with SingleTickerProvider
   }
 }
 
+class _FrameNotifier extends ChangeNotifier {
+  void tick() => notifyListeners();
+}
+
 class _ParticlePainter extends CustomPainter {
   final List<_Particle> particles;
   final ParticleKind kind;
   final Color tint;
-  _ParticlePainter({required this.particles, required this.kind, required this.tint});
+  final Paint _paint = Paint()..strokeCap = StrokeCap.round;
+
+  _ParticlePainter({
+    required this.particles,
+    required this.kind,
+    required this.tint,
+    required super.repaint,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
-    for (final p in particles) {
-      final cx = p.x * size.width;
-      final cy = p.y * size.height;
-      if (kind == ParticleKind.rain) {
-        // 3 px wide rect with a transparent→tint gradient down its length.
-        // The shader rect MUST be in the same local coordinate system as the
-        // drawn rect — i.e. (-1.5, 0, 3, p.size) — because shaders sample in
-        // the canvas-local space after translate/rotate. Using world coords
-        // (cx, cy) here used to leave streaks below the top of the screen
-        // entirely outside the gradient's clamp range, rendering them fully
-        // transparent. That was the "rain only at the top" symptom.
-        final localRect = Rect.fromLTWH(-1.5, 0, 3, p.size);
-        final paint = Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter, end: Alignment.bottomCenter,
-            colors: [Colors.transparent, tint.withValues(alpha: p.opacity)],
-          ).createShader(localRect);
-        canvas.save();
-        canvas.translate(cx, cy);
-        canvas.rotate(p.rot);
-        canvas.drawRect(localRect, paint);
-        canvas.restore();
-      } else {
-        final paint = Paint()
-          ..color = Colors.white.withValues(alpha: p.opacity)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.outer, 1.2);
-        canvas.drawCircle(Offset(cx, cy), p.size / 2, paint);
+    if (kind == ParticleKind.rain) {
+      _paint.style = PaintingStyle.stroke;
+      _paint.strokeWidth = 2.4;
+      for (final p in particles) {
+        final cx = p.x * size.width;
+        final cy = p.y * size.height;
+        final dx = -math.sin(p.rot) * p.size;
+        final dy = math.cos(p.rot) * p.size;
+        // Soft tail + crisp leading half using a single reused Paint (no per-drop shader alloc).
+        _paint.color = tint.withValues(alpha: p.opacity * 0.35);
+        canvas.drawLine(Offset(cx, cy), Offset(cx + dx * 0.5, cy + dy * 0.5), _paint);
+        _paint.color = tint.withValues(alpha: p.opacity);
+        canvas.drawLine(Offset(cx + dx * 0.5, cy + dy * 0.5), Offset(cx + dx, cy + dy), _paint);
+      }
+    } else {
+      _paint.style = PaintingStyle.fill;
+      for (final p in particles) {
+        final cx = p.x * size.width;
+        final cy = p.y * size.height;
+        final r = p.size / 2;
+        final center = Offset(cx, cy);
+        // Soft outer halo + bright core without per-flake MaskFilter.blur GPU passes.
+        _paint.color = Colors.white.withValues(alpha: p.opacity * 0.3);
+        canvas.drawCircle(center, r * 1.6, _paint);
+        _paint.color = Colors.white.withValues(alpha: p.opacity);
+        canvas.drawCircle(center, r, _paint);
       }
     }
   }
 
   @override
-  bool shouldRepaint(covariant _ParticlePainter old) => true;
+  bool shouldRepaint(covariant _ParticlePainter old) =>
+      old.kind != kind || old.tint != tint;
 }

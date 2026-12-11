@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:typed_data';
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
@@ -166,10 +165,9 @@ class _NotificationCardState extends State<NotificationCard>
         ],
       ),
     );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(NotifRadii.card),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+    return RepaintBoundary(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(NotifRadii.card),
         child: Container(
           decoration: BoxDecoration(
             color: NotifColors.cardGlass,

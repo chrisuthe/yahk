@@ -30,6 +30,7 @@ class PersonAvatar extends StatelessWidget {
     final url = view.avatarUrl;
     final presence = view.presence;
     final dot = size * (presenceIcon ? 0.4 : 0.34);
+    final cachePx = (size * MediaQuery.devicePixelRatioOf(context)).round().clamp(32, 256);
     return SizedBox(
       width: size,
       height: size,
@@ -44,6 +45,7 @@ class PersonAvatar extends StatelessWidget {
                     key: ValueKey(url),
                     width: size,
                     height: size,
+                    cacheWidth: cachePx,
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) => initial,
                   ),

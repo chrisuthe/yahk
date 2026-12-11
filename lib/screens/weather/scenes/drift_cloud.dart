@@ -57,27 +57,35 @@ class _DriftCloudState extends State<DriftCloud> with SingleTickerProviderStateM
   Widget build(BuildContext context) {
     final maxWidth = widget.parentWidth;
     final maxHeight = widget.parentHeight;
-    return AnimatedBuilder(
-      animation: _ctrl,
-      builder: (context, child) {
-        final cloudW = 260.0 * widget.scale;
-        // Travel from -20% → 110% of parent width.
-        final startX = -maxWidth * 0.2 - cloudW;
-        final endX = maxWidth * 1.1;
-        final x = startX + (endX - startX) * _ctrl.value;
-        final y = maxHeight * widget.topPct;
-        return Positioned(
-          left: x,
-          top: y,
-          child: Opacity(
-            opacity: widget.opacity,
-            child: CustomPaint(
-              size: Size(260 * widget.scale, 120 * widget.scale),
-              painter: _DriftCloudPainter(top: widget.top, bottom: widget.bottom, scale: widget.scale),
-            ),
-          ),
-        );
-      },
+    final cloudW = 260.0 * widget.scale;
+    // Travel from -20% → 110% of parent width.
+    final startX = -maxWidth * 0.2 - cloudW;
+    final endX = maxWidth * 1.1;
+    final y = maxHeight * widget.topPct;
+    final cloud = RepaintBoundary(
+      child: CustomPaint(
+        size: Size(260 * widget.scale, 120 * widget.scale),
+        painter: _DriftCloudPainter(
+          top: widget.top.withValues(alpha: widget.top.a * widget.opacity),
+          bottom: widget.bottom.withValues(alpha: widget.bottom.a * widget.opacity),
+          scale: widget.scale,
+        ),
+      ),
+    );
+    return Positioned(
+      left: 0,
+      top: y,
+      child: AnimatedBuilder(
+        animation: _ctrl,
+        builder: (context, child) {
+          final x = startX + (endX - startX) * _ctrl.value;
+          return Transform.translate(
+            offset: Offset(x, 0),
+            child: child,
+          );
+        },
+        child: cloud,
+      ),
     );
   }
 }
