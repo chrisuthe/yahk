@@ -44,6 +44,10 @@ final calendarWindowProvider = StateProvider<DateTimeRange>((ref) {
   return defaultCalendarWindow(DateTime.now());
 });
 
+/// Bumped after creating or deleting an event on an HA calendar so REST-polled
+/// HA calendars refresh immediately without waiting for the next poll interval.
+final calendarRefreshTickProvider = StateProvider<int>((ref) => 0);
+
 /// The HTTP client ICS sources fetch with; tests override it.
 final icsDioProvider = Provider<Dio>((ref) => IcsCalendarSource.newDio());
 
@@ -70,6 +74,7 @@ final calendarSourceEventsProvider =
 
   switch (source.kind) {
     case CalendarSourceKind.ha:
+      ref.watch(calendarRefreshTickProvider);
       final window = ref.watch(calendarWindowProvider);
       final ha = ref.watch(homeAssistantServiceProvider);
       final haUrl = ref.watch(hubConfigProvider.select((c) => c.haUrl));

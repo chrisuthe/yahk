@@ -6,17 +6,29 @@ import '../../utils/time_format.dart';
 import 'calendar_layout.dart';
 import 'models.dart';
 
-/// What every view needs to draw and open an event.
+/// What every view needs to draw, open, create, and delete an event.
 class CalendarViewContext {
   const CalendarViewContext({
     required this.sources,
     required this.use24h,
     required this.now,
+    this.onCreateEvent,
+    this.onDeleteEvent,
+    this.canDeleteEvent,
   });
 
   final Map<String, CalendarSource> sources;
   final bool use24h;
   final DateTime now;
+
+  /// Called when the user taps an empty time slot or "+ Add" for a day.
+  final void Function(DateTime date, TimeOfDay? time)? onCreateEvent;
+
+  /// Called when the user confirms deleting an event from its detail sheet.
+  final Future<bool> Function(CalendarEvent event)? onDeleteEvent;
+
+  /// Whether [event] can be deleted (writable HA calendar with `DELETE_EVENT`).
+  final bool Function(CalendarEvent event)? canDeleteEvent;
 
   Color colorOf(String sourceId) =>
       Color(sources[sourceId]?.color ?? CalendarSource.defaultColor);
@@ -382,18 +394,48 @@ Future<void> showCalendarDaySheet(
   CalendarViewContext ctx,
 ) => _showSheet(
   context,
-  (_) => SafeArea(
-    child: CalendarDayList(
-      day: day,
-      events: events,
-      ctx: ctx,
-      shrinkWrap: true,
+  (sheet) => SafeArea(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(
+          child: CalendarDayList(
+            day: day,
+            events: events,
+            ctx: ctx,
+            shrinkWrap: true,
+          ),
+        ),
+        if (ctx.onCreateEvent != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              YahkSpacing.x6,
+              0,
+              YahkSpacing.x6,
+              YahkSpacing.x4,
+            ),
+            child: FilledButton.tonalIcon(
+              onPressed: () {
+                Navigator.of(sheet).pop();
+                ctx.onCreateEvent!(day, null);
+              },
+              icon: const Icon(Icons.add, size: YahkIcon.md),
+              label: const Text('Add event'),
+              style: FilledButton.styleFrom(
+                backgroundColor: CalendarColors.of(sheet).accent.withValues(alpha: 0.18),
+                foregroundColor: CalendarColors.of(sheet).accentText,
+                shape: const StadiumBorder(),
+              ),
+            ),
+          ),
+      ],
     ),
   ),
 );
 
-/// Read-only: summary, time, location, description and source. There is
-/// deliberately nothing to edit.
+/// Event detail sheet: summary, time, location, description, source, and an
+/// optional delete action for writable HA calendars.
 Future<void> showCalendarEventSheet(
   BuildContext context,
   CalendarEvent event,
@@ -494,9 +536,90 @@ Future<void> showCalendarEventSheet(
               ctx.nameOf(event.sourceId),
               secondary: true,
             ),
+            if (ctx.onDeleteEvent != null &&
+                (ctx.canDeleteEvent?.call(event) ?? false) &&
+                event.uid.isNotEmpty) ...[
+              const SizedBox(height: YahkSpacing.x5),
+              _DeleteEventButton(
+                onConfirm: () async {
+                  final ok = await ctx.onDeleteEvent!(event);
+                  if (ok && sheet.mounted) {
+                    Navigator.of(sheet).pop();
+                  }
+                  return ok;
+                },
+              ),
+            ],
           ],
         ),
       ),
     ),
   );
+}
+
+class _DeleteEventButton extends StatefulWidget {
+  const _DeleteEventButton({required this.onConfirm});
+
+  final Future<bool> Function() onConfirm;
+
+  @override
+  State<_DeleteEventButton> createState() => _DeleteEventButtonState();
+}
+
+class _DeleteEventButtonState extends State<_DeleteEventButton> {
+  bool _armed = false;
+  bool _deleting = false;
+
+  Future<void> _tap() async {
+    if (_deleting) return;
+    if (!_armed) {
+      setState(() => _armed = true);
+      return;
+    }
+    setState(() => _deleting = true);
+    final ok = await widget.onConfirm();
+    if (!ok && mounted) {
+      setState(() {
+        _deleting = false;
+        _armed = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final errorColor = Theme.of(context).colorScheme.error;
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        onPressed: _deleting ? null : _tap,
+        icon: _deleting
+            ? SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: errorColor,
+                ),
+              )
+            : Icon(
+                _armed ? Icons.delete_forever : Icons.delete_outline,
+                size: YahkIcon.md,
+              ),
+        label: Text(
+          _deleting
+              ? 'Deleting…'
+              : _armed
+                  ? 'Tap again to delete'
+                  : 'Delete event',
+        ),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: errorColor,
+          backgroundColor: _armed ? errorColor.withValues(alpha: 0.14) : null,
+          side: BorderSide(color: errorColor.withValues(alpha: 0.5)),
+          shape: const StadiumBorder(),
+        ),
+      ),
+    );
+  }
 }

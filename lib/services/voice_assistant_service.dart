@@ -109,6 +109,9 @@ class VoiceAssistantService {
   Stream<VoiceAssistantState> get stateStream => _stateController.stream;
   VoiceAssistantState get currentState => _currentState;
 
+  /// The currently selected `assist_satellite.*` entity ID, or null if none.
+  String? get satelliteEntityId => _satelliteEntityId;
+
   /// Stream of the satellite's mute state (`true` = muted, `null` = unknown).
   Stream<bool?> get mutedStream => _mutedController.stream;
   bool? get muted => _muted;

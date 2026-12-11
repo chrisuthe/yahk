@@ -6,12 +6,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/tokens/calendar_tokens.dart';
 import '../../app/tokens/tokens.dart';
 import '../../config/hub_config.dart';
+import '../../services/home_assistant_service.dart';
+import '../../services/toast_service.dart';
+import '../../services/voice_assistant_service.dart';
 import '../../utils/time_format.dart';
 import '../../app/theme/yahk_colors.dart';
 import '../mealie/meal_plan_assign_dialog.dart' show iconForMealSlot;
 import '../mealie/mealie_service.dart';
 import '../../widgets/themed_background.dart';
 import '../../widgets/yahk_empty_mascot.dart';
+import 'calendar_actions.dart';
+import 'calendar_event_editor_sheet.dart';
 import 'calendar_layout.dart';
 import 'calendar_month_view.dart';
 import 'calendar_providers.dart';
@@ -19,9 +24,10 @@ import 'calendar_time_grid.dart';
 import 'calendar_widgets.dart';
 import 'models.dart';
 
-/// Read-only calendar: day/agenda, 3-day, week and month over every enabled
-/// source. Ranges change with the header arrows only — a horizontal swipe
-/// belongs to HubShell's PageView.
+/// Family calendar: day/agenda, 3-day, week and month over every enabled
+/// source, with touch-to-create, voice-add (via HA Assist), and delete on
+/// writable Home Assistant calendars. Ranges change with the header arrows
+/// only — a horizontal swipe belongs to HubShell's PageView.
 class CalendarScreen extends ConsumerStatefulWidget {
   const CalendarScreen({super.key, this.isActive = false});
 
@@ -124,6 +130,97 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
     _go(view, anchor);
   }
 
+  Future<void> _openCreateEvent({
+    required List<CalendarSource> writableSources,
+    required bool use24h,
+    required String? voiceSatelliteId,
+    DateTime? initialDate,
+    TimeOfDay? initialTime,
+  }) async {
+    if (writableSources.isEmpty) return;
+    final ha = ref.read(homeAssistantServiceProvider);
+    final created = await showCalendarEventEditorSheet(
+      context: context,
+      ha: ha,
+      writableSources: writableSources,
+      use24h: use24h,
+      initialDate: initialDate,
+      initialTime: initialTime,
+      voiceSatelliteId: voiceSatelliteId,
+      onVoiceStarted: () {
+        ref.read(toastProvider.notifier).show(
+              'Listening for your calendar event…',
+              icon: Icons.mic,
+            );
+      },
+    );
+    if (created == true && mounted) {
+      ref.read(calendarRefreshTickProvider.notifier).state++;
+      ref.read(toastProvider.notifier).show(
+            'Event added',
+            icon: Icons.event_available,
+            type: ToastType.success,
+          );
+    }
+  }
+
+  Future<void> _startVoiceAdd({
+    required List<CalendarSource> writableSources,
+    required String satelliteId,
+    required bool use24h,
+    DateTime? prefillDate,
+  }) async {
+    final ha = ref.read(homeAssistantServiceProvider);
+    final reply = await startVoiceCalendarAdd(
+      ha: ha,
+      satelliteEntityId: satelliteId,
+      writableSources: writableSources,
+      prefillDate: prefillDate,
+      preferredSource: writableSources.firstOrNull,
+      use24h: use24h,
+    );
+    if (!mounted) return;
+    if (reply.success) {
+      ref.read(toastProvider.notifier).show(
+            'Listening for your calendar event…',
+            icon: Icons.mic,
+          );
+    } else {
+      ref.read(toastProvider.notifier).show(
+            reply.errorMessage ?? 'Could not start voice assistant',
+            type: ToastType.error,
+          );
+    }
+  }
+
+  Future<bool> _deleteEvent(CalendarEvent event) async {
+    final sources = ref.read(hubConfigProvider).calendarSources;
+    final source = sources.where((s) => s.id == event.sourceId).firstOrNull;
+    if (source == null || source.kind != CalendarSourceKind.ha) return false;
+    final ha = ref.read(homeAssistantServiceProvider);
+    final reply = await deleteHaCalendarEvent(
+      ha: ha,
+      entityId: source.entityId,
+      uid: event.uid,
+      recurrenceId: event.recurrenceId,
+    );
+    if (!mounted) return reply.success;
+    if (reply.success) {
+      ref.read(calendarRefreshTickProvider.notifier).state++;
+      ref.read(toastProvider.notifier).show(
+            'Event deleted',
+            icon: Icons.delete_outline,
+            type: ToastType.success,
+          );
+      return true;
+    }
+    ref.read(toastProvider.notifier).show(
+          reply.errorMessage ?? 'Could not delete event',
+          type: ToastType.error,
+        );
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -132,6 +229,24 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
     );
     final enabled = sources.where((s) => s.enabled).toList();
     if (enabled.isEmpty) return const _NotConfigured();
+
+    // Watch only the HA calendar entities we care about so unrelated sensor
+    // ticks do not rebuild the calendar grid.
+    final ha = ref.watch(homeAssistantServiceProvider);
+    for (final s in enabled) {
+      if (s.kind == CalendarSourceKind.ha && s.entityId.isNotEmpty) {
+        ref.watch(haEntityProvider(s.entityId));
+      }
+    }
+    final voice = ref.watch(voiceAssistantServiceProvider);
+    ref.watch(voiceAssistantStateProvider);
+    final satId = voice.satelliteEntityId;
+    if (satId != null && satId.isNotEmpty) {
+      ref.watch(haEntityProvider(satId));
+    }
+
+    final writable = writableCalendarSources(enabled, ha.entities);
+    final voiceSatelliteId = activeVoiceSatelliteId(voice, ha.entities);
 
     // The view the user picked or, until then, the configured default.
     final selected =
@@ -145,10 +260,25 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
         .where((e) => !_hidden.contains(e.sourceId))
         .toList();
 
+    final sourceMap = {for (final s in enabled) s.id: s};
     final ctx = CalendarViewContext(
-      sources: {for (final s in enabled) s.id: s},
+      sources: sourceMap,
       use24h: use24h,
       now: _now,
+      onCreateEvent: writable.isEmpty
+          ? null
+          : (date, time) => _openCreateEvent(
+                writableSources: writable,
+                use24h: use24h,
+                voiceSatelliteId: voiceSatelliteId,
+                initialDate: date,
+                initialTime: time,
+              ),
+      canDeleteEvent: (event) {
+        final s = sourceMap[event.sourceId];
+        return s != null && canDeleteOnSource(s, ha.entities);
+      },
+      onDeleteEvent: _deleteEvent,
     );
 
     return ThemedBackground.screen(
@@ -180,6 +310,21 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                         ? _hidden.remove(id)
                         : _hidden.add(id),
                   ),
+                  onAdd: writable.isEmpty
+                      ? null
+                      : () => _openCreateEvent(
+                            writableSources: writable,
+                            use24h: use24h,
+                            voiceSatelliteId: voiceSatelliteId,
+                            initialDate: _anchor,
+                          ),
+                  onVoiceAdd: (writable.isEmpty || voiceSatelliteId == null)
+                      ? null
+                      : () => _startVoiceAdd(
+                            writableSources: writable,
+                            satelliteId: voiceSatelliteId,
+                            use24h: use24h,
+                          ),
                 ),
                 _StatusBanners(
                   sources: enabled,
@@ -361,6 +506,8 @@ class _Header extends StatelessWidget {
     required this.onToday,
     required this.onView,
     required this.onToggle,
+    this.onAdd,
+    this.onVoiceAdd,
   });
 
   final bool narrow;
@@ -374,6 +521,8 @@ class _Header extends StatelessWidget {
   final VoidCallback onToday;
   final void Function(CalendarView) onView;
   final void Function(String sourceId) onToggle;
+  final VoidCallback? onAdd;
+  final VoidCallback? onVoiceAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -479,6 +628,57 @@ class _Header extends StatelessWidget {
                 nav,
                 const SizedBox(width: YahkSpacing.x5),
                 Expanded(child: title),
+                if (onVoiceAdd != null) ...[
+                  const SizedBox(width: YahkSpacing.x2),
+                  IconButton(
+                    tooltip: 'Add event by voice',
+                    style: IconButton.styleFrom(
+                      backgroundColor: CalendarColors.of(context)
+                          .accent
+                          .withValues(alpha: 0.18),
+                      foregroundColor: CalendarColors.of(context).accentText,
+                      fixedSize: const Size.square(CalendarSizes.control),
+                    ),
+                    iconSize: YahkIcon.md,
+                    icon: const Icon(Icons.mic),
+                    onPressed: onVoiceAdd,
+                  ),
+                ],
+                if (onAdd != null) ...[
+                  const SizedBox(width: YahkSpacing.x2),
+                  if (narrow)
+                    IconButton(
+                      tooltip: 'Add event',
+                      style: IconButton.styleFrom(
+                        backgroundColor: CalendarColors.of(context).accent,
+                        foregroundColor: CalendarColors.of(context).text,
+                        fixedSize: const Size.square(CalendarSizes.control),
+                      ),
+                      iconSize: YahkIcon.md,
+                      icon: const Icon(Icons.add),
+                      onPressed: onAdd,
+                    )
+                  else
+                    FilledButton.icon(
+                      onPressed: onAdd,
+                      icon: const Icon(Icons.add, size: YahkIcon.md),
+                      label: const Text('Add'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: CalendarColors.of(context).accent,
+                        foregroundColor: CalendarColors.of(context).text,
+                        minimumSize: const Size(0, CalendarSizes.control),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: YahkSpacing.x4,
+                        ),
+                        shape: const StadiumBorder(),
+                        textStyle: const TextStyle(
+                          fontFamily: CalendarType.family,
+                          fontSize: CalendarType.today,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                ],
               ],
             ),
           ),

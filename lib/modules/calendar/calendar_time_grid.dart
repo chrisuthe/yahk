@@ -255,6 +255,22 @@ class _CalendarTimeGridState extends State<CalendarTimeGrid> {
       ),
       child: Stack(
         children: [
+          if (widget.ctx.onCreateEvent != null)
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTapUp: (details) {
+                  final hour = (details.localPosition.dy /
+                          CalendarSizes.hourHeight)
+                      .floor()
+                      .clamp(0, 23);
+                  widget.ctx.onCreateEvent!(
+                    day,
+                    TimeOfDay(hour: hour, minute: 0),
+                  );
+                },
+              ),
+            ),
           for (var h = 1; h < 24; h++)
             Positioned(
               top: h * CalendarSizes.hourHeight,
