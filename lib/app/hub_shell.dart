@@ -242,6 +242,26 @@ class _HubShellState extends ConsumerState<HubShell> {
     }
   }
 
+  bool _readMicMuted(WidgetRef ref) =>
+      switch (ref.watch(voiceMutedProvider).valueOrNull) {
+        final bool haMuted => haMuted,
+        null => ref.watch(hubConfigProvider.select((c) => c.micMuted)),
+      };
+
+  void _toggleMicMute(WidgetRef ref, bool currentlyMuted) {
+    final newValue = !currentlyMuted;
+    // Drive the real mute via HA; keep micMuted as the persisted local intent
+    // / fallback display until HA confirms.
+    ref.read(voiceAssistantServiceProvider).setSatelliteMuted(newValue);
+    ref.read(hubConfigProvider.notifier).update(
+      (c) => c.copyWith(micMuted: newValue),
+    );
+    ref.read(toastProvider.notifier).show(
+      newValue ? 'Microphone muted' : 'Microphone unmuted',
+      icon: newValue ? Icons.mic_off : Icons.mic,
+    );
+  }
+
   Widget _buildMenu1({required bool fromTop}) {
     return _MenuTray(
       fromTop: fromTop,
@@ -262,6 +282,15 @@ class _HubShellState extends ConsumerState<HubShell> {
               ));
             },
           ),
+          Consumer(builder: (context, ref, _) {
+            final muted = _readMicMuted(ref);
+            return _QuickAction(
+              icon: muted ? Icons.mic_off : Icons.mic,
+              label: muted ? 'Mic Muted' : 'Mic On',
+              active: muted,
+              onTap: () => _toggleMicMute(ref, muted),
+            );
+          }),
           _QuickAction(
             icon: Icons.settings,
             label: 'Settings',
@@ -521,17 +550,65 @@ class _HubShellState extends ConsumerState<HubShell> {
               children: pages,
             ),
 
-            // Page position indicator — dot row at the bottom center.
-            // Positioned above the bottom edge-swipe zone so it does
-            // not interfere with vertical drag gestures.
+            // Page position indicator — dot row at the bottom center, plus a
+            // compact muted-mic pill on non-Home pages when muted so status is
+            // visible without overlapping any screen's top-left chrome.
             Positioned(
               bottom: _edgeZoneHeight + 8,
               left: 0,
               right: 0,
               child: Center(
-                child: PageIndicator(
-                  pageCount: _pageCount,
-                  currentPage: _currentPage,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    PageIndicator(
+                      pageCount: _pageCount,
+                      currentPage: _currentPage,
+                    ),
+                    if (_currentPage != _homeIndex)
+                      Consumer(builder: (context, ref, _) {
+                        final muted = _readMicMuted(ref);
+                        if (!muted) return const SizedBox.shrink();
+                        final c = context.yahkColors;
+                        return Padding(
+                          padding: const EdgeInsets.only(left: YahkSpacing.x3),
+                          child: Material(
+                            color: c.danger.withValues(alpha: 0.2),
+                            shape: StadiumBorder(
+                              side: BorderSide(
+                                color: c.danger.withValues(alpha: 0.5),
+                              ),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: () => _toggleMicMute(ref, muted),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: YahkSpacing.x2,
+                                  vertical: 3,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.mic_off,
+                                        size: 13, color: c.danger),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'Muted',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: c.danger,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                  ],
                 ),
               ),
             ),
@@ -542,50 +619,28 @@ class _HubShellState extends ConsumerState<HubShell> {
             // Voice pill — floating feedback overlay for voice assistant.
             const VoicePillOverlay(),
 
-            // Mic mute toggle — always visible, top-left corner.
-            // Reflects the satellite's actual HA Mute switch state (so mutes
-            // from HA automations / the device button show here too), falling
-            // back to the locally-stored intent until HA's state is known.
-            // The in-app satellite never reports an HA state, so it shows
-            // `micMuted`, which the bridge keeps in step with HA.
-            Positioned(
-              top: YahkSpacing.x6,
-              left: YahkSpacing.x6,
-              child: Consumer(builder: (context, ref, _) {
-                // HA's switch state wins when known; until then fall back to
-                // the locally-stored intent.
-                final bool muted =
-                    switch (ref.watch(voiceMutedProvider).valueOrNull) {
-                  final bool haMuted => haMuted,
-                  null => ref
-                      .watch(hubConfigProvider.select((c) => c.micMuted)),
-                };
-                return IconButton(
-                  icon: Icon(
-                    muted ? Icons.mic_off : Icons.mic,
-                    color: muted
-                        ? context.yahkColors.danger
-                        : context.yahkColors.textMuted,
-                    size: YahkIcon.lg,
-                  ),
-                  onPressed: () {
-                    final newValue = !muted;
-                    // Drive the real mute via HA; keep micMuted as the persisted
-                    // local intent / fallback display until HA confirms.
-                    ref
-                        .read(voiceAssistantServiceProvider)
-                        .setSatelliteMuted(newValue);
-                    ref.read(hubConfigProvider.notifier).update(
-                      (c) => c.copyWith(micMuted: newValue),
-                    );
-                    ref.read(toastProvider.notifier).show(
-                      newValue ? 'Microphone muted' : 'Microphone unmuted',
-                      icon: newValue ? Icons.mic_off : Icons.mic,
-                    );
-                  },
-                );
-              }),
-            ),
+            // Mic mute toggle — shown in the open top-left photo space on Home
+            // only so it never overlaps back buttons, tabs, search bars, or
+            // sidebars on other screens. Accessible everywhere via Menu 1.
+            if (_currentPage == _homeIndex)
+              Positioned(
+                top: YahkSpacing.x6,
+                left: YahkSpacing.x6,
+                child: Consumer(builder: (context, ref, _) {
+                  final muted = _readMicMuted(ref);
+                  return IconButton(
+                    tooltip: muted ? 'Unmute microphone' : 'Mute microphone',
+                    icon: Icon(
+                      muted ? Icons.mic_off : Icons.mic,
+                      color: muted
+                          ? context.yahkColors.danger
+                          : context.yahkColors.textMuted,
+                      size: YahkIcon.lg,
+                    ),
+                    onPressed: () => _toggleMicMute(ref, muted),
+                  );
+                }),
+              ),
 
             // Edge-swipe zones — invisible strips at top/bottom that
             // dispatch configurable actions on vertical drag.
@@ -927,18 +982,42 @@ class _MenuScreenWrapper extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.yahkColors;
     return ThemedBackground.screen(
-      child: Stack(
-        children: [
-          child,
-          Positioned(
-            top: YahkSpacing.x3,
-            left: YahkSpacing.x3,
-            child: IconButton(
-              icon: Icon(Icons.close, color: c.textSecondary, size: 28),
-              onPressed: () => Navigator.of(context).pop(),
+      child: SafeArea(
+        child: Column(
+          children: [
+            Container(
+              height: 48,
+              padding: const EdgeInsets.symmetric(horizontal: YahkSpacing.x2),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: c.inkAt(0.08)),
+                ),
+              ),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Close',
+                    icon: Icon(Icons.close, color: c.textSecondary, size: 24),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  const SizedBox(width: YahkSpacing.x2),
+                  Expanded(
+                    child: Text(
+                      title,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: c.text,
+                        fontSize: YahkFont.bodyLg,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+            Expanded(child: child),
+          ],
+        ),
       ),
     );
   }

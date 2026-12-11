@@ -148,13 +148,12 @@ void main() {
     expect(window.end.isBefore(shown.end), isFalse);
   });
 
-  // HubShell's mic toggle: x6 from the top-left corner, a 48 px IconButton.
-  const mic = Rect.fromLTWH(24, 24, 48, 48);
   for (final MapEntry(key: name, value: canvas) in kLayoutCanvases.entries) {
-    testWidgets('the header stays clear of the mic toggle ($name)', (
+    testWidgets('the header controls stay within bounds ($name)', (
       tester,
     ) async {
       await pump(tester, canvas: canvas);
+      final screen = Rect.fromLTWH(0, 0, canvas.width, canvas.height);
       for (final control in [
         find.byTooltip('Previous'),
         find.text('Today'),
@@ -163,8 +162,10 @@ void main() {
         find.text('3-Day'),
         find.text('Month'),
       ]) {
-        expect(mic.overlaps(tester.getRect(control.first)), isFalse,
-            reason: '$control overlaps the mic toggle');
+        final rect = tester.getRect(control.first);
+        expect(screen.contains(rect.topLeft) && screen.contains(rect.bottomRight),
+            isTrue,
+            reason: '$control extends outside the canvas');
       }
     });
   }

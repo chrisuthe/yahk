@@ -600,11 +600,9 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // HubShell's mic toggle sits over the top-left corner of every page, so
-    // the header starts clear of it.
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        YahkSpacing.x20,
+        YahkSpacing.x4,
         YahkSpacing.x2,
         YahkSpacing.x3,
         YahkSpacing.x2,
@@ -616,7 +614,7 @@ class _Header extends StatelessWidget {
             // The Lists | Chores switch is wider than the rail.
             if (wide && switcher.onChanged == null)
               SizedBox(
-                width: _railWidth - YahkSpacing.x20,
+                width: _railWidth - YahkSpacing.x4,
                 child: Align(alignment: Alignment.centerLeft, child: switcher),
               )
             else

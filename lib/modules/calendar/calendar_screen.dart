@@ -612,13 +612,11 @@ class _Header extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // HubShell's mic toggle sits over the top-left corner of every page,
-        // so the first row starts clear of it.
         SizedBox(
           height: CalendarSizes.headerRow,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              YahkSpacing.x20,
+              YahkSpacing.x4,
               0,
               YahkSpacing.x4,
               0,

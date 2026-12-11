@@ -48,7 +48,7 @@ class PluginSidebar extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(0, 12, 0, 12),
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(52, 6, 16, 10),
+            padding: const EdgeInsets.fromLTRB(18, 6, 16, 10),
             child: Row(
               children: [
                 Expanded(

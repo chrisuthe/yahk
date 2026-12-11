@@ -60,10 +60,7 @@ class ControlsScreen extends ConsumerWidget {
     return ThemedBackground.photo(
       strength: TintStrength.medium,
       child: ListView(
-        // Top padding clears the always-visible mic mute icon at top:24,
-        // size 33 + IconButton chrome (≈y0–70). 80 gives a small buffer.
-        padding: const EdgeInsets.fromLTRB(
-            YahkSpacing.x6, YahkSpacing.x20, YahkSpacing.x6, YahkSpacing.x6),
+        padding: YahkSpacing.allX6,
         children: [
           if (lightIds.isNotEmpty) ...[
             const _SectionHeader(title: 'Lights'),
