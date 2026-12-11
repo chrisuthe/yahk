@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io' show Socket;
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../utils/logger.dart';
 import '../../models/frigate_event.dart';
@@ -21,6 +23,9 @@ class FrigateService {
   final HomeAssistantService _ha;
   final _eventController = StreamController<FrigateEvent>.broadcast();
   final List<FrigateCamera> _cameras = [];
+  final _camerasChanged = ValueNotifier<int>(0);
+  bool _loading = false;
+  bool _disposed = false;
   StreamSubscription? _entitySub;
   String? _jwtToken;
   DateTime? _tokenExpiry;
@@ -76,6 +81,7 @@ class FrigateService {
         if (_jwtToken != null) {
           _tokenExpiry = DateTime.now().add(const Duration(hours: 12));
           _dio.options.headers['Authorization'] = 'Bearer $_jwtToken';
+          _dio.options.headers['Cookie'] = 'frigate_token=$_jwtToken';
           Log.d('Frigate', 'Authenticated successfully');
           return true;
         }
@@ -100,6 +106,63 @@ class FrigateService {
 
   Stream<FrigateEvent> get eventStream => _eventController.stream;
   List<FrigateCamera> get cameras => List.unmodifiable(_cameras);
+  ValueListenable<int> get camerasListenable => _camerasChanged;
+  bool get isLoading => _loading;
+
+  void _notifyCameras() {
+    if (!_disposed) _camerasChanged.value++;
+  }
+
+  /// Auth headers for image/video requests against Frigate (Bearer + cookie
+  /// so both Frigate's API and nginx `auth_request` accept them).
+  Map<String, String> get authHeaders => _jwtToken == null
+      ? const {}
+      : {
+          'Authorization': 'Bearer $_jwtToken',
+          'Cookie': 'frigate_token=$_jwtToken',
+        };
+
+  bool? _rtspReachable;
+
+  /// Probes TCP port 8554 once in the background so we know whether go2rtc's
+  /// direct RTSP port is reachable before the user taps a camera.
+  Future<void> _probeRtsp() async {
+    if (_rtspReachable != null) return;
+    final host = Uri.tryParse(_baseUrl)?.host ?? '';
+    if (host.isEmpty) {
+      _rtspReachable = false;
+      return;
+    }
+    try {
+      final sock = await Socket.connect(
+        host,
+        8554,
+        timeout: const Duration(milliseconds: 800),
+      );
+      sock.destroy();
+      _rtspReachable = true;
+    } catch (_) {
+      _rtspReachable = false;
+    }
+    Log.d('Frigate',
+        'RTSP port 8554 on $host: ${_rtspReachable! ? "reachable" : "unreachable (using HTTP MJPEG)"}');
+  }
+
+  /// Resolves the best live stream URL for [camera] synchronously:
+  /// - Uses direct go2rtc RTSP (`rtsp://<host>:8554/<name>`) when port 8554
+  ///   was probed reachable (non-HTTPS LAN and direct-LAN HTTPS installs).
+  /// - Uses Frigate's authenticated HTTP(S) MJPEG feed
+  ///   (`<baseUrl>/api/<name>?fps=10&height=720`) when port 8554 is unreachable
+  ///   (e.g. behind Nginx Proxy Manager).
+  String streamUrlFor(FrigateCamera camera) {
+    if (_rtspReachable == true) return camera.rtspUrl;
+    if (_rtspReachable == false) return camera.mjpegStreamUrl;
+    // Probe still in flight (or unit test): default to MJPEG for HTTPS/auth,
+    // RTSP for plain LAN HTTP.
+    return (_baseUrl.startsWith('https://') || _hasCredentials)
+        ? camera.mjpegStreamUrl
+        : camera.rtspUrl;
+  }
 
   /// Parses camera names from Frigate's /api/config response.
   /// Cameras are sorted alphabetically for consistent grid ordering.
@@ -131,6 +194,8 @@ class FrigateService {
       configJson: response.data as Map<String, dynamic>,
       baseUrl: _baseUrl,
     ));
+    _notifyCameras();
+    unawaited(_probeRtsp());
   }
 
   Future<List<FrigateEvent>> getRecentEvents({int limit = 20}) async {
@@ -175,6 +240,24 @@ class FrigateService {
   String snapshotUrl(String cameraName) =>
       '$_baseUrl/api/$cameraName/latest.jpg';
 
+  /// Opens Frigate's authenticated MJPEG live stream (`/api/<camera>?fps=10&height=720`)
+  /// as a byte stream. Used when raw RTSP port 8554 is unreachable behind a proxy.
+  Future<Stream<List<int>>> openMjpegStream(
+    FrigateCamera camera, {
+    CancelToken? cancelToken,
+  }) async {
+    await _refreshTokenIfNeeded();
+    final response = await _dio.get<ResponseBody>(
+      camera.mjpegStreamUrl,
+      cancelToken: cancelToken,
+      options: Options(
+        responseType: ResponseType.stream,
+        receiveTimeout: Duration.zero,
+      ),
+    );
+    return response.data!.stream;
+  }
+
   /// Queries Frigate's /api/stats and returns the current camera_fps for the
   /// named camera, or null if unavailable. A value at or near 0 means
   /// Frigate's ffmpeg is no longer receiving frames from the camera — the
@@ -196,8 +279,10 @@ class FrigateService {
   }
 
   void dispose() {
+    _disposed = true;
     _entitySub?.cancel();
     _eventController.close();
+    _camerasChanged.dispose();
     _dio.close();
   }
 }
@@ -216,14 +301,22 @@ final frigateServiceProvider = Provider<FrigateService>((ref) {
   );
   ref.onDispose(() => service.dispose());
   if (frigateUrl.isNotEmpty) {
+    service._loading = true;
     // Authenticate first if credentials are configured, then load cameras.
     Future<void> init() async {
-      if (service._hasCredentials) {
-        await service._authenticate();
+      try {
+        if (service._hasCredentials) {
+          await service._authenticate();
+        }
+        await service.loadCameras();
+      } catch (e) {
+        Log.e('Frigate', 'Initialization failed: $e');
+      } finally {
+        service._loading = false;
+        service._notifyCameras();
       }
-      await service.loadCameras();
     }
-    init().catchError((e) => Log.e('Frigate', 'Initialization failed: $e'));
+    unawaited(init());
     service.listenForHaEvents();
   }
   return service;

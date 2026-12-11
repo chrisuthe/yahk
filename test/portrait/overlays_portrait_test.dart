@@ -62,7 +62,7 @@ class _PendingPlayer implements YahkVideoPlayer {
   ValueListenable<Size?> get videoSize => ValueNotifier<Size?>(null);
 
   @override
-  Future<bool> play(String url) => Completer<bool>().future;
+  Future<bool> play(String url, {Map<String, String>? headers}) => Completer<bool>().future;
 
   @override
   void dispose() {}

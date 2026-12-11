@@ -21,7 +21,7 @@ class FakeVideoPlayer implements YahkVideoPlayer {
   bool _playing = false;
 
   @override
-  Future<bool> play(String url) async {
+  Future<bool> play(String url, {Map<String, String>? headers}) async {
     lastUrl = url;
     _playing = true;
     return true;

@@ -43,7 +43,7 @@ class _FakePlayer implements YahkVideoPlayer {
   ValueListenable<Size?> get videoSize => size;
 
   @override
-  Future<bool> play(String url) {
+  Future<bool> play(String url, {Map<String, String>? headers}) {
     urls.add(url);
     return playResult.future;
   }

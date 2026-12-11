@@ -37,21 +37,22 @@ edge menu, use **Screens & Order** — see [[Navigation & Gestures]].
   If Frigate reports a camera has stopped sending frames for 10 seconds while you watch it,
   YAHK shows *"<camera> stream offline"* and returns to the grid.
 
-The live stream comes from Frigate's built-in go2rtc restream, at
-`rtsp://<frigate host>:8554/<camera name>`. The go2rtc stream must have the same name as the
-camera in Frigate, and port 8554 must be reachable from the kiosk.
+## How live streams connect
+
+When Frigate loads your cameras, YAHK checks whether go2rtc's RTSP port (`8554`) is reachable on the Frigate host and picks the best transport automatically:
+
+1. **Direct RTSP (preferred)** — `rtsp://<frigate host>:8554/<camera name>` via Frigate's built-in go2rtc restream. Used whenever port `8554` is reachable (typical on direct LAN `http://<ip>:5000` installs, or if you forward TCP `8554`). Provides full H.264/H.265 video with minimal CPU load on Frigate. The go2rtc stream must have the same name as the camera in Frigate.
+2. **Authenticated HTTP(S) MJPEG (automatic fallback)** — `<frigate url>/api/<camera name>?fps=10&height=720`. Used automatically when port `8554` is unreachable—for example, when Frigate sits behind an HTTPS reverse proxy (like Nginx Proxy Manager on port 443) that only proxies HTTP/HTTPS traffic. Works over HTTPS with your Frigate login token and requires no extra open ports.
+
+Snapshot previews (`/api/<camera name>/latest.jpg`) and MJPEG fallback streams both send your Frigate JWT (`Authorization: Bearer` + `frigate_token` cookie) automatically when authentication is configured.
 
 ## On Android
 
-Camera snapshots and live streams have not been tested on an [[Android tablet|Android Tablet]]
-yet.
+Camera snapshot grids, authenticated Frigate logins, direct RTSP streams, and reverse-proxy HTTPS fallback streams are supported on both Raspberry Pi and [[Android tablets|Android Tablet]].
 
 ## Troubleshooting
 
-- **Cameras are black / won't play** — confirm the Frigate URL is reachable from the kiosk
-  and, if your Frigate uses auth, that both username and password are set. See
-  [[Troubleshooting & FAQ]].
-- **Snapshots work but live video doesn't** — check that go2rtc has a stream named exactly
-  like the camera, and that port 8554 on the Frigate host is reachable.
-- **No cameras listed** — the screen says *"No cameras"*. YAHK reads the camera list from
-  Frigate; make sure your cameras are configured and visible in Frigate itself.
+- **Cameras show crossed-out icons / no previews** — confirm the Frigate URL is reachable from the kiosk and, if your Frigate uses authentication, that both **Username** and **Password** are filled in. See [[Troubleshooting & FAQ]].
+- **Using a reverse proxy (HTTPS) and want lower Frigate CPU?** — HTTPS proxies on port 443 cannot carry RTSP, so YAHK automatically falls back to Frigate's HTTP MJPEG stream. To use direct go2rtc RTSP instead, either point **Frigate URL** at Frigate's LAN IP/port (e.g. `http://192.168.1.x:5000`) or forward TCP port `8554` on your proxy host to Frigate.
+- **Snapshots work but direct RTSP doesn't** — check that go2rtc has a stream named exactly like the camera in Frigate, and that port `8554` on the Frigate host is reachable.
+- **No cameras listed** — the screen says *"No cameras"*. YAHK reads the camera list from Frigate; make sure your cameras are configured and visible in Frigate itself.

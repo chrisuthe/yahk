@@ -20,7 +20,7 @@ class MediaKitVideoPlayer implements YahkVideoPlayer {
   final List<StreamSubscription<void>> _logSubscriptions = [];
 
   @override
-  Future<bool> play(String url) async {
+  Future<bool> play(String url, {Map<String, String>? headers}) async {
     await stop();
     try {
       // warn is the quietest level that still carries mpv's warnings; errors
@@ -35,7 +35,7 @@ class MediaKitVideoPlayer implements YahkVideoPlayer {
           hwdec: hwdecFor(url, android: Platform.isAndroid),
         ),
       );
-      _player!.open(Media(url));
+      _player!.open(Media(url, httpHeaders: headers));
       // mpv starts each player at full volume.
       _volume = 1.0;
       playbackDuck.addListener(_applyVolume);

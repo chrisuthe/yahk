@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:io' if (dart.library.html) 'dart:io';
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/hub_config.dart';
 import '../../models/protect_camera.dart';
@@ -23,6 +25,9 @@ import '../../utils/logger.dart';
 class ProtectService {
   final Dio _dio;
   final List<ProtectCamera> _cameras = [];
+  final _camerasChanged = ValueNotifier<int>(0);
+  bool _loading = false;
+  bool _disposed = false;
 
   ProtectService({required String baseUrl, required String apiKey})
       : _dio = Dio(BaseOptions(
@@ -46,6 +51,12 @@ class ProtectService {
   }
 
   List<ProtectCamera> get cameras => List.unmodifiable(_cameras);
+  ValueListenable<int> get camerasListenable => _camerasChanged;
+  bool get isLoading => _loading;
+
+  void _notifyCameras() {
+    if (!_disposed) _camerasChanged.value++;
+  }
 
   /// Parses Protect's `GET /cameras` array into models, sorted by name for
   /// a stable grid order. Pure/static so it's unit-testable without a console.
@@ -64,6 +75,7 @@ class ProtectService {
     _cameras
       ..clear()
       ..addAll(parseCameras(response.data as List<dynamic>));
+    _notifyCameras();
   }
 
   /// Fetches a single JPEG snapshot for [cameraId], or null on failure.
@@ -119,7 +131,11 @@ class ProtectService {
     return null;
   }
 
-  void dispose() => _dio.close();
+  void dispose() {
+    _disposed = true;
+    _camerasChanged.dispose();
+    _dio.close();
+  }
 }
 
 /// Long-lived Protect service. Self-initializes (loads cameras) when a Protect
@@ -135,9 +151,18 @@ final protectServiceProvider = Provider<ProtectService>((ref) {
   );
   ref.onDispose(service.dispose);
   if (url.isNotEmpty && apiKey.isNotEmpty) {
-    service
-        .loadCameras()
-        .catchError((e) => Log.e('Protect', 'Initialization failed: $e'));
+    service._loading = true;
+    Future<void> init() async {
+      try {
+        await service.loadCameras();
+      } catch (e) {
+        Log.e('Protect', 'Initialization failed: $e');
+      } finally {
+        service._loading = false;
+        service._notifyCameras();
+      }
+    }
+    unawaited(init());
   }
   return service;
 });

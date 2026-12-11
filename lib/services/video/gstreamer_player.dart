@@ -33,7 +33,7 @@ class GstreamerVideoPlayer implements YahkVideoPlayer {
   }
 
   @override
-  Future<bool> play(String url) async {
+  Future<bool> play(String url, {Map<String, String>? headers}) async {
     await stop();
     try {
       if (url.startsWith('rtsp://')) {
@@ -48,15 +48,21 @@ class GstreamerVideoPlayer implements YahkVideoPlayer {
         // go2rtc fMP4 progressive stream over HTTP — uses souphttpsrc
         // instead of rtspsrc, avoiding the RTSP keepalive timeout issue.
         // No explicit caps filter — player.c sets appsink caps from EGL formats.
+        final extra = (headers != null && headers.isNotEmpty)
+            ? ' extra-headers="headers,${headers.entries.map((e) => '${e.key}=(string)\\"${e.value}\\"').join(',')};"'
+            : '';
         _controller = FlutterpiVideoPlayerController.withGstreamerPipeline(
-          'souphttpsrc location=$url is-live=true '
+          'souphttpsrc location=$url is-live=true$extra '
           '! qtdemux name=demux demux.video_0 '
           '! h264parse ! avdec_h264 '
           '! videoconvert '
           '! appsink name=sink',
         );
       } else {
-        _controller = VideoPlayerController.networkUrl(Uri.parse(url));
+        _controller = VideoPlayerController.networkUrl(
+          Uri.parse(url),
+          httpHeaders: headers ?? const {},
+        );
       }
       _controller!.addListener(_updateSize);
       await _controller!.initialize();

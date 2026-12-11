@@ -28,6 +28,8 @@ import 'services/voice_satellite_bridge.dart';
 import 'services/audio_coordinator.dart';
 import 'modules/cameras/doorbell/doorbell_call_controller.dart';
 import 'modules/cameras/doorbell/doorbell_support.dart';
+import 'modules/cameras/frigate_service.dart';
+import 'modules/protect/protect_service.dart';
 import 'services/video/media_kit_player.dart';
 import 'services/video/gstreamer_player.dart';
 // media_kit uses native libmpv — not available on web.
@@ -132,6 +134,15 @@ Future<void> main() async {
   // Sendspin player is also self-initializing but needs an eager read
   // to start mDNS advertisement when config says enabled.
   if (!kIsWeb) {
+    final cfg = container.read(hubConfigProvider);
+    // Warm up configured camera services at boot so auth, camera discovery,
+    // and Frigate's RTSP probe finish before the user's first swipe to Cameras.
+    if (cfg.frigateUrl.isNotEmpty) {
+      container.read(frigateServiceProvider);
+    }
+    if (cfg.unifiProtectUrl.isNotEmpty && cfg.unifiProtectApiKey.isNotEmpty) {
+      container.read(protectServiceProvider);
+    }
     container.read(sendspinServiceProvider);
     // Voice ducker subscribes to assist_satellite state and dims sendspin
     // while voice is active. Eager-read so it starts listening before
