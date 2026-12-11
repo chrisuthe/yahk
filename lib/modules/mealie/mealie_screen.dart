@@ -721,8 +721,8 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0x22000000),
-                    Color(0xCC000000),
+                    Color(0x22000000), // theme-exempt: photo overlay
+                    Color(0xCC000000), // theme-exempt: photo overlay
                   ],
                 ),
               ),
@@ -770,7 +770,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                      color: Colors.white, // theme-exempt: photo overlay
                       height: 1.2,
                     ),
                   ),
@@ -780,7 +780,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                       _formatMinutes(recipe!.totalTime!),
                       style: const TextStyle(
                         fontSize: 11.5,
-                        color: Color(0xCCFFFFFF),
+                        color: Color(0xCCFFFFFF), // theme-exempt: photo overlay
                       ),
                     ),
                   ],
@@ -829,9 +829,9 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                   end: Alignment.bottomCenter,
                   stops: [0.0, 0.45, 1.0],
                   colors: [
-                    Color(0x44000000),
-                    Color(0x11000000),
-                    Color(0xE6000000),
+                    Color(0x44000000), // theme-exempt: photo overlay
+                    Color(0x11000000), // theme-exempt: photo overlay
+                    Color(0xE6000000), // theme-exempt: photo overlay
                   ],
                 ),
               ),
@@ -841,7 +841,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
               top: 8,
               right: 8,
               child: Material(
-                color: const Color(0xCC09090B),
+                color: const Color(0xCC09090B), // theme-exempt: photo overlay
                 borderRadius: BorderRadius.circular(999),
                 child: InkWell(
                   onTap: () => _assignRecipeToMealPlan(
@@ -893,7 +893,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                     style: const TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                      color: Colors.white, // theme-exempt: photo overlay
                       height: 1.2,
                     ),
                   ),
@@ -904,27 +904,27 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                       children: [
                         if (recipe.totalTime != null) ...[
                           const Icon(Icons.schedule,
-                              size: 12, color: Color(0xCCFFFFFF)),
+                              size: 12,
+                              color: Color(0xCCFFFFFF)), // theme-exempt: photo overlay
                           const SizedBox(width: 4),
                           Text(
                             _formatMinutes(recipe.totalTime!),
                             style: const TextStyle(
                               fontSize: 11.5,
-                              color: Color(0xCCFFFFFF),
+                              color: Color(0xCCFFFFFF), // theme-exempt: photo overlay
                             ),
                           ),
                           const SizedBox(width: 10),
                         ],
                         if (recipe.rating != null && recipe.rating! > 0) ...[
-                          const Icon(Icons.star,
-                              size: 13, color: Color(0xFFFBBF24)),
+                          Icon(Icons.star, size: 13, color: c.warning),
                           const SizedBox(width: 2),
                           Text(
                             '${recipe.rating}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFFFBBF24),
+                              color: c.warning,
                             ),
                           ),
                         ],
@@ -1257,9 +1257,9 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Color(0x77000000),
-                            Color(0x22000000),
-                            Color(0xEE000000),
+                            Color(0x77000000), // theme-exempt: photo overlay
+                            Color(0x22000000), // theme-exempt: photo overlay
+                            Color(0xEE000000), // theme-exempt: photo overlay
                           ],
                         ),
                       ),
@@ -1268,11 +1268,11 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                       top: 12,
                       left: 12,
                       child: Material(
-                        color: const Color(0xAA09090B),
+                        color: const Color(0xAA09090B), // theme-exempt: photo overlay
                         shape: const CircleBorder(),
                         child: IconButton(
                           icon: const Icon(Icons.arrow_back,
-                              color: Colors.white),
+                              color: Colors.white), // theme-exempt: photo overlay
                           onPressed: () =>
                               setState(() => _selectedRecipe = null),
                           tooltip: 'Back to recipes',
@@ -1293,7 +1293,7 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
                             style: const TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                              color: Colors.white, // theme-exempt: photo overlay
                               height: 1.15,
                             ),
                           ),
@@ -1461,15 +1461,16 @@ class _MealieScreenState extends ConsumerState<MealieScreen>
   Widget _heroBadge(String text) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: const Color(0x9909090B),
+          color: const Color(0x9909090B), // theme-exempt: photo overlay
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: Colors.white24),
+          border: Border.all(
+              color: Colors.white24), // theme-exempt: photo overlay
         ),
         child: Text(
           text,
           style: const TextStyle(
             fontSize: 12,
-            color: Colors.white,
+            color: Colors.white, // theme-exempt: photo overlay
             fontWeight: FontWeight.w500,
           ),
         ),
