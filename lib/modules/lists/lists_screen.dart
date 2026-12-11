@@ -465,9 +465,10 @@ class _ListsScreenState extends ConsumerState<ListsScreen>
                 ),
               ),
               if (_showCompleted)
-                SliverList.list(children: [
-                  for (final (i, item) in done.indexed) row(item, i),
-                ]),
+                SliverList.builder(
+                  itemCount: done.length,
+                  itemBuilder: (context, i) => row(done[i], i),
+                ),
             ],
             const SliverToBoxAdapter(
               child: SizedBox(height: YahkSpacing.x8),

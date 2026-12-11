@@ -169,14 +169,21 @@ class UpdateService {
       _source == 'gitea' && _giteaToken.isNotEmpty
           ? {'Authorization': 'token $_giteaToken'}
           : const {};
+
+  void dispose() => _dio.close();
 }
 
 final updateServiceProvider = Provider<UpdateService>((ref) {
-  final config = ref.watch(hubConfigProvider);
-  return UpdateService(
-    source: config.updateSource,
-    giteaToken: config.giteaApiToken,
+  final creds = ref.watch(hubConfigProvider.select(
+    (c) => (c.updateSource, c.giteaApiToken),
+  ));
+  final (source, giteaToken) = creds;
+  final service = UpdateService(
+    source: source,
+    giteaToken: giteaToken,
   );
+  ref.onDispose(service.dispose);
+  return service;
 });
 
 final latestUpdateProvider = FutureProvider<UpdateInfo?>((ref) async {

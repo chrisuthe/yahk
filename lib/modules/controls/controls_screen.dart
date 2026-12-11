@@ -17,12 +17,12 @@ class ControlsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final pinned = ref.watch(hubConfigProvider.select((c) => c.pinnedEntityIds));
     final ha = ref.watch(homeAssistantServiceProvider);
-    // Watch the entity stream so the widget rebuilds when entities update.
-    // We read current values from ha.entities below; the watch just triggers rebuilds.
-    ref.watch(haEntitiesProvider);
+    final connected =
+        ref.watch(haConnectedProvider).valueOrNull ?? ha.isConnected;
 
-    if (!ha.isConnected) {
-      final haConfigured = ref.read(hubConfigProvider).haUrl.isNotEmpty;
+    if (!connected) {
+      final haConfigured =
+          ref.watch(hubConfigProvider.select((c) => c.haUrl.isNotEmpty));
       return _EmptyState(
         mascot: YahkEmptyMascotKind.homeAssistant,
         title: haConfigured ? 'Reconnecting...' : 'Not connected',
@@ -40,102 +40,142 @@ class ControlsScreen extends ConsumerWidget {
       );
     }
 
-    // Filter HA entities to only pinned ones, split by domain
-    final entities = pinned
-        .map((id) => ha.entities[id])
-        .whereType<HaEntity>()
+    // Group pinned IDs by domain so each card subscribes only to its own
+    // entity via haEntityProvider(id) instead of rebuilding on every HA tick.
+    String domainOf(String id) {
+      final dot = id.indexOf('.');
+      return dot > 0 ? id.substring(0, dot) : '';
+    }
+
+    final lightIds = pinned.where((id) => domainOf(id) == 'light').toList();
+    final climateIds = pinned.where((id) => domainOf(id) == 'climate').toList();
+    final switchIds = pinned.where((id) => domainOf(id) == 'switch').toList();
+    final otherIds = pinned
+        .where((id) {
+          final d = domainOf(id);
+          return d != 'light' && d != 'climate' && d != 'switch';
+        })
         .toList();
-    final lights = entities.where((e) => e.domain == 'light').toList();
-    final climates = entities.where((e) => e.domain == 'climate').toList();
-    final switches = entities.where((e) => e.domain == 'switch').toList();
-    final others = entities.where((e) =>
-        e.domain != 'light' && e.domain != 'climate' && e.domain != 'switch').toList();
 
     return ThemedBackground.photo(
       strength: TintStrength.medium,
       child: ListView(
         // Top padding clears the always-visible mic mute icon at top:24,
         // size 33 + IconButton chrome (≈y0–70). 80 gives a small buffer.
-        padding: const EdgeInsets.fromLTRB(YahkSpacing.x6, YahkSpacing.x20, YahkSpacing.x6, YahkSpacing.x6),
+        padding: const EdgeInsets.fromLTRB(
+            YahkSpacing.x6, YahkSpacing.x20, YahkSpacing.x6, YahkSpacing.x6),
         children: [
-          if (lights.isNotEmpty) ...[
+          if (lightIds.isNotEmpty) ...[
             const _SectionHeader(title: 'Lights'),
             const SizedBox(height: YahkSpacing.x2),
-            ...lights.map((entity) => Padding(
-                  padding: const EdgeInsets.only(bottom: YahkSpacing.x3),
-                  child: LightCard(
-                    entity: entity,
-                    onToggle: (value) => ha.callService(
-                      domain: 'light',
-                      service: value ? 'turn_on' : 'turn_off',
-                      entityId: entity.entityId,
-                    ),
-                    onBrightnessChanged: (value) => ha.callService(
-                      domain: 'light',
-                      service: 'turn_on',
-                      entityId: entity.entityId,
-                      data: {'brightness': value.round()},
-                    ),
-                  ),
+            ...lightIds.map((id) => _PinnedControlCard(
+                  key: ValueKey(id),
+                  entityId: id,
+                  kind: _ControlKind.light,
                 )),
             const SizedBox(height: YahkSpacing.x4),
           ],
-          if (climates.isNotEmpty) ...[
+          if (climateIds.isNotEmpty) ...[
             const _SectionHeader(title: 'Climate'),
             const SizedBox(height: YahkSpacing.x2),
-            ...climates.map((entity) => Padding(
-                  padding: const EdgeInsets.only(bottom: YahkSpacing.x3),
-                  child: ClimateCard(
-                    entity: entity,
-                    onTemperatureChanged: (value) => ha.callService(
-                      domain: 'climate',
-                      service: 'set_temperature',
-                      entityId: entity.entityId,
-                      data: {'temperature': value},
-                    ),
-                    onModeChanged: (mode) => ha.callService(
-                      domain: 'climate',
-                      service: 'set_hvac_mode',
-                      entityId: entity.entityId,
-                      data: {'hvac_mode': mode},
-                    ),
-                  ),
+            ...climateIds.map((id) => _PinnedControlCard(
+                  key: ValueKey(id),
+                  entityId: id,
+                  kind: _ControlKind.climate,
                 )),
             const SizedBox(height: YahkSpacing.x4),
           ],
-          if (switches.isNotEmpty) ...[
+          if (switchIds.isNotEmpty) ...[
             const _SectionHeader(title: 'Switches'),
             const SizedBox(height: YahkSpacing.x2),
-            ...switches.map((entity) => Padding(
-                  padding: const EdgeInsets.only(bottom: YahkSpacing.x3),
-                  child: _ToggleCard(
-                    entity: entity,
-                    onToggle: (value) => ha.callService(
-                      domain: 'switch',
-                      service: value ? 'turn_on' : 'turn_off',
-                      entityId: entity.entityId,
-                    ),
-                  ),
+            ...switchIds.map((id) => _PinnedControlCard(
+                  key: ValueKey(id),
+                  entityId: id,
+                  kind: _ControlKind.toggle,
                 )),
             const SizedBox(height: YahkSpacing.x4),
           ],
-          if (others.isNotEmpty) ...[
+          if (otherIds.isNotEmpty) ...[
             const _SectionHeader(title: 'Other'),
             const SizedBox(height: YahkSpacing.x2),
-            ...others.map((entity) => Padding(
-                  padding: const EdgeInsets.only(bottom: YahkSpacing.x3),
-                  child: _ToggleCard(
-                    entity: entity,
-                    onToggle: (value) => ha.callService(
-                      domain: entity.domain,
-                      service: value ? 'turn_on' : 'turn_off',
-                      entityId: entity.entityId,
-                    ),
-                  ),
+            ...otherIds.map((id) => _PinnedControlCard(
+                  key: ValueKey(id),
+                  entityId: id,
+                  kind: _ControlKind.toggle,
                 )),
           ],
         ],
       ),
+    );
+  }
+}
+
+enum _ControlKind { light, climate, toggle }
+
+class _PinnedControlCard extends ConsumerWidget {
+  final String entityId;
+  final _ControlKind kind;
+
+  const _PinnedControlCard({
+    super.key,
+    required this.entityId,
+    required this.kind,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ha = ref.watch(homeAssistantServiceProvider);
+    final entity =
+        ref.watch(haEntityProvider(entityId)).valueOrNull ?? ha.entity(entityId);
+    if (entity == null) return const SizedBox.shrink();
+
+    final Widget card;
+    switch (kind) {
+      case _ControlKind.light:
+        card = LightCard(
+          entity: entity,
+          onToggle: (value) => ha.callService(
+            domain: 'light',
+            service: value ? 'turn_on' : 'turn_off',
+            entityId: entity.entityId,
+          ),
+          onBrightnessChanged: (value) => ha.callService(
+            domain: 'light',
+            service: 'turn_on',
+            entityId: entity.entityId,
+            data: {'brightness': value.round()},
+          ),
+        );
+      case _ControlKind.climate:
+        card = ClimateCard(
+          entity: entity,
+          onTemperatureChanged: (value) => ha.callService(
+            domain: 'climate',
+            service: 'set_temperature',
+            entityId: entity.entityId,
+            data: {'temperature': value},
+          ),
+          onModeChanged: (mode) => ha.callService(
+            domain: 'climate',
+            service: 'set_hvac_mode',
+            entityId: entity.entityId,
+            data: {'hvac_mode': mode},
+          ),
+        );
+      case _ControlKind.toggle:
+        card = _ToggleCard(
+          entity: entity,
+          onToggle: (value) => ha.callService(
+            domain: entity.domain,
+            service: value ? 'turn_on' : 'turn_off',
+            entityId: entity.entityId,
+          ),
+        );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: YahkSpacing.x3),
+      child: card,
     );
   }
 }

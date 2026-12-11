@@ -5,7 +5,7 @@ import '../../config/hub_config.dart';
 /// Effective UI scale multiplier as a Riverpod provider. Reads
 /// `HubConfig.uiScale` (clamped to [0.75, 1.5] on load). 1.0 = no change.
 final uiScaleProvider = Provider<double>((ref) {
-  return ref.watch(hubConfigProvider).uiScale;
+  return ref.watch(hubConfigProvider.select((c) => c.uiScale));
 });
 
 /// Wraps a child subtree in a uniform scale transform plus a `MediaQuery.size`

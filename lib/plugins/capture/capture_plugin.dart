@@ -286,7 +286,8 @@ class _CapturePanelState extends ConsumerState<_CapturePanel> {
   @override
   Widget build(BuildContext context) {
     final c = context.yahkColors;
-    final indicator = ref.watch(hubConfigProvider).touchIndicator;
+    final indicator =
+        ref.watch(hubConfigProvider.select((c) => c.touchIndicator));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
