@@ -36,7 +36,7 @@ jobs:
         # Pinned by full SHA so the ref cannot move. Go back to a pub.dev
         # version once one ships with 3.47 support — see issue #226.
         #
-        # Renovate anchor: dart pub global activate flutterpi_tool 0.12.0
+        # Renovate anchor: dart pub global activate flutterpi_tool 0.13.0
         # The line above is not executed. It keeps the flutterpi_tool custom
         # manager in renovate.json matching, so Renovate opens a PR when a
         # newer release appears — the signal to act on #226.
