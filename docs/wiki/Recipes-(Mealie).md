@@ -23,8 +23,10 @@ Then put **Recipes** on the swipe row (or a menu) in **Screens & Order** — see
 
 ## Using the Recipes screen
 
-- **Today's Menu** — when your Mealie meal plan has entries for today, they show as a row of
-  cards at the top. Tap one that links a recipe to open it.
+- **Today's Menu & Meal Planner** — when your Mealie meal plan has entries for today, they show
+  as a row of cards at the top (and in a compact **Today's meals** strip on the [[Calendar]] screen).
+  Tap one that links a recipe to open it, or assign any recipe to a day as **Breakfast**, **Brunch**,
+  **Lunch**, **Dinner**, or **Snack** right from the kiosk.
 - **Search** — type in **Search recipes...** to search your whole library (up to 20
   matches).
 - **Category filter** — tap a category chip to narrow the grid to it; tap it again to clear.

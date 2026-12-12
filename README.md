@@ -17,10 +17,10 @@ Open-source Flutter smart home kiosk — a Google Nest Hub replacement. It is bu
 
 **Home Assistant**
 - [Controls](https://github.com/chrisuthe/yahk/wiki/Home-Assistant-Controls) — lights and climate cards over the HA WebSocket, with pinned entities.
-- [Calendar](https://github.com/chrisuthe/yahk/wiki/Calendar) — HA and ICS calendars, read-only, in day, 3-day, week and month views, with an upcoming-events glance on idle Home.
+- [Calendar](https://github.com/chrisuthe/yahk/wiki/Calendar) — HA and ICS calendars in **Day**, **3-Day**, **Week**, **Month**, and Skylight-style **People** (Cards & Timeline) views, with touch-to-create, voice add via Assist, in-place editing, recurrence presets, two-tap delete, Today's Mealie meals strip, and an upcoming-events glance on idle Home.
 - [Lists & Chores](https://github.com/chrisuthe/yahk/wiki/Lists-%26-Chores) — HA to-do lists, a per-person chore chart, and a chore glance on idle Home.
 - [Web dashboards](https://github.com/chrisuthe/yahk/wiki/Web-Dashboards) — Lovelace dashboards (signed in automatically) or any URL as a swipe screen.
-- [Voice satellite](https://github.com/chrisuthe/yahk/wiki/Voice-Satellite) — mirrors an Assist satellite's state on the Pi; on Android, YAHK *is* the satellite.
+- [Voice satellite](https://github.com/chrisuthe/yahk/wiki/Voice-Satellite) — mirrors an Assist satellite's state on the Pi; on Android, YAHK *is* the satellite (with Home Assistant Labs Next-generation voice secondary wake-word verification).
 - [MQTT device](https://github.com/chrisuthe/yahk/wiki/Home-Assistant-Device-%28MQTT%29) — YAHK appears in HA as one device with screen, now-playing, timer, alarm and volume entities.
 
 **Media**
@@ -34,7 +34,7 @@ Open-source Flutter smart home kiosk — a Google Nest Hub replacement. It is bu
 - [Frigate](https://github.com/chrisuthe/yahk/wiki/Cameras-%28Frigate%29) and [UniFi Protect](https://github.com/chrisuthe/yahk/wiki/Cameras-%28UniFi-Protect%29) — snapshot grids and full-screen live streams.
 
 **Everything else**
-- [Recipes](https://github.com/chrisuthe/yahk/wiki/Recipes-%28Mealie%29) from Mealie.
+- [Recipes](https://github.com/chrisuthe/yahk/wiki/Recipes-%28Mealie%29) from Mealie — browse, search, cook-mode checklist, and assign recipes to your weekly meal plan (Breakfast / Brunch / Lunch / Dinner / Snack).
 - [Alarms & timers](https://github.com/chrisuthe/yahk/wiki/Alarms-%26-Timers) — recurring alarms with sunrise lights and snooze; countdown timers that alert over any screen.
 - [Notifications](https://github.com/chrisuthe/yahk/wiki/Notifications) pushed over MQTT or HTTP — including camera alerts, an Android full-screen **doorbell call view with two-way Talk**, and one-click [Home Assistant Blueprints](blueprints/automation/yahk/).
 - [Display & night mode](https://github.com/chrisuthe/yahk/wiki/Display-%26-Night-Mode) — display profiles, UI scale, landscape or portrait orientation, and night mode by clock, HA entity or API.
@@ -50,21 +50,25 @@ Captured from a live YAHK kiosk (Raspberry Pi 5, 11" AMOLED).
 | --- | --- |
 | ![Home screen with ambient clock and weather over an Immich photo](docs/screenshots/home.png) | ![Home Assistant Lovelace dashboard rendered as a swipe screen](docs/screenshots/webview-ha-dashboard.png) |
 
-| Calendar | Lists & Chores |
+| Calendar — People view | Calendar — Week view |
 | --- | --- |
-| ![Calendar week view with events from two colour-coded calendars](docs/screenshots/calendar.png) | ![Lists screen with a groceries list and two chore lists in the rail](docs/screenshots/lists.png) |
+| ![Calendar People view with colour-coded columns per family member](docs/screenshots/calendar-people.png) | ![Calendar week view with events from two colour-coded calendars](docs/screenshots/calendar.png) |
 
-| Home Assistant Controls | Music Assistant |
+| Lists & Chores | Home Assistant Controls |
 | --- | --- |
-| ![Pinned Home Assistant lights and climate controls](docs/screenshots/controls.png) | ![Music Assistant cinematic now-playing with the expanded transport shelf, queue, and player mixer](docs/screenshots/music.png) |
+| ![Lists screen with a groceries list and two chore lists in the rail](docs/screenshots/lists.png) | ![Pinned Home Assistant lights and climate controls](docs/screenshots/controls.png) |
 
-| Frigate Cameras | Settings — plugin sidebar |
+| Music Assistant | Frigate Cameras |
 | --- | --- |
-| ![Frigate camera snapshot grid](docs/screenshots/cameras.png) | ![On-device Settings screen with the plugin sidebar](docs/screenshots/settings.png) |
+| ![Music Assistant cinematic now-playing with the expanded transport shelf, queue, and player mixer](docs/screenshots/music.png) | ![Frigate camera snapshot grid](docs/screenshots/cameras.png) |
 
-| Weather — full-screen forecast | Plex cast — playing |
+| Settings — plugin sidebar | Weather — full-screen forecast |
 | --- | --- |
-| ![Full-screen weather forecast with an animated sun scene, hourly strip, and 8-day row](docs/screenshots/weather.png) | ![A Plex cast playing full-screen with the scrubber, transport, and volume bar](docs/screenshots/plex-cast.png) |
+| ![On-device Settings screen with the plugin sidebar](docs/screenshots/settings.png) | ![Full-screen weather forecast with an animated sun scene, hourly strip, and 8-day row](docs/screenshots/weather.png) |
+
+| Plex cast — playing | |
+| --- | --- |
+| ![A Plex cast playing full-screen with the scrubber, transport, and volume bar](docs/screenshots/plex-cast.png) | |
 
 ## Install on Raspberry Pi
 

@@ -67,8 +67,16 @@ tablet's own satellite.
 
 - **Wake word and Assist** — the four states (idle, listening, thinking, responding) show in
   the voice pill.
-- **Mute** — from the kiosk, the portal, or Home Assistant's mute switch; all three stay in
-  step. Unlike the Pi, the portal checkbox works here.
+- **Home Assistant Next-generation voice (Labs)** — YAHK's Android satellite advertises ESPHome
+  `WAKE_WORD_AUDIO` support, keeping a rolling 1.5-second PCM pre-roll buffer and streaming wake-word
+  audio plus probability metadata to Home Assistant for server-side secondary wake-word verification.
+  Ducking and the Listening state wait for server confirmation, and false triggers are silently
+  dropped without chiming or interrupting playback. *(Requires HA Labs → Next-generation voice and
+  supported wake words such as `okay_nabu`, `hey_jarvis`, or `hey_mycroft`.)*
+- **Mute** — from the Home screen's floating mic button, Menu 1, the portal, or Home Assistant's
+  mute switch; all stay in step. When muted on other screens, a tappable red **Muted** pill appears
+  next to the page dots so you can unmute with one tap. Unlike the Pi, the portal checkbox works
+  here.
 - **Announcements** — Home Assistant announcements play on the tablet.
 - **Volume** — the satellite's volume is set from Home Assistant.
 - **Audio steps aside while you talk** — a cast playing on YAHK turns down while the
