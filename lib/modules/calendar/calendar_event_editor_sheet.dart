@@ -19,6 +19,7 @@ Future<bool?> showCalendarEventEditorSheet({
   DateTime? initialDate,
   TimeOfDay? initialTime,
   String? initialSourceId,
+  CalendarEvent? editingEvent,
   String? voiceSatelliteId,
   VoidCallback? onVoiceStarted,
 }) {
@@ -46,6 +47,7 @@ Future<bool?> showCalendarEventEditorSheet({
         initialDate: initialDate,
         initialTime: initialTime,
         initialSourceId: initialSourceId,
+        editingEvent: editingEvent,
         voiceSatelliteId: voiceSatelliteId,
         onVoiceStarted: onVoiceStarted,
       ),
@@ -62,6 +64,7 @@ class CalendarEventEditorSheet extends StatefulWidget {
     this.initialDate,
     this.initialTime,
     this.initialSourceId,
+    this.editingEvent,
     this.voiceSatelliteId,
     this.onVoiceStarted,
   });
@@ -72,6 +75,7 @@ class CalendarEventEditorSheet extends StatefulWidget {
   final DateTime? initialDate;
   final TimeOfDay? initialTime;
   final String? initialSourceId;
+  final CalendarEvent? editingEvent;
   final String? voiceSatelliteId;
   final VoidCallback? onVoiceStarted;
 
@@ -99,17 +103,62 @@ class _CalendarEventEditorSheetState extends State<CalendarEventEditorSheet> {
   late TimeOfDay _startTime;
   late TimeOfDay _endTime;
   bool _allDay = false;
+  CalendarRecurrence _recurrence = CalendarRecurrence.none;
+  bool _applyToFuture = false;
   bool _saving = false;
   bool _startingVoice = false;
   String? _error;
 
+  bool get _isEditing => widget.editingEvent != null;
+  bool get _isRecurringInstance {
+    final recId = widget.editingEvent?.recurrenceId;
+    return recId != null && recId.isNotEmpty;
+  }
+
   @override
   void initState() {
     super.initState();
+    final editing = widget.editingEvent;
+    final targetSourceId = editing?.sourceId ?? widget.initialSourceId;
     _selectedSource = widget.writableSources
-            .where((s) => s.id == widget.initialSourceId)
+            .where((s) => s.id == targetSourceId)
             .firstOrNull ??
         widget.writableSources.first;
+
+    if (editing != null) {
+      _titleController.text = editing.summary;
+      _locationController.text = editing.location ?? '';
+      _notesController.text = editing.description ?? '';
+      _allDay = editing.allDay;
+      if (editing.allDay) {
+        final s = DateTime(
+          editing.start.year,
+          editing.start.month,
+          editing.start.day,
+        );
+        // Exclusive HA end -> inclusive UI end date.
+        final exclusiveEnd = DateTime(
+          editing.end.year,
+          editing.end.month,
+          editing.end.day,
+        );
+        final inclusiveEnd =
+            DateTime(exclusiveEnd.year, exclusiveEnd.month, exclusiveEnd.day - 1);
+        _startDate = s;
+        _endDate = inclusiveEnd.isBefore(s) ? s : inclusiveEnd;
+        _startTime = const TimeOfDay(hour: 9, minute: 0);
+        _endTime = const TimeOfDay(hour: 10, minute: 0);
+      } else {
+        final localStart = editing.start.toLocal();
+        final localEnd = editing.end.toLocal();
+        _startDate = DateTime(localStart.year, localStart.month, localStart.day);
+        _endDate = DateTime(localEnd.year, localEnd.month, localEnd.day);
+        _startTime = TimeOfDay(hour: localStart.hour, minute: localStart.minute);
+        _endTime = TimeOfDay(hour: localEnd.hour, minute: localEnd.minute);
+      }
+      return;
+    }
+
     final now = DateTime.now();
     final d = widget.initialDate ?? DateTime(now.year, now.month, now.day);
     _startDate = DateTime(d.year, d.month, d.day);
@@ -221,16 +270,36 @@ class _CalendarEventEditorSheetState extends State<CalendarEventEditorSheet> {
       end = candidateEnd;
     }
 
-    final reply = await createHaCalendarEvent(
-      ha: widget.ha,
-      entityId: _selectedSource.entityId,
-      summary: title,
-      start: start,
-      end: end,
-      allDay: _allDay,
-      location: _locationController.text,
-      description: _notesController.text,
-    );
+    final editing = widget.editingEvent;
+    final reply = editing != null
+        ? await updateHaCalendarEvent(
+            ha: widget.ha,
+            entityId: _selectedSource.entityId,
+            uid: editing.uid,
+            summary: title,
+            start: start,
+            end: end,
+            allDay: _allDay,
+            location: _locationController.text,
+            description: _notesController.text,
+            recurrenceId: editing.recurrenceId,
+            recurrenceRange:
+                (_isRecurringInstance && _applyToFuture) ? 'THISANDFUTURE' : null,
+            rrule: (!_isRecurringInstance || _applyToFuture)
+                ? _recurrence.rrule
+                : null,
+          )
+        : await createHaCalendarEvent(
+            ha: widget.ha,
+            entityId: _selectedSource.entityId,
+            summary: title,
+            start: start,
+            end: end,
+            allDay: _allDay,
+            location: _locationController.text,
+            description: _notesController.text,
+            rrule: _recurrence.rrule,
+          );
 
     if (!mounted) return;
     if (reply.success) {
@@ -238,7 +307,10 @@ class _CalendarEventEditorSheetState extends State<CalendarEventEditorSheet> {
     } else {
       setState(() {
         _saving = false;
-        _error = reply.errorMessage ?? 'Could not add event to Home Assistant.';
+        _error = reply.errorMessage ??
+            (_isEditing
+                ? 'Could not update event in Home Assistant.'
+                : 'Could not add event to Home Assistant.');
       });
     }
   }
@@ -373,7 +445,7 @@ class _CalendarEventEditorSheetState extends State<CalendarEventEditorSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    'New event',
+                    _isEditing ? 'Edit event' : 'New event',
                     style: TextStyle(
                       fontSize: CalendarType.sheetTitle,
                       fontWeight: FontWeight.w600,
@@ -381,7 +453,7 @@ class _CalendarEventEditorSheetState extends State<CalendarEventEditorSheet> {
                     ),
                   ),
                 ),
-                if (widget.voiceSatelliteId != null)
+                if (!_isEditing && widget.voiceSatelliteId != null)
                   Padding(
                     padding: const EdgeInsets.only(right: YahkSpacing.x2),
                     child: FilledButton.tonalIcon(
@@ -433,8 +505,8 @@ class _CalendarEventEditorSheetState extends State<CalendarEventEditorSheet> {
             ),
             const SizedBox(height: YahkSpacing.x4),
 
-            // Calendar picker
-            if (widget.writableSources.length > 1) ...[
+            // Calendar picker (locked to existing calendar while editing)
+            if (!_isEditing && widget.writableSources.length > 1) ...[
               Wrap(
                 spacing: YahkSpacing.x2,
                 runSpacing: YahkSpacing.x2,
@@ -573,6 +645,111 @@ class _CalendarEventEditorSheetState extends State<CalendarEventEditorSheet> {
             ],
             const SizedBox(height: YahkSpacing.x4),
 
+            // Recurring instance edit scope
+            if (_isRecurringInstance) ...[
+              Row(
+                children: [
+                  Icon(Icons.repeat, size: YahkIcon.md, color: colors.sheetIcon),
+                  const SizedBox(width: YahkSpacing.x3),
+                  Text(
+                    'Apply to',
+                    style: TextStyle(
+                      fontSize: CalendarType.control,
+                      fontWeight: FontWeight.w600,
+                      color: colors.sheetSecondary,
+                    ),
+                  ),
+                  const SizedBox(width: YahkSpacing.x3),
+                  ChoiceChip(
+                    label: const Text('This event'),
+                    selected: !_applyToFuture,
+                    onSelected: _saving
+                        ? null
+                        : (_) => setState(() => _applyToFuture = false),
+                    selectedColor: colors.accent.withValues(alpha: 0.25),
+                    backgroundColor: colors.control,
+                    side: BorderSide(
+                      color: !_applyToFuture ? colors.accent : colors.sheetBorder,
+                    ),
+                    labelStyle: TextStyle(
+                      fontSize: CalendarType.control,
+                      fontWeight:
+                          !_applyToFuture ? FontWeight.w600 : FontWeight.w500,
+                      color: colors.text,
+                    ),
+                  ),
+                  const SizedBox(width: YahkSpacing.x2),
+                  ChoiceChip(
+                    label: const Text('This & future'),
+                    selected: _applyToFuture,
+                    onSelected: _saving
+                        ? null
+                        : (_) => setState(() => _applyToFuture = true),
+                    selectedColor: colors.accent.withValues(alpha: 0.25),
+                    backgroundColor: colors.control,
+                    side: BorderSide(
+                      color: _applyToFuture ? colors.accent : colors.sheetBorder,
+                    ),
+                    labelStyle: TextStyle(
+                      fontSize: CalendarType.control,
+                      fontWeight:
+                          _applyToFuture ? FontWeight.w600 : FontWeight.w500,
+                      color: colors.text,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: YahkSpacing.x4),
+            ],
+
+            // Repeat presets (create mode, or editing a series)
+            if (!_isEditing || !_isRecurringInstance || _applyToFuture) ...[
+              Row(
+                children: [
+                  Icon(Icons.repeat, size: YahkIcon.sm, color: colors.sheetIcon),
+                  const SizedBox(width: YahkSpacing.x2),
+                  Text(
+                    'Repeat',
+                    style: TextStyle(
+                      fontSize: CalendarType.control,
+                      fontWeight: FontWeight.w600,
+                      color: colors.sheetSecondary,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: YahkSpacing.x2),
+              Wrap(
+                spacing: YahkSpacing.x2,
+                runSpacing: YahkSpacing.x2,
+                children: [
+                  for (final preset in CalendarRecurrence.values)
+                    ChoiceChip(
+                      label: Text(preset.label),
+                      selected: _recurrence == preset,
+                      onSelected: _saving
+                          ? null
+                          : (_) => setState(() => _recurrence = preset),
+                      selectedColor: colors.accent.withValues(alpha: 0.25),
+                      backgroundColor: colors.control,
+                      side: BorderSide(
+                        color: _recurrence == preset
+                            ? colors.accent
+                            : colors.sheetBorder,
+                      ),
+                      labelStyle: TextStyle(
+                        fontSize: CalendarType.control,
+                        fontWeight: _recurrence == preset
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                        color: colors.text,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: YahkSpacing.x4),
+            ],
+
             // Optional location & notes
             TextField(
               controller: _locationController,
@@ -629,7 +806,11 @@ class _CalendarEventEditorSheetState extends State<CalendarEventEditorSheet> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.check),
-                label: Text(_saving ? 'Adding…' : 'Add event'),
+                label: Text(
+                  _isEditing
+                      ? (_saving ? 'Saving…' : 'Save changes')
+                      : (_saving ? 'Adding…' : 'Add event'),
+                ),
                 style: FilledButton.styleFrom(
                   backgroundColor: colors.accent,
                   foregroundColor: colors.text,

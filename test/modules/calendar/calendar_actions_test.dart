@@ -261,15 +261,19 @@ void main() {
       );
 
       // Empty title shows validation error without calling HA.
+      await tester.ensureVisible(find.text('Add event'));
       await tester.tap(find.text('Add event'));
       await tester.pumpAndSettle();
       expect(find.text('Enter a title for this event.'), findsOneWidget);
       expect(ha.requests, isEmpty);
 
       // Fill title, tap 2h duration chip, and submit.
+      await tester.ensureVisible(find.byType(TextField).first);
       await tester.enterText(find.byType(TextField).first, 'Dentist');
+      await tester.ensureVisible(find.text('2h'));
       await tester.tap(find.text('2h'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Add event'));
       await tester.tap(find.text('Add event'));
       await tester.pumpAndSettle();
 
@@ -308,6 +312,125 @@ void main() {
         (ha.requests.single['service_data'] as Map)['extra_system_prompt'],
         contains('16:00'),
       );
+    });
+
+    testWidgets('selecting Weekly repeat sends calendar/event/create with rrule',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final ha = _RecordingHa();
+      await tester.pumpWidget(
+        wrap(
+          CalendarEventEditorSheet(
+            ha: ha,
+            writableSources: const [familySource],
+            use24h: false,
+            initialDate: DateTime(2026, 12, 17),
+            initialTime: const TimeOfDay(hour: 9, minute: 0),
+          ),
+        ),
+      );
+
+      await tester.enterText(find.byType(TextField).first, 'Trash day');
+      await tester.tap(find.text('Weekly'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Add event'));
+      await tester.tap(find.text('Add event'));
+      await tester.pumpAndSettle();
+
+      expect(ha.requests, hasLength(1));
+      expect(ha.requests.single['type'], 'calendar/event/create');
+      expect(ha.requests.single['entity_id'], 'calendar.family');
+      final event = ha.requests.single['event'] as Map<String, dynamic>;
+      expect(event['summary'], 'Trash day');
+      expect(event['rrule'], 'FREQ=WEEKLY');
+      expect(event['dtstart'], '2026-12-17T09:00:00');
+      expect(event['dtend'], '2026-12-17T10:00:00');
+    });
+
+    testWidgets('edit mode pre-fills event and sends calendar/event/update',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final ha = _RecordingHa();
+      final existing = CalendarEvent(
+        sourceId: familySource.id,
+        uid: 'uid-42',
+        recurrenceId: '20261217T140000',
+        summary: 'Piano lesson',
+        location: 'Music Studio',
+        description: 'Bring sheet music',
+        allDay: false,
+        start: DateTime(2026, 12, 17, 14, 0),
+        end: DateTime(2026, 12, 17, 15, 0),
+      );
+
+      await tester.pumpWidget(
+        wrap(
+          CalendarEventEditorSheet(
+            ha: ha,
+            writableSources: const [familySource],
+            use24h: false,
+            editingEvent: existing,
+          ),
+        ),
+      );
+
+      expect(find.text('Edit event'), findsOneWidget);
+      expect(find.text('Speak it'), findsNothing);
+      expect(find.text('This event'), findsOneWidget);
+      expect(find.text('This & future'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).first, 'Piano recital');
+      await tester.tap(find.text('This & future'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Save changes'));
+      await tester.tap(find.text('Save changes'));
+      await tester.pumpAndSettle();
+
+      expect(ha.requests, hasLength(1));
+      expect(ha.requests.single['type'], 'calendar/event/update');
+      expect(ha.requests.single['uid'], 'uid-42');
+      expect(ha.requests.single['recurrence_id'], '20261217T140000');
+      expect(ha.requests.single['recurrence_range'], 'THISANDFUTURE');
+      final event = ha.requests.single['event'] as Map<String, dynamic>;
+      expect(event['summary'], 'Piano recital');
+      expect(event['location'], 'Music Studio');
+      expect(event['description'], 'Bring sheet music');
+    });
+  });
+
+  group('update & recurrence actions', () {
+    test('canUpdateOnSource checks UPDATE_EVENT bitmask (4)', () {
+      expect(
+        canUpdateOnSource(familySource, {
+          'calendar.family': _entity('calendar.family', supportedFeatures: 7),
+        }),
+        isTrue,
+      );
+      expect(
+        canUpdateOnSource(familySource, {
+          'calendar.family': _entity('calendar.family', supportedFeatures: 3),
+        }),
+        isFalse,
+      );
+    });
+
+    test('updateHaCalendarEvent rejects empty uid or summary', () async {
+      final ha = _RecordingHa();
+      final noUid = await updateHaCalendarEvent(
+        ha: ha,
+        entityId: 'calendar.family',
+        uid: '',
+        summary: 'Test',
+        start: DateTime(2026, 12, 17, 10, 0),
+        end: DateTime(2026, 12, 17, 11, 0),
+        allDay: false,
+      );
+      expect(noUid.success, isFalse);
+      expect(ha.requests, isEmpty);
     });
   });
 }
