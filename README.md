@@ -66,9 +66,9 @@ Captured from a live YAHK kiosk (Raspberry Pi 5, 11" AMOLED).
 | --- | --- |
 | ![On-device Settings screen with the plugin sidebar](docs/screenshots/settings.png) | ![Full-screen weather forecast with an animated sun scene, hourly strip, and 8-day row](docs/screenshots/weather.png) |
 
-| Plex cast — playing | |
+| Plex cast — playing | Recipes & Meal Plan (Mealie) |
 | --- | --- |
-| ![A Plex cast playing full-screen with the scrubber, transport, and volume bar](docs/screenshots/plex-cast.png) | |
+| ![A Plex cast playing full-screen with the scrubber, transport, and volume bar](docs/screenshots/plex-cast.png) | ![Mealie Recipes screen with Today's Menu, category chips, and quick meal-plan assignment](docs/screenshots/recipes.png) |
 
 ## Install on Raspberry Pi
 
