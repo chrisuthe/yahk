@@ -9,6 +9,21 @@ import 'models.dart';
 /// Home Assistant `CalendarEntityFeature` bitmask flags.
 const int kHaCalendarFeatureCreate = 1;
 const int kHaCalendarFeatureDelete = 2;
+const int kHaCalendarFeatureUpdate = 4;
+
+/// Common RFC 5545 recurrence presets offered in the calendar event editor.
+enum CalendarRecurrence {
+  none('Does not repeat', null),
+  daily('Daily', 'FREQ=DAILY'),
+  weekdays('Weekdays', 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR'),
+  weekly('Weekly', 'FREQ=WEEKLY'),
+  monthly('Monthly', 'FREQ=MONTHLY'),
+  yearly('Yearly', 'FREQ=YEARLY');
+
+  const CalendarRecurrence(this.label, this.rrule);
+  final String label;
+  final String? rrule;
+}
 
 /// Home Assistant `AssistSatelliteEntityFeature.START_CONVERSATION` bit.
 const int kHaAssistFeatureStartConversation = 4;
@@ -52,6 +67,23 @@ bool canDeleteOnSource(CalendarSource source, Map<String, HaEntity> entities) {
   return features != null && (features & kHaCalendarFeatureDelete) != 0;
 }
 
+/// Whether [source] is an enabled HA calendar that advertises `UPDATE_EVENT`.
+bool canUpdateOnSource(CalendarSource source, Map<String, HaEntity> entities) {
+  if (!source.enabled ||
+      source.kind != CalendarSourceKind.ha ||
+      source.entityId.isEmpty) {
+    return false;
+  }
+  final entity = entities[source.entityId];
+  if (entity == null ||
+      entity.state == 'unavailable' ||
+      entity.state == 'unknown') {
+    return false;
+  }
+  final features = _supportedFeatures(entity);
+  return features != null && (features & kHaCalendarFeatureUpdate) != 0;
+}
+
 /// Enabled HA calendar sources that support creating events.
 List<CalendarSource> writableCalendarSources(
   List<CalendarSource> sources,
@@ -90,8 +122,16 @@ String formatHaDate(DateTime d) =>
 String formatHaDateTime(DateTime d) =>
     '${formatHaDate(d)} ${_pad2(d.hour)}:${_pad2(d.minute)}:${_pad2(d.second)}';
 
-/// Creates an event on a writable Home Assistant `calendar.*` entity via
-/// `calendar.create_event`.
+/// Formats a local date+time as ISO 8601 `YYYY-MM-DDTHH:MM:SS` for HA
+/// `calendar/event/create` and `calendar/event/update` WebSocket commands.
+String formatHaIsoDateTime(DateTime d) =>
+    '${formatHaDate(d)}T${_pad2(d.hour)}:${_pad2(d.minute)}:${_pad2(d.second)}';
+
+/// Creates an event on a writable Home Assistant `calendar.*` entity.
+///
+/// Uses `calendar/event/create` when [rrule] is supplied (since HA's
+/// `calendar.create_event` service does not accept recurrence rules), and
+/// `calendar.create_event` otherwise.
 Future<HaReply> createHaCalendarEvent({
   required HomeAssistantService ha,
   required String entityId,
@@ -101,12 +141,50 @@ Future<HaReply> createHaCalendarEvent({
   required bool allDay,
   String? location,
   String? description,
+  String? rrule,
 }) {
   final trimmedSummary = summary.trim();
   if (trimmedSummary.isEmpty) {
     return Future.value(
       const HaReply.error('invalid_input', 'Event title cannot be empty'),
     );
+  }
+
+  final trimmedLoc = location?.trim();
+  final trimmedDesc = description?.trim();
+  final trimmedRrule = rrule?.trim();
+
+  if (trimmedRrule != null && trimmedRrule.isNotEmpty) {
+    final eventData = <String, dynamic>{
+      'summary': trimmedSummary,
+      'rrule': trimmedRrule,
+    };
+    if (allDay) {
+      final startDay = DateTime(start.year, start.month, start.day);
+      var endDay = DateTime(end.year, end.month, end.day);
+      if (!endDay.isAfter(startDay)) {
+        endDay = DateTime(startDay.year, startDay.month, startDay.day + 1);
+      }
+      eventData['dtstart'] = formatHaDate(startDay);
+      eventData['dtend'] = formatHaDate(endDay);
+    } else {
+      final effectiveEnd = end.isAfter(start)
+          ? end
+          : start.add(const Duration(hours: 1));
+      eventData['dtstart'] = formatHaIsoDateTime(start);
+      eventData['dtend'] = formatHaIsoDateTime(effectiveEnd);
+    }
+    if (trimmedLoc != null && trimmedLoc.isNotEmpty) {
+      eventData['location'] = trimmedLoc;
+    }
+    if (trimmedDesc != null && trimmedDesc.isNotEmpty) {
+      eventData['description'] = trimmedDesc;
+    }
+    return ha.request({
+      'type': 'calendar/event/create',
+      'entity_id': entityId,
+      'event': eventData,
+    });
   }
 
   final serviceData = <String, dynamic>{'summary': trimmedSummary};
@@ -127,11 +205,9 @@ Future<HaReply> createHaCalendarEvent({
     serviceData['end_date_time'] = formatHaDateTime(effectiveEnd);
   }
 
-  final trimmedLoc = location?.trim();
   if (trimmedLoc != null && trimmedLoc.isNotEmpty) {
     serviceData['location'] = trimmedLoc;
   }
-  final trimmedDesc = description?.trim();
   if (trimmedDesc != null && trimmedDesc.isNotEmpty) {
     serviceData['description'] = trimmedDesc;
   }
@@ -142,6 +218,71 @@ Future<HaReply> createHaCalendarEvent({
     'service': 'create_event',
     'target': {'entity_id': entityId},
     'service_data': serviceData,
+  });
+}
+
+/// Updates an existing event on a Home Assistant `calendar.*` entity via the
+/// `calendar/event/update` WebSocket command.
+Future<HaReply> updateHaCalendarEvent({
+  required HomeAssistantService ha,
+  required String entityId,
+  required String uid,
+  required String summary,
+  required DateTime start,
+  required DateTime end,
+  required bool allDay,
+  String? location,
+  String? description,
+  String? recurrenceId,
+  String? recurrenceRange,
+  String? rrule,
+}) {
+  if (uid.isEmpty) {
+    return Future.value(
+      const HaReply.error('invalid_input', 'Event has no UID to update'),
+    );
+  }
+  final trimmedSummary = summary.trim();
+  if (trimmedSummary.isEmpty) {
+    return Future.value(
+      const HaReply.error('invalid_input', 'Event title cannot be empty'),
+    );
+  }
+
+  final eventData = <String, dynamic>{
+    'summary': trimmedSummary,
+    'location': location?.trim() ?? '',
+    'description': description?.trim() ?? '',
+  };
+  if (allDay) {
+    final startDay = DateTime(start.year, start.month, start.day);
+    var endDay = DateTime(end.year, end.month, end.day);
+    if (!endDay.isAfter(startDay)) {
+      endDay = DateTime(startDay.year, startDay.month, startDay.day + 1);
+    }
+    eventData['dtstart'] = formatHaDate(startDay);
+    eventData['dtend'] = formatHaDate(endDay);
+  } else {
+    final effectiveEnd = end.isAfter(start)
+        ? end
+        : start.add(const Duration(hours: 1));
+    eventData['dtstart'] = formatHaIsoDateTime(start);
+    eventData['dtend'] = formatHaIsoDateTime(effectiveEnd);
+  }
+  final trimmedRrule = rrule?.trim();
+  if (trimmedRrule != null && trimmedRrule.isNotEmpty) {
+    eventData['rrule'] = trimmedRrule;
+  }
+
+  return ha.request({
+    'type': 'calendar/event/update',
+    'entity_id': entityId,
+    'uid': uid,
+    if (recurrenceId != null && recurrenceId.isNotEmpty)
+      'recurrence_id': recurrenceId,
+    if (recurrenceRange != null && recurrenceRange.isNotEmpty)
+      'recurrence_range': recurrenceRange,
+    'event': eventData,
   });
 }
 

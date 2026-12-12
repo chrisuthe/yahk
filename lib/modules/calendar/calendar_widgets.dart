@@ -14,6 +14,8 @@ class CalendarViewContext {
     required this.now,
     this.onCreateEvent,
     this.writableSourceIds = const {},
+    this.onEditEvent,
+    this.canEditEvent,
     this.onDeleteEvent,
     this.canDeleteEvent,
   });
@@ -29,6 +31,12 @@ class CalendarViewContext {
 
   /// IDs of calendar sources that support creating events (writable HA sources).
   final Set<String> writableSourceIds;
+
+  /// Called when the user taps "Edit event" in the detail sheet.
+  final void Function(CalendarEvent event)? onEditEvent;
+
+  /// Whether [event] can be edited (writable HA calendar with `UPDATE_EVENT`).
+  final bool Function(CalendarEvent event)? canEditEvent;
 
   /// Called when the user confirms deleting an event from its detail sheet.
   final Future<bool> Function(CalendarEvent event)? onDeleteEvent;
@@ -545,18 +553,52 @@ Future<void> showCalendarEventSheet(
               ctx.nameOf(event.sourceId),
               secondary: true,
             ),
-            if (ctx.onDeleteEvent != null &&
-                (ctx.canDeleteEvent?.call(event) ?? false) &&
-                event.uid.isNotEmpty) ...[
+            if (event.uid.isNotEmpty &&
+                ((ctx.onEditEvent != null &&
+                        (ctx.canEditEvent?.call(event) ?? false)) ||
+                    (ctx.onDeleteEvent != null &&
+                        (ctx.canDeleteEvent?.call(event) ?? false)))) ...[
               const SizedBox(height: YahkSpacing.x5),
-              _DeleteEventButton(
-                onConfirm: () async {
-                  final ok = await ctx.onDeleteEvent!(event);
-                  if (ok && sheet.mounted) {
-                    Navigator.of(sheet).pop();
-                  }
-                  return ok;
-                },
+              Row(
+                children: [
+                  if (ctx.onEditEvent != null &&
+                      (ctx.canEditEvent?.call(event) ?? false))
+                    Expanded(
+                      child: FilledButton.tonalIcon(
+                        onPressed: () {
+                          Navigator.of(sheet).pop();
+                          ctx.onEditEvent!(event);
+                        },
+                        icon: const Icon(Icons.edit_outlined, size: YahkIcon.md),
+                        label: const Text('Edit event'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: CalendarColors.of(sheet)
+                              .accent
+                              .withValues(alpha: 0.18),
+                          foregroundColor: CalendarColors.of(sheet).accentText,
+                          shape: const StadiumBorder(),
+                        ),
+                      ),
+                    ),
+                  if (ctx.onEditEvent != null &&
+                      (ctx.canEditEvent?.call(event) ?? false) &&
+                      ctx.onDeleteEvent != null &&
+                      (ctx.canDeleteEvent?.call(event) ?? false))
+                    const SizedBox(width: YahkSpacing.x3),
+                  if (ctx.onDeleteEvent != null &&
+                      (ctx.canDeleteEvent?.call(event) ?? false))
+                    Expanded(
+                      child: _DeleteEventButton(
+                        onConfirm: () async {
+                          final ok = await ctx.onDeleteEvent!(event);
+                          if (ok && sheet.mounted) {
+                            Navigator.of(sheet).pop();
+                          }
+                          return ok;
+                        },
+                      ),
+                    ),
+                ],
               ),
             ],
           ],

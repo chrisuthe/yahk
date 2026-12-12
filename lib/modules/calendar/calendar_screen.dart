@@ -167,6 +167,29 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
     }
   }
 
+  Future<void> _openEditEvent({
+    required CalendarEvent event,
+    required CalendarSource source,
+    required bool use24h,
+  }) async {
+    final ha = ref.read(homeAssistantServiceProvider);
+    final updated = await showCalendarEventEditorSheet(
+      context: context,
+      ha: ha,
+      writableSources: [source],
+      use24h: use24h,
+      editingEvent: event,
+    );
+    if (updated == true && mounted) {
+      ref.read(calendarRefreshTickProvider.notifier).state++;
+      ref.read(toastProvider.notifier).show(
+            'Event updated',
+            icon: Icons.edit_calendar,
+            type: ToastType.success,
+          );
+    }
+  }
+
   Future<void> _startVoiceAdd({
     required List<CalendarSource> writableSources,
     required String satelliteId,
@@ -281,6 +304,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                 initialTime: time,
                 initialSourceId: sourceId,
               ),
+      canEditEvent: (event) {
+        final s = sourceMap[event.sourceId];
+        return s != null && canUpdateOnSource(s, ha.entities);
+      },
+      onEditEvent: (event) {
+        final s = sourceMap[event.sourceId];
+        if (s == null) return;
+        _openEditEvent(event: event, source: s, use24h: use24h);
+      },
       canDeleteEvent: (event) {
         final s = sourceMap[event.sourceId];
         return s != null && canDeleteOnSource(s, ha.entities);
