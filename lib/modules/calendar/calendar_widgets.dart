@@ -13,6 +13,7 @@ class CalendarViewContext {
     required this.use24h,
     required this.now,
     this.onCreateEvent,
+    this.writableSourceIds = const {},
     this.onDeleteEvent,
     this.canDeleteEvent,
   });
@@ -21,14 +22,22 @@ class CalendarViewContext {
   final bool use24h;
   final DateTime now;
 
-  /// Called when the user taps an empty time slot or "+ Add" for a day.
-  final void Function(DateTime date, TimeOfDay? time)? onCreateEvent;
+  /// Called when the user taps an empty time slot or "+ Add" for a day
+  /// (optionally targeting a specific [sourceId], e.g. from a person column).
+  final void Function(DateTime date, TimeOfDay? time, {String? sourceId})?
+      onCreateEvent;
+
+  /// IDs of calendar sources that support creating events (writable HA sources).
+  final Set<String> writableSourceIds;
 
   /// Called when the user confirms deleting an event from its detail sheet.
   final Future<bool> Function(CalendarEvent event)? onDeleteEvent;
 
   /// Whether [event] can be deleted (writable HA calendar with `DELETE_EVENT`).
   final bool Function(CalendarEvent event)? canDeleteEvent;
+
+  bool canCreateOnSource(String sourceId) =>
+      onCreateEvent != null && writableSourceIds.contains(sourceId);
 
   Color colorOf(String sourceId) =>
       Color(sources[sourceId]?.color ?? CalendarSource.defaultColor);

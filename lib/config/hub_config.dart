@@ -987,7 +987,7 @@ class HubConfig {
         todoChoreGlance: json['todoChoreGlance'] as bool? ?? false,
       );
 
-  static const calendarViews = ['day', '3day', 'week', 'month'];
+  static const calendarViews = ['day', '3day', 'week', 'month', 'people'];
 
   /// Whether [json] has a to-do list still naming its person as free text,
   /// from before the People registry.

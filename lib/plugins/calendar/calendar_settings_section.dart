@@ -29,6 +29,7 @@ const calendarViewOptions = {
   '3day': '3 days',
   'week': 'Week',
   'month': 'Month',
+  'people': 'People',
 };
 
 /// The poll option nearest a stored interval, which `fromJson` only clamps.

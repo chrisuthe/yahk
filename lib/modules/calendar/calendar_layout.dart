@@ -8,7 +8,8 @@ enum CalendarView {
   day('day', 'Day'),
   threeDay('3day', '3-Day'),
   week('week', 'Week'),
-  month('month', 'Month');
+  month('month', 'Month'),
+  people('people', 'People');
 
   const CalendarView(this.configValue, this.label);
   final String configValue;
@@ -44,6 +45,7 @@ DateTimeRange visibleRange(CalendarView view, DateTime anchor) {
   final a = dateOnly(anchor);
   switch (view) {
     case CalendarView.day:
+    case CalendarView.people:
       return DateTimeRange(start: a, end: addDays(a, 1));
     case CalendarView.threeDay:
       return DateTimeRange(start: a, end: addDays(a, 3));
@@ -60,6 +62,7 @@ DateTimeRange visibleRange(CalendarView view, DateTime anchor) {
 DateTime stepAnchor(CalendarView view, DateTime anchor, int direction) {
   switch (view) {
     case CalendarView.day:
+    case CalendarView.people:
       return addDays(anchor, direction);
     case CalendarView.threeDay:
       return addDays(anchor, 3 * direction);

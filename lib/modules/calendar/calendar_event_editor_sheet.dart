@@ -18,6 +18,7 @@ Future<bool?> showCalendarEventEditorSheet({
   required bool use24h,
   DateTime? initialDate,
   TimeOfDay? initialTime,
+  String? initialSourceId,
   String? voiceSatelliteId,
   VoidCallback? onVoiceStarted,
 }) {
@@ -44,6 +45,7 @@ Future<bool?> showCalendarEventEditorSheet({
         use24h: use24h,
         initialDate: initialDate,
         initialTime: initialTime,
+        initialSourceId: initialSourceId,
         voiceSatelliteId: voiceSatelliteId,
         onVoiceStarted: onVoiceStarted,
       ),
@@ -59,6 +61,7 @@ class CalendarEventEditorSheet extends StatefulWidget {
     required this.use24h,
     this.initialDate,
     this.initialTime,
+    this.initialSourceId,
     this.voiceSatelliteId,
     this.onVoiceStarted,
   });
@@ -68,6 +71,7 @@ class CalendarEventEditorSheet extends StatefulWidget {
   final bool use24h;
   final DateTime? initialDate;
   final TimeOfDay? initialTime;
+  final String? initialSourceId;
   final String? voiceSatelliteId;
   final VoidCallback? onVoiceStarted;
 
@@ -102,7 +106,10 @@ class _CalendarEventEditorSheetState extends State<CalendarEventEditorSheet> {
   @override
   void initState() {
     super.initState();
-    _selectedSource = widget.writableSources.first;
+    _selectedSource = widget.writableSources
+            .where((s) => s.id == widget.initialSourceId)
+            .firstOrNull ??
+        widget.writableSources.first;
     final now = DateTime.now();
     final d = widget.initialDate ?? DateTime(now.year, now.month, now.day);
     _startDate = DateTime(d.year, d.month, d.day);

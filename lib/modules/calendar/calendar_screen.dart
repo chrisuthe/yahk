@@ -19,6 +19,7 @@ import 'calendar_actions.dart';
 import 'calendar_event_editor_sheet.dart';
 import 'calendar_layout.dart';
 import 'calendar_month_view.dart';
+import 'calendar_people_view.dart';
 import 'calendar_providers.dart';
 import 'calendar_time_grid.dart';
 import 'calendar_widgets.dart';
@@ -136,6 +137,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
     required String? voiceSatelliteId,
     DateTime? initialDate,
     TimeOfDay? initialTime,
+    String? initialSourceId,
   }) async {
     if (writableSources.isEmpty) return;
     final ha = ref.read(homeAssistantServiceProvider);
@@ -146,6 +148,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
       use24h: use24h,
       initialDate: initialDate,
       initialTime: initialTime,
+      initialSourceId: initialSourceId,
       voiceSatelliteId: voiceSatelliteId,
       onVoiceStarted: () {
         ref.read(toastProvider.notifier).show(
@@ -261,18 +264,22 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
         .toList();
 
     final sourceMap = {for (final s in enabled) s.id: s};
+    final visibleSources =
+        enabled.where((s) => !_hidden.contains(s.id)).toList();
     final ctx = CalendarViewContext(
       sources: sourceMap,
       use24h: use24h,
       now: _now,
+      writableSourceIds: writable.map((s) => s.id).toSet(),
       onCreateEvent: writable.isEmpty
           ? null
-          : (date, time) => _openCreateEvent(
+          : (date, time, {sourceId}) => _openCreateEvent(
                 writableSources: writable,
                 use24h: use24h,
                 voiceSatelliteId: voiceSatelliteId,
                 initialDate: date,
                 initialTime: time,
+                initialSourceId: sourceId,
               ),
       canDeleteEvent: (event) {
         final s = sourceMap[event.sourceId];
@@ -333,7 +340,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                 ),
                 const _TodayMealsStrip(),
                 Divider(height: 1, color: CalendarColors.of(context).divider),
-                Expanded(child: _body(view, range, events, ctx, narrow)),
+                Expanded(
+                  child: _body(view, range, visibleSources, events, ctx, narrow),
+                ),
               ],
             );
           },
@@ -345,12 +354,21 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
   Widget _body(
     CalendarView view,
     DateTimeRange range,
+    List<CalendarSource> visibleSources,
     List<CalendarEvent> events,
     CalendarViewContext ctx,
     bool narrow,
   ) {
     final key = ValueKey('${view.name}-${range.start}');
     switch (view) {
+      case CalendarView.people:
+        return CalendarPeopleView(
+          key: key,
+          day: range.start,
+          sources: visibleSources,
+          events: events,
+          ctx: ctx,
+        );
       case CalendarView.month:
         return CalendarMonthView(
           key: key,
