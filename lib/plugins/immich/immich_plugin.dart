@@ -376,8 +376,11 @@ const _photoSourcesHtml = r'''
     var showWeights = activeSourceCount() >= 2;
     root.appendChild(toggle('Memories ("On This Day")', state.memoriesEnabled,
       function (v) { state.memoriesEnabled = v; commit(); render(); }));
-    if (showWeights && state.memoriesEnabled) {
-      root.appendChild(weightSlider('Memories', 'memoriesWeight'));
+    if (state.memoriesEnabled) {
+      root.appendChild(toggle('Prefer photos with faces', state.memoriesPreferFaces,
+        function (v) { state.memoriesPreferFaces = v; commit(); }));
+      root.appendChild(hint('Unnamed faces count. If no faces are detected, all memories are eligible.', false));
+      if (showWeights) root.appendChild(weightSlider('Memories', 'memoriesWeight'));
     }
 
     root.appendChild(toggle('Album', state.albumEnabled,
@@ -427,6 +430,7 @@ const _photoSourcesHtml = r'''
     yahk.action('photo-sources').then(function (data) {
       state = data.selected || {};
       if (state.memoriesEnabled === undefined) state.memoriesEnabled = true;
+      if (state.memoriesPreferFaces === undefined) state.memoriesPreferFaces = false;
       if (state.albumEnabled === undefined) state.albumEnabled = false;
       if (state.albumId === undefined) state.albumId = '';
       if (state.peopleEnabled === undefined) state.peopleEnabled = false;

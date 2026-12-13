@@ -90,6 +90,7 @@ class TouchIndicatorConfig {
 /// Default state matches the pre-multi-source behavior: Memories only.
 class PhotoSourcesConfig {
   final bool memoriesEnabled;
+  final bool memoriesPreferFaces;
   final bool albumEnabled;
   final String albumId;
   final bool peopleEnabled;
@@ -106,6 +107,7 @@ class PhotoSourcesConfig {
 
   const PhotoSourcesConfig({
     this.memoriesEnabled = true,
+    this.memoriesPreferFaces = false,
     this.albumEnabled = false,
     this.albumId = '',
     this.peopleEnabled = false,
@@ -135,6 +137,7 @@ class PhotoSourcesConfig {
 
   PhotoSourcesConfig copyWith({
     bool? memoriesEnabled,
+    bool? memoriesPreferFaces,
     bool? albumEnabled,
     String? albumId,
     bool? peopleEnabled,
@@ -148,6 +151,7 @@ class PhotoSourcesConfig {
   }) {
     return PhotoSourcesConfig(
       memoriesEnabled: memoriesEnabled ?? this.memoriesEnabled,
+      memoriesPreferFaces: memoriesPreferFaces ?? this.memoriesPreferFaces,
       albumEnabled: albumEnabled ?? this.albumEnabled,
       albumId: albumId ?? this.albumId,
       peopleEnabled: peopleEnabled ?? this.peopleEnabled,
@@ -163,6 +167,7 @@ class PhotoSourcesConfig {
 
   Map<String, dynamic> toJson() => {
         'memoriesEnabled': memoriesEnabled,
+        'memoriesPreferFaces': memoriesPreferFaces,
         'albumEnabled': albumEnabled,
         'albumId': albumId,
         'peopleEnabled': peopleEnabled,
@@ -178,6 +183,7 @@ class PhotoSourcesConfig {
   factory PhotoSourcesConfig.fromJson(Map<String, dynamic> json) =>
       PhotoSourcesConfig(
         memoriesEnabled: json['memoriesEnabled'] as bool? ?? true,
+        memoriesPreferFaces: json['memoriesPreferFaces'] as bool? ?? false,
         albumEnabled: json['albumEnabled'] as bool? ?? false,
         albumId: json['albumId'] as String? ?? '',
         peopleEnabled: json['peopleEnabled'] as bool? ?? false,
@@ -196,6 +202,7 @@ class PhotoSourcesConfig {
       identical(this, other) ||
       other is PhotoSourcesConfig &&
           memoriesEnabled == other.memoriesEnabled &&
+          memoriesPreferFaces == other.memoriesPreferFaces &&
           albumEnabled == other.albumEnabled &&
           albumId == other.albumId &&
           peopleEnabled == other.peopleEnabled &&
@@ -210,6 +217,7 @@ class PhotoSourcesConfig {
   @override
   int get hashCode => Object.hash(
         memoriesEnabled,
+        memoriesPreferFaces,
         albumEnabled,
         albumId,
         peopleEnabled,
