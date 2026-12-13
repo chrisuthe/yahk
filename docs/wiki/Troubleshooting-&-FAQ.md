@@ -13,11 +13,14 @@ journalctl -u yahk.service -f      # follow the kiosk log
 systemctl status yahk.service      # is the app running?
 ```
 
-## I can't reach the web portal (`yahk.local:8090`)
+## I can't reach the web portal (`<kiosk-name>.local:8090`)
 
 - **Use the IP address instead.** Phones often can't resolve `.local` (mDNS) names. The
   kiosk's **[[Network|Network & System]]** panel shows the numeric URL
   (`http://<kiosk-ip>:8090`) and a QR code — use those.
+- **Using `yahk.local`?** Each Pi now has its own name, such as `yahk-3f9a`, and re-running
+  the setup script renames a Pi that was called `yahk`. The kiosk's Network panel shows the
+  current **Device name**.
 - **Same network?** Your phone/laptop and the kiosk must be on the same LAN/subnet.
 - **Is the app up?** `systemctl status yahk.service` on the Pi.
 
@@ -121,8 +124,8 @@ See **[[Android Tablet]]** for install and setup.
 - **An update says it needs permission** — YAHK opens Android's **Install unknown apps**
   page; turn it on for YAHK and try again. Android then asks you to confirm each update —
   tap **Update**.
-- **Can't reach the portal** — use `http://<tablet-ip>:8090`. `yahk.local` is the Pi's
-  name and doesn't reach a tablet. The tablet's IP is in YAHK's **Network** panel and in
+- **Can't reach the portal** — use `http://<tablet-ip>:8090`. A tablet has no `.local`
+  name. The tablet's IP is in YAHK's **Network** panel and in
   Android's Wi-Fi settings.
 - **The screen goes dark** — YAHK doesn't keep the screen on yet. Raise the tablet's
   screen timeout, or turn on **Stay awake** in Android's developer options.

@@ -9,7 +9,7 @@ the four photo sources, and what the Home screen shows over them.
 
 ## Connect Immich
 
-In the [[web portal|The Web Portal]] (`http://yahk.local:8090`) or on-device Settings,
+In the [[web portal|The Web Portal]] (`http://<kiosk-name>.local:8090`) or on-device Settings,
 open **Immich** and enter:
 
 | Field | Example | Where to get it |

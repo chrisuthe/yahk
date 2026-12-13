@@ -47,10 +47,12 @@ curl -sL https://raw.githubusercontent.com/chrisuthe/yahk/main/scripts/setup-pi.
 
 ## What an update can change outside the app
 
-Besides swapping the app bundle, the updater keeps three root-owned pieces current from
+Besides swapping the app bundle, the updater keeps these root-owned pieces current from
 files shipped inside the bundle: itself (`/usr/bin/yahk-updater`), the launcher that starts
-flutter-pi (`/usr/local/bin/yahk-launch`), and the rule that lets YAHK restart its own
-service. A new version of the updater only *runs* on the following update, so a change of
+flutter-pi (`/usr/local/bin/yahk-launch`), the rule that lets YAHK restart its own
+service, and the hostname helper (`/usr/local/bin/yahk-set-hostname`) with the rule that
+lets YAHK [[rename the device|Network & System]]. An update installs that helper but never
+renames the Pi; only re-running the setup script or a rename in Settings does that. A new version of the updater only *runs* on the following update, so a change of
 this kind — screen rotation was the first — reaches an existing install **one update after**
 the release that ships it. To apply it straight away:
 

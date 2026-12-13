@@ -39,7 +39,7 @@ Open-source Flutter smart home kiosk — a Google Nest Hub replacement. It is bu
 - [Notifications](https://github.com/chrisuthe/yahk/wiki/Notifications) pushed over MQTT or HTTP — including camera alerts, an Android full-screen **doorbell call view with two-way Talk**, and one-click [Home Assistant Blueprints](blueprints/automation/yahk/).
 - [Display & night mode](https://github.com/chrisuthe/yahk/wiki/Display-%26-Night-Mode) — display profiles, UI scale, landscape or portrait orientation, and night mode by clock, HA entity or API.
 - [Navigation & gestures](https://github.com/chrisuthe/yahk/wiki/Navigation-%26-Gestures) — swipe screens and configurable edge menus.
-- [Web portal](https://github.com/chrisuthe/yahk/wiki/The-Web-Portal) at `http://yahk.local:8090`, at near-full parity with on-device Settings; on-device screenshot and screen-recording tools.
+- [Web portal](https://github.com/chrisuthe/yahk/wiki/The-Web-Portal) at `http://<kiosk-name>.local:8090` (each Pi gets its own name, such as `yahk-3f9a`), at near-full parity with on-device Settings; on-device screenshot and screen-recording tools.
 - [OTA updates](https://github.com/chrisuthe/yahk/wiki/Updating) from GitHub or Gitea releases, with rollback on the Pi.
 
 ## Screenshots
@@ -82,7 +82,7 @@ You need a Raspberry Pi 5 (2 GB+), an 8 GB+ microSD card, a display (11" AMOLED,
    ```
 
    This installs the dependencies, builds our [flutter-pi fork](https://github.com/chrisuthe/flutter-pi-hearth/tree/hearth), downloads the latest release, and starts YAHK under systemd.
-3. Open `http://yahk.local:8090` from any device on your network and enter the PIN shown on the kiosk.
+3. Open the address the script prints at the end — `http://yahk-xxxx.local:8090`, where `yahk-xxxx` is the Pi's own name — from any device on your network, and enter the PIN shown on the kiosk. If `.local` doesn't resolve, use the Pi's IP address.
 
 The wiki has the details: [Installation](https://github.com/chrisuthe/yahk/wiki/Installation), [The Web Portal](https://github.com/chrisuthe/yahk/wiki/The-Web-Portal) and [Updating](https://github.com/chrisuthe/yahk/wiki/Updating).
 

@@ -49,7 +49,9 @@ The script does everything automatically:
 - **Builds flutter-pi** from the [YAHK fork](https://github.com/chrisuthe/flutter-pi-hearth/tree/hearth)
   (patched for a live video pipeline).
 - **Downloads the latest app bundle** from GitHub Releases into `/opt/yahk/bundle`.
-- **Sets the hostname to `yahk`** and publishes `yahk.local` over mDNS.
+- **Gives the Pi its own hostname** — `yahk-` and the last four hex digits of its serial
+  number, such as `yahk-3f9a` — and publishes it as `yahk-3f9a.local` over mDNS. See
+  [Choosing the name](#choosing-the-name) below.
 - **Installs systemd services** — the kiosk (`yahk.service`), a daily/boot
   **updater**, and a **rollback** service that reverts to the previous bundle if the app
   fails to start repeatedly.
@@ -62,23 +64,50 @@ When it finishes, the kiosk starts on its own.
 > This same command **also updates** an existing install — re-run it any time. See
 > [[Updating]].
 
+### Choosing the name
+
+Each Pi gets a name of its own, so two kiosks on one network never fight over the same
+address. The script decides it like this:
+
+- A Pi still on a **stock name** — `raspberrypi`, or the `yahk` / `hearth` that older YAHK
+  installs used — is renamed to `yahk-xxxx`, from its serial number. The same Pi always
+  gets the same name, so re-running the script never changes it again.
+- A name you chose yourself, for example in Raspberry Pi Imager, is **kept**.
+- To pick the name now, pass `YAHK_HOSTNAME`:
+
+  ```bash
+  curl -sL https://raw.githubusercontent.com/chrisuthe/yahk/main/scripts/setup-pi.sh | sudo YAHK_HOSTNAME=kitchen bash
+  ```
+
+  A name is letters, digits and hyphens, up to 63 characters, not starting or ending with a
+  hyphen.
+
+You can rename the kiosk later from **Settings → Network → Device name**, on the kiosk or in
+the portal. See **[[Network & System]]**.
+
+> **Upgrading an install named `yahk`?** Re-running the script renames it to `yahk-xxxx`,
+> so bookmarks and anything else that used `yahk.local` need the new address; the
+> script prints it when it finishes. Automatic updates never rename a Pi. The Home Assistant
+> MQTT device keeps its ID, so your automations still work.
+
 ## Step 3 — Pair from the web portal
 
 Once the kiosk is up, it shows a **PIN** on its display. On any device on the same
 network, open:
 
 ```
-http://yahk.local:8090
+http://yahk-xxxx.local:8090
 ```
 
-(If `yahk.local` doesn't resolve from your phone, use the Pi's IP address instead —
-`http://<pi-ip>:8090`. The kiosk's **[[Network|Network & System]]** panel shows both the
-IP URL and a QR code.)
+using the Pi's name, which the script printed when it finished (`Web portal: http://…`).
+(If the `.local` name doesn't resolve from your phone, use the Pi's IP address instead —
+`http://<pi-ip>:8090`. The kiosk's **[[Network|Network & System]]** panel shows both
+addresses and a QR code.)
 
 Enter the PIN shown on the kiosk. That unlocks the **[[web portal|The Web Portal]]** — the
 plugin sidebar that mirrors the on-device Settings, where you set up every integration.
 
-![The YAHK web portal PIN prompt at yahk.local:8090](images/portal-pin.png)
+![The YAHK web portal PIN prompt](images/portal-pin.png)
 *📷 Planned screenshot — the portal's PIN entry screen. See [[SHOTLIST]].*
 
 ## Step 4 — Set up your integrations

@@ -1,6 +1,6 @@
 # The Web Portal
 
-The web portal at **`http://yahk.local:8090`** is where you configure YAHK. It mirrors
+The web portal at **`http://<kiosk-name>.local:8090`** is where you configure YAHK. It mirrors
 the on-device Settings screen as a **plugin sidebar**, so nearly everything can be set up
 from a browser on your phone or laptop instead of typing on the kiosk.
 
@@ -12,11 +12,14 @@ portal sidebar," this is the surface it means.
 
 ## Getting in
 
-1. On any device on the same network, browse to `http://yahk.local:8090`.
-   - If `yahk.local` doesn't resolve, use the kiosk's IP address: `http://<kiosk-ip>:8090`.
+1. On any device on the same network, browse to `http://<kiosk-name>.local:8090`, where
+   `<kiosk-name>` is the Pi's own name — `yahk-` and four hex digits, such as `yahk-3f9a`,
+   unless you chose another. The setup script prints it, and the kiosk's
+   **[[Network|Network & System]]** panel shows it as **Device name**.
+   - If the `.local` name doesn't resolve, use the kiosk's IP address: `http://<kiosk-ip>:8090`.
      The **[[Network|Network & System]]** panel on the kiosk shows the exact address and a QR
      code.
-   - On an **[[Android Tablet]]** always use the IP address — `yahk.local` is the Pi's name.
+   - On an **[[Android Tablet]]** always use the IP address — a tablet has no `.local` name.
 2. Enter the 4-digit **PIN** shown in the kiosk's **Network** panel.
 3. You're in. Your browser stays signed in for a day, or until YAHK restarts, whichever
    comes first.
