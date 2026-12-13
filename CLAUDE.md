@@ -144,9 +144,9 @@ and libraries are grouped into one `kotlin` PR so they never split versions.
 **The Flutter pin is not independent.** `flutterpi_tool` must ship arm64 engine
 support before the Pi can build a given Flutter version, and that has lagged by
 up to nine weeks. Always bump `flutterpi_tool` first; its changelog states which
-Flutter versions it unlocked. All four `flutter-version` pins (GitHub + Gitea ×
-desktop + Pi) must move together — a split makes Renovate emit competing update
-branches. `dart` (the `environment: sdk:` constraint) is similarly pinned because
+Flutter versions it unlocked. All six `flutter-version` pins (GitHub + Gitea ×
+`build.yml` and the two in `build-pi-image.yml`) must move together — a split
+makes Renovate emit competing update branches. `dart` (the `environment: sdk:` constraint) is similarly pinned because
 the desktop workflow uses `channel: stable` and would stay green on a raised SDK
 floor while the Pi's pinned older Flutter breaks.
 
@@ -162,11 +162,23 @@ pinned at 3.47.7, which passed the same check on the same kind of clip (see
 `docs/specs/2026-10-13-v1.21.0-release-readiness.md`). Before accepting any
 Flutter bump, cast a 1080p direct-play title on a real Pi.
 
-**`flutterpi_tool` is temporarily installed from an unreleased upstream commit.**
-The latest pub.dev release (0.12.0) does not compile against Flutter 3.47, so
-both Pi workflows pin upstream's 3.47 commit by full SHA. A `# Renovate anchor:`
-comment beside it keeps Renovate watching for the next release. Move back to a
-pub.dev version when one ships with 3.47 support — tracked in issue #226.
+**Flutter 3.50 is blocked.** The pin went to 3.50.2 and was reverted before
+v2.10.0: `flutterpi_tool` cannot be installed on it. 3.50 made `flutter_tools` a
+pub workspace whose members are path dependencies, and pub rejects those in an
+SDK dependency, so `dart pub global activate` exits 65 for the pinned commit,
+for 0.13.0, and for upstream's open 3.50 PR (ardera/flutterpi_tool#102, issue
+#103; flutter/flutter#198050). Desktop CI does not catch it. `renovate.json`
+caps `flutter` below 3.50; lift the cap only once a `flutterpi_tool` release
+installs on the new version. 3.50.2 never ran on a Pi.
+
+**`flutterpi_tool` is installed from an upstream commit, not from pub.dev.**
+Both Pi workflows activate it with `--source git` at full SHA `248d7991…`,
+upstream's "add support for flutter 3.47" commit, pinned when the latest pub.dev
+release (0.12.0) did not compile against Flutter 3.47. pub.dev has since
+published 0.13.0 (2026-11-08, "flutter 3.47.x compatibility"), which is that
+commit plus the release commit, and the `# Renovate anchor:` comment beside the
+install line now reads 0.13.0. The workflows have not moved to it, and their
+comments still describe 0.12.0 — switching the install is issue #226.
 
 **The Ava fork is pinned as a git submodule, which Renovate does not track.**
 `android/third_party/ava` records a commit (tag `v0.6.2-yahk.1`), and Renovate's
