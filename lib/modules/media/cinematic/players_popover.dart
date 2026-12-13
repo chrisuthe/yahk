@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/media_tokens.dart';
+import '../../../app/theme/yahk_colors.dart';
 import '../../../app/tokens/tokens.dart';
 import '../../../config/hub_config.dart';
 import '../../../models/music_state.dart';
@@ -17,8 +18,7 @@ import 'player_row.dart';
 /// Tap outside the inner card or the close button to dismiss.
 ///
 /// The popover surfaces three concerns:
-///   - Group switching (chips at the top — one per existing sync
-///     leader and per solo player; tapping switches the active player)
+///   - Destination selection and inline group inspection
 ///   - The active group's identity (name, member count, current track,
 ///     "Transfer here" to move the playing queue here)
 ///   - Membership / per-player volume / mute on the active group
@@ -114,7 +114,6 @@ class _PopoverContent extends ConsumerWidget {
     final rooms = targets.rooms;
     final leader = rooms[id]!;
     final members = targets.members[id]!;
-    final others = rooms.keys.where((key) => targets.leaderOf(key) != id);
     final groups =
         [
           for (final entry in targets.destinations)
@@ -129,6 +128,9 @@ class _PopoverContent extends ConsumerWidget {
           if (a.leaderId == id) return -1;
           if (b.leaderId == id) return 1;
           if (a.playing != b.playing) return a.playing ? -1 : 1;
+          if ((a.memberCount > 1) != (b.memberCount > 1)) {
+            return a.memberCount > 1 ? -1 : 1;
+          }
           return a.name.compareTo(b.name);
         });
     final queue = music.queueIdFor(id);
@@ -154,45 +156,10 @@ class _PopoverContent extends ConsumerWidget {
       PlaybackState.stopped => 'Stopped',
       PlaybackState.idle => 'Idle',
     };
-    Widget row(String key, bool inGroup) => PlayerRow(
-      key: ValueKey(key),
-      player: rooms[key]!,
-      name: targets.labels[key]!,
-      inGroup: inGroup,
-      onMembershipToggle: key == id
-          ? null
-          : () => inGroup
-                ? music.setMembers(id, remove: [key])
-                : music.setMembers(id, add: [key]),
-      onVolumeChanged: (v) => music.setVolume(key, v),
-      onMuteToggle: (m) => music.setMute(key, m),
-    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Header(onClose: onClose),
-        SizedBox(
-          height: 44,
-          child: ListView.separated(
-            key: ValueKey(id),
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
-            itemCount: groups.length,
-            separatorBuilder: (_, _) => const SizedBox(width: YahkSpacing.x2),
-            itemBuilder: (_, i) {
-              final g = groups[i];
-              return Semantics(
-                selected: g.leaderId == id,
-                button: true,
-                child: _GroupChip(
-                  group: g,
-                  active: g.leaderId == id,
-                  onTap: () => select(g.leaderId),
-                ),
-              );
-            },
-          ),
-        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
           child: Column(
@@ -270,21 +237,13 @@ class _PopoverContent extends ConsumerWidget {
           color: Color.fromRGBO(255, 255, 255, 0.06),
         ),
         Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _SectionLabel('IN THIS GROUP · ${members.length}'),
-                for (final key in members) row(key, true),
-                if (others.isNotEmpty) ...[
-                  const SizedBox(height: YahkSpacing.x2),
-                  _SectionLabel('ADD TO GROUP · ${others.length}'),
-                  for (final key in others) row(key, false),
-                ],
-              ],
-            ),
+          child: _PlayerList(
+            key: ValueKey(id),
+            groups: groups,
+            activeId: id,
+            targets: targets,
+            music: music,
+            onSelect: select,
           ),
         ),
         const Divider(
@@ -336,92 +295,156 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _GroupChip extends StatelessWidget {
-  final _Group group;
-  final bool active;
-  final VoidCallback onTap;
+class _PlayerList extends StatefulWidget {
+  final List<_Group> groups;
+  final String activeId;
+  final MusicDestinations targets;
+  final MusicAssistantService music;
+  final ValueChanged<String> onSelect;
 
-  const _GroupChip({
-    required this.group,
-    required this.active,
-    required this.onTap,
+  const _PlayerList({
+    super.key,
+    required this.groups,
+    required this.activeId,
+    required this.targets,
+    required this.music,
+    required this.onSelect,
   });
 
   @override
+  State<_PlayerList> createState() => _PlayerListState();
+}
+
+class _PlayerListState extends State<_PlayerList> {
+  late String? _expanded = widget.activeId;
+
+  Widget _room(String id, {required bool nested}) {
+    final target = widget.activeId;
+    final inGroup = widget.targets.leaderOf(id) == target;
+    return PlayerRow(
+      key: ValueKey(id),
+      player: widget.targets.rooms[id]!,
+      name: widget.targets.labels[id]!,
+      inGroup: inGroup,
+      isLeader: nested && widget.targets.leaderOf(id) == id,
+      onSelect: nested ? null : () => widget.onSelect(id),
+      onMembershipToggle: id == target
+          ? null
+          : () => inGroup
+                ? widget.music.setMembers(target, remove: [id])
+                : widget.music.setMembers(target, add: [id]),
+      onVolumeChanged: (v) => widget.music.setVolume(id, v),
+      onMuteToggle: (m) => widget.music.setMute(id, m),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final isGroup = group.memberCount > 1;
-    return Material(
-      color: active
-          ? const Color.fromRGBO(255, 255, 255, 0.18)
-          : const Color.fromRGBO(255, 255, 255, 0.04),
-      borderRadius: BorderRadius.circular(MediaRadii.pill),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(MediaRadii.pill),
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 240),
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: active
-                  ? const Color.fromRGBO(255, 255, 255, 0.25)
-                  : const Color.fromRGBO(255, 255, 255, 0.06),
-              width: 1,
+    final colors = context.yahkColors;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Column(
+        children: [
+          for (final group in widget.groups) ...[
+            Material(
+              key: ValueKey(group.leaderId),
+              color: colors.inkAt(
+                group.leaderId == widget.activeId ? 0.12 : 0.035,
+              ),
+              borderRadius: BorderRadius.circular(MediaRadii.hero),
+              child: group.memberCount == 1
+                  ? _room(group.leaderId, nested: false)
+                  : _group(group),
             ),
-            borderRadius: BorderRadius.circular(MediaRadii.pill),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                isGroup ? Icons.speaker_group : Icons.speaker,
-                size: YahkIcon.xs,
-                color: Colors.white,
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  group.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: YahkFont.caption,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-              if (isGroup) ...[
-                const SizedBox(width: 4),
-                Text(
-                  '+${group.memberCount - 1}',
-                  style: const TextStyle(
-                    fontSize: YahkFont.caption,
-                    fontWeight: FontWeight.w600,
-                    color: Color.fromRGBO(
-                      255,
-                      255,
-                      255,
-                      MediaTextOpacity.eyebrow,
+            const SizedBox(height: 4),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _group(_Group group) {
+    final id = group.leaderId;
+    final open = _expanded == id;
+    final active = widget.activeId == id;
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                selected: active,
+                button: true,
+                child: InkWell(
+                  onTap: () => widget.onSelect(id),
+                  child: SizedBox(
+                    height: 56,
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 44,
+                          child: Icon(
+                            active ? Icons.check_circle : Icons.speaker_group,
+                            size: 20,
+                            color: active
+                                ? MediaColors.sendspinGreen
+                                : context.yahkColors.textSecondary,
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            group.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: YahkFont.label,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        if (group.playing)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 8),
+                            child: Icon(
+                              Icons.graphic_eq,
+                              semanticLabel: 'Playing',
+                              size: 18,
+                              color: MediaColors.sendspinGreen,
+                            ),
+                          ),
+                        Text(
+                          '${group.memberCount} rooms',
+                          style: TextStyle(
+                            color: context.yahkColors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              ],
-              if (group.playing) ...[
-                const SizedBox(width: 6),
-                Container(
-                  width: 5,
-                  height: 5,
-                  decoration: const BoxDecoration(
-                    color: MediaColors.sendspinGreen,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ],
-            ],
-          ),
+              ),
+            ),
+            Semantics(
+              expanded: open,
+              child: IconButton(
+                tooltip: '${open ? 'Hide' : 'Show'} members of ${group.name}',
+                icon: Icon(open ? Icons.expand_less : Icons.expand_more),
+                onPressed: () => setState(() => _expanded = open ? null : id),
+              ),
+            ),
+          ],
         ),
-      ),
+        if (open)
+          Padding(
+            padding: const EdgeInsets.only(left: 20),
+            child: Column(
+              children: [
+                for (final member in widget.targets.members[id]!)
+                  _room(member, nested: true),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
@@ -657,30 +680,6 @@ class _GroupSliderState extends State<_GroupSlider> {
           ),
         );
       },
-    );
-  }
-}
-
-class _SectionLabel extends StatelessWidget {
-  final String text;
-  const _SectionLabel(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(
-        top: YahkSpacing.x2,
-        bottom: YahkSpacing.x1,
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: YahkFont.caption,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 1.4,
-          color: Color.fromRGBO(255, 255, 255, 0.55),
-        ),
-      ),
     );
   }
 }

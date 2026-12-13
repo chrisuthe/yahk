@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../app/media_tokens.dart';
+import '../../../app/theme/yahk_colors.dart';
 import '../../../app/tokens/tokens.dart';
 import '../../../models/music_state.dart';
 
@@ -11,6 +12,8 @@ class PlayerRow extends StatelessWidget {
   final MusicPlayerState player;
   final String name;
   final bool inGroup;
+  final bool isLeader;
+  final VoidCallback? onSelect;
   final VoidCallback? onMembershipToggle;
   final ValueChanged<double> onVolumeChanged;
   final ValueChanged<bool> onMuteToggle;
@@ -20,6 +23,8 @@ class PlayerRow extends StatelessWidget {
     required this.player,
     required this.name,
     required this.inGroup,
+    required this.isLeader,
+    required this.onSelect,
     required this.onMembershipToggle,
     required this.onVolumeChanged,
     required this.onMuteToggle,
@@ -27,237 +32,125 @@ class PlayerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              if (onMembershipToggle == null)
-                const Text(
-                  'Leader',
-                  style: TextStyle(
-                    color: MediaColors.sendspinGreen,
-                    fontSize: YahkFont.caption,
-                    fontWeight: FontWeight.w600,
-                  ),
-                )
-              else
-                IconButton(
-                  tooltip: inGroup
-                      ? 'Remove $name from group'
-                      : 'Add $name to group',
-                  onPressed: onMembershipToggle,
-                  icon: Icon(
-                    inGroup
-                        ? Icons.remove_circle_outline
-                        : Icons.add_circle_outline,
-                  ),
-                ),
-              const SizedBox(width: YahkSpacing.x3),
-              Expanded(
-                child: _NameAndStatus(player: player, name: name),
-              ),
-              const SizedBox(width: YahkSpacing.x3),
-              Semantics(
-                button: true,
-                label: player.muted ? 'Unmute $name' : 'Mute $name',
-                child: _MutePill(
-                  muted: player.muted,
-                  onTap: () => onMuteToggle(!player.muted),
-                ),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: YahkSpacing.x2, left: 34),
-            child: Row(
-              children: [
-                Icon(
-                  player.muted || player.volume <= 0
-                      ? Icons.volume_off
-                      : Icons.volume_up,
-                  size: 12,
-                  color: const Color.fromRGBO(
-                    255,
-                    255,
-                    255,
-                    MediaTextOpacity.tertiary,
-                  ),
-                ),
-                const SizedBox(width: YahkSpacing.x2),
-                Expanded(
-                  child: Semantics(
-                    label: '$name volume',
-                    slider: true,
-                    child: _ThinSlider(
-                      value: player.muted ? 0.0 : player.volume,
-                      dim: player.muted,
-                      onChanged: onVolumeChanged,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: YahkSpacing.x2),
-                SizedBox(
-                  width: YahkSpacing.x6,
-                  child: Text(
-                    '${(player.volume * 100).round()}',
-                    textAlign: TextAlign.right,
-                    style: MediaTextStyles.tabular(
-                      YahkFont.caption,
-                      color: const Color.fromRGBO(
-                        255,
-                        255,
-                        255,
-                        MediaTextOpacity.tertiary,
+    final colors = context.yahkColors;
+    final selected = onSelect != null && inGroup;
+    final volume = (player.volume * 100).round();
+    final higher = (volume + 5).clamp(0, 100);
+    final lower = (volume - 5).clamp(0, 100);
+    return Row(
+      children: [
+        Expanded(
+          flex: 2,
+          child: Semantics(
+            button: onSelect != null,
+            selected: onSelect == null ? null : selected,
+            child: InkWell(
+              onTap: onSelect,
+              child: SizedBox(
+                height: 56,
+                child: Row(
+                  children: [
+                    if (onSelect != null)
+                      SizedBox(
+                        width: 44,
+                        child: Icon(
+                          selected ? Icons.check_circle : Icons.speaker,
+                          size: 20,
+                          color: selected
+                              ? MediaColors.sendspinGreen
+                              : colors.textSecondary,
+                        ),
+                      )
+                    else
+                      const SizedBox(width: 24),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: YahkFont.label,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          if (isLeader ||
+                              player.isPlaying ||
+                              player.isSendspinPlayer)
+                            Text(
+                              isLeader
+                                  ? 'Leader'
+                                  : player.isPlaying
+                                  ? 'Playing'
+                                  : 'Sendspin',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: MediaColors.sendspinGreen,
+                                fontSize: YahkFont.caption,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _NameAndStatus extends StatelessWidget {
-  final MusicPlayerState player;
-  final String name;
-
-  const _NameAndStatus({required this.player, required this.name});
-
-  @override
-  Widget build(BuildContext context) {
-    final isSendspin = player.isSendspinPlayer;
-    final typeLabel = switch (player.playerType) {
-      'sendspin' => 'Sendspin',
-      'sonos' => 'Sonos',
-      'airplay' => 'AirPlay',
-      'cast' => 'Cast',
-      _ => 'Player',
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            Flexible(
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: YahkFont.label,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  ],
                 ),
               ),
             ),
-            if (isSendspin) ...[
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                decoration: BoxDecoration(
-                  color: MediaColors.sendspinGreen,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-                child: const Text(
-                  'SENDSPIN',
-                  style: TextStyle(
-                    fontSize: 8,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-            ],
-            if (player.isPlaying) ...[
-              const SizedBox(width: 8),
-              Container(
-                width: 5,
-                height: 5,
-                decoration: const BoxDecoration(
-                  color: MediaColors.sendspinGreen,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ],
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(
-          player.isSyncLeader
-              ? '$typeLabel · sync leader'
-              : (player.isSyncMember ? '$typeLabel · synced' : typeLabel),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: YahkFont.caption,
-            fontWeight: FontWeight.w400,
-            color: player.isSyncLeader
-                ? MediaColors.sendspinGreen
-                : const Color.fromRGBO(255, 255, 255, MediaTextOpacity.section),
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _MutePill extends StatelessWidget {
-  final bool muted;
-  final VoidCallback onTap;
-
-  const _MutePill({required this.muted, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: muted
-          ? MediaColors.muteActiveBackground
-          : const Color.fromRGBO(255, 255, 255, 0.06),
-      borderRadius: BorderRadius.circular(MediaRadii.pill),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(MediaRadii.pill),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 9,
-            vertical: YahkSpacing.x1,
+        IconButton(
+          tooltip: player.muted ? 'Unmute $name' : 'Mute $name',
+          onPressed: () => onMuteToggle(!player.muted),
+          icon: Icon(
+            player.muted ? Icons.volume_off : Icons.volume_up,
+            size: 18,
+            color: player.muted
+                ? MediaColors.muteActiveText
+                : colors.textSecondary,
           ),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: muted
-                  ? MediaColors.muteActiveBorder
-                  : const Color.fromRGBO(255, 255, 255, 0.10),
-              width: 1,
+        ),
+        Expanded(
+          child: Semantics(
+            label: '$name volume',
+            slider: true,
+            value: '$volume%',
+            increasedValue: '$higher%',
+            decreasedValue: '$lower%',
+            onIncrease: () => onVolumeChanged(higher / 100),
+            onDecrease: () => onVolumeChanged(lower / 100),
+            child: _ThinSlider(
+              value: player.muted ? 0.0 : player.volume,
+              dim: player.muted,
+              onChanged: onVolumeChanged,
             ),
-            borderRadius: BorderRadius.circular(MediaRadii.pill),
           ),
+        ),
+        SizedBox(
+          width: 36,
           child: Text(
-            muted ? 'Muted' : 'Mute',
-            style: TextStyle(
-              fontSize: YahkFont.caption,
-              fontWeight: FontWeight.w600,
-              color: muted
-                  ? MediaColors.muteActiveText
-                  : const Color.fromRGBO(
-                      255,
-                      255,
-                      255,
-                      MediaTextOpacity.tertiary,
-                    ),
+            '$volume',
+            textAlign: TextAlign.right,
+            style: MediaTextStyles.tabular(
+              YahkFont.caption,
+              color: colors.textSecondary,
             ),
           ),
         ),
-      ),
+        if (onMembershipToggle != null)
+          IconButton(
+            tooltip: inGroup ? 'Remove $name from group' : 'Add $name to group',
+            onPressed: onMembershipToggle,
+            icon: Icon(
+              inGroup ? Icons.remove_circle_outline : Icons.add_circle_outline,
+            ),
+          )
+        else
+          const SizedBox(width: 48),
+      ],
     );
   }
 }
@@ -310,7 +203,7 @@ class _ThinSliderState extends State<_ThinSlider> {
         final width = constraints.maxWidth;
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapDown: (d) => _emit(d.localPosition.dx, width, immediate: true),
+          onTapUp: (d) => _emit(d.localPosition.dx, width, immediate: true),
           onHorizontalDragUpdate: (d) =>
               _emit(d.localPosition.dx, width, immediate: false),
           onHorizontalDragEnd: (_) {

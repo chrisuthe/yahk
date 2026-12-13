@@ -267,7 +267,12 @@ void main() {
         activeZoneName: 'Office',
         activeZoneId: 'queue-b',
       ),
-      for (var i = 0; i < 15; i++)
+      'bedroom': const MusicPlayerState(activeZoneName: 'Bedroom'),
+      'guest': const MusicPlayerState(
+        activeZoneName: 'Guest Room',
+        syncedTo: 'bedroom',
+      ),
+      for (var i = 0; i < 13; i++)
         'room$i': MusicPlayerState(activeZoneName: 'Room $i $kLongName'),
     };
     final music = _FakeMusic(players: players);
@@ -285,9 +290,21 @@ void main() {
     );
     expect(find.text('Leader'), findsOneWidget);
     expect(find.text('Living Room'), findsOneWidget);
-    expect(find.text('+1'), findsOneWidget);
+    expect(find.text('2 rooms'), findsNWidgets(2));
     expect(find.byIcon(Icons.remove_circle_outline), findsOneWidget);
-    await tester.tap(find.text('Office').first);
+    expect(find.text('Guest Room'), findsNothing);
+    await tester.tap(find.byTooltip('Show members of Bedroom'));
+    await _settle(tester);
+    expect(find.text('Guest Room'), findsOneWidget);
+    expect(find.text('Living Room'), findsNothing);
+    expect(container.read(selectedPlayerProvider), isNull);
+    await tester.tap(find.byTooltip('Hide members of Bedroom'));
+    await _settle(tester);
+    expect(find.text('Guest Room'), findsNothing);
+    expect(find.text('Leader'), findsNothing);
+    expect(container.read(selectedPlayerProvider), isNull);
+    expect(music.commands, isEmpty);
+    await tester.tap(find.text('Office'));
     await _settle(tester);
     expect(find.text('Idle · 1 room'), findsOneWidget);
     expect(find.text('Temporary · Default: Living Room'), findsOneWidget);
@@ -323,13 +340,18 @@ void main() {
       container.read(hubConfigProvider).toJson(),
     );
     expect(reloaded.defaultMusicZone, 'kitchen');
-    final last = find.byTooltip('Add Room 14 $kLongName to group');
+    final last = find.byTooltip('Add Room 9 $kLongName to group');
     await tester.ensureVisible(last);
     await _settle(tester);
     expect(last.hitTestable(), findsOneWidget);
-    await tester.drag(find.byType(ListView), const Offset(-360, 0));
+    await tester.tap(find.text('Room 9 $kLongName'));
     await _settle(tester);
-    expect(find.text('Room 0 $kLongName').hitTestable(), findsWidgets);
+    expect(container.read(selectedPlayerProvider), 'room9');
+    expect(
+      find.byTooltip('Mute Room 9 $kLongName').hitTestable(),
+      findsOneWidget,
+    );
+    expect(music.commands, hasLength(3));
   });
 
   testLayouts('players popover with six players', (tester, canvas) async {
@@ -343,14 +365,11 @@ void main() {
     final r = tester.getRect(find.byType(PlayerRow).first);
     expect(r.left, greaterThanOrEqualTo(0));
     expect(r.right, lessThanOrEqualTo(canvas.width));
-    final chip = find.descendant(
-        of: find.descendant(
-            of: find.byType(PlayersPopover), matching: find.byType(ListView)),
-        matching: find.text('Main Bedroom'));
-    await tester.ensureVisible(chip);
+    final row = find.text('Main Bedroom');
+    await tester.ensureVisible(row);
     await _settle(tester);
-    expect(chip.hitTestable(), findsOneWidget);
-    expect(tester.getRect(chip).right, lessThanOrEqualTo(canvas.width));
+    expect(row.hitTestable(), findsOneWidget);
+    expect(tester.getRect(row).right, lessThanOrEqualTo(canvas.width));
   });
 
   testLayouts('players popover opened from the browse overlay',
