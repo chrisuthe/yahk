@@ -63,7 +63,7 @@ class _QueueLaneState extends ConsumerState<QueueLane> {
     final music = ref.read(musicAssistantServiceProvider);
     _queueUpdatedSub?.cancel();
     _queueUpdatedSub = music.queueItemsUpdatedStream.listen((queueId) {
-      if (queueId == widget.playerId) {
+      if (queueId == music.queueIdFor(widget.playerId)) {
         _load(showSpinner: false);
       }
     });

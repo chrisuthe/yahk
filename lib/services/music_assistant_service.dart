@@ -6,6 +6,7 @@ import '../utils/logger.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import '../config/hub_config.dart';
 import '../models/music_state.dart';
+import 'sendspin/sendspin_service.dart';
 
 /// Direct WebSocket client for the Music Assistant API.
 ///
@@ -94,6 +95,13 @@ class MusicAssistantService {
   void _setConnected(bool value) {
     if (_isConnected == value) return;
     _isConnected = value;
+    if (!value && _playerStates.isNotEmpty) {
+      final last = _playerStates.values.first;
+      _playerStates.clear();
+      _queueIds.clear();
+      _stateController.add(last.copyWith(available: false));
+      _emitZones();
+    }
     if (!_connectionController.isClosed) {
       _connectionController.add(value);
     }
@@ -122,37 +130,36 @@ class MusicAssistantService {
 
   // --- Playback controls ---
 
-  void playPause(String queueId) =>
-      sendCommand('player_queues/play_pause', {'queue_id': queueId});
+  void playPause(String playerId) => sendCommand('player_queues/play_pause', {
+    'queue_id': queueIdFor(playerId),
+  });
 
-  void nextTrack(String queueId) =>
-      sendCommand('player_queues/next', {'queue_id': queueId});
+  void nextTrack(String playerId) =>
+      sendCommand('player_queues/next', {'queue_id': queueIdFor(playerId)});
 
-  void previousTrack(String queueId) =>
-      sendCommand('player_queues/previous', {'queue_id': queueId});
+  void previousTrack(String playerId) =>
+      sendCommand('player_queues/previous', {'queue_id': queueIdFor(playerId)});
 
   /// Seek to an absolute position (in seconds) within the current track.
-  void seek(String queueId, int positionSeconds) {
+  void seek(String playerId, int positionSeconds) {
     final pos = positionSeconds < 0 ? 0 : positionSeconds;
     sendCommand('player_queues/seek', {
-      'queue_id': _resolveQueueId(queueId),
+      'queue_id': queueIdFor(playerId),
       'position': pos,
     });
   }
 
   /// Remove a single item from a player queue by queue item ID.
-  void removeQueueItem(String queueId, String queueItemId) {
+  void removeQueueItem(String playerId, String queueItemId) {
     sendCommand('player_queues/delete_item', {
-      'queue_id': _resolveQueueId(queueId),
+      'queue_id': queueIdFor(playerId),
       'item_id_or_index': queueItemId,
     });
   }
 
   /// Clear all upcoming items from a player queue.
-  void clearQueue(String queueId) {
-    sendCommand('player_queues/clear', {
-      'queue_id': _resolveQueueId(queueId),
-    });
+  void clearQueue(String playerId) {
+    sendCommand('player_queues/clear', {'queue_id': queueIdFor(playerId)});
   }
 
   /// Mark a media item as favorite by its canonical MA URI.
@@ -175,20 +182,26 @@ class MusicAssistantService {
         {'player_id': playerId, 'volume_level': level});
   }
 
-  void setShuffle(String queueId, bool shuffle) => sendCommand(
-      'player_queues/shuffle',
-      {'queue_id': queueId, 'shuffle_enabled': shuffle});
+  void setShuffle(String playerId, bool shuffle) => sendCommand(
+    'player_queues/shuffle',
+    {'queue_id': queueIdFor(playerId), 'shuffle_enabled': shuffle},
+  );
 
-  void setRepeat(String queueId, String mode) => sendCommand(
-      'player_queues/repeat', {'queue_id': queueId, 'repeat_mode': mode});
+  void setRepeat(String playerId, String mode) => sendCommand(
+    'player_queues/repeat',
+    {'queue_id': queueIdFor(playerId), 'repeat_mode': mode},
+  );
 
   // --- Queue & Library ---
 
-  Future<List<MaQueueItem>> getQueueItems(String queueId,
-      {int limit = 100, int offset = 0}) {
+  Future<List<MaQueueItem>> getQueueItems(
+    String playerId, {
+    int limit = 100,
+    int offset = 0,
+  }) {
     return _sendWithResult(
       'player_queues/items',
-      {'queue_id': queueId, 'limit': limit, 'offset': offset},
+      {'queue_id': queueIdFor(playerId), 'limit': limit, 'offset': offset},
       (result) {
         if (result is! List) return <MaQueueItem>[];
         return result
@@ -296,7 +309,7 @@ class MusicAssistantService {
 
   void playMedia(String playerId, MaMediaItem item,
       {String option = 'play'}) {
-    final queueId = _resolveQueueId(playerId);
+    final queueId = queueIdFor(playerId);
     sendCommand('player_queues/play_media', {
       'queue_id': queueId,
       'media': item.uri ?? 'library://${item.mediaType}/${item.itemId}',
@@ -305,7 +318,7 @@ class MusicAssistantService {
   }
 
   void playQueueItem(String playerId, String queueItemId) {
-    final queueId = _resolveQueueId(playerId);
+    final queueId = queueIdFor(playerId);
     sendCommand('player_queues/play_index', {
       'queue_id': queueId,
       'index': queueItemId,
@@ -374,9 +387,9 @@ class MusicAssistantService {
   /// single "pause-all" endpoint — we iterate and send individual
   /// pause commands.
   void pauseAll() {
-    for (final p in _playerStates.values) {
-      if (p.isPlaying && p.activeZoneId != null) {
-        pausePlayer(p.activeZoneId!);
+    for (final entry in playerStates.entries) {
+      if (entry.value.available && entry.value.isPlaying) {
+        pausePlayer(entry.key);
       }
     }
   }
@@ -395,9 +408,9 @@ class MusicAssistantService {
   /// Resolve the correct queue ID for a player. The player state's
   /// activeZoneId (from queue_updated events) is the canonical queue ID.
   /// Falls back to the player ID itself if no queue state is available.
-  String _resolveQueueId(String playerId) {
-    final state = _playerStates[playerId];
-    return state?.activeZoneId ?? playerId;
+  String queueIdFor(String playerId) {
+    final source = playerStates[playerId]?.activeZoneId;
+    return source == null || source.isEmpty ? playerId : source;
   }
 
   /// Generic command sender. Responses are handled internally.
@@ -472,13 +485,10 @@ class MusicAssistantService {
           );
           // Key by player_id (matching _handleEvent's object_id) so players
           // whose active_source differs from player_id don't split entries.
-          final id = (player['player_id'] as String?) ?? state.activeZoneId;
+          final id = player['player_id'] as String?;
           if (id != null && id.isNotEmpty) {
-            final normalized = state.activeZoneId == id
-                ? state
-                : state.copyWith(activeZoneId: id);
-            _playerStates[id] = normalized;
-            _stateController.add(normalized);
+            _playerStates[id] = state;
+            _stateController.add(state);
           }
         }
         _emitZones();
@@ -500,7 +510,7 @@ class MusicAssistantService {
             _queueIds.add(id);
             final existing = _playerStates[id];
             final merged = existing == null
-                ? queueState
+                ? queueState.copyWith(available: false)
                 : existing.copyWith(
                     playbackState: queueState.playbackState,
                     currentTrack: _mergeTrackMetadata(
@@ -598,13 +608,19 @@ class MusicAssistantService {
       return;
     }
 
-    // Other events carry a payload object.
+    if (event == 'player_removed') {
+      final removed = _playerStates.remove(objectId);
+      _queueIds.remove(objectId);
+      if (removed != null) {
+        _stateController.add(removed.copyWith(available: false));
+        _emitZones();
+      }
+      return;
+    }
     if (rawData is! Map<String, dynamic>) return;
     final data = rawData;
-
     MusicPlayerState updated;
-
-    if (event == 'player_updated') {
+    if (event == 'player_updated' || event == 'player_added') {
       // Player events carry volume/name — merge over existing queue state
       final playerState = MusicPlayerState.fromMaPlayerEvent(
         data,
@@ -640,7 +656,7 @@ class MusicAssistantService {
       _queueIds.add(objectId);
       final existing = _playerStates[objectId];
       updated = existing == null
-          ? queueState
+          ? queueState.copyWith(available: false)
           : existing.copyWith(
               playbackState: queueState.playbackState,
               currentTrack: _mergeTrackMetadata(
@@ -814,24 +830,155 @@ final maConnectedProvider = StreamProvider<bool>((ref) {
 final maAllPlayersProvider =
     StreamProvider<Map<String, MusicPlayerState>>((ref) {
   final service = ref.watch(musicAssistantServiceProvider);
-  return service.playerStateStream
-      .map((_) => service.playerStates)
-      .distinct(mapEquals);
+  final snapshots = StreamController<Map<String, MusicPlayerState>>();
+  snapshots.add(service.playerStates);
+  final sub = service.playerStateStream.listen(
+    (_) => snapshots.add(service.playerStates),
+  );
+  ref.onDispose(() {
+    sub.cancel();
+    snapshots.close();
+  });
+  return snapshots.stream.distinct(mapEquals);
 });
 
 /// User's manual player selection, shared across all music UI surfaces.
 /// `null` means "use the default" from [pickDefaultPlayer].
 final selectedPlayerProvider = StateProvider<String?>((ref) => null);
 
-/// Pick the default player using a consistent priority across all screens:
-/// sendspin (clientId first, then display name) > configured default zone >
-/// first currently playing > first available.
+/// Keep the preferred room intact while its group or availability changes.
+class MusicDestinations {
+  final Map<String, MusicPlayerState> rooms;
+  final _leaders = <String, String>{};
+
+  MusicDestinations(Map<String, MusicPlayerState> players)
+    : rooms = Map.fromEntries(
+        players.entries.where((e) => e.key.isNotEmpty && e.value.available),
+      ) {
+    for (final room in rooms.entries) {
+      final leader = room.value.syncedTo;
+      if (rooms.containsKey(leader)) {
+        _leaders[room.key] = leader!;
+      } else if (leader == null) {
+        for (final id in room.value.groupMembers) {
+          if (id != room.key && rooms.containsKey(id)) {
+            _leaders.putIfAbsent(id, () => room.key);
+          }
+        }
+      }
+    }
+    // Leader and follower events arrive separately during a regroup.
+    for (final id in _leaders.keys.toList()) {
+      final seen = {id};
+      var leader = _leaders[id]!;
+      while (_leaders.containsKey(leader) && seen.add(leader)) {
+        leader = _leaders[leader]!;
+      }
+      if (seen.contains(leader)) {
+        _leaders.remove(id);
+      } else {
+        _leaders[id] = leader;
+      }
+    }
+  }
+
+  String leaderOf(String id) => _leaders[id] ?? id;
+
+  late final members = _groupMembers();
+
+  Map<String, List<String>> _groupMembers() {
+    final groups = {
+      for (final e in destinations) e.key: [e.key],
+    };
+    for (final id in rooms.keys) {
+      final leader = leaderOf(id);
+      if (leader != id) groups[leader]!.add(id);
+    }
+    return groups;
+  }
+
+  late final labels = _roomLabels();
+
+  Map<String, String> _roomLabels() {
+    final names = rooms.map((id, room) {
+      final name = room.activeZoneName?.trim();
+      return MapEntry(id, name == null || name.isEmpty ? id : name);
+    });
+    final seen = <String>{'Automatic'};
+    final duplicates = {
+      for (final name in names.values)
+        if (!seen.add(name)) name,
+    };
+    return names.map(
+      (id, name) =>
+          MapEntry(id, duplicates.contains(name) ? '$name ($id)' : name),
+    );
+  }
+
+  Iterable<MapEntry<String, MusicPlayerState>> get destinations =>
+      rooms.entries.where((e) => leaderOf(e.key) == e.key);
+
+  String? select(
+    HubConfig config, {
+    String? selectedId,
+    String? sendspinClientId,
+    bool tracksOnly = false,
+  }) {
+    final eligible = tracksOnly
+        ? Map.fromEntries(
+            rooms.entries.where((e) => rooms[leaderOf(e.key)]!.hasTrack),
+          )
+        : rooms;
+    final id = eligible.containsKey(selectedId)
+        ? selectedId
+        : _defaultRoom(eligible, config, sendspinClientId);
+    return id == null ? null : leaderOf(id);
+  }
+}
+
+final musicDestinationsProvider = Provider(
+  (ref) => MusicDestinations(
+    ref.watch(maAllPlayersProvider).valueOrNull ?? const {},
+  ),
+);
+
+final _localClientIdProvider = Provider<String?>((ref) {
+  final info = ref.watch(sendspinServiceProvider).pairingInfo;
+  info.addListener(ref.invalidateSelf);
+  ref.onDispose(() => info.removeListener(ref.invalidateSelf));
+  return info.value?.clientId;
+});
+
+final musicTargetProvider = Provider.family<String?, bool>((ref, tracksOnly) {
+  final config = ref.watch(hubConfigProvider);
+  return ref
+      .watch(musicDestinationsProvider)
+      .select(
+        config,
+        selectedId: ref.watch(selectedPlayerProvider),
+        sendspinClientId: config.sendspinEnabled
+            ? ref.watch(_localClientIdProvider)
+            : null,
+        tracksOnly: tracksOnly,
+      );
+});
+
 String? pickDefaultPlayer(
   Map<String, MusicPlayerState> players,
   HubConfig config, {
   String? sendspinClientId,
-}) {
-  // Sendspin player takes top priority when enabled.
+}) => MusicDestinations(
+  players,
+).select(config, sendspinClientId: sendspinClientId);
+
+String? _defaultRoom(
+  Map<String, MusicPlayerState> players,
+  HubConfig config,
+  String? sendspinClientId,
+) {
+  final configured = config.defaultMusicZone;
+  if (players.containsKey(configured)) return configured;
+
   if (config.sendspinEnabled) {
     if (sendspinClientId != null &&
         sendspinClientId.isNotEmpty &&
@@ -849,14 +996,6 @@ String? pickDefaultPlayer(
       }
       if (fallbackMatch != null) return fallbackMatch;
     }
-  }
-
-  // Configured default zone (only when that player actually exists in MA).
-  final configured = config.defaultMusicZone;
-  if (configured != null &&
-      configured.isNotEmpty &&
-      players.containsKey(configured)) {
-    return configured;
   }
 
   // First player that's actively playing.

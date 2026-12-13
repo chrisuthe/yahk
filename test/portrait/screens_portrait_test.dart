@@ -85,8 +85,26 @@ void main() {
     testLayoutsAndSplitHalves('with weather, timers, a memory label and now playing',
         (tester, canvas) async {
       await pumpHome(tester, populated: true);
-      expect(find.text(longTitle), findsOneWidget);
-      expect(find.byIcon(Icons.chevron_right), findsWidgets);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(HomeScreen)),
+      );
+      await container
+          .read(hubConfigProvider.notifier)
+          .update((c) => c.copyWith(defaultMusicZone: 'Office'));
+      await tester.pump();
+      expect(find.text('Office'), findsOneWidget);
+      final pill = find
+          .ancestor(of: find.text(longTitle), matching: find.byType(Row))
+          .last;
+      await tester.tap(
+        find.descendant(of: pill, matching: find.byIcon(Icons.chevron_right)),
+      );
+      await tester.pump();
+      expect(
+        container.read(selectedPlayerProvider),
+        'Kitchen and Dining Room Speakers',
+      );
+      expect(container.read(hubConfigProvider).defaultMusicZone, 'Office');
       await unmount(tester);
     });
 

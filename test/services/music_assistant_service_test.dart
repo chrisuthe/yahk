@@ -857,6 +857,99 @@ void main() {
       expect(events, [true, false]);
     });
 
+    test('temporary, saved and Automatic targets recover as rooms change', () {
+      const config = HubConfig(
+        defaultMusicZone: 'office',
+        sendspinEnabled: true,
+        sendspinPlayerName: 'YAHK',
+      );
+      final rooms = {
+        'playing': const MusicPlayerState(playbackState: PlaybackState.playing),
+        'local': const MusicPlayerState(activeZoneName: 'YAHK'),
+        'office': const MusicPlayerState(activeZoneId: 'queue'),
+      };
+      String? target([String? selected]) => MusicDestinations(
+        rooms,
+      ).select(config, selectedId: selected, sendspinClientId: 'local');
+      expect(target('playing'), 'playing');
+      expect(target(), 'office');
+      rooms['office'] = rooms['office']!.copyWith(available: false);
+      expect(target('office'), 'local');
+      rooms.remove('local');
+      expect(target(), 'playing');
+      rooms['office'] = rooms['office']!.copyWith(available: true);
+      expect(target(), 'office');
+      rooms.clear();
+      expect(target(), isNull);
+    });
+
+    test('live grouping follows a saved follower without changing its ID', () {
+      const config = HubConfig(defaultMusicZone: 'child');
+      void update(String id, {String? syncedTo}) =>
+          channel.simulateServerMessage({
+            'event': 'player_updated',
+            'object_id': id,
+            'data': {
+              'player_id': id,
+              'synced_to': syncedTo,
+              if (id == 'leader') 'current_media': {'title': 'Song'},
+            },
+          });
+      update('child');
+      update('leader');
+      update('child', syncedTo: 'leader');
+      final grouped = MusicDestinations(service.playerStates);
+      expect(grouped.destinations.single.key, 'leader');
+      expect(grouped.select(config, tracksOnly: true), 'leader');
+      expect(grouped.select(config), 'leader');
+      update('child');
+      expect(pickDefaultPlayer(service.playerStates, config), 'child');
+      channel.simulateServerMessage({
+        'event': 'player_removed',
+        'object_id': 'child',
+      });
+      expect(pickDefaultPlayer(service.playerStates, config), 'leader');
+    });
+
+    test(
+      'initial snapshot and live updates keep queue IDs out of room commands',
+      () {
+        service.connect('test-token');
+        channel.simulateServerMessage({
+          'message_id': channel.sentMessages.first['message_id'],
+          'result': true,
+        });
+        channel.simulateServerMessage({
+          'message_id': channel.sentMessages[1]['message_id'],
+          'result': [
+            {'player_id': 'room', 'active_source': 'queue', 'state': 'playing'},
+          ],
+        });
+        channel.simulateServerMessage({
+          'message_id': channel.sentMessages[2]['message_id'],
+          'result': [
+            {'queue_id': 'queue', 'state': 'playing'},
+          ],
+        });
+        expect(MusicDestinations(service.playerStates).rooms.keys, ['room']);
+        service.playPause('room');
+        expect(channel.sentMessages.last['args'], {'queue_id': 'queue'});
+        channel.simulateServerMessage({
+          'event': 'player_updated',
+          'object_id': 'room',
+          'data': {
+            'player_id': 'room',
+            'active_source': 'next',
+            'state': 'playing',
+          },
+        });
+        service.nextTrack('room');
+        expect(channel.sentMessages.last['args'], {'queue_id': 'next'});
+        service.pauseAll();
+        expect(channel.sentMessages.last['args'], {'player_id': 'room'});
+      },
+    );
+
     test('pickDefaultPlayer ignores unknown configured defaultMusicZone', () {
       final players = {
         'kitchen': const MusicPlayerState(

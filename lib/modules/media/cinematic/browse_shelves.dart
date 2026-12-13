@@ -52,8 +52,8 @@ class _MixerPane extends ConsumerWidget {
     final allPlayers =
         ref.watch(maAllPlayersProvider).valueOrNull ?? const {};
     final music = ref.watch(musicAssistantServiceProvider);
-    final players = allPlayers.values
-        .where((p) => p.activeZoneId != null && p.available)
+    final players = allPlayers.entries
+        .where((p) => p.key.isNotEmpty && p.value.available)
         .toList();
     final c = context.yahkColors;
     if (players.isEmpty) {
@@ -77,9 +77,9 @@ class _MixerPane extends ConsumerWidget {
       itemBuilder: (_, i) {
         final p = players[i];
         return _MixerRow(
-          player: p,
-          onPlayPause: () => music.playPause(p.activeZoneId!),
-          onVolume: (v) => music.setVolume(p.activeZoneId!, v),
+          player: p.value,
+          onPlayPause: () => music.playPause(p.key),
+          onVolume: (v) => music.setVolume(p.key, v),
         );
       },
     );
