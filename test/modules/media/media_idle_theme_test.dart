@@ -9,6 +9,7 @@ import 'package:yahk/config/hub_config.dart';
 import 'package:yahk/models/music_state.dart';
 import 'package:yahk/modules/media/cinematic/browse_overlay.dart';
 import 'package:yahk/modules/media/cinematic/cinematic_screen.dart';
+import 'package:yahk/modules/media/cinematic/players_popover.dart';
 import 'package:yahk/modules/media/cinematic/top_chrome.dart';
 import 'package:yahk/services/music_assistant_service.dart';
 import 'package:yahk/services/sendspin/sendspin_service.dart';
@@ -98,6 +99,40 @@ Color? _chipColor(WidgetTester tester) =>
     tester.widget<Text>(find.text('Search & Browse')).style?.color;
 
 void main() {
+  testWidgets('open popover follows a temporary room into and out of a group', (
+    tester,
+  ) async {
+    final feed = StreamController<Map<String, MusicPlayerState>>();
+    addTearDown(feed.close);
+    await _pump(tester, _playing, feed: feed);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(CinematicScreen)),
+    );
+    container.read(selectedPlayerProvider.notifier).state = 'office';
+    void update({required bool grouped}) => feed.add({
+      'kitchen': _playing,
+      'office': MusicPlayerState(
+        activeZoneName: 'Office',
+        syncedTo: grouped ? 'kitchen' : null,
+      ),
+    });
+    update(grouped: true);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.speaker_group).first);
+    await tester.pump();
+    expect(find.byType(PlayersPopover), findsOneWidget);
+    expect(find.text('Playing · 2 rooms'), findsOneWidget);
+    expect(find.byTooltip('Remove Office from group'), findsOneWidget);
+    update(grouped: false);
+    await tester.pumpAndSettle();
+    expect(find.text('Idle · 1 room'), findsOneWidget);
+    expect(find.byTooltip('Add Kitchen to group'), findsOneWidget);
+    expect(container.read(selectedPlayerProvider), 'office');
+    await tester.tap(find.byTooltip('Close players'));
+    await tester.pump();
+    expect(find.byType(PlayersPopover), findsNothing);
+  });
+
   testWidgets('idle chrome follows the Bright theme', (tester) async {
     await _pump(tester, _idle);
     expect(_chipColor(tester), YahkColors.bright.text);

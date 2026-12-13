@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/classic_theme_scope.dart';
 import '../../../app/theme/yahk_colors.dart';
 import '../../../app/tokens/tokens.dart';
-import '../../../config/hub_config.dart';
 import '../../../models/music_state.dart';
 import '../../../services/music_assistant_service.dart';
 import '../../../widgets/themed_background.dart';
@@ -133,18 +132,8 @@ class _CinematicScreenState extends ConsumerState<CinematicScreen>
     final music = ref.watch(musicAssistantServiceProvider);
     final isConnected =
         ref.watch(maConnectedProvider).valueOrNull ?? music.isConnected;
-    final allPlayers =
-        ref.watch(maAllPlayersProvider).valueOrNull ?? const {};
-    final config = ref.watch(hubConfigProvider);
-    final manualSelection = ref.watch(selectedPlayerProvider);
-
-    final validPlayers = Map.fromEntries(
-        allPlayers.entries.where((e) => e.key.isNotEmpty && e.value.available));
-    final playerId = (manualSelection != null &&
-            validPlayers.containsKey(manualSelection))
-        ? manualSelection
-        : pickDefaultPlayer(validPlayers, config);
-    final state = playerId != null ? validPlayers[playerId] : null;
+    final playerId = ref.watch(musicTargetProvider(false));
+    final state = ref.watch(musicDestinationsProvider).rooms[playerId];
 
     if (!isConnected) {
       return const _NotConnected();

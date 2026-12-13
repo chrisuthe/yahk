@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yahk/config/hub_config.dart';
 import 'package:yahk/models/music_state.dart';
 import 'package:yahk/modules/media/cinematic/browse_overlay.dart';
 import 'package:yahk/modules/media/cinematic/mini_bar.dart';
+import 'package:yahk/modules/media/cinematic/player_row.dart';
 import 'package:yahk/modules/media/cinematic/players_popover.dart';
 import 'package:yahk/services/music_assistant_service.dart';
 import 'package:yahk/services/sendspin/sendspin_service.dart';
@@ -114,7 +116,11 @@ class _FakeMusic extends MusicAssistantService {
   Map<String, MusicPlayerState> get playerStates => players;
 
   @override
-  void sendCommand(String command, Map<String, dynamic> args) {}
+  void sendCommand(String command, Map<String, dynamic> args) {
+    commands.add((command, args));
+  }
+
+  final commands = <(String, Map<String, dynamic>)>[];
 
   @override
   Future<List<MaQueueItem>> getQueueItems(String queueId,
@@ -250,6 +256,104 @@ void main() {
     await _settle(tester);
   });
 
+  testLayouts('group actions, temporary selection and saved default', (
+    tester,
+    canvas,
+  ) async {
+    final players = {
+      'kitchen': _players['kitchen']!.copyWith(activeZoneId: 'queue-a'),
+      'living': _players['living']!.copyWith(activeZoneId: 'queue-a'),
+      'office': const MusicPlayerState(
+        activeZoneName: 'Office',
+        activeZoneId: 'queue-b',
+      ),
+      'bedroom': const MusicPlayerState(activeZoneName: 'Bedroom'),
+      'guest': const MusicPlayerState(
+        activeZoneName: 'Guest Room',
+        syncedTo: 'bedroom',
+      ),
+      for (var i = 0; i < 13; i++)
+        'room$i': MusicPlayerState(activeZoneName: 'Room $i $kLongName'),
+    };
+    final music = _FakeMusic(players: players);
+    await pumpModule(
+      tester,
+      PlayersPopover(onClose: () {}),
+      config: const HubConfig(defaultMusicZone: 'living'),
+      overrides: [
+        musicAssistantServiceProvider.overrideWithValue(music),
+        maAllPlayersProvider.overrideWith((ref) => Stream.value(players)),
+      ],
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PlayersPopover)),
+    );
+    expect(find.text('Leader'), findsOneWidget);
+    expect(find.text('Living Room'), findsOneWidget);
+    expect(find.text('2 rooms'), findsNWidgets(2));
+    expect(find.byIcon(Icons.remove_circle_outline), findsOneWidget);
+    expect(find.text('Guest Room'), findsNothing);
+    await tester.tap(find.byTooltip('Show members of Bedroom'));
+    await _settle(tester);
+    expect(find.text('Guest Room'), findsOneWidget);
+    expect(find.text('Living Room'), findsNothing);
+    expect(container.read(selectedPlayerProvider), isNull);
+    await tester.tap(find.byTooltip('Hide members of Bedroom'));
+    await _settle(tester);
+    expect(find.text('Guest Room'), findsNothing);
+    expect(find.text('Leader'), findsNothing);
+    expect(container.read(selectedPlayerProvider), isNull);
+    expect(music.commands, isEmpty);
+    await tester.tap(find.text('Office'));
+    await _settle(tester);
+    expect(find.text('Idle · 1 room'), findsOneWidget);
+    expect(find.text('Temporary · Default: Living Room'), findsOneWidget);
+    expect(container.read(hubConfigProvider).defaultMusicZone, 'living');
+    expect(music.commands, isEmpty);
+    await tester.tap(find.text('Transfer here'));
+    expect(music.commands.single.$2, {
+      'source_queue_id': 'queue-a',
+      'target_queue_id': 'queue-b',
+    });
+    await tester.tap(find.text('Use default'));
+    await _settle(tester);
+    expect(container.read(selectedPlayerProvider), isNull);
+    expect(container.read(hubConfigProvider).defaultMusicZone, 'living');
+    await tester.tap(find.byTooltip('Remove Living Room from group'));
+    expect(music.commands.last.$2, {
+      'target_player': 'kitchen',
+      'player_ids_to_add': [],
+      'player_ids_to_remove': ['living'],
+    });
+    final add = find.byTooltip('Add Office to group');
+    await tester.ensureVisible(add);
+    await tester.tap(add);
+    expect(music.commands.last.$2, {
+      'target_player': 'kitchen',
+      'player_ids_to_add': ['office'],
+      'player_ids_to_remove': [],
+    });
+    await tester.tap(find.text('Make default'));
+    await _settle(tester);
+    expect(find.text('Saved default'), findsOneWidget);
+    final reloaded = HubConfig.fromJson(
+      container.read(hubConfigProvider).toJson(),
+    );
+    expect(reloaded.defaultMusicZone, 'kitchen');
+    final last = find.byTooltip('Add Room 9 $kLongName to group');
+    await tester.ensureVisible(last);
+    await _settle(tester);
+    expect(last.hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Room 9 $kLongName'));
+    await _settle(tester);
+    expect(container.read(selectedPlayerProvider), 'room9');
+    expect(
+      find.byTooltip('Mute Room 9 $kLongName').hitTestable(),
+      findsOneWidget,
+    );
+    expect(music.commands, hasLength(3));
+  });
+
   testLayouts('players popover with six players', (tester, canvas) async {
     await pumpModule(tester, screen, overrides: _music(_players));
     await _settle(tester);
@@ -258,11 +362,14 @@ void main() {
 
     expect(find.byType(PlayersPopover), findsOneWidget);
     // The popover is anchored to an edge; it must not hang off the other.
-    final names = find.text('Main Bedroom');
-    expect(names, findsWidgets);
-    final r = tester.getRect(names.first);
+    final r = tester.getRect(find.byType(PlayerRow).first);
     expect(r.left, greaterThanOrEqualTo(0));
     expect(r.right, lessThanOrEqualTo(canvas.width));
+    final row = find.text('Main Bedroom');
+    await tester.ensureVisible(row);
+    await _settle(tester);
+    expect(row.hitTestable(), findsOneWidget);
+    expect(tester.getRect(row).right, lessThanOrEqualTo(canvas.width));
   });
 
   testLayouts('players popover opened from the browse overlay',

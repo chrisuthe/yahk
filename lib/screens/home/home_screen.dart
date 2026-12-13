@@ -409,22 +409,15 @@ class _NowPlayingPill extends ConsumerStatefulWidget {
 class _NowPlayingPillState extends ConsumerState<_NowPlayingPill> {
   @override
   Widget build(BuildContext context) {
-    final allPlayers = ref.watch(maAllPlayersProvider).valueOrNull ?? const {};
-    final config = ref.watch(hubConfigProvider);
-    final manualSelection = ref.watch(selectedPlayerProvider);
-    final entries = allPlayers.entries
-        .where((e) => e.value.hasTrack && e.value.available)
+    final playerId = ref.watch(musicTargetProvider(true));
+    final entries = ref
+        .watch(musicDestinationsProvider)
+        .destinations
+        .where((e) => e.value.hasTrack)
         .toList();
 
     if (entries.isEmpty) return const SizedBox.shrink();
 
-    // Use shared provider for selection, fall back to default logic.
-    final defaultId = pickDefaultPlayer(
-        Map.fromEntries(entries), config);
-    final playerId = (manualSelection != null &&
-            entries.any((e) => e.key == manualSelection))
-        ? manualSelection
-        : defaultId;
     final entry = entries.firstWhere(
       (e) => e.key == playerId,
       orElse: () => entries.first,
