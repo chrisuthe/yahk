@@ -750,6 +750,16 @@ void main() {
   });
 
   group('PhotoSourcesConfig', () {
+    test('face preference defaults off and survives config reload', () {
+      final old = PhotoSourcesConfig.fromJson({'memoriesEnabled': true});
+      expect(old.memoriesPreferFaces, isFalse);
+      final next = old.copyWith(memoriesPreferFaces: true);
+      expect(next, isNot(old));
+      expect(next.activeSourceCount, 1);
+      final config = HubConfig(photoSources: next);
+      expect(HubConfig.fromJson(config.toJson()).photoSources, next);
+    });
+
     test('defaults to memories-only', () {
       const c = PhotoSourcesConfig();
       expect(c.memoriesEnabled, true);

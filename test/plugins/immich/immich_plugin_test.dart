@@ -72,6 +72,9 @@ void main() {
       expect(html, contains('data-config-path="photoSources"'));
       expect(html, contains('data-no-auto-save'));
       expect(html, contains('Photo sources'));
+      expect(html, contains('Prefer photos with faces'));
+      expect(html, contains('Unnamed faces count'));
+      expect(html, contains('state.memoriesPreferFaces = v; commit()'));
     });
 
     test('pageScreen is null (Immich has no PageView screen)', () {
