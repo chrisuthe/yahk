@@ -28,6 +28,10 @@ void main() {
       expect(_pi([]).current, 'yahk-3f9a');
     });
 
+    test('is the first label of a fully qualified name', () {
+      expect(_pi([], name: 'kitchen.lan').current, 'kitchen');
+    });
+
     test('is null for an empty name, localhost, or a failed lookup', () {
       expect(_pi([], name: '  ').current, isNull);
       expect(_pi([], name: 'LocalHost').current, isNull);

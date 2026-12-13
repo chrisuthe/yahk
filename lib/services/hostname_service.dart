@@ -45,11 +45,12 @@ class HostnameService {
 
   /// The name this device answers to as `<name>.local`, or null where there
   /// is none: Android (nothing publishes it), or an empty / `localhost`
-  /// lookup.
+  /// lookup. Only the first label of a fully qualified name, as avahi
+  /// publishes it.
   String? get current {
     if (_isAndroid) return null;
     try {
-      final h = _hostname().trim();
+      final h = _hostname().trim().split('.').first;
       if (h.isEmpty || h.toLowerCase() == 'localhost') return null;
       return h;
     } catch (_) {
@@ -107,6 +108,7 @@ final hostnameServiceProvider =
     Provider<HostnameService>((ref) => HostnameService());
 
 /// The current hostname. Invalidate it after a rename so the URLs that show
-/// it follow.
-final hostnameProvider =
-    Provider<String?>((ref) => ref.watch(hostnameServiceProvider).current);
+/// it follow. Auto-disposed, so a rename from the portal shows the next time
+/// a screen that reads it opens.
+final hostnameProvider = Provider.autoDispose<String?>(
+    (ref) => ref.watch(hostnameServiceProvider).current);
