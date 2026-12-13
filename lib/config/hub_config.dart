@@ -409,6 +409,11 @@ class HubConfig {
   /// Calendars, in display order (legend and tie-break order).
   final List<CalendarSource> calendarSources;
 
+  final bool calendarImportEnabled;
+
+  /// Secret for phone import grants. Never returned to the portal.
+  final String calendarImportGeneration;
+
   /// How often each ICS URL is fetched, clamped to 5–1440 on load.
   final int calendarIcsPollMinutes;
 
@@ -509,6 +514,8 @@ class HubConfig {
     this.androidAppLayout = AndroidAppLayout.split,
     this.people = const [],
     this.calendarSources = const [],
+    this.calendarImportEnabled = false,
+    this.calendarImportGeneration = '',
     this.calendarIcsPollMinutes = 30,
     this.calendarAmbientGlance = true,
     this.calendarDefaultView = 'week',
@@ -621,6 +628,8 @@ class HubConfig {
     AndroidAppLayout? androidAppLayout,
     List<Person>? people,
     List<CalendarSource>? calendarSources,
+    bool? calendarImportEnabled,
+    String? calendarImportGeneration,
     int? calendarIcsPollMinutes,
     bool? calendarAmbientGlance,
     String? calendarDefaultView,
@@ -717,6 +726,11 @@ class HubConfig {
       androidAppLayout: androidAppLayout ?? this.androidAppLayout,
       people: people ?? this.people,
       calendarSources: calendarSources ?? this.calendarSources,
+      calendarImportEnabled: calendarImportEnabled ?? this.calendarImportEnabled,
+      calendarImportGeneration: calendarImportEnabled != null &&
+              calendarImportEnabled != this.calendarImportEnabled
+          ? generateApiKey()
+          : calendarImportGeneration ?? this.calendarImportGeneration,
       calendarIcsPollMinutes:
           calendarIcsPollMinutes ?? this.calendarIcsPollMinutes,
       calendarAmbientGlance:
@@ -830,6 +844,8 @@ class HubConfig {
         'androidAppLayout': androidAppLayout.toJson(),
         'people': people.map((p) => p.toJson()).toList(),
         'calendarSources': calendarSources.map((s) => s.toJson()).toList(),
+        'calendarImportEnabled': calendarImportEnabled,
+        'calendarImportGeneration': calendarImportGeneration,
         'calendarIcsPollMinutes': calendarIcsPollMinutes,
         'calendarAmbientGlance': calendarAmbientGlance,
         'calendarDefaultView': calendarDefaultView,
@@ -981,6 +997,9 @@ class HubConfig {
                 .map(CalendarSource.fromJson)
                 .toList() ??
             const [],
+        calendarImportEnabled: json['calendarImportEnabled'] as bool? ?? false,
+        calendarImportGeneration:
+            json['calendarImportGeneration'] as String? ?? '',
         calendarIcsPollMinutes:
             ((json['calendarIcsPollMinutes'] as int?) ?? 30).clamp(5, 1440),
         calendarAmbientGlance: json['calendarAmbientGlance'] as bool? ?? true,

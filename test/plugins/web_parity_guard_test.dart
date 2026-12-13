@@ -107,6 +107,8 @@ void main() {
   const webExempt = <String, String>{
     // --- Permanent: internal / app-managed ---
     'apiKey': 'internal: API bearer token, redacted on read, never web-writable',
+    'calendarImportGeneration':
+        'internal: phone grant signing secret, rotated but never exposed',
     'currentVersion': 'internal: managed by the updater',
     'dlnaUuid': 'internal: app-seeded UPnP device identity (UDN), web read-only',
     'mqttDeviceId':

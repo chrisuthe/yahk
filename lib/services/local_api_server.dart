@@ -17,6 +17,7 @@ import '../plugins/framework/plugin_router.dart';
 import '../plugins/framework/web_assets.dart' show yahkFaviconLink, yahkMarkSvg;
 import '../plugins/framework/web_renderer.dart';
 import 'display_mode_service.dart';
+import 'calendar_import.dart';
 import 'ha_oauth_service.dart';
 import 'third_party_licenses.dart';
 import 'timezone_service.dart';
@@ -27,7 +28,8 @@ import 'update_service.dart';
 
 /// Minimal HTTP server for external device control and configuration.
 ///
-/// Runs on port 8090 by default. All /api/* endpoints require a Bearer
+/// Runs on port 8090 by default. Except for scoped calendar imports,
+/// /api/* controls require a Bearer
 /// token matching the auto-generated apiKey in HubConfig. The config
 /// page at / is unauthenticated so a fresh kiosk can be set up from
 /// any browser on the LAN.
@@ -208,6 +210,19 @@ class LocalApiServer {
       }
 
       final path = request.uri.path;
+
+      if (path == '/calendar/import' ||
+          path.startsWith('/calendar/import/') ||
+          path.startsWith('/api/calendar-import/')) {
+        final read = _readProvider;
+        if (read == null) {
+          request.response.statusCode = 404;
+          await request.response.close();
+          return;
+        }
+        await read(calendarImportProvider).handle(request);
+        return;
+      }
 
       // --- PIN auth endpoint (unauthenticated) ---
       if (path == '/auth/pin' && request.method == 'POST') {
@@ -634,6 +649,7 @@ $yahkFaviconLink
 
   Future<void> _handleGetConfig(HttpRequest request) async {
     final json = _configNotifier.current.toJson();
+    json.remove('calendarImportGeneration');
     // Redact secrets — tokens are write-only from the API's perspective.
     const secretFields = ['apiKey', 'haToken', 'immichApiKey', 'musicAssistantToken', 'frigatePassword', 'mealieToken', 'giteaApiToken', 'mqttPassword', 'plexAuthToken'];
     for (final field in secretFields) {
@@ -689,6 +705,7 @@ $yahkFaviconLink
   ///   * [currentVersion] \u2014 managed by the updater, not user-editable.
   ///   * [setupComplete] \u2014 first-run flow state.
   static const _webReadOnlyConfigKeys = {
+    'calendarImportGeneration',
     'apiKey',
     'dlnaUuid',
     'plexClientId',
@@ -761,6 +778,10 @@ $yahkFaviconLink
         if (!current.containsKey(key)) continue;
         if (_webReadOnlyConfigKeys.contains(key)) continue;
         merged[key] = _coerceConfigValue(entry.value, current[key]);
+      }
+      if (merged['calendarImportEnabled'] != c.calendarImportEnabled ||
+          json['calendarImportRevoke'] == true) {
+        merged['calendarImportGeneration'] = HubConfig.generateApiKey();
       }
       return HubConfig.fromJson(merged);
     });
