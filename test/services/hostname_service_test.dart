@@ -16,6 +16,7 @@ HostnameService _pi(
       isLinux: true,
       isAndroid: false,
       fileExists: (p) => helperInstalled && p == kHostnameHelper,
+      readFile: (_) => null,
       runProcess: (exe, args) async {
         calls.add([exe, ...args]);
         return ProcessResult(0, exitCode, '', stderr);
@@ -28,6 +29,19 @@ void main() {
       expect(_pi([]).current, 'yahk-3f9a');
     });
 
+    test("is avahi's host-name= pin when there is one", () {
+      HostnameService pinned(String conf) => HostnameService(
+            hostname: () => 'hearthDev',
+            isLinux: true,
+            isAndroid: false,
+            readFile: (p) => p == '/etc/avahi/avahi-daemon.conf' ? conf : null,
+          );
+      expect(
+          pinned('[server]\nhost-name=hearth\ndomain-name=local\n').current,
+          'hearth');
+      expect(pinned('[server]\n#host-name=foo\n').current, 'hearthDev');
+    });
+
     test('is the first label of a fully qualified name', () {
       expect(_pi([], name: 'kitchen.lan').current, 'kitchen');
     });
@@ -36,7 +50,9 @@ void main() {
       expect(_pi([], name: '  ').current, isNull);
       expect(_pi([], name: 'LocalHost').current, isNull);
       expect(
-          HostnameService(hostname: () => throw const OSError('x'))
+          HostnameService(
+                  hostname: () => throw const OSError('x'),
+                  readFile: (_) => null)
               .current,
           isNull);
     });

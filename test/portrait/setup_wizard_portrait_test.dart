@@ -59,7 +59,10 @@ Future<void> _pumpWizard(WidgetTester tester, _FakeWifi wifi) async {
       wifiServiceProvider.overrideWithValue(wifi),
       // As long as the longest IPv4 URL, and not this machine's hostname.
       hostnameServiceProvider.overrideWithValue(
-          HostnameService(hostname: () => 'yahk-3f9a', isAndroid: false)),
+          HostnameService(
+              hostname: () => 'yahk-3f9a',
+              isAndroid: false,
+              readFile: (_) => null)),
     ],
     child: hostScreen(const SetupWizard()),
   ));

@@ -272,6 +272,7 @@ List<Override> _overrides({HubConfig? config}) => [
       hostnameServiceProvider.overrideWithValue(HostnameService(
         hostname: () => 'yahk-kitchen-counter-display-by-the-back-door',
         isLinux: true,
+        readFile: (_) => null,
         isAndroid: false,
         fileExists: (_) => true,
         runProcess: (_, _) async => ProcessResult(0, 0, '', ''),

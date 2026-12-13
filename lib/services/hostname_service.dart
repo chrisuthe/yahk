@@ -19,6 +19,11 @@ final _label = RegExp(r'^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$');
 String? localPortalUrl(String? hostname) =>
     hostname == null ? null : 'http://$hostname.local:8090';
 
+const _avahiConf = '/etc/avahi/avahi-daemon.conf';
+
+/// An uncommented `host-name=` line in avahi's config.
+final _avahiPin = RegExp(r'^\s*host-name\s*=\s*(\S+)\s*$', multiLine: true);
+
 /// Reads the device's hostname and, on a Pi with the helper installed,
 /// renames it. Platform, file check and process runner are injected so this
 /// is testable off-device.
@@ -29,6 +34,7 @@ class HostnameService {
   final bool _isLinux;
   final bool _isAndroid;
   final bool Function(String path) _fileExists;
+  final String? Function(String path) _readFile;
   final ProcessRunner _run;
 
   HostnameService({
@@ -36,19 +42,37 @@ class HostnameService {
     bool? isLinux,
     bool? isAndroid,
     bool Function(String path)? fileExists,
+    String? Function(String path)? readFile,
     ProcessRunner? runProcess,
   })  : _hostname = hostname ?? (() => Platform.localHostname),
         _isLinux = isLinux ?? (!kIsWeb && Platform.isLinux),
         _isAndroid = isAndroid ?? (!kIsWeb && Platform.isAndroid),
         _fileExists = fileExists ?? ((p) => File(p).existsSync()),
+        _readFile = readFile ?? _readOrNull,
         _run = runProcess ?? Process.run;
+
+  static String? _readOrNull(String path) {
+    try {
+      return File(path).readAsStringSync();
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// The name this device answers to as `<name>.local`, or null where there
   /// is none: Android (nothing publishes it), or an empty / `localhost`
   /// lookup. Only the first label of a fully qualified name, as avahi
-  /// publishes it.
+  /// publishes it. On Linux a `host-name=` pin in avahi's config wins: Pis
+  /// set up before per-device names published a fixed name that way, and on
+  /// images where cloud-init restores the flashed hostname at boot the pin
+  /// and the hostname differ.
   String? get current {
     if (_isAndroid) return null;
+    if (_isLinux) {
+      final pinned =
+          _avahiPin.firstMatch(_readFile(_avahiConf) ?? '')?.group(1);
+      if (pinned != null) return pinned;
+    }
     try {
       final h = _hostname().trim().split('.').first;
       if (h.isEmpty || h.toLowerCase() == 'localhost') return null;

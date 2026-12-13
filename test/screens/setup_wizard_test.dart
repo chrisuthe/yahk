@@ -86,7 +86,9 @@ void main() {
             wifiServiceProvider.overrideWithValue(wifi),
             // Not this machine's hostname, whose length would move the button.
             hostnameServiceProvider.overrideWithValue(HostnameService(
-                hostname: () => 'yahk-3f9a', isAndroid: false)),
+                hostname: () => 'yahk-3f9a',
+                isAndroid: false,
+                readFile: (_) => null)),
           ],
           child: const MaterialApp(home: Scaffold(body: SetupWizard())),
         ),

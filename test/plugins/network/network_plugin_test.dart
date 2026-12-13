@@ -24,6 +24,7 @@ HostnameService _hostnames(
   return HostnameService(
     hostname: () => current ?? '',
     isLinux: isLinux,
+    readFile: (_) => null,
     isAndroid: false,
     fileExists: (_) => helper,
     runProcess: (exe, args) async {
