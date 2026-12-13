@@ -7,24 +7,18 @@ import '../../../app/tokens/tokens.dart';
 import '../../../models/music_state.dart';
 
 /// One row in the PlayersPopover members list.
-///
-/// Layout (top to bottom):
-///   - 22 × 22 checkbox + name + SENDSPIN badge + playing dot + mute pill
-///   - per-player volume slider with tabular % readout
-///
-/// Membership is reflected by [inGroup]. The checkbox toggles via
-/// [onMembershipToggle]; the popover commits the change via
-/// `players/cmd/set_members`.
 class PlayerRow extends StatelessWidget {
   final MusicPlayerState player;
+  final String name;
   final bool inGroup;
-  final ValueChanged<bool>? onMembershipToggle;
+  final VoidCallback? onMembershipToggle;
   final ValueChanged<double> onVolumeChanged;
   final ValueChanged<bool> onMuteToggle;
 
   const PlayerRow({
     super.key,
     required this.player,
+    required this.name,
     required this.inGroup,
     required this.onMembershipToggle,
     required this.onVolumeChanged,
@@ -41,18 +35,39 @@ class PlayerRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              _Checkbox(
-                checked: inGroup,
-                onTap: onMembershipToggle == null
-                    ? null
-                    : () => onMembershipToggle!(!inGroup),
+              if (onMembershipToggle == null)
+                const Text(
+                  'Leader',
+                  style: TextStyle(
+                    color: MediaColors.sendspinGreen,
+                    fontSize: YahkFont.caption,
+                    fontWeight: FontWeight.w600,
+                  ),
+                )
+              else
+                IconButton(
+                  tooltip: inGroup
+                      ? 'Remove $name from group'
+                      : 'Add $name to group',
+                  onPressed: onMembershipToggle,
+                  icon: Icon(
+                    inGroup
+                        ? Icons.remove_circle_outline
+                        : Icons.add_circle_outline,
+                  ),
+                ),
+              const SizedBox(width: YahkSpacing.x3),
+              Expanded(
+                child: _NameAndStatus(player: player, name: name),
               ),
               const SizedBox(width: YahkSpacing.x3),
-              Expanded(child: _NameAndStatus(player: player)),
-              const SizedBox(width: YahkSpacing.x3),
-              _MutePill(
-                muted: player.muted,
-                onTap: () => onMuteToggle(!player.muted),
+              Semantics(
+                button: true,
+                label: player.muted ? 'Unmute $name' : 'Mute $name',
+                child: _MutePill(
+                  muted: player.muted,
+                  onTap: () => onMuteToggle(!player.muted),
+                ),
               ),
             ],
           ),
@@ -65,14 +80,23 @@ class PlayerRow extends StatelessWidget {
                       ? Icons.volume_off
                       : Icons.volume_up,
                   size: 12,
-                  color: const Color.fromRGBO(255, 255, 255, MediaTextOpacity.tertiary),
+                  color: const Color.fromRGBO(
+                    255,
+                    255,
+                    255,
+                    MediaTextOpacity.tertiary,
+                  ),
                 ),
                 const SizedBox(width: YahkSpacing.x2),
                 Expanded(
-                  child: _ThinSlider(
-                    value: player.muted ? 0.0 : player.volume,
-                    dim: player.muted,
-                    onChanged: onVolumeChanged,
+                  child: Semantics(
+                    label: '$name volume',
+                    slider: true,
+                    child: _ThinSlider(
+                      value: player.muted ? 0.0 : player.volume,
+                      dim: player.muted,
+                      onChanged: onVolumeChanged,
+                    ),
                   ),
                 ),
                 const SizedBox(width: YahkSpacing.x2),
@@ -83,7 +107,12 @@ class PlayerRow extends StatelessWidget {
                     textAlign: TextAlign.right,
                     style: MediaTextStyles.tabular(
                       YahkFont.caption,
-                      color: const Color.fromRGBO(255, 255, 255, MediaTextOpacity.tertiary),
+                      color: const Color.fromRGBO(
+                        255,
+                        255,
+                        255,
+                        MediaTextOpacity.tertiary,
+                      ),
                     ),
                   ),
                 ),
@@ -96,51 +125,11 @@ class PlayerRow extends StatelessWidget {
   }
 }
 
-class _Checkbox extends StatelessWidget {
-  final bool checked;
-  final VoidCallback? onTap;
-
-  const _Checkbox({required this.checked, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkResponse(
-      onTap: onTap,
-      radius: 16,
-      child: Container(
-        width: 22,
-        height: 22,
-        decoration: BoxDecoration(
-          color: checked ? Colors.white : Colors.transparent,
-          border: Border.all(
-            color: checked
-                ? Colors.white
-                : const Color.fromRGBO(255, 255, 255, 0.30),
-            width: 1.5,
-          ),
-          borderRadius: BorderRadius.circular(MediaRadii.member),
-        ),
-        child: checked
-            ? const Icon(Icons.check, size: 12, color: Colors.black)
-            : const Center(
-                child: Text(
-                  '+',
-                  style: TextStyle(
-                    fontSize: 14,
-                    height: 1.0,
-                    color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.section),
-                  ),
-                ),
-              ),
-      ),
-    );
-  }
-}
-
 class _NameAndStatus extends StatelessWidget {
   final MusicPlayerState player;
+  final String name;
 
-  const _NameAndStatus({required this.player});
+  const _NameAndStatus({required this.player, required this.name});
 
   @override
   Widget build(BuildContext context) {
@@ -160,7 +149,7 @@ class _NameAndStatus extends StatelessWidget {
           children: [
             Flexible(
               child: Text(
-                player.activeZoneName ?? player.activeZoneId ?? '?',
+                name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -239,7 +228,10 @@ class _MutePill extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(MediaRadii.pill),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: YahkSpacing.x1),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 9,
+            vertical: YahkSpacing.x1,
+          ),
           decoration: BoxDecoration(
             border: Border.all(
               color: muted
@@ -256,7 +248,12 @@ class _MutePill extends StatelessWidget {
               fontWeight: FontWeight.w600,
               color: muted
                   ? MediaColors.muteActiveText
-                  : const Color.fromRGBO(255, 255, 255, MediaTextOpacity.tertiary),
+                  : const Color.fromRGBO(
+                      255,
+                      255,
+                      255,
+                      MediaTextOpacity.tertiary,
+                    ),
             ),
           ),
         ),

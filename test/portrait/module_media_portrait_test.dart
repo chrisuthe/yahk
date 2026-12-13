@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yahk/config/hub_config.dart';
 import 'package:yahk/models/music_state.dart';
 import 'package:yahk/modules/media/cinematic/browse_overlay.dart';
 import 'package:yahk/modules/media/cinematic/mini_bar.dart';
@@ -114,7 +115,11 @@ class _FakeMusic extends MusicAssistantService {
   Map<String, MusicPlayerState> get playerStates => players;
 
   @override
-  void sendCommand(String command, Map<String, dynamic> args) {}
+  void sendCommand(String command, Map<String, dynamic> args) {
+    commands.add((command, args));
+  }
+
+  final commands = <(String, Map<String, dynamic>)>[];
 
   @override
   Future<List<MaQueueItem>> getQueueItems(String queueId,
@@ -248,6 +253,82 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'floyd');
     await tester.pump(const Duration(seconds: 1));
     await _settle(tester);
+  });
+
+  testLayouts('group actions, temporary selection and saved default', (
+    tester,
+    canvas,
+  ) async {
+    final players = {
+      'kitchen': _players['kitchen']!.copyWith(activeZoneId: 'queue-a'),
+      'living': _players['living']!.copyWith(activeZoneId: 'queue-a'),
+      'office': const MusicPlayerState(
+        activeZoneName: 'Office',
+        activeZoneId: 'queue-b',
+      ),
+      for (var i = 0; i < 15; i++)
+        'room$i': MusicPlayerState(activeZoneName: 'Room $i $kLongName'),
+    };
+    final music = _FakeMusic(players: players);
+    await pumpModule(
+      tester,
+      PlayersPopover(onClose: () {}),
+      config: const HubConfig(defaultMusicZone: 'living'),
+      overrides: [
+        musicAssistantServiceProvider.overrideWithValue(music),
+        maAllPlayersProvider.overrideWith((ref) => Stream.value(players)),
+      ],
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PlayersPopover)),
+    );
+    expect(find.text('Leader'), findsOneWidget);
+    expect(find.text('Living Room'), findsOneWidget);
+    expect(find.text('+1'), findsOneWidget);
+    expect(find.byIcon(Icons.remove_circle_outline), findsOneWidget);
+    await tester.tap(find.text('Office').first);
+    await _settle(tester);
+    expect(find.text('Idle · 1 room'), findsOneWidget);
+    expect(find.text('Temporary · Default: Living Room'), findsOneWidget);
+    expect(container.read(hubConfigProvider).defaultMusicZone, 'living');
+    expect(music.commands, isEmpty);
+    await tester.tap(find.text('Transfer here'));
+    expect(music.commands.single.$2, {
+      'source_queue_id': 'queue-a',
+      'target_queue_id': 'queue-b',
+    });
+    await tester.tap(find.text('Use default'));
+    await _settle(tester);
+    expect(container.read(selectedPlayerProvider), isNull);
+    expect(container.read(hubConfigProvider).defaultMusicZone, 'living');
+    await tester.tap(find.byTooltip('Remove Living Room from group'));
+    expect(music.commands.last.$2, {
+      'target_player': 'kitchen',
+      'player_ids_to_add': [],
+      'player_ids_to_remove': ['living'],
+    });
+    final add = find.byTooltip('Add Office to group');
+    await tester.ensureVisible(add);
+    await tester.tap(add);
+    expect(music.commands.last.$2, {
+      'target_player': 'kitchen',
+      'player_ids_to_add': ['office'],
+      'player_ids_to_remove': [],
+    });
+    await tester.tap(find.text('Make default'));
+    await _settle(tester);
+    expect(find.text('Saved default'), findsOneWidget);
+    final reloaded = HubConfig.fromJson(
+      container.read(hubConfigProvider).toJson(),
+    );
+    expect(reloaded.defaultMusicZone, 'kitchen');
+    final last = find.byTooltip('Add Room 14 $kLongName to group');
+    await tester.ensureVisible(last);
+    await _settle(tester);
+    expect(last.hitTestable(), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(-360, 0));
+    await _settle(tester);
+    expect(find.text('Room 0 $kLongName').hitTestable(), findsWidgets);
   });
 
   testLayouts('players popover with six players', (tester, canvas) async {

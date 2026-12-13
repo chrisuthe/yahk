@@ -14,9 +14,7 @@ import 'player_row.dart';
 
 /// Multi-room control popover.
 ///
-/// Anchored to the top-right (top:70 right:28, width 460, max-height
-/// 760). Outer dimmer with `BackdropFilter(blur(2))` over rgba(0,0,0,
-/// 0.35). Tap outside the inner card or the close button dismisses.
+/// Tap outside the inner card or the close button to dismiss.
 ///
 /// The popover surfaces three concerns:
 ///   - Group switching (chips at the top — one per existing sync
@@ -24,96 +22,13 @@ import 'player_row.dart';
 ///   - The active group's identity (name, member count, current track,
 ///     "Transfer here" to move the playing queue here)
 ///   - Membership / per-player volume / mute on the active group
-class PlayersPopover extends ConsumerStatefulWidget {
+class PlayersPopover extends StatelessWidget {
   final VoidCallback onClose;
 
   const PlayersPopover({super.key, required this.onClose});
 
   @override
-  ConsumerState<PlayersPopover> createState() => _PlayersPopoverState();
-}
-
-class _PlayersPopoverState extends ConsumerState<PlayersPopover> {
-  @override
   Widget build(BuildContext context) {
-    final allPlayers =
-        ref.watch(maAllPlayersProvider).valueOrNull ?? const {};
-    final config = ref.watch(hubConfigProvider);
-    final music = ref.watch(musicAssistantServiceProvider);
-    final selectedId = ref.watch(selectedPlayerProvider);
-
-    final players = Map.fromEntries(
-        allPlayers.entries.where((e) => e.key.isNotEmpty && e.value.available));
-
-    final activePlayerId = selectedId != null && players.containsKey(selectedId)
-        ? selectedId
-        : pickDefaultPlayer(players, config);
-    final activePlayer = activePlayerId != null ? players[activePlayerId] : null;
-
-    // Resolve the leader of the active player's sync group. If the active
-    // player is itself a leader (or solo), it IS the leader.
-    final leaderId = activePlayer?.syncedTo ?? activePlayerId;
-    final leader = leaderId != null ? players[leaderId] : null;
-
-    // Find another distinct player/group with an active queue that could be
-    // transferred onto this group (preferring one currently playing).
-    MusicPlayerState? transferSource;
-    for (final p in players.values) {
-      final id = p.activeZoneId;
-      if (id == null || id == leaderId || p.syncedTo == leaderId) continue;
-      if (p.currentTrack == null) continue;
-      if (p.isPlaying) {
-        transferSource = p;
-        break;
-      }
-      transferSource ??= p;
-    }
-
-    // All sync leaders + solo players become group chips. A "solo"
-    // player is one with no group_members AND no synced_to.
-    final groups = <_Group>[];
-    for (final p in players.values) {
-      final id = p.activeZoneId;
-      if (id == null) continue;
-      final isLeader = p.isSyncLeader;
-      final isSolo =
-          p.syncedTo == null && p.groupMembers.isEmpty;
-      if (isLeader || isSolo) {
-        groups.add(_Group(
-          leaderId: id,
-          name: p.activeZoneName ?? id,
-          memberCount:
-              p.groupMembers.isEmpty ? 1 : p.groupMembers.length,
-          playing: p.isPlaying,
-        ));
-      }
-    }
-    // Sort active group first, then playing groups, then alphabetically so
-    // the horizontal chip rail keeps relevant rooms immediately visible.
-    groups.sort((a, b) {
-      if (a.leaderId == leaderId && b.leaderId != leaderId) return -1;
-      if (b.leaderId == leaderId && a.leaderId != leaderId) return 1;
-      if (a.playing != b.playing) return a.playing ? -1 : 1;
-      return a.name.compareTo(b.name);
-    });
-
-    final memberIds = leader == null
-        ? <String>[]
-        : (leader.groupMembers.isEmpty
-            ? <String>[leader.activeZoneId!]
-            : leader.groupMembers);
-    final inGroupPlayers = <MusicPlayerState>[];
-    final availablePlayers = <MusicPlayerState>[];
-    for (final p in players.values) {
-      final id = p.activeZoneId;
-      if (id == null) continue;
-      if (memberIds.contains(id)) {
-        inGroupPlayers.add(p);
-      } else {
-        availablePlayers.add(p);
-      }
-    }
-
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -121,7 +36,7 @@ class _PlayersPopoverState extends ConsumerState<PlayersPopover> {
         // this layer; the inner card swallows taps.
         GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: widget.onClose,
+          onTap: onClose,
           child: BackdropFilter(
             filter: ImageFilter.blur(
               sigmaX: MediaGlass.popoverDimSigma,
@@ -146,50 +61,15 @@ class _PlayersPopoverState extends ConsumerState<PlayersPopover> {
               ),
               child: GlassPanel(
                 borderRadius: BorderRadius.circular(MediaRadii.popover),
-                child: _PopoverContent(
-                      groups: groups,
-                      activeLeaderId: leader?.activeZoneId,
-                      leader: leader,
-                      inGroupPlayers: inGroupPlayers,
-                      availablePlayers: availablePlayers,
-                      transferSource: transferSource,
-                      onClose: widget.onClose,
-                      onSelectGroup: (gid) =>
-                          ref.read(selectedPlayerProvider.notifier).state = gid,
-                      onTransferHere: (sourceId, targetId) =>
-                          music.transferQueue(sourceId, targetId),
-                      onGroupVolume: (level) {
-                        if (leader != null) {
-                          music.setGroupVolume(leader.activeZoneId!, level);
-                        }
-                      },
-                      onMembershipToggle: (memberId, addToGroup) {
-                        if (leader == null) return;
-                        if (addToGroup) {
-                          music.setMembers(leader.activeZoneId!,
-                              add: [memberId]);
-                        } else {
-                          music.setMembers(leader.activeZoneId!,
-                              remove: [memberId]);
-                        }
-                      },
-                      onPlayerVolume: (id, v) => music.setVolume(id, v),
-                      onMute: (id, m) => music.setMute(id, m),
-                      onPauseAll: () => music.pauseAll(),
-                    onStopGroup: () {
-                      if (leader != null) {
-                        music.stopPlayer(leader.activeZoneId!);
-                      }
-                    },
-                  ),
-                ),
+                child: _PopoverContent(onClose: onClose),
               ),
             ),
           ),
-        ],
-      );
-    }
+        ),
+      ],
+    );
   }
+}
 
 class _Group {
   final String leaderId;
@@ -205,48 +85,88 @@ class _Group {
   });
 }
 
-class _PopoverContent extends StatelessWidget {
-  final List<_Group> groups;
-  final String? activeLeaderId;
-  final MusicPlayerState? leader;
-  final List<MusicPlayerState> inGroupPlayers;
-  final List<MusicPlayerState> availablePlayers;
-  final MusicPlayerState? transferSource;
+class _PopoverContent extends ConsumerWidget {
   final VoidCallback onClose;
-  final ValueChanged<String> onSelectGroup;
-  final void Function(String sourceQueueId, String targetQueueId) onTransferHere;
-  final ValueChanged<double> onGroupVolume;
-  final void Function(String memberId, bool addToGroup) onMembershipToggle;
-  final void Function(String memberId, double volume) onPlayerVolume;
-  final void Function(String memberId, bool muted) onMute;
-  final VoidCallback onPauseAll;
-  final VoidCallback onStopGroup;
-
-  const _PopoverContent({
-    required this.groups,
-    required this.activeLeaderId,
-    required this.leader,
-    required this.inGroupPlayers,
-    required this.availablePlayers,
-    required this.transferSource,
-    required this.onClose,
-    required this.onSelectGroup,
-    required this.onTransferHere,
-    required this.onGroupVolume,
-    required this.onMembershipToggle,
-    required this.onPlayerVolume,
-    required this.onMute,
-    required this.onPauseAll,
-    required this.onStopGroup,
-  });
+  const _PopoverContent({required this.onClose});
 
   @override
-  Widget build(BuildContext context) {
-    final track = leader?.currentTrack ?? transferSource?.currentTrack;
-    final canTransfer = leader?.activeZoneId != null &&
-        transferSource?.activeZoneId != null &&
-        transferSource!.activeZoneId != leader!.activeZoneId &&
-        !(leader?.isPlaying ?? false);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final targets = ref.watch(musicDestinationsProvider);
+    final id = ref.watch(musicTargetProvider(false));
+    final music = ref.watch(musicAssistantServiceProvider);
+    final saved = ref.watch(hubConfigProvider).defaultMusicZone;
+    final temporary = ref.watch(selectedPlayerProvider) != null;
+    void select(String? value) =>
+        ref.read(selectedPlayerProvider.notifier).state = value;
+    if (id == null) {
+      return Column(
+        children: [
+          _Header(onClose: onClose),
+          const Text('No players available'),
+          if (temporary)
+            TextButton(
+              onPressed: () => select(null),
+              child: const Text('Use default'),
+            ),
+        ],
+      );
+    }
+    final rooms = targets.rooms;
+    final leader = rooms[id]!;
+    final members = targets.members[id]!;
+    final others = rooms.keys.where((key) => targets.leaderOf(key) != id);
+    final groups =
+        [
+          for (final entry in targets.destinations)
+            _Group(
+              leaderId: entry.key,
+              name: targets.labels[entry.key]!,
+              memberCount: targets.members[entry.key]!.length,
+              playing: entry.value.isPlaying,
+            ),
+        ]..sort((a, b) {
+          if (a.leaderId == b.leaderId) return 0;
+          if (a.leaderId == id) return -1;
+          if (b.leaderId == id) return 1;
+          if (a.playing != b.playing) return a.playing ? -1 : 1;
+          return a.name.compareTo(b.name);
+        });
+    final queue = music.queueIdFor(id);
+    final defaultName = saved == null || saved.isEmpty
+        ? 'Automatic'
+        : targets.labels[saved] ?? '$saved (unavailable)';
+    final source = leader.isPlaying
+        ? null
+        : groups
+              .where(
+                (g) =>
+                    g.leaderId != id &&
+                    rooms[g.leaderId]!.hasTrack &&
+                    music.queueIdFor(g.leaderId) != queue,
+              )
+              .firstOrNull;
+    final track = source == null
+        ? leader.currentTrack
+        : rooms[source.leaderId]!.currentTrack;
+    final status = switch (leader.playbackState) {
+      PlaybackState.playing => 'Playing',
+      PlaybackState.paused => 'Paused',
+      PlaybackState.stopped => 'Stopped',
+      PlaybackState.idle => 'Idle',
+    };
+    Widget row(String key, bool inGroup) => PlayerRow(
+      key: ValueKey(key),
+      player: rooms[key]!,
+      name: targets.labels[key]!,
+      inGroup: inGroup,
+      onMembershipToggle: key == id
+          ? null
+          : () => inGroup
+                ? music.setMembers(id, remove: [key])
+                : music.setMembers(id, add: [key]),
+      onVolumeChanged: (v) => music.setVolume(key, v),
+      onMuteToggle: (m) => music.setMute(key, m),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -254,43 +174,96 @@ class _PopoverContent extends StatelessWidget {
         SizedBox(
           height: 44,
           child: ListView.separated(
+            key: ValueKey(id),
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
             itemCount: groups.length,
             separatorBuilder: (_, _) => const SizedBox(width: YahkSpacing.x2),
             itemBuilder: (_, i) {
               final g = groups[i];
-              return _GroupChip(
-                group: g,
-                active: g.leaderId == activeLeaderId,
-                onTap: () => onSelectGroup(g.leaderId),
+              return Semantics(
+                selected: g.leaderId == id,
+                button: true,
+                child: _GroupChip(
+                  group: g,
+                  active: g.leaderId == id,
+                  onTap: () => select(g.leaderId),
+                ),
               );
             },
           ),
         ),
-        if (track != null && leader != null) ...[
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                targets.labels[id]!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: YahkFont.title,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                '$status · ${members.length} ${members.length == 1 ? 'room' : 'rooms'}',
+              ),
+              if (saved != id)
+                Text(
+                  '${temporary ? 'Temporary · ' : ''}Default: $defaultName',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: YahkFont.caption),
+                ),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (saved == id)
+                    const Text('Saved default')
+                  else
+                    TextButton(
+                      onPressed: () => ref
+                          .read(hubConfigProvider.notifier)
+                          .update((c) => c.copyWith(defaultMusicZone: id)),
+                      child: const Text('Make default'),
+                    ),
+                  if (temporary)
+                    TextButton(
+                      onPressed: () => select(null),
+                      child: const Text('Use default'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: YahkSpacing.x2),
+            ],
+          ),
+        ),
+        if (track != null) ...[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: _NowPlayingSummary(
               track: track,
-              onTransferHere: canTransfer
-                  ? () => onTransferHere(
-                        transferSource!.activeZoneId!,
-                        leader!.activeZoneId!,
-                      )
+              source: source?.name,
+              onTransferHere: source != null
+                  ? () => music.transferQueue(
+                      music.queueIdFor(source.leaderId),
+                      queue,
+                    )
                   : null,
             ),
           ),
           const SizedBox(height: 14),
         ],
-        if (leader != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
-            child: _GroupVolume(
-              level: leader!.volume,
-              onChanged: onGroupVolume,
-            ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+          child: _GroupVolume(
+            key: ValueKey(id),
+            level: leader.volume,
+            onChanged: (v) => music.setGroupVolume(id, v),
           ),
+        ),
         const Divider(
           height: 1,
           thickness: 1,
@@ -303,31 +276,13 @@ class _PopoverContent extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (inGroupPlayers.isNotEmpty)
-                  _SectionLabel('IN THIS GROUP · ${inGroupPlayers.length}'),
-                for (final p in inGroupPlayers)
-                  PlayerRow(
-                    player: p,
-                    inGroup: true,
-                    onMembershipToggle: p.activeZoneId == activeLeaderId
-                        ? null
-                        : (_) => onMembershipToggle(p.activeZoneId!, false),
-                    onVolumeChanged: (v) => onPlayerVolume(p.activeZoneId!, v),
-                    onMuteToggle: (m) => onMute(p.activeZoneId!, m),
-                  ),
-                if (availablePlayers.isNotEmpty) ...[
+                _SectionLabel('IN THIS GROUP · ${members.length}'),
+                for (final key in members) row(key, true),
+                if (others.isNotEmpty) ...[
                   const SizedBox(height: YahkSpacing.x2),
-                  _SectionLabel('AVAILABLE · ${availablePlayers.length}'),
+                  _SectionLabel('ADD TO GROUP · ${others.length}'),
+                  for (final key in others) row(key, false),
                 ],
-                for (final p in availablePlayers)
-                  PlayerRow(
-                    player: p,
-                    inGroup: false,
-                    onMembershipToggle: (_) =>
-                        onMembershipToggle(p.activeZoneId!, true),
-                    onVolumeChanged: (v) => onPlayerVolume(p.activeZoneId!, v),
-                    onMuteToggle: (m) => onMute(p.activeZoneId!, m),
-                  ),
               ],
             ),
           ),
@@ -338,8 +293,8 @@ class _PopoverContent extends StatelessWidget {
           color: Color.fromRGBO(255, 255, 255, 0.06),
         ),
         _Footer(
-          onPauseAll: onPauseAll,
-          onStopGroup: onStopGroup,
+          onPauseAll: music.pauseAll,
+          onStopGroup: () => music.stopPlayer(id),
         ),
       ],
     );
@@ -358,7 +313,7 @@ class _Header extends StatelessWidget {
         children: [
           const Expanded(
             child: Text(
-              'PLAYING ON',
+              'PLAYERS',
               style: TextStyle(
                 fontSize: YahkFont.caption,
                 fontWeight: FontWeight.w700,
@@ -368,6 +323,7 @@ class _Header extends StatelessWidget {
             ),
           ),
           IconButton(
+            tooltip: 'Close players',
             icon: const Icon(Icons.close, color: Colors.white, size: 18),
             onPressed: onClose,
             visualDensity: VisualDensity.compact,
@@ -403,6 +359,7 @@ class _GroupChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(MediaRadii.pill),
         child: Container(
+          constraints: const BoxConstraints(maxWidth: 240),
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
           decoration: BoxDecoration(
             border: Border.all(
@@ -441,7 +398,12 @@ class _GroupChip extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: YahkFont.caption,
                     fontWeight: FontWeight.w600,
-                    color: Color.fromRGBO(255, 255, 255, MediaTextOpacity.eyebrow),
+                    color: Color.fromRGBO(
+                      255,
+                      255,
+                      255,
+                      MediaTextOpacity.eyebrow,
+                    ),
                   ),
                 ),
               ],
@@ -466,10 +428,12 @@ class _GroupChip extends StatelessWidget {
 
 class _NowPlayingSummary extends StatelessWidget {
   final MusicTrack track;
+  final String? source;
   final VoidCallback? onTransferHere;
 
   const _NowPlayingSummary({
     required this.track,
+    required this.source,
     required this.onTransferHere,
   });
 
@@ -495,7 +459,7 @@ class _NowPlayingSummary extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  track.title,
+                  source == null ? track.title : 'From $source: ${track.title}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -550,17 +514,13 @@ class _GroupVolume extends StatelessWidget {
   final double level;
   final ValueChanged<double> onChanged;
 
-  const _GroupVolume({required this.level, required this.onChanged});
+  const _GroupVolume({super.key, required this.level, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Icon(
-          Icons.speaker_group,
-          size: YahkIcon.xs,
-          color: Colors.white,
-        ),
+        const Icon(Icons.speaker_group, size: YahkIcon.xs, color: Colors.white),
         const SizedBox(width: YahkSpacing.x3),
         Expanded(
           child: Column(
@@ -584,7 +544,12 @@ class _GroupVolume extends StatelessWidget {
                     style: MediaTextStyles.tabular(
                       YahkFont.caption,
                       weight: FontWeight.w500,
-                      color: const Color.fromRGBO(255, 255, 255, MediaTextOpacity.tertiary),
+                      color: const Color.fromRGBO(
+                        255,
+                        255,
+                        255,
+                        MediaTextOpacity.tertiary,
+                      ),
                     ),
                   ),
                 ],
@@ -703,7 +668,10 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: YahkSpacing.x2, bottom: YahkSpacing.x1),
+      padding: const EdgeInsets.only(
+        top: YahkSpacing.x2,
+        bottom: YahkSpacing.x1,
+      ),
       child: Text(
         text,
         style: const TextStyle(
@@ -735,11 +703,7 @@ class _Footer extends StatelessWidget {
             onTap: onPauseAll,
           ),
           const Spacer(),
-          _FooterButton(
-            label: 'Stop group',
-            onTap: onStopGroup,
-            danger: true,
-          ),
+          _FooterButton(label: 'Stop group', onTap: onStopGroup, danger: true),
         ],
       ),
     );
