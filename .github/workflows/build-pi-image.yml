@@ -167,6 +167,11 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
+          # Same title as the Gitea release. The body stays empty: the notes
+          # are written by hand once both homes have published (yahk-release
+          # skill). Generated notes list only PRs merged on GitHub, which is
+          # almost none of them, and a re-run appends them to a written body.
+          name: YAHK ${{ github.ref_name }}
           files: |
             yahk-bundle/yahk-bundle-*.tar.gz
             yahk-bundle/yahk-bundle-*.sha256
@@ -175,7 +180,6 @@ jobs:
           # exactly how v1.18.1 shipped a bundle-less release and broke OTA for
           # devices on updateSource: github. Fail loudly instead.
           fail_on_unmatched_files: true
-          generate_release_notes: true
 
       - name: Download APK artifact
         if: needs.build-apk.result == 'success'

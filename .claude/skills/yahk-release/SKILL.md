@@ -1,6 +1,6 @@
 ---
 name: yahk-release
-description: Cut a YAHK release end-to-end — bump the pubspec version, commit, tag and push to BOTH release homes (Gitea + GitHub), verify each platform's CI fired, and publish the wiki when docs changed. Use when asked to release YAHK, cut a version, or publish a new build.
+description: Cut a YAHK release end-to-end — bump the pubspec version, commit, tag and push to BOTH release homes (Gitea + GitHub), verify each platform's CI fired, write the release notes onto both releases, and publish the wiki when docs changed. Use when asked to release YAHK, cut a version, or publish a new build.
 ---
 
 # Cut a YAHK release
@@ -13,7 +13,8 @@ YAHK ships from two homes and Pi devices update from one or the other:
 Each platform's workflows build the flutter-pi bundle and publish a release on
 `push: tags: ['v*']`, but a tag only fires CI on the remote it was pushed to.
 `scripts/release.sh` always pushes the tag to both. This runbook wraps that with
-the version bump, the branch push, CI verification, and the wiki publish.
+the version bump, the branch push, CI verification, the release notes, and the
+wiki publish.
 
 Run this from the project root, from a clean `main` that already has the changes
 you want to release merged in.
@@ -90,7 +91,74 @@ Report: both tags pushed, both CI runs started (with URLs), and whether each
 release has published yet. If a run failed, surface the failing job — don't call
 the release done.
 
-## 6. Publish the wiki if docs changed
+## 6. Write the release notes onto both releases
+
+CI publishes each release with a placeholder: an empty body on GitHub, the stub
+`YAHK vX.Y.Z release` on Gitea. Neither platform can write the notes itself.
+PRs merge on Gitea, so GitHub's generated notes see almost none of them, and
+Gitea has no generator. The notes are written by hand, once, and applied to both.
+
+**Wait until both releases exist.** Each workflow creates its own release, and
+the Gitea job's `POST /releases` fails if one is already there, so creating a
+release early to hold the notes breaks the build. Edit, never create.
+
+Draft from the commits since the previous tag. Read the diffs and the touched
+`docs/wiki/` pages, not just the subject lines:
+
+```bash
+PREV=$(git describe --tags --abbrev=0 vX.Y.Z^)
+git log --no-merges --format='%h %s' "$PREV"..vX.Y.Z
+git diff --stat "$PREV" vX.Y.Z -- docs/wiki
+```
+
+Format (v2.9.0 and v2.10.0 are the models: `gh release view v2.10.0 --repo chrisuthe/yahk`):
+
+```markdown
+## What's New in YAHK vX.Y.Z
+
+> *Yet Another Home Kiosk — Yahkity Yahk, don't send data back.*
+
+### <Theme>
+- **<Feature name>:** <what changed for someone using the kiosk, and why it matters>
+```
+
+- Group by theme, not by commit. Write for kiosk users.
+- Every bullet traces to a commit in the range. Leave out test-only commits,
+  lint and theme-guard fixes, and the version bump.
+- Report a dependency by its net change against the previous tag, not the churn
+  in between (`git diff "$PREV" vX.Y.Z -- .github/workflows pubspec.yaml android/`).
+- Don't claim hardware verification that `docs/specs/` doesn't record.
+- No `#NNN` references and no PR links. PR numbers are Gitea's, and GitHub
+  links `#NNN` to whatever unrelated PR or issue has that number there.
+
+Save the notes to a file outside the repo and apply the same body to both
+homes. Both commands leave the assets alone.
+
+**GitHub:**
+```bash
+gh release edit vX.Y.Z --repo chrisuthe/yahk --title "YAHK vX.Y.Z" --notes-file "$NOTES"
+```
+
+**Gitea:**
+```bash
+ID=$(tea api repos/chris/yahk/releases/tags/vX.Y.Z | jq .id)
+jq -n --rawfile body "$NOTES" '{name: "YAHK vX.Y.Z", body: $body}' \
+  | tea api -X PATCH "repos/chris/yahk/releases/$ID" -d @-
+```
+
+Read both back and compare. The bodies must match and each release must still
+list its assets (bundle + `.sha256`, and the APK + `.sha256` when the Android
+build passed):
+
+```bash
+gh release view vX.Y.Z --repo chrisuthe/yahk --json name,body,assets \
+  -q '.name, (.assets[].name), .body'
+tea api repos/chris/yahk/releases/tags/vX.Y.Z | jq -r '.name, (.assets[].name), .body'
+```
+
+If a release job is re-run after this, check the bodies again.
+
+## 7. Publish the wiki if docs changed
 
 If this release changed anything under `docs/wiki/`, mirror it to both wikis:
 
@@ -103,5 +171,7 @@ Skip this when no wiki pages changed.
 ## Done when
 
 Both remotes carry the `vX.Y.Z` tag and a level `main`, both platforms' CI has
-fired (URLs surfaced; released or still building), and the wiki is published if
-docs changed.
+fired (URLs surfaced), both releases are titled `YAHK vX.Y.Z` and carry the same
+hand-written notes with their assets intact, and the wiki is published if docs
+changed. If a build is still running, the release is not done: the notes step
+is still owed.
