@@ -24,6 +24,8 @@ typedef FocalPoint = ({double x, double y});
 /// no detected faces or its face fetch fails / hasn't completed.
 const FocalPoint kCenterFocalPoint = (x: 0.5, y: 0.5);
 
+typedef _FaceInfo = ({bool detected, FocalPoint focal});
+
 /// Fetches and caches photos from Immich's memories API.
 ///
 /// The ambient display cycles through "on this day" photos, so we load
@@ -36,7 +38,8 @@ class ImmichService {
   final String _apiKey;
   final List<PhotoMemory> _cachedMemories = [];
   final List<String> _cachedFilePaths = [];
-  final Map<String, FocalPoint> _cachedFocalPoints = {};
+  final Map<String, Future<_FaceInfo>> _faces = {};
+  final Set<String> _failedFaces = {};
   int _currentIndex = 0;
 
   ImmichService({
@@ -87,7 +90,20 @@ class ImmichService {
     final sources = <PhotoSource>[];
     final weights = <int>[];
     if (config.memoriesEnabled) {
-      sources.add(MemoriesSource(dio: _dio, baseUrl: _baseUrl));
+      if (config.memoriesPreferFaces) {
+        // Retry unavailable lookups on refresh, not during prefetch.
+        for (final id in _failedFaces) {
+          _faces.remove(id);
+        }
+        _failedFaces.clear();
+      }
+      sources.add(MemoriesSource(
+        dio: _dio,
+        baseUrl: _baseUrl,
+        hasFaces: config.memoriesPreferFaces
+            ? (id) async => (await _resolveFaces(id)).detected
+            : null,
+      ));
       weights.add(config.memoriesWeight);
     }
     if (config.albumEnabled && config.albumId.isNotEmpty) {
@@ -238,30 +254,33 @@ class ImmichService {
   /// `GET /api/faces?id={assetId}` and reduces them to a focal point via
   /// [computeFocalPoint]. Any failure returns [kCenterFocalPoint] so a face
   /// fetch never disrupts the carousel.
-  Future<FocalPoint> fetchFocalPoint(String assetId) async {
+  Future<FocalPoint> fetchFocalPoint(String assetId) async =>
+      (await _fetchFaces(assetId)).focal;
+
+  Future<_FaceInfo> _fetchFaces(String assetId) async {
     try {
       final res = await _dio.get<List<dynamic>>(
         '/api/faces',
         queryParameters: {'id': assetId},
       );
-      return computeFocalPoint(res.data ?? const []);
+      final faces = res.data ?? const [];
+      return (
+        detected: faces.any((face) => face is Map),
+        focal: computeFocalPoint(faces),
+      );
     } catch (e) {
       Log.w('Immich', 'faces fetch for $assetId failed: $e');
-      return kCenterFocalPoint;
+      _failedFaces.add(assetId);
+      return (detected: false, focal: kCenterFocalPoint);
     }
   }
 
-  /// Returns the focal point for [assetId], serving a previously warmed value
-  /// instantly and otherwise fetching it from Immich and caching the result.
-  /// Because [fetchFocalPoint] falls back to [kCenterFocalPoint] on any error,
-  /// a failed or faceless lookup just renders centered (today's behavior).
-  Future<FocalPoint> resolveFocalPoint(String assetId) async {
-    final cached = _cachedFocalPoints[assetId];
-    if (cached != null) return cached;
-    final focal = await fetchFocalPoint(assetId);
-    _cachedFocalPoints[assetId] = focal;
-    return focal;
-  }
+  // Share in-flight requests as well as completed crops with prefetch.
+  Future<_FaceInfo> _resolveFaces(String assetId) =>
+      _faces.putIfAbsent(assetId, () => _fetchFaces(assetId));
+
+  Future<FocalPoint> resolveFocalPoint(String assetId) async =>
+      (await _resolveFaces(assetId)).focal;
 
   /// Returns the next photo in rotation, wrapping around when exhausted.
   PhotoMemory? get nextPhoto {

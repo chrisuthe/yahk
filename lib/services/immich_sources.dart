@@ -1,10 +1,12 @@
+import 'dart:math';
+
 import 'package:dio/dio.dart';
 import '../models/photo_memory.dart';
 import '../utils/logger.dart';
 
 /// Strategy interface for fetching photos from Immich.
 ///
-/// Each implementation owns one HTTP call and maps the response to a flat
+/// Each implementation owns its HTTP calls and maps the responses to a flat
 /// list of [PhotoMemory]. The contract is intentionally narrow so adding
 /// new sources later (smart-search, mixed feed, random+filter) is just
 /// another implementation, not a new public surface.
@@ -14,16 +16,18 @@ abstract class PhotoSource {
   Future<List<PhotoMemory>> fetch({required int limit});
 }
 
-/// Memories ("On This Day") source — preserves the existing behavior.
+/// Memories ("On This Day") source.
 class MemoriesSource implements PhotoSource {
   final Dio _dio;
   final String _baseUrl;
   final DateTime Function() _now;
+  final Future<bool> Function(String assetId)? hasFaces;
 
   MemoriesSource({
     required Dio dio,
     required String baseUrl,
     DateTime Function()? now,
+    this.hasFaces,
   })  : _dio = dio,
         _baseUrl = baseUrl,
         _now = now ?? DateTime.now;
@@ -57,6 +61,23 @@ class MemoriesSource implements PhotoSource {
           yearsAgo: yearsAgo,
         ));
       }
+    }
+    final check = hasFaces;
+    if (check != null) {
+      final matches = <PhotoMemory>[];
+      // Keep source order and never request more than the remaining quota.
+      var start = 0;
+      while (start < photos.length && matches.length < limit) {
+        final size = min(4, limit - matches.length);
+        final end = min(photos.length, start + size);
+        final batch = photos.sublist(start, end);
+        final found = await Future.wait(batch.map((p) => check(p.assetId)));
+        for (var i = 0; i < batch.length; i++) {
+          if (found[i]) matches.add(batch[i]);
+        }
+        start = end;
+      }
+      if (matches.isNotEmpty) return matches;
     }
     if (photos.length > limit) return photos.sublist(0, limit);
     return photos;

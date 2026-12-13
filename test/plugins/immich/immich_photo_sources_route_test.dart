@@ -164,6 +164,17 @@ void main() {
       expect(saved.smartSearchQuery, 'sunset');
     });
 
+    test('portal saves face preference with only Memories enabled', () async {
+      await startWith(_FakeImmichService(albums: const [], people: const []));
+      const path = '/api/plugin/yahk.immich/photo-sources';
+      final selected = (await readJson(await get(path)))['selected'] as Map;
+      expect(selected['memoriesPreferFaces'], isFalse);
+      selected['memoriesPreferFaces'] = true;
+      expect((await post(path, body: jsonEncode(selected))).statusCode, 200);
+      final reloaded = (await readJson(await get(path)))['selected'] as Map;
+      expect(reloaded['memoriesPreferFaces'], isTrue);
+    });
+
     test('POST persists per-source weights from the portal', () async {
       await startWith(_FakeImmichService(albums: const [], people: const []));
 

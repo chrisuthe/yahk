@@ -85,9 +85,18 @@ class _PhotoSourcesSectionState extends ConsumerState<PhotoSourcesSection> {
           value: config.memoriesEnabled,
           onChanged: (v) => update(config.copyWith(memoriesEnabled: v)),
         ),
-        if (config.memoriesEnabled)
+        if (config.memoriesEnabled) ...[
+          SwitchListTile(
+            title: const Text('Prefer photos with faces'),
+            subtitle: const Text(
+              'Unnamed faces count. If no faces are detected, all memories are eligible.',
+            ),
+            value: config.memoriesPreferFaces,
+            onChanged: (v) => update(config.copyWith(memoriesPreferFaces: v)),
+          ),
           weight('Memories', config.memoriesWeight,
               (v) => config.copyWith(memoriesWeight: v)),
+        ],
         SwitchListTile(
           title: const Text('Album'),
           subtitle: config.albumEnabled && config.albumId.isEmpty
