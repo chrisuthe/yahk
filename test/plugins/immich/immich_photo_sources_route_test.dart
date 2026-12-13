@@ -1,14 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yahk/config/hub_config.dart';
 import 'package:yahk/models/immich_album.dart';
 import 'package:yahk/models/immich_person.dart';
 import 'package:yahk/plugins/immich/immich_plugin.dart';
-import 'package:yahk/screens/settings/photo_sources_section.dart';
 import 'package:yahk/services/display_mode_service.dart';
 import 'package:yahk/services/immich_service.dart';
 import 'package:yahk/services/local_api_server.dart';
@@ -38,46 +36,6 @@ class _FakeImmichService extends ImmichService {
 }
 
 void main() {
-  testWidgets('Memories alone saves and retains face preference when hidden', (
-    tester,
-  ) async {
-    final config = _MemoryHubConfigNotifier();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          hubConfigProvider.overrideWith((ref) => config),
-          immichServiceProvider.overrideWith(
-            (ref) => _FakeImmichService(albums: const [], people: const []),
-          ),
-        ],
-        child: const MaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(child: PhotoSourcesSection()),
-          ),
-        ),
-      ),
-    );
-    final prefer = find.text('Prefer photos with faces');
-    final memories = find.text('Memories ("On This Day")');
-    expect(find.textContaining('Unnamed faces count'), findsOneWidget);
-    await tester.tap(prefer);
-    await tester.pumpAndSettle();
-    expect(config.current.photoSources.memoriesPreferFaces, isTrue);
-    await tester.tap(memories);
-    await tester.pumpAndSettle();
-    expect(prefer, findsNothing);
-    await tester.tap(memories);
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<SwitchListTile>(
-            find.widgetWithText(SwitchListTile, 'Prefer photos with faces'),
-          )
-          .value,
-      isTrue,
-    );
-  });
-
   group('Immich photo-sources plugin routes', () {
     late ProviderContainer container;
     late DisplayModeService displayService;

@@ -68,7 +68,8 @@ class MemoriesSource implements PhotoSource {
       // Keep source order and never request more than the remaining quota.
       var start = 0;
       while (start < photos.length && matches.length < limit) {
-        final end = min(photos.length, start + min(4, limit - matches.length));
+        final size = min(4, limit - matches.length);
+        final end = min(photos.length, start + size);
         final batch = photos.sublist(start, end);
         final found = await Future.wait(batch.map((p) => check(p.assetId)));
         for (var i = 0; i < batch.length; i++) {
