@@ -25,6 +25,7 @@ SYSROOT="${YAHK_SYSROOT:-}"
 [ -z "$SUDO_USER" ] || SYSROOT=""
 HOSTS_FILE="$SYSROOT/etc/hosts"
 AVAHI_CONF="$SYSROOT/etc/avahi/avahi-daemon.conf"
+CLOUD_DIR="$SYSROOT/etc/cloud"
 
 usage() {
     echo "usage: yahk-set-hostname <name> | --default" >&2
@@ -85,20 +86,43 @@ fi
 
 changed=""
 
-# /etc/hosts first, so the new name resolves the moment it is set and sudo
-# does not warn that it cannot resolve the host. Exactly one 127.0.1.1 line
-# names this host; the 127.0.0.1 yahk/hearth lines setup-pi.sh used to append
-# go. Everything else is kept as it was.
-if [ -f "$HOSTS_FILE" ]; then
-    tmp="$HOSTS_FILE.yahk.$$"
+# Point the 127.0.1.1 line of hosts file $1 at the new name: exactly one
+# such line, and the 127.0.0.1 yahk/hearth lines setup-pi.sh used to append
+# go. Everything else is kept as it was. Returns 1 if nothing changed.
+name_hosts_file() {
+    tmp="$1.yahk.$$"
     awk -v name="$name" '
         $1 == "127.0.1.1" { if (!done) print "127.0.1.1\t" name; done = 1; next }
         $1 == "127.0.0.1" && NF == 2 && ($2 == "yahk" || $2 == "hearth") { next }
         { print }
         END { if (!done) print "127.0.1.1\t" name }
-    ' "$HOSTS_FILE" > "$tmp" || { rm -f "$tmp"; exit 1; }
-    replace_if_changed "$tmp" "$HOSTS_FILE" 644 && changed=1
+    ' "$1" > "$tmp" || { rm -f "$tmp"; exit 1; }
+    replace_if_changed "$tmp" "$1" 644
+}
+
+# /etc/hosts first, so the new name resolves the moment it is set and sudo
+# does not warn that it cannot resolve the host.
+if [ -f "$HOSTS_FILE" ]; then
+    name_hosts_file "$HOSTS_FILE" && changed=1
 fi
+
+# Raspberry Pi OS images set up with Imager run cloud-init, which on every
+# boot puts back the hostname it was flashed with and rewrites /etc/hosts from
+# a template. Its cached user-data outranks /etc/cloud/cloud.cfg.d, so:
+# preserve_hostname (which that user-data does not set) stops the hostname
+# reverting, and the template itself names the new host.
+if [ -d "$CLOUD_DIR/cloud.cfg.d" ]; then
+    tmp="$CLOUD_DIR/cloud.cfg.d/.99-yahk-hostname.cfg.$$"
+    printf '%s\n' \
+        '# Written by yahk-set-hostname: YAHK sets this hostname, so cloud-init' \
+        '# must not put back the one the Pi was flashed with.' \
+        'preserve_hostname: true' > "$tmp" || { rm -f "$tmp"; exit 1; }
+    replace_if_changed "$tmp" "$CLOUD_DIR/cloud.cfg.d/99-yahk-hostname.cfg" 644 && changed=1
+fi
+for template in "$CLOUD_DIR"/templates/hosts.*.tmpl; do
+    [ -f "$template" ] || continue
+    name_hosts_file "$template" && changed=1
+done
 
 if [ "$name" != "$current" ]; then
     hostnamectl set-hostname "$name"

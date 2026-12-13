@@ -317,6 +317,34 @@ void main() {
       expect(avahi().readAsStringSync(), '[server]\ndomain-name=local\n');
     });
 
+    test('stops cloud-init putting back the flashed hostname', () {
+      // Raspberry Pi Imager images: cloud-init re-applies the flashed name
+      // and re-renders /etc/hosts from this template on every boot.
+      Directory('$root/etc/cloud/cloud.cfg.d').createSync(recursive: true);
+      Directory('$root/etc/cloud/templates').createSync(recursive: true);
+      final template = File('$root/etc/cloud/templates/hosts.debian.tmpl')
+        ..writeAsStringSync('## template:jinja\n'
+            '127.0.1.1 {{fqdn}} {{hostname}}\n'
+            '127.0.0.1 localhost\n');
+
+      expect(run(['kitchen']).exitCode, 0);
+      expect(
+          File('$root/etc/cloud/cloud.cfg.d/99-yahk-hostname.cfg')
+              .readAsStringSync(),
+          contains('\npreserve_hostname: true\n'));
+      expect(template.readAsStringSync(),
+          '## template:jinja\n127.0.1.1\tkitchen\n127.0.0.1 localhost\n');
+
+      final before = snapshot();
+      expect(run(['kitchen']).exitCode, 0);
+      expect(snapshot(), before);
+    });
+
+    test('leaves cloud-init alone where it is not installed', () {
+      expect(run(['kitchen']).exitCode, 0);
+      expect(Directory('$root/etc/cloud').existsSync(), isFalse);
+    });
+
     test('setting the current name again changes nothing', () {
       expect(run(['kitchen']).exitCode, 0);
       final before = snapshot();
