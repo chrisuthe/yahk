@@ -2,13 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/hub_config.dart';
+import '../../services/music_assistant_service.dart';
 import '../../services/service_auth_linker.dart';
 import '../framework/fields/password_setting_field.dart';
+import '../framework/fields/select_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/plugin_router.dart';
 import '../framework/service_link_card.dart';
 import '../framework/web_context.dart';
 import '../yahk_plugin.dart';
+
+SelectSettingField _defaultPlayer(String? saved, Map<String, String> labels) =>
+    SelectSettingField(
+      configPath: 'defaultMusicZone',
+      label: 'Default Music Zone',
+      options: {
+        '': 'Automatic',
+        ...labels,
+        if (saved != null && saved.isNotEmpty && !labels.containsKey(saved))
+          saved: '$saved (unavailable)',
+      },
+      writeOverride: (ref, id) => ref
+          .read(hubConfigProvider.notifier)
+          .update((c) => c.copyWith(defaultMusicZone: id.isEmpty ? null : id)),
+    );
 
 /// Music Assistant integration.
 ///
@@ -39,7 +56,8 @@ class MusicAssistantPlugin extends YahkPlugin {
 
   @override
   PluginConfigStatus statusFor(HubConfig config) {
-    if (config.musicAssistantUrl.isEmpty || config.musicAssistantToken.isEmpty) {
+    if (config.musicAssistantUrl.isEmpty ||
+        config.musicAssistantToken.isEmpty) {
       return PluginConfigStatus.needsSetup;
     }
     final zone = config.defaultMusicZone;
@@ -64,10 +82,9 @@ class MusicAssistantPlugin extends YahkPlugin {
           label: 'Music Assistant Token',
           hint: 'Paste your MA long-lived token',
         ).buildWidget(ref),
-        const TextSettingField(
-          configPath: 'defaultMusicZone',
-          label: 'Default Music Zone',
-          hint: 'Player ID (optional)',
+        _defaultPlayer(
+          ref.watch(hubConfigProvider).defaultMusicZone,
+          ref.watch(musicDestinationsProvider).labels,
         ).buildWidget(ref),
       ],
     );
@@ -75,7 +92,8 @@ class MusicAssistantPlugin extends YahkPlugin {
 
   @override
   String buildSettingsHtml(WebContext ctx) {
-    final linked = ctx.config.musicAssistantUrl.isNotEmpty &&
+    final linked =
+        ctx.config.musicAssistantUrl.isNotEmpty &&
         ctx.config.musicAssistantToken.isNotEmpty;
     final urlHtml = const TextSettingField(
       configPath: 'musicAssistantUrl',
@@ -87,28 +105,51 @@ class MusicAssistantPlugin extends YahkPlugin {
       label: 'Music Assistant Token',
       hint: 'Paste your MA long-lived token',
     ).buildHtml(ctx);
-    final zoneHtml = const TextSettingField(
-      configPath: 'defaultMusicZone',
-      label: 'Default Music Zone',
-      hint: 'Player ID (optional)',
+    final zoneHtml = _defaultPlayer(
+      ctx.config.defaultMusicZone,
+      const {},
     ).buildHtml(ctx);
-    return buildServiceLinkCardHtml(
-          idPrefix: 'ma',
-          serviceName: 'Music Assistant',
-          linked: linked,
-          urlConfigPath: 'musicAssistantUrl',
-          urlHtml: urlHtml,
-          tokenHtml: tokenHtml,
-          usernameLabel: 'Username',
-          usernameHint: 'admin',
-          manualSummary: 'Or paste a Music Assistant token manually',
-          supportsDiscover: true,
-        ) +
-        zoneHtml;
+    final link = buildServiceLinkCardHtml(
+      idPrefix: 'ma',
+      serviceName: 'Music Assistant',
+      linked: linked,
+      urlConfigPath: 'musicAssistantUrl',
+      urlHtml: urlHtml,
+      tokenHtml: tokenHtml,
+      usernameLabel: 'Username',
+      usernameHint: 'admin',
+      manualSummary: 'Or paste a Music Assistant token manually',
+      supportsDiscover: true,
+    );
+    return '''$link$zoneHtml
+<script>
+document.addEventListener('DOMContentLoaded', async function () {
+  const picker = document.querySelector('select[data-config-path="defaultMusicZone"]');
+  try {
+    const {players} = await yahk.action('players');
+    const selected = picker.value;
+    for (const [id, label] of Object.entries(players)) {
+      const existing = Array.from(picker.options).find(option => option.value === id);
+      if (existing) existing.textContent = label;
+      else picker.add(new Option(label, id));
+    }
+    picker.value = selected;
+  } catch (_) {
+    // Keep Automatic and the saved option when MA is unavailable.
+  }
+});
+</script>''';
   }
 
   @override
   void registerHttpRoutes(PluginRouter router) {
+    router.get('players', (req) async {
+      final music = req.readProvider(musicAssistantServiceProvider);
+      await req.respondJson({
+        'players': MusicDestinations(music.playerStates).labels,
+      });
+    });
+
     router.get('discover', (req) async {
       final linker = req.readProvider(serviceAuthLinkerProvider);
       final instances = await linker.discoverMusicAssistant();
@@ -119,8 +160,7 @@ class MusicAssistantPlugin extends YahkPlugin {
 
     router.post('link', (req) async {
       final linker = req.readProvider(serviceAuthLinkerProvider);
-      final url =
-          (req.body['url'] as String?) ?? req.config.musicAssistantUrl;
+      final url = (req.body['url'] as String?) ?? req.config.musicAssistantUrl;
       final username = (req.body['username'] as String?) ?? '';
       final password = (req.body['password'] as String?) ?? '';
       try {
