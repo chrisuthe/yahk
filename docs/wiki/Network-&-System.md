@@ -18,7 +18,7 @@ The **Network** plugin handles connectivity and how you reach the portal:
   `.local` address changes with it straight away, so if you're using it, reopen the portal at
   the new address (the IP address keeps working). The name the
   [[Home Assistant MQTT device|Home Assistant Device (MQTT)]] shows follows after YAHK
-  restarts. If the panel says renaming needs the hostname helper, the next update installs
+  restarts, and the [[voice satellite|Voice Satellite]]'s name after the Pi reboots. If the panel says renaming needs the hostname helper, the next update installs
   it, or run `sudo yahk-updater --migrate-only` on the Pi.
 - **Web Interface** *(kiosk only)* — the portal's address, both as the numeric IP (e.g.
   `http://192.168.1.50:8090`) and as `http://<device-name>.local:8090`, plus a **QR code**
