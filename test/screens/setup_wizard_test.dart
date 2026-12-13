@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yahk/app/app.dart';
 import 'package:yahk/config/hub_config.dart';
 import 'package:yahk/screens/setup/setup_wizard.dart';
+import 'package:yahk/services/hostname_service.dart';
 import 'package:yahk/services/wifi_service.dart';
 
 class _MemoryConfigNotifier extends HubConfigNotifier {
@@ -83,6 +84,9 @@ void main() {
           overrides: [
             hubConfigProvider.overrideWith((ref) => config),
             wifiServiceProvider.overrideWithValue(wifi),
+            // Not this machine's hostname, whose length would move the button.
+            hostnameServiceProvider.overrideWithValue(HostnameService(
+                hostname: () => 'yahk-3f9a', isAndroid: false)),
           ],
           child: const MaterialApp(home: Scaffold(body: SetupWizard())),
         ),
@@ -96,6 +100,9 @@ void main() {
       expect(find.text('Rescan'), findsNothing);
       expect(find.text('Skip'), findsNothing);
 
+      // The default 800x600 test surface is shorter than any real canvas;
+      // test/portrait checks the layout itself.
+      await tester.ensureVisible(find.text('Continue'));
       await tester.tap(find.text('Continue'));
       await tester.pump();
       expect(config.state.setupComplete, isTrue);
