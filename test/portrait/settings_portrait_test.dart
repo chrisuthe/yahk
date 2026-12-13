@@ -29,6 +29,7 @@ import 'package:yahk/services/hostname_service.dart';
 import 'package:yahk/services/immich_service.dart';
 import 'package:yahk/services/local_api_server.dart';
 import 'package:yahk/services/mqtt_service.dart';
+import 'package:yahk/services/music_assistant_service.dart';
 import 'package:yahk/services/timezone_service.dart';
 import 'package:yahk/services/update_service.dart';
 import 'package:yahk/services/android_apps.dart';
@@ -246,6 +247,7 @@ List<Override> _overrides({HubConfig? config}) => [
           .overrideWith((ref) => _MemoryConfigNotifier(config ?? _config)),
       homeAssistantServiceProvider.overrideWith((ref) => _FakeHa()),
       immichServiceProvider.overrideWith((ref) => _FakeImmich()),
+      maAllPlayersProvider.overrideWith((ref) => Stream.value(const {})),
       wifiServiceProvider.overrideWithValue(_FakeWifi()),
       timezoneServiceProvider.overrideWithValue(_FakeTimezones()),
       // No config listener: the real provider would dial the broker.

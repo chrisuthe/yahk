@@ -5,6 +5,7 @@ import 'package:yahk/config/hub_config.dart';
 import 'package:yahk/models/music_state.dart';
 import 'package:yahk/modules/media/cinematic/browse_overlay.dart';
 import 'package:yahk/modules/media/cinematic/mini_bar.dart';
+import 'package:yahk/modules/media/cinematic/player_row.dart';
 import 'package:yahk/modules/media/cinematic/players_popover.dart';
 import 'package:yahk/services/music_assistant_service.dart';
 import 'package:yahk/services/sendspin/sendspin_service.dart';
@@ -339,11 +340,17 @@ void main() {
 
     expect(find.byType(PlayersPopover), findsOneWidget);
     // The popover is anchored to an edge; it must not hang off the other.
-    final names = find.text('Main Bedroom');
-    expect(names, findsWidgets);
-    final r = tester.getRect(names.first);
+    final r = tester.getRect(find.byType(PlayerRow).first);
     expect(r.left, greaterThanOrEqualTo(0));
     expect(r.right, lessThanOrEqualTo(canvas.width));
+    final chip = find.descendant(
+        of: find.descendant(
+            of: find.byType(PlayersPopover), matching: find.byType(ListView)),
+        matching: find.text('Main Bedroom'));
+    await tester.ensureVisible(chip);
+    await _settle(tester);
+    expect(chip.hitTestable(), findsOneWidget);
+    expect(tester.getRect(chip).right, lessThanOrEqualTo(canvas.width));
   });
 
   testLayouts('players popover opened from the browse overlay',
