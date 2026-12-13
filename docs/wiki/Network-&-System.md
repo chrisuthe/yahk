@@ -11,10 +11,19 @@ The **Network** plugin handles connectivity and how you reach the portal:
 - **Wi-Fi** — scan for and join Wi-Fi networks. On the kiosk, tap **Wi-Fi** to open the
   network list. In the portal, press **Scan for networks**, then **Connect** next to a
   network and enter its password when asked. Changes apply on the kiosk straight away.
+- **Device name** — the kiosk's hostname, the name it answers to as `<name>.local`.
+  A Pi starts as `yahk-xxxx` (see [[Installation]]). On a Pi you can **rename** it: on the
+  kiosk tap **Rename**, in the portal edit the name and press **Rename**. A name is letters,
+  digits and hyphens, up to 63 characters, not starting or ending with a hyphen. The portal's
+  `.local` address changes with it straight away, so if you're using it, reopen the portal at
+  the new address (the IP address keeps working). The name the
+  [[Home Assistant MQTT device|Home Assistant Device (MQTT)]] shows follows after YAHK
+  restarts, and the [[voice satellite|Voice Satellite]]'s name after the Pi reboots. If the panel says renaming needs the hostname helper, the next update installs
+  it, or run `sudo yahk-updater --migrate-only` on the Pi.
 - **Web Interface** *(kiosk only)* — the portal's address, both as the numeric IP (e.g.
-  `http://192.168.1.50:8090`) and as `http://yahk.local:8090`, plus a **QR code** you can
-  scan from your phone. The QR code uses the IP address, which works more reliably than
-  `yahk.local`.
+  `http://192.168.1.50:8090`) and as `http://<device-name>.local:8090`, plus a **QR code**
+  you can scan from your phone. The QR code uses the IP address, which works more reliably
+  than a `.local` name.
 - **Web Portal PIN** *(kiosk only)* — the 4-digit PIN you enter to unlock the portal. A new
   PIN is generated every time YAHK starts, so you read it here; you can't set it.
 
@@ -70,8 +79,8 @@ controls refuse requests while it's off.
 
 - **Wi-Fi** — YAHK can't manage Wi-Fi on Android: the scan finds no networks. Use the
   tablet's own Wi-Fi settings.
-- **Web Interface** — use the IP address (or the QR code). `yahk.local` is the Pi's name and
-  doesn't reach a tablet.
+- **Web Interface** — use the IP address (or the QR code). A tablet has no `.local` name,
+  and there is no **Device name** to set.
 - **Updates** — the kiosk shows **Install Update** instead of **Force Update**, and Android
   asks you to confirm every install. See **[[Android Tablet]]** and **[[Updating]]**.
 - **Capture** — screenshots and recordings work. Android asks permission to capture the
@@ -85,7 +94,7 @@ controls refuse requests while it's off.
 
 ## Troubleshooting
 
-- **Can't reach `yahk.local:8090`** — use the numeric IP address shown in the kiosk's
+- **Can't reach `<device-name>.local:8090`** — use the numeric IP address shown in the kiosk's
   Network panel instead; phones can't always resolve `.local` names. See
   [[Troubleshooting & FAQ]].
 - **Wi-Fi scan finds nothing on a tablet** — expected on Android; use the tablet's Wi-Fi

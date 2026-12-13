@@ -179,7 +179,8 @@ void main() {
       expect(bridge.status.running, true);
     });
 
-    test('an empty name falls back to the hostname, then to YAHK', () async {
+    test('an empty name falls back to the hostname, then to one from the MAC',
+        () async {
       final config = enabled.copyWith(voiceSatelliteName: '  ');
       final named = android(_MemoryConfigNotifier(config));
       addTearDown(named.dispose);
@@ -190,7 +191,14 @@ void main() {
           android(_MemoryConfigNotifier(config), hostname: 'localhost');
       addTearDown(anonymous.dispose);
       await anonymous.sync(config);
-      expect(startArgs(1)['name'], 'YAHK');
+      final mac = startArgs(1)['mac'] as String;
+      expect(startArgs(1)['name'], VoiceSatelliteBridge.defaultName(mac));
+      expect(startArgs(1)['name'], matches(RegExp(r'^yahk-[0-9a-f]{4}$')));
+    });
+
+    test('defaultName takes the last four hex digits of the MAC', () {
+      expect(VoiceSatelliteBridge.defaultName('02:1A:2b:3c:4D:5e'), 'yahk-4d5e');
+      expect(VoiceSatelliteBridge.defaultName(''), 'yahk');
     });
 
     test('an unrelated config change does not restart the service', () async {

@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../app/app.dart' show kDialogBackground;
 import '../../config/hub_config.dart';
 import '../../services/android_kiosk_setup.dart';
+import '../../services/hostname_service.dart';
 import '../../services/local_api_server.dart';
 import '../../services/wifi_service.dart';
 import '../../app/tokens/tokens.dart';
@@ -13,7 +14,8 @@ import '../../app/tokens/tokens.dart';
 ///
 /// After connecting to WiFi (or skipping), marks setup complete and
 /// transitions to the main app. Service configuration (HA, Immich, etc.)
-/// is done via the web portal at yahk.local:8090.
+/// is done via the web portal, at the kiosk's IP or `<hostname>.local`, port
+/// 8090.
 ///
 /// Where the OS owns Wi-Fi ([wifiManagedBySystem]) the Wi-Fi step is
 /// skipped: the device is already on the network, so the wizard shows only
@@ -278,11 +280,15 @@ class _SetupWizardState extends ConsumerState<SetupWizard>
     );
   }
 
+  /// The IP URL when there is one, else `<hostname>.local`, else null (no
+  /// address to show yet).
+  String? get _portalUrl => _ipAddress != null
+      ? 'http://$_ipAddress:8090'
+      : localPortalUrl(ref.watch(hostnameProvider));
+
   Widget _buildWithoutWifi() {
     final pin = ref.watch(webPinProvider);
-    final portalUrl = _ipAddress != null
-        ? 'http://$_ipAddress:8090'
-        : 'http://yahk.local:8090';
+    final portalUrl = _portalUrl;
     final spacedPin = pin.split('').join(' ');
     final spacious = MediaQuery.sizeOf(context).height >= 760;
     final hasKioskChecklist = ref.read(androidKioskSetupProvider).supported;
@@ -405,22 +411,24 @@ class _SetupWizardState extends ConsumerState<SetupWizard>
                             ),
                           ),
                           SizedBox(height: spacious ? 12 : 10),
-                          Container(
-                            padding: EdgeInsets.all(spacious ? 12 : 8),
-                            decoration: BoxDecoration(
-                              color: Colors.white, // theme-exempt: QR code needs a white field
-                              borderRadius: BorderRadius.circular(16),
+                          if (portalUrl != null) ...[
+                            Container(
+                              padding: EdgeInsets.all(spacious ? 12 : 8),
+                              decoration: BoxDecoration(
+                                color: Colors.white, // theme-exempt: QR code needs a white field
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: QrImageView(
+                                data: portalUrl,
+                                version: QrVersions.auto,
+                                size: qrSize,
+                                backgroundColor: Colors.white, // theme-exempt: QR code needs a white field
+                              ),
                             ),
-                            child: QrImageView(
-                              data: portalUrl,
-                              version: QrVersions.auto,
-                              size: qrSize,
-                              backgroundColor: Colors.white, // theme-exempt: QR code needs a white field
-                            ),
-                          ),
-                          SizedBox(height: spacious ? 14 : 10),
+                            SizedBox(height: spacious ? 14 : 10),
+                          ],
                           Text(
-                            portalUrl,
+                            portalUrl ?? _noAddressHint,
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: spacious ? 22 : YahkFont.bodyLg,
@@ -720,9 +728,7 @@ class _SetupWizardState extends ConsumerState<SetupWizard>
           ),
           const SizedBox(height: YahkSpacing.x2),
           Text(
-            _ipAddress != null
-                ? 'http://$_ipAddress:8090'
-                : 'http://yahk.local:8090',
+            _portalUrl ?? _noAddressHint,
             style: const TextStyle(
               fontSize: YahkFont.title,
               fontWeight: FontWeight.w500,
@@ -733,6 +739,8 @@ class _SetupWizardState extends ConsumerState<SetupWizard>
       ),
     );
   }
+
+  static const _noAddressHint = "Open this kiosk's IP address, port 8090";
 
   IconData _signalIcon(int strength) {
     if (strength >= 70) return Icons.signal_wifi_4_bar;

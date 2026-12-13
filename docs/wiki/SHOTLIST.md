@@ -17,7 +17,7 @@ visible gap.
 
 | Filename | Surface | Page | State to capture |
 | --- | --- | --- | --- |
-| `portal-pin.png` | Web portal | [[Installation]] | The PIN-entry screen at `yahk.local:8090` before you're signed in. |
+| `portal-pin.png` | Web portal | [[Installation]] | The PIN-entry screen at `http://<kiosk-name>.local:8090` before you're signed in. |
 | `portal-immich.png` | Web portal | [[Photos & Ambient Display]] | The **Immich** panel with all four photo sources visible — Memories on, Album picker, People chips, Smart search box. |
 | `gesture-menu.png` | Kiosk | [[Navigation & Gestures]] | An edge-swipe menu (Menu 1 or Menu 2) mid-slide over the Home photo background. |
 | `alarm-editor.png` | Kiosk (or portal) | [[Alarms & Timers]] | The alarm editor open: time set, a couple of repeat days toggled, sunrise on, a sound chosen. |

@@ -61,6 +61,8 @@ LAUNCHER="$SYSROOT/usr/local/bin/yahk-launch"
 UNIT_FILE="$SYSROOT/etc/systemd/system/yahk.service"
 LAUNCHER_DROPIN="$SYSROOT/etc/systemd/system/yahk.service.d/10-launcher.conf"
 RESTART_SUDOERS="$SYSROOT/etc/sudoers.d/yahk-restart"
+HOSTNAME_HELPER="$SYSROOT/usr/local/bin/yahk-set-hostname"
+HOSTNAME_SUDOERS="$SYSROOT/etc/sudoers.d/yahk-hostname"
 
 # Install $1 (already written) over $2 only when the content differs, via an
 # atomic mv so a reader never sees a partial file. Returns 1 if nothing changed.
@@ -70,6 +72,24 @@ install_if_changed() {
         return 1
     fi
     chmod "$3" "$1" && mv -f "$1" "$2"
+}
+
+# Install the one-line sudoers rule $2 as $1, only once visudo has passed it.
+# The temp name starts with a dot so sudo ignores it until then.
+install_sudoers() {
+    tmp="$(dirname "$1")/.$(basename "$1").new.$$"
+    echo "$2" > "$tmp" || return 1
+    if cmp -s "$tmp" "$1"; then
+        rm -f "$tmp"
+    elif visudo -cf "$tmp" >/dev/null 2>&1; then
+        install_if_changed "$tmp" "$1" 440 \
+            && log "Installed sudoers rule $(basename "$1")"
+    else
+        rm -f "$tmp"
+        log "Sudoers rule $(basename "$1") failed validation, not installed"
+        return 1
+    fi
+    return 0
 }
 
 # Move an install onto the launcher that applies the screen orientation
@@ -100,28 +120,35 @@ migrate_launcher() {
         fi
     fi
 
-    # Lets the app restart itself to apply a new orientation. The temp name
-    # starts with a dot so sudo ignores it until visudo has passed it.
-    tmp="$(dirname "$RESTART_SUDOERS")/.yahk-restart.new.$$"
-    echo "yahk ALL=(root) NOPASSWD: /usr/bin/systemctl restart yahk.service" \
-        > "$tmp" || return 1
-    if cmp -s "$tmp" "$RESTART_SUDOERS"; then
-        rm -f "$tmp"
-    elif visudo -cf "$tmp" >/dev/null 2>&1; then
-        install_if_changed "$tmp" "$RESTART_SUDOERS" 440 \
-            && log "Installed sudoers rule for yahk.service restart"
-    else
-        rm -f "$tmp"
-        log "Sudoers rule failed validation, not installed"
-        return 1
+    # Lets the app restart itself to apply a new orientation.
+    install_sudoers "$RESTART_SUDOERS" \
+        "yahk ALL=(root) NOPASSWD: /usr/bin/systemctl restart yahk.service"
+}
+
+# Install the hostname helper (scripts/yahk-set-hostname.sh) and the sudoers
+# rule that lets the app rename the device with it. Only ever installs: the
+# updater never changes the hostname itself. The rule goes in only once the
+# helper it names is in place.
+migrate_hostname_helper() {
+    bundled="$BUNDLE_DIR/yahk-set-hostname.sh"
+    if [ -s "$bundled" ]; then
+        mkdir -p "$(dirname "$HOSTNAME_HELPER")" || return 1
+        cp "$bundled" "$HOSTNAME_HELPER.new.$$" || { rm -f "$HOSTNAME_HELPER.new.$$"; return 1; }
+        if install_if_changed "$HOSTNAME_HELPER.new.$$" "$HOSTNAME_HELPER" 755; then
+            log "Installed hostname helper $HOSTNAME_HELPER"
+        fi
     fi
-    return 0
+    [ -x "$HOSTNAME_HELPER" ] || return 1
+    install_sudoers "$HOSTNAME_SUDOERS" \
+        "yahk ALL=(root) NOPASSWD: /usr/local/bin/yahk-set-hostname"
 }
 
 # Manual recovery / repair: sudo yahk-updater --migrate-only
 if [ "$1" = "--migrate-only" ]; then
-    migrate_launcher || { log "Launcher migration incomplete"; exit 1; }
-    exit 0
+    status=0
+    migrate_launcher || { log "Launcher migration incomplete"; status=1; }
+    migrate_hostname_helper || { log "Hostname helper migration incomplete"; status=1; }
+    exit $status
 fi
 
 # hub_config.json drives both the auto-update gate and the update source.
@@ -275,6 +302,7 @@ fi
 # Runs from the updater installed by the previous release, so an existing
 # install gains screen rotation one update after the release that ships it.
 migrate_launcher || log "Launcher migration incomplete, yahk.service unchanged"
+migrate_hostname_helper || log "Hostname helper migration incomplete, rename unavailable"
 
 log "Updated to $LATEST_VERSION, restarting yahk.service"
 systemctl restart yahk.service

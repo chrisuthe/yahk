@@ -79,6 +79,9 @@ jobs:
           # The updater installs this to /usr/local/bin/yahk-launch; the unit
           # execs that copy, never the one in the bundle.
           cp scripts/yahk-launch.sh "$SRC_DIR/yahk-launch.sh"
+          # Installed to /usr/local/bin/yahk-set-hostname by the updater, for
+          # renaming the device from Settings.
+          cp scripts/yahk-set-hostname.sh "$SRC_DIR/yahk-set-hostname.sh"
           # Package the full flutterpi_tool output as-is (default layout).
           # Includes flutter-pi binary, libflutter_engine.so, app.so, and assets.
           tar czf "yahk-bundle-${VERSION}.tar.gz" -C "$SRC_DIR" .

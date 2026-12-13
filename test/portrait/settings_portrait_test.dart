@@ -25,6 +25,7 @@ import 'package:yahk/screens/settings/settings_screen.dart';
 import 'package:yahk/screens/settings/update_settings.dart';
 import 'package:yahk/services/display_rotation_service.dart';
 import 'package:yahk/services/home_assistant_service.dart';
+import 'package:yahk/services/hostname_service.dart';
 import 'package:yahk/services/immich_service.dart';
 import 'package:yahk/services/local_api_server.dart';
 import 'package:yahk/services/mqtt_service.dart';
@@ -264,6 +265,16 @@ List<Override> _overrides({HubConfig? config}) => [
       displayRotationServiceProvider.overrideWithValue(DisplayRotationService(
         environment: const {kAppliedRotationEnv: '0'},
         isLinux: true,
+        runProcess: (_, _) async => ProcessResult(0, 0, '', ''),
+      )),
+      // A Pi with the hostname helper and a long name: the Network panel
+      // shows the Device name tile with its Rename action.
+      hostnameServiceProvider.overrideWithValue(HostnameService(
+        hostname: () => 'yahk-kitchen-counter-display-by-the-back-door',
+        isLinux: true,
+        readFile: (_) => null,
+        isAndroid: false,
+        fileExists: (_) => true,
         runProcess: (_, _) async => ProcessResult(0, 0, '', ''),
       )),
     ];

@@ -67,6 +67,9 @@ jobs:
           # The updater installs this to /usr/local/bin/yahk-launch; the unit
           # execs that copy, never the one in the bundle.
           cp scripts/yahk-launch.sh "$SRC_DIR/yahk-launch.sh"
+          # Installed to /usr/local/bin/yahk-set-hostname by the updater, for
+          # renaming the device from Settings.
+          cp scripts/yahk-set-hostname.sh "$SRC_DIR/yahk-set-hostname.sh"
           tar czf "yahk-bundle-${VERSION}.tar.gz" -C "$SRC_DIR" .
 
       - name: Generate checksum

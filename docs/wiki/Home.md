@@ -19,7 +19,7 @@ stays out of architecture and dev-setup territory.
 - **[[Installation]]** — from a bare Raspberry Pi to a paired, running kiosk.
 - **[[Android Tablet]]** — install the APK, make YAHK the Home app, and what works there
   so far *(experimental)*.
-- **[[The Web Portal]]** — `http://yahk.local:8090`, where almost all configuration
+- **[[The Web Portal]]** — `http://<kiosk-name>.local:8090`, where almost all configuration
   happens.
 - **[[Navigation & Gestures]]** — swiping between screens, reordering them, edge menus.
 

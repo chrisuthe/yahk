@@ -30,9 +30,10 @@ Secure schemes (`mqtts://`, `ssl://`, `tls://`, `wss://`) default to port 8883; 
 Disconnected).
 
 On connect, a YAHK device appears under **Settings → Devices & services → MQTT** in Home
-Assistant. With no Device Name set it's called **YAHK (*hostname*)** on a Pi (just
-**YAHK** when the hostname is `yahk`) and **YAHK (*tablet model*)** on Android, so
-several kiosks on one broker stay apart. Its firmware version is YAHK's installed version,
+Assistant. With no Device Name set it's called **YAHK (*hostname*)** on a Pi — for example
+**YAHK (yahk-3f9a)** — and **YAHK (*tablet model*)** on Android, so several kiosks on
+one broker stay apart. After you rename the Pi under **Network → Device name**, the
+default name follows once YAHK restarts. Its firmware version is YAHK's installed version,
 and its **Visit** link opens the kiosk's web portal.
 
 ### Your device ID

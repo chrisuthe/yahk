@@ -42,7 +42,7 @@ http://<tablet-ip>:8090
 
 and enter the PIN shown on the tablet. Find the tablet's IP address in Android's WiFi
 settings (tap the connected network), or in YAHK's **[[Network|Network & System]]** panel.
-`yahk.local` is the Pi's name — it doesn't point at a tablet.
+A tablet has no `.local` name, so always use its IP address.
 
 From there, set up your integrations exactly as on a Pi — see **[[The Web Portal]]** and
 the [[Installation]] page's *Set up your integrations* step.

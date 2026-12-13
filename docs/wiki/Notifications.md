@@ -114,7 +114,7 @@ Both paths need to know *which* kiosk to reach:
   device's MQTT topics in Home Assistant start with `yahk/<device-id>/`.
 - **`<yahk-ip>:8090` (for HTTP)** — the kiosk's IP and portal port. The
   **[[Network|Network & System]]** panel on the kiosk shows the exact address
-  (prefer the numeric IP, e.g. `192.168.1.50`, over `yahk.local`).
+  (prefer the numeric IP, e.g. `192.168.1.50`, over the `.local` name).
 
 ## Payload fields
 
@@ -333,6 +333,6 @@ When a notification arrives:
 Cards and chimes behave the same on an [[Android Tablet]], over MQTT or HTTP. The
 chime plays on the tablet's media volume, over any music rather than pausing it.
 Use the tablet's IP address for HTTP —
-`yahk.local` doesn't reach a tablet.
+a tablet has no `.local` name.
 
 See [[Troubleshooting & FAQ]] for more.

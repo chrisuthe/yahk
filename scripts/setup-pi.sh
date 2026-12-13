@@ -5,6 +5,10 @@
 #
 # Usage: curl -sL https://raw.githubusercontent.com/chrisuthe/yahk/main/scripts/setup-pi.sh | sudo bash
 #
+# Hostname: a Pi still on a stock name (raspberrypi, yahk, hearth, ...) becomes
+# yahk-<4 hex digits of its serial>; any other name is kept. To choose one:
+#   curl -sL .../setup-pi.sh | sudo YAHK_HOSTNAME=kitchen bash
+#
 # Prerequisites:
 # - Raspberry Pi OS Lite 64-bit flashed and booted
 # - Network connected (ethernet or WiFi configured via Pi Imager)
@@ -125,13 +129,6 @@ fi
 sudo chown -R yahk:yahk /home/yahk/.local
 sudo chmod 700 "$NEW_CONFIG_DIR"
 
-# --- Hostname (set before service install to avoid sudo warnings) ---
-# Add to /etc/hosts first to prevent resolution failures
-if ! grep -q "127.0.0.1.*yahk" /etc/hosts; then
-    echo "127.0.0.1 yahk" | sudo tee -a /etc/hosts > /dev/null
-fi
-sudo hostnamectl set-hostname yahk 2>/dev/null || true
-
 # --- Download latest bundle ---
 # Stop service if running (safe to fail if not installed yet)
 sudo systemctl stop yahk.service 2>/dev/null || true
@@ -190,6 +187,33 @@ if [ ! -s "$LAUNCH_TMP" ]; then
 fi
 sudo install -o root -g root -m 755 "$LAUNCH_TMP" /usr/local/bin/yahk-launch
 rm -f "$LAUNCH_TMP"
+
+# --- Hostname ---
+# Every Pi used to be named yahk, so a second one came up as yahk-2.local while
+# the app still pointed at yahk.local. The helper gives each Pi its own name and
+# is also what Settings uses to rename it; it keeps /etc/hosts in step, so sudo
+# keeps resolving the host. Set before the services start.
+echo "Installing hostname helper..."
+HOSTNAME_TMP=$(mktemp)
+if [ -s /opt/yahk/bundle/yahk-set-hostname.sh ]; then
+    cp /opt/yahk/bundle/yahk-set-hostname.sh "$HOSTNAME_TMP"
+else
+    wget -qO "$HOSTNAME_TMP" https://raw.githubusercontent.com/chrisuthe/yahk/main/scripts/yahk-set-hostname.sh || true
+fi
+if [ ! -s "$HOSTNAME_TMP" ]; then
+    echo "ERROR: could not fetch yahk-set-hostname.sh"
+    exit 1
+fi
+sudo install -o root -g root -m 755 "$HOSTNAME_TMP" /usr/local/bin/yahk-set-hostname
+rm -f "$HOSTNAME_TMP"
+if [ -n "${YAHK_HOSTNAME:-}" ]; then
+    if ! sudo /usr/local/bin/yahk-set-hostname "$YAHK_HOSTNAME"; then
+        echo "ERROR: YAHK_HOSTNAME=$YAHK_HOSTNAME is not a usable hostname"
+        exit 1
+    fi
+else
+    sudo /usr/local/bin/yahk-set-hostname --default
+fi
 
 # --- Systemd services ---
 
@@ -328,7 +352,10 @@ Environment=PULSE_COOKIE=DISABLED
 Environment=PREFERENCES_FILE=/opt/lva/preferences.json
 Environment=PORT=6053
 Environment=WAKE_MODEL=okay_nabu
-Environment=CLIENT_NAME=YAHK
+# The Pi's hostname (yahk-xxxx by default), so two kiosks never announce the
+# same satellite name. Home Assistant matches the device by MAC, so a changed
+# name keeps its entry. systemd resolves %H when the unit loads.
+Environment=CLIENT_NAME=%H
 ExecStart=/opt/lva/linux-voice-assistant/docker-entrypoint.sh
 Restart=on-failure
 RestartSec=5
@@ -355,7 +382,9 @@ echo "yahk ALL=(root) NOPASSWD: /usr/bin/timedatectl set-timezone *" | sudo tee 
 # Changing the screen orientation needs flutter-pi relaunched — allow exactly
 # that restart, nothing else under systemctl.
 echo "yahk ALL=(root) NOPASSWD: /usr/bin/systemctl restart yahk.service" | sudo tee /etc/sudoers.d/yahk-restart > /dev/null
-sudo chmod 440 /etc/sudoers.d/yahk-updater /etc/sudoers.d/yahk-gstreamer /etc/sudoers.d/yahk-ffmpeg /etc/sudoers.d/yahk-timezone /etc/sudoers.d/yahk-restart
+# Renaming the device from Settings. The helper validates the name itself.
+echo "yahk ALL=(root) NOPASSWD: /usr/local/bin/yahk-set-hostname" | sudo tee /etc/sudoers.d/yahk-hostname > /dev/null
+sudo chmod 440 /etc/sudoers.d/yahk-updater /etc/sudoers.d/yahk-gstreamer /etc/sudoers.d/yahk-ffmpeg /etc/sudoers.d/yahk-timezone /etc/sudoers.d/yahk-restart /etc/sudoers.d/yahk-hostname
 
 # Allow yahk user (netdev group) to manage WiFi via nmcli
 sudo mkdir -p /etc/polkit-1/rules.d
@@ -375,9 +404,10 @@ sudo touch /etc/yahk-version.prev
 sudo chown yahk:yahk /etc/yahk-version.prev
 
 # --- Avahi mDNS ---
+# No host-name: avahi publishes the system hostname, so a rename from Settings
+# is what <name>.local answers to.
 sudo tee /etc/avahi/avahi-daemon.conf > /dev/null << 'EOF'
 [server]
-host-name=yahk
 domain-name=local
 use-ipv4=yes
 use-ipv6=yes
@@ -401,7 +431,7 @@ echo "=== YAHK setup complete ==="
 echo ""
 sudo systemctl start yahk.service
 echo "YAHK service started."
-echo "Web portal: http://yahk.local:8090"
+echo "Web portal: http://$(hostname).local:8090"
 echo ""
 echo "The PIN to access the web portal is shown on the kiosk display."
 echo ""

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yahk/config/hub_config.dart';
 import 'package:yahk/screens/setup/setup_wizard.dart';
+import 'package:yahk/services/hostname_service.dart';
 import 'package:yahk/services/wifi_service.dart';
 
 import 'portrait_harness.dart';
@@ -56,6 +57,12 @@ Future<void> _pumpWizard(WidgetTester tester, _FakeWifi wifi) async {
     overrides: [
       hubConfigProvider.overrideWith((ref) => _MemoryConfigNotifier()),
       wifiServiceProvider.overrideWithValue(wifi),
+      // As long as the longest IPv4 URL, and not this machine's hostname.
+      hostnameServiceProvider.overrideWithValue(
+          HostnameService(
+              hostname: () => 'yahk-3f9a',
+              isAndroid: false,
+              readFile: (_) => null)),
     ],
     child: hostScreen(const SetupWizard()),
   ));
