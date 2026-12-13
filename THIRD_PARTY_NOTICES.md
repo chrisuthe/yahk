@@ -8,6 +8,7 @@ Full licence texts are in `assets/licenses/`. **Verified** means we read the lic
 
 | Component | Licence | Platforms | Status |
 |---|---|---|---|
+| [PDF.js 4.10.38](#pdfjs) | Apache-2.0 | android, pi, linux, windows | verified |
 | [Ava (Android voice satellite)](#ava) | Apache-2.0 | android | verified |
 | [TensorFlow Lite microfrontend](#tflite-microfrontend) | Apache-2.0 | android | verified |
 | [KISS FFT](#kissfft) | BSD-3-Clause | android | verified |
@@ -41,6 +42,18 @@ Full licence texts are in `assets/licenses/`. **Verified** means we read the lic
 | [flutter-pi](#flutter-pi) | MIT | pi | verified |
 | [flutterpi_gstreamer_video_player](#flutterpi-gstreamer-video-player) | MIT | pi | verified |
 | [libFLAC](#libflac) | BSD-3-Clause | linux, windows | verified |
+
+<a id="pdfjs"></a>
+## PDF.js 4.10.38
+
+Copyright 2024 Mozilla Foundation
+
+Phone calendar import uses the unmodified pdfjs-dist legacy/build/pdf.min.mjs and pdf.worker.min.mjs, renamed without .min.
+
+- Licence: Apache-2.0 (`assets/licenses/apache-2.0.txt`)
+- Source: <https://github.com/mozilla/pdf.js/tree/v4.10.38>
+- Platforms: android, pi, linux, windows
+- Status: **verified**. pdfjs-dist 4.10.38 LICENSE and bundled module headers.
 
 <a id="ava"></a>
 ## Ava (Android voice satellite)

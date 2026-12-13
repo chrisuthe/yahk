@@ -76,6 +76,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/alarm_tones/
+    - assets/calendar_import/
     - assets/licenses/
     - branding/yahk-peering.webp
     - branding/empty/

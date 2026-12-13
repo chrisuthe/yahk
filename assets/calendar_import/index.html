@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Import events · YAHK</title>
+<style>
+  :root { color-scheme:dark; font:16px/1.5 system-ui,sans-serif; background:#101922; color:#e6f1ff;
+    --mint:#84e1cc; --panel:#344858; --ink:#11252f; --muted:#bed0df; --warn:#ffcf86 }
+  * { box-sizing:border-box }
+  [hidden] { display:none !important }
+  body { margin:0 auto; max-width:34rem; padding:28px 20px; min-height:100vh; background:#202f3e; overflow-wrap:anywhere }
+  @media(min-width:600px) { body { margin:32px auto; min-height:0; padding:32px; border-radius:24px } }
+  header { color:var(--mint); letter-spacing:.13em; font-weight:700; font-size:.8rem; margin-bottom:24px }
+  h1 { font-size:1.68rem; line-height:1.2; margin:0 0 12px }
+  p { margin:10px 0 16px }
+  .muted, small { color:var(--muted); font-size:.9rem }
+  .accent { color:var(--mint); font-weight:600 }
+  .warning { color:var(--warn) }
+  button, .picker, select, textarea, input { font:inherit; color:inherit; border-radius:12px; border:0; width:100%; min-width:0; padding:12px; background:#182735 }
+  button, .picker, select { cursor:pointer }
+  button, .picker { display:block; margin:12px 0; padding:15px 16px; background:var(--panel); text-align:left; font-weight:600 }
+  button:disabled { opacity:.5; cursor:default }
+  .primary { border-radius:32px; text-align:center; background:var(--mint); color:var(--ink) }
+  .link { padding:10px 0; margin:0; color:var(--mint); background:none; text-align:center }
+  .picker { position:relative; overflow:hidden }
+  .picker input { cursor:pointer; position:absolute; inset:0; height:100%; opacity:0 }
+  .picker:focus-within, :focus-visible { outline:3px solid var(--mint); outline-offset:2px }
+  h1:focus { outline:none }
+  .choice { display:flex; align-items:center; gap:12px; margin:12px 0 }
+  input[type=checkbox] { width:22px; height:22px; flex:none; accent-color:var(--mint) }
+  label { display:block; margin-top:10px }
+  textarea { resize:vertical }
+  article, aside { border-radius:16px; padding:16px; background:var(--panel); margin:14px 0 }
+  article .choice { margin:0; min-height:40px; font-size:1.12rem }
+  article p { margin:4px 0 }
+  summary { cursor:pointer; padding:10px 0; color:var(--mint); font-weight:600 }
+  .dates { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+  .dates input { padding:10px 4px; margin-top:4px; min-height:46px }
+  img { display:block; width:100%; max-height:34vh; object-fit:contain; margin:10px auto; border-radius:8px }
+  progress { width:100%; accent-color:var(--mint) }
+</style>
+</head>
+<body>
+<header>YAHK &nbsp; / &nbsp; CALENDAR IMPORT</header>
+<main>
+  <h1 id="title" tabindex="-1">Connecting to kiosk…</h1>
+  <p id="error" class="warning" role="alert"></p>
+  <section id="blocked" hidden>
+    <button class="primary" id="refresh">Check again</button>
+  </section>
+  <section id="capture" hidden>
+    <p id="destination" class="accent"></p>
+    <label class="picker">Take a photo<input type="file" accept="image/*" capture="environment" id="camera"></label>
+    <label class="picker">Choose photo or PDF<input type="file" accept="image/*,application/pdf,.pdf" id="file"></label>
+    <button id="paste">Paste a schedule</button>
+    <button class="primary" id="manual">Enter manually</button>
+    <p id="privacy"></p>
+    <p class="muted">Up to 10 MB per file and 5 PDF pages. Bookmark this page to return on home Wi-Fi.</p>
+  </section>
+  <section id="busy" hidden>
+    <progress aria-label="Working"></progress>
+    <button id="cancel">Cancel</button>
+  </section>
+  <section id="source" hidden>
+    <div id="previews"></div>
+    <label id="textLabel">Schedule text
+      <textarea id="text" rows="6" autocomplete="off" spellcheck="false" placeholder="Paste dates and details here"></textarea>
+    </label>
+    <div id="analysis">
+      <aside>
+        <strong id="payload"></strong>
+        <p id="disclosure"></p>
+        <label class="choice"><input type="checkbox" id="consent">I agree to send this to Home Assistant AI Task.</label>
+      </aside>
+      <button class="primary" id="analyze" disabled>Analyze with AI</button>
+    </div>
+    <p class="muted">With manual entry, the schedule stays on this phone. Only the events you confirm are sent to the kiosk.</p>
+    <button id="fromSource">Enter manually without AI</button>
+  </section>
+  <section id="review" hidden>
+    <label>Destination calendar<select id="target"></select></label>
+    <p id="zone" class="accent"></p>
+    <div id="reference"></div>
+    <div id="cards"></div>
+    <button id="another" class="link">+ Another event</button>
+    <button id="commit" class="primary"></button>
+    <p id="hint" class="muted"></p>
+  </section>
+  <button id="discard" class="link" hidden>Discard</button>
+</main>
+<template id="card">
+  <article>
+    <label class="choice"><input type="checkbox" name="selected" checked><strong></strong></label>
+    <p class="when"></p>
+    <p class="warning"></p>
+    <p class="result" role="status"></p>
+    <details>
+      <summary>Edit details</summary>
+      <label>Title<input name="title" required maxlength="256" autocomplete="off"></label>
+      <label class="choice"><input type="checkbox" name="allDay">All day</label>
+      <div class="dates">
+        <label>Start date<input type="date" name="startDate" required></label>
+        <label>End date (incl.)<input type="date" name="endDate" required></label>
+        <label>Start time<input type="time" name="startTime" required></label>
+        <label>End time<input type="time" name="endTime" required></label>
+      </div>
+      <label>Location<input name="location" maxlength="512" autocomplete="off"></label>
+      <label>Description<textarea name="description" rows="3" maxlength="4096" autocomplete="off"></textarea></label>
+    </details>
+  </article>
+</template>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const MiB = 1024 * 1024;
+const maxEvents = 20;
+const maxText = 32000;
+let statusInfo, operation, pages = [], cards = [], attempted = false;
+
+function show(id, heading, error = '') {
+  for (const section of document.querySelectorAll('main > section')) section.hidden = section.id !== id;
+  $('discard').hidden = id !== 'review' && id !== 'source';
+  $('title').textContent = heading;
+  $('error').textContent = error;
+  scrollTo(0, 0);
+  $('title').focus({preventScroll:true});
+}
+
+function clearSource() {
+  pages = [];
+  $('text').value = '';
+  $('consent').checked = false;
+  $('analyze').disabled = true;
+  $('previews').replaceChildren();
+  $('reference').replaceChildren();
+}
+
+function reset() {
+  operation?.abort();
+  operation = new AbortController();
+  clearSource();
+  cards = [];
+  $('cards').replaceChildren();
+  attempted = false;
+  $('discard').textContent = 'Discard';
+}
+
+async function request(path, data) {
+  const response = await fetch('/api/calendar-import/' + path, {
+    signal:operation.signal, cache:'no-store', mode:'same-origin', redirect:'error',
+    ...(data && {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)})
+  });
+  const body = await response.json();
+  if (!response.ok) {
+    const error = new Error(body.error || 'The kiosk could not complete this request.');
+    error.pair = response.status === 401;
+    throw error;
+  }
+  return body;
+}
+
+function fail(error, fallback) {
+  if (error.name === 'AbortError') return;
+  if (error.pair) {
+    reset();
+    show('blocked', 'Pair this phone', 'On the kiosk Calendar screen, open Import from phone and scan a fresh QR code.');
+    return;
+  }
+  fallback(error instanceof TypeError || error instanceof SyntaxError
+    ? 'Check your home Wi-Fi and the kiosk connection, then try again.' : error.message);
+}
+
+async function start(code) {
+  reset();
+  show('busy', 'Connecting to kiosk…');
+  $('cancel').hidden = true;
+  try {
+    if (code) await request('pair', {code});
+    statusInfo = await request('status');
+    const {ready, message, timezone, targets, ai} = statusInfo;
+    if (!ready || !targets.length) {
+      show('blocked', 'Calendar unavailable', message || 'Enable a writable Home Assistant calendar in YAHK Calendar settings.');
+      return;
+    }
+    $('target').replaceChildren(...targets.map(t => new Option(t.name, t.id)));
+    $('destination').textContent = `${targets[0].name} · ${timezone}`;
+    $('zone').textContent = `Times in ${timezone}`;
+    $('privacy').textContent = ai ? 'Nothing goes to AI without your permission.' :
+      'AI is off. Read PDF text on this phone or use your photo as a reference for manual entry.';
+    capture();
+  } catch (error) {
+    fail(error, message => show('blocked', 'Could not connect', message));
+  }
+}
+
+function capture(error) {
+  reset();
+  show('capture', 'What’s coming up?', error);
+}
+
+function jpeg(canvas) {
+  for (const quality of [.86, .68, .48]) {
+    const encoded = canvas.toDataURL('image/jpeg', quality).split(',')[1];
+    if (encoded && encoded.length * .75 <= MiB) return encoded;
+  }
+  throw new Error('Page too large. Try a cropped screenshot.');
+}
+
+async function photo(file, signal) {
+  const url = URL.createObjectURL(file);
+  const release = () => URL.revokeObjectURL(url);
+  signal.addEventListener('abort', release, {once:true});
+  const canvas = document.createElement('canvas');
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    signal.throwIfAborted();
+    const scale = Math.min(1, 1800 / Math.max(image.naturalWidth, image.naturalHeight));
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext('2d', {alpha:false});
+    context.fillStyle = 'white';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return jpeg(canvas);
+  } finally {
+    canvas.width = 0;
+    signal.removeEventListener('abort', release);
+    release();
+  }
+}
+
+async function pdf(file, signal) {
+  const lib = await import('/calendar/import/pdf.mjs');
+  lib.GlobalWorkerOptions.workerSrc = '/calendar/import/pdf.worker.mjs';
+  const data = await file.arrayBuffer();
+  signal.throwIfAborted();
+  const task = lib.getDocument({data, isEvalSupported:false, maxImageSize:24000000, useWorkerFetch:false});
+  const destroy = () => task.destroy();
+  signal.addEventListener('abort', destroy, {once:true});
+  const canvas = document.createElement('canvas');
+  try {
+    const documentPdf = await task.promise;
+    if (documentPdf.numPages > 5) throw new Error('PDF exceeds 5 pages. Choose a screenshot of the schedule instead.');
+    const text = [];
+    for (let n = 1; n <= documentPdf.numPages; n++) {
+      const page = await documentPdf.getPage(n);
+      const content = await page.getTextContent();
+      text.push(content.items.map(item => item.str + (item.hasEOL ? '\n' : ' ')).join('').trim());
+      page.cleanup();
+    }
+    const images = [];
+    // Mixed or scanned document: send rendered pages instead of silently dropping scans.
+    if (text.some(s => !s)) {
+      for (let n = 1; n <= documentPdf.numPages; n++) {
+        const page = await documentPdf.getPage(n);
+        const {width, height} = page.getViewport({scale:1});
+        const viewport = page.getViewport({scale:1800 / Math.max(width, height)});
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        await page.render({canvasContext:canvas.getContext('2d'), viewport}).promise;
+        images.push(jpeg(canvas));
+        page.cleanup();
+      }
+    }
+    return {text:text.join('\n').trim(), images};
+  } finally {
+    canvas.width = 0;
+    signal.removeEventListener('abort', destroy);
+    await task.destroy();
+  }
+}
+
+async function choose(input) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  if (file.size > 10 * MiB) return capture('File exceeds 10 MB. Try a screenshot of the schedule.');
+  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  if (!isPdf && !/^image\/(jpeg|png|webp|heic|heif|avif)$/.test(file.type)) {
+    return capture('Unsupported file. Choose a photo, screenshot or PDF.');
+  }
+  const {signal} = operation;
+  show('busy', 'Reading on your phone…');
+  $('cancel').hidden = false;
+  try {
+    const result = isPdf ? await pdf(file, signal) : {images:[await photo(file, signal)], text:''};
+    if (!signal.aborted) source(result.images, result.text);
+  } catch (error) {
+    if (signal.aborted) return;
+    if (error.name === 'PasswordException') return capture('Password-protected PDFs are not supported.');
+    capture(error instanceof Error && error.constructor === Error ? error.message :
+      'Could not read this file. Try a screenshot or paste the schedule.');
+  }
+}
+
+function source(images, text) {
+  pages = images;
+  for (const page of pages) {
+    const image = new Image();
+    image.src = 'data:image/jpeg;base64,' + page;
+    image.alt = 'Schedule preview';
+    $('previews').append(image);
+  }
+  $('textLabel').hidden = pages.length > 0 && !text;
+  $('text').readOnly = pages.length > 0;
+  $('text').value = text;
+  $('analysis').hidden = !statusInfo.ai;
+  $('disclosure').textContent = statusInfo.disclosure;
+  $('payload').textContent = pages.length ? `Send ${pages.length} image${pages.length > 1 ? 's' : ''}?` : 'Send only the text above?';
+  show('source', 'Check your schedule');
+}
+
+async function analyze() {
+  if (!$('consent').checked || !statusInfo.ai) return;
+  const text = $('text').value.trim();
+  if (!pages.length && (!text || text.length > maxText)) {
+    $('error').textContent = `Enter 1–${maxText} characters.`;
+    return;
+  }
+  show('busy', 'Finding events…');
+  $('cancel').hidden = false;
+  const {signal} = operation;
+  try {
+    const response = request('extract', {consent:true, ...(pages.length ? {pages} : {text})});
+    clearSource();
+    const {events} = await response;
+    if (signal.aborted) return;
+    if (!Array.isArray(events) || !events.length || events.length > maxEvents ||
+        events.some(event => !event || typeof event.allDay !== 'boolean' ||
+          !['title','start','end'].every(key => typeof event[key] === 'string'))) {
+      return capture('No usable events found. Try another schedule or enter manually.');
+    }
+    review(events);
+  } catch (error) {
+    if (!signal.aborted) fail(error, capture);
+  }
+}
+
+function review(events) {
+  show('review', 'Review events');
+  if (pages.length || $('text').value.trim()) {
+    const reference = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'View original schedule';
+    const text = document.createElement('div');
+    text.style.whiteSpace = 'pre-wrap';
+    text.textContent = $('text').value;
+    reference.append(summary, ...$('previews').children, text);
+    reference.open = true;
+    $('reference').append(reference);
+  }
+  $('text').value = '';
+  pages = [];
+  $('consent').checked = false;
+  for (const event of events) addCard(event);
+  update();
+}
+
+function addCard(event) {
+  const node = $('card').content.firstElementChild.cloneNode(true);
+  const fields = Object.fromEntries([...node.querySelectorAll('[name]')].map(input => [input.name, input]));
+  for (const key of ['title','location','description']) fields[key].value = event?.[key] || '';
+  for (const key of ['start','end']) {
+    const [date, time] = (event?.[key] || '').split('T');
+    fields[key+'Date'].value = date;
+    fields[key+'Time'].value = time || '';
+  }
+  fields.allDay.checked = !!event?.allDay;
+  fields.startDate.onchange = () => {
+    if (!fields.endDate.value) fields.endDate.value = fields.startDate.value;
+    update();
+  };
+  node.querySelector('details').open = !event;
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2,'0')).join('');
+  cards.push({node, fields, id, warning:event?.warning || ''});
+  node.oninput = update;
+  $('cards').append(node);
+  return fields.title;
+}
+
+function values({fields:f, id, warning}) {
+  const allDay = f.allDay.checked;
+  const date = key => f[key+'Date'].value + (allDay ? '' : 'T' + f[key+'Time'].value);
+  return {id, warning, title:f.title.value.trim(), start:date('start'), end:date('end'), allDay,
+    location:f.location.value.trim(), description:f.description.value.trim()};
+}
+
+function describe({start, end, allDay}) {
+  const format = date => new Date(date.slice(0,10)+'T12:00').toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'});
+  const same = start.slice(0,10) === end.slice(0,10);
+  if (allDay) return format(start) + (same ? '' : ' – ' + format(end)) + ' · All day';
+  return `${format(start)} · ${start.slice(11)} – ${same ? '' : format(end)+' · '}${end.slice(11)}`;
+}
+
+function selected() {
+  return cards.filter(card => !card.locked && card.fields.selected.checked);
+}
+
+function update() {
+  const keys = cards.map(card => {
+    const event = values(card);
+    return event.start.slice(0,10) + event.title.toLowerCase().replace(/\s+/g, ' ');
+  });
+  let valid = true;
+  cards.forEach((card, i) => {
+    if (card.locked) return;
+    const {fields:f, node, warning} = card;
+    const event = values(card);
+    for (const time of [f.startTime, f.endTime]) time.parentNode.hidden = event.allDay;
+    const complete = f.startDate.value && f.endDate.value && (event.allDay || (f.startTime.value && f.endTime.value));
+    const problem = !event.title || !complete ? 'Enter a title, dates and any required times.' :
+      (![event.start, event.end].every(date => /^[1-9]\d{3}-/.test(date)) ||
+      (event.allDay && event.end === '9999-12-31')) ? 'Check the year.' :
+      event.end < event.start || (!event.allDay && event.end === event.start) ? 'End must follow start.' : '';
+    if (problem && f.selected.checked) valid = false;
+    node.querySelector('strong').textContent = event.title || 'New event';
+    node.querySelector('.when').textContent = complete ? describe(event) : '';
+    const duplicate = event.title && complete && keys.some((key,j) => j !== i && keys[i] === key);
+    node.querySelector('.warning').textContent = [warning, duplicate && 'Possible duplicate in this batch.', problem].filter(Boolean).join(' ');
+  });
+  const count = selected().length;
+  $('commit').disabled = !count || !valid;
+  $('commit').hidden = cards.every(card => card.locked);
+  $('commit').textContent = `Add ${count} selected event${count === 1 ? '' : 's'}`;
+  $('another').hidden = attempted || cards.length >= maxEvents;
+  $('hint').textContent = attempted ? ($('commit').hidden ? 'Your events are on the calendar.' : 'Only selected failed events will be retried.') :
+    'Check dates and times before adding. Duplicate checks are best effort. Subscribed ICS calendars are read-only.';
+}
+
+async function commit() {
+  update();
+  if ($('commit').disabled) return;
+  const batch = selected();
+  const target = $('target').value;
+  const name = $('target').selectedOptions[0].text;
+  const payload = {confirmed:true, target, events:batch.map(values)};
+  if (new Blob([JSON.stringify(payload)]).size > 64 * 1024) {
+    show('review', 'Review events', 'Selection exceeds 64 KB. Shorten descriptions or select fewer events.');
+    return;
+  }
+  clearSource();
+  show('busy', 'Adding events…');
+  $('cancel').hidden = true;
+  try {
+    const {results} = await request('commit', payload);
+    if (!Array.isArray(results) || results.length !== batch.length || results.some(r => typeof r?.ok !== 'boolean')) {
+      throw new Error('Could not confirm results. Check your calendar before retrying.');
+    }
+    for (const card of cards) {
+      if (!card.locked && !batch.includes(card)) card.node.remove();
+    }
+    cards = cards.filter(card => card.locked || batch.includes(card));
+    attempted = true;
+    batch.forEach((card, index) => {
+      const result = results[index];
+      const status = card.node.querySelector('.result');
+      status.className = 'result ' + (result.ok ? 'accent' : 'warning');
+      status.textContent = result.ok ? `Added to ${name} · Locked` : result.error || 'Check your connection and retry.';
+      if (!result.ok) return;
+      card.locked = true;
+      card.fields.selected.disabled = true;
+      card.fields.description.value = card.fields.location.value = '';
+      card.node.querySelector('details').hidden = true;
+      card.node.querySelector('.warning').textContent = '';
+    });
+    const added = cards.filter(card => card.locked).length;
+    $('discard').textContent = added === cards.length ? 'Import another' : 'Discard remaining';
+    show('review', `${added} of ${cards.length} added`);
+    update();
+  } catch (error) {
+    fail(error, message => show('review', 'Check your calendar', message + ' Check for existing events before retrying.'));
+  }
+}
+
+for (const input of [$('camera'), $('file')]) input.onchange = () => choose(input);
+$('paste').onclick = () => source([], '');
+$('manual').onclick = $('fromSource').onclick = () => review([null]);
+$('consent').onchange = () => { $('analyze').disabled = !$('consent').checked; };
+$('analyze').onclick = analyze;
+$('another').onclick = () => { addCard().focus(); update(); };
+$('commit').onclick = commit;
+$('cancel').onclick = () => capture();
+$('discard').onclick = $('refresh').onclick = () => start();
+addEventListener('pagehide', reset);
+addEventListener('pageshow', event => { if (event.persisted) start(); });
+
+{
+  const code = new URLSearchParams(location.hash.slice(1)).get('code');
+  history.replaceState(null, '', location.pathname);
+  start(code);
+}
+</script>
+</body>
+</html>
