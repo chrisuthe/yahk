@@ -352,7 +352,10 @@ Environment=PULSE_COOKIE=DISABLED
 Environment=PREFERENCES_FILE=/opt/lva/preferences.json
 Environment=PORT=6053
 Environment=WAKE_MODEL=okay_nabu
-Environment=CLIENT_NAME=YAHK
+# The Pi's hostname (yahk-xxxx by default), so two kiosks never announce the
+# same satellite name. Home Assistant matches the device by MAC, so a changed
+# name keeps its entry. systemd resolves %H when the unit loads.
+Environment=CLIENT_NAME=%H
 ExecStart=/opt/lva/linux-voice-assistant/docker-entrypoint.sh
 Restart=on-failure
 RestartSec=5

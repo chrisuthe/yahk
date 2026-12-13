@@ -272,7 +272,7 @@ class VoiceSatelliteBridge {
     }
 
     final args = <String, Object>{
-      'name': _nameFor(config),
+      'name': _nameFor(config, mac),
       'mac': mac,
       'port': kVoiceSatellitePort,
       'wakeWords': config.voiceWakeWords,
@@ -291,12 +291,24 @@ class VoiceSatelliteBridge {
     _emit(_status.copyWith(running: started));
   }
 
-  String _nameFor(HubConfig config) {
+  String _nameFor(HubConfig config, String mac) {
     final name = config.voiceSatelliteName.trim();
     if (name.isNotEmpty) return name;
     final host = _hostname().trim();
-    // Android reports "localhost" for its own hostname.
-    return host.isEmpty || host == 'localhost' ? 'YAHK' : host;
+    // Android reports "localhost" for its own hostname. A fixed fallback
+    // would give every tablet the same ESPHome and mDNS name, so take one
+    // from the satellite's own MAC: stable, and distinct per device. Home
+    // Assistant matches the device by MAC, so an adopted satellite keeps its
+    // entry when this name changes.
+    if (host.isEmpty || host == 'localhost') return defaultName(mac);
+    return host;
+  }
+
+  /// `yahk-` and the last four hex digits of [mac], the same shape a Pi's
+  /// default hostname takes.
+  static String defaultName(String mac) {
+    final hex = mac.replaceAll(RegExp('[^0-9a-fA-F]'), '').toLowerCase();
+    return hex.length < 4 ? 'yahk' : 'yahk-${hex.substring(hex.length - 4)}';
   }
 
   static bool _sameArgs(Map<String, Object>? a, Map<String, Object> b) {

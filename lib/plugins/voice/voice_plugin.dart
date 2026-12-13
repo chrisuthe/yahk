@@ -258,7 +258,7 @@ String _escapeHtml(String value) => value
     .replaceAll('"', '&quot;');
 
 const _satelliteSubtitle = 'Wake word and Assist on this tablet';
-const _nameHint = 'Defaults to the device hostname';
+const _nameHint = 'Defaults to yahk- and the last four digits of the MAC';
 const _firstRunNote =
     'Home Assistant discovers the satellite as an ESPHome device. Add it '
     'under Settings, Devices & services.';

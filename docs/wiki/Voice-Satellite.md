@@ -29,8 +29,8 @@ entity explicitly if auto-detect picks the wrong one.
 ## On the Raspberry Pi
 
 The Pi setup script installs **Linux Voice Assistant**, which runs alongside YAHK with the
-`okay_nabu` ("Okay Nabu") wake word. Home Assistant discovers it as an ESPHome device — add it
-under **Settings → Devices & services**. YAHK itself doesn't listen; it mirrors that
+`okay_nabu` ("Okay Nabu") wake word. Home Assistant discovers it as an ESPHome device named
+after the Pi's hostname, such as `yahk-3f9a` — add it under **Settings → Devices & services**. YAHK itself doesn't listen; it mirrors that
 satellite.
 
 - **Muting is on-device only on the Pi.** The kiosk's **Microphone** toggle flips the
@@ -45,7 +45,7 @@ an extra **Voice satellite** group appears there (and in the portal) only on And
 | Setting | Default | What it does |
 | --- | --- | --- |
 | **Voice satellite** | Off | Run the satellite on this tablet. The first time, Android asks for the **microphone** and **notification** permissions. |
-| **Satellite name** | *(device hostname)* | The name Home Assistant shows for the satellite. |
+| **Satellite name** | `yahk-` + last 4 digits of the MAC | The name Home Assistant shows for the satellite, such as `yahk-4d5e`. Each tablet gets its own, so several never share a name. Changing it keeps the same Home Assistant device, which is matched by MAC. |
 | **Wake word** | Okay Nabu | The wake word to listen for. The tablet ships **Okay Nabu** and **Hey Jarvis**. |
 | **Second wake word** | None | Optionally listen for both. |
 | **Wake word sensitivity** | Slightly sensitive | *Slightly*, *Moderately* or *Very sensitive*. Higher catches more and false-wakes more. |
