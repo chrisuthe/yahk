@@ -42,9 +42,86 @@ right of Home unless you reorder it.
 | **ICS refresh interval** | How often ICS feeds are fetched again: 15 minutes to 24 hours (default 30 minutes). Feeds that support it answer "not modified", which costs almost nothing |
 | **Show upcoming events when idle** | The glance on the idle Home screen (below). On by default |
 | **Default view** | The view the Calendar screen opens in: Day, 3 days, Week (default), Month, or People |
+| **Import from phone** | Let paired phones add events to writable Home Assistant calendars. Off by default |
 
 Home Assistant 2026.5 and newer push calendar changes to YAHK as they happen, so the interval
 only matters for HA calendars on an older Home Assistant, which YAHK polls at the same rate.
+
+## Import from phone
+
+You need a **writable Home Assistant calendar** and a phone that can reach the kiosk on
+your home Wi-Fi. You don't need a phone app or AI to enter events manually. The phone can
+show a photo or read text from a digital PDF for reference while you type.
+
+### Set up Home Assistant
+
+1. Choose a calendar that lets you **create** events. If you don't have one, go to
+   **Settings → Devices & services → Add integration** and add
+   [Local Calendar](https://www.home-assistant.io/integrations/local_calendar/).
+   Try adding an event to it in Home Assistant first. Read-only calendars and ICS feeds
+   can't receive imports.
+2. Make sure the account YAHK uses can create events on that calendar. For manual entry,
+   that's all you need in Home Assistant.
+
+**Optional: have AI suggest events.** Choose the setup that matches your documents:
+
+| Input | What to configure in Home Assistant |
+| --- | --- |
+| Pasted text or a PDF with selectable text | Add an [AI integration](https://www.home-assistant.io/integrations/ai_task/) that provides an `ai_task.*` entity supporting structured data generation. Go to **Settings → System → AI → AI suggestions → Data generation tasks**, select that entity and **Save**. |
+| Camera photos, screenshots or PDFs with scanned pages | Complete the text setup above. The selected model must also **read JPEG attachments**. Enable [Media source](https://www.home-assistant.io/integrations/media_source/) (included in `default_config`) with a writable `local` media directory. Home Assistant requires an **administrator account** for the token YAHK uses to upload and remove temporary images. |
+
+YAHK calls `ai_task.generate_data` using Home Assistant's preferred **data** task, not
+an Assist conversation agent or an image generator. Configure the provider in Home Assistant,
+not on the phone. If you don't want to give the kiosk administrator access, use text
+extraction or manual entry instead of sending images.
+
+### Set up YAHK and pair a phone
+
+1. In YAHK Settings or the [[web portal|The Web Portal]], open **Home Assistant** and
+   [connect with your HA URL and long-lived access token](Home-Assistant-Controls#connect-home-assistant).
+   Never enter that token on the phone import page.
+2. In **Settings → Calendar**, add and enable the Home Assistant `calendar.*` source,
+   then turn on **Import from phone**. In **Screens & Order**, put Calendar on the
+   swipe row or a menu if it isn't already there.
+3. Open **Calendar** on the kiosk and tap **Import from phone** (the QR icon on narrow
+   screens). Scan the code with your phone's camera. Each code works once for five
+   minutes. Reopen the dialog for another phone.
+4. Bookmark the page **after** pairing. Use the same browser and address to return for
+   30 days. The printed address, such as `http://yahk.local:8090/calendar/import`,
+   opens the page but can't pair a new browser by itself.
+
+Use only a trusted home network: the page uses **HTTP**, not HTTPS. A paired phone can
+add events to **any enabled writable calendar**, but pairing doesn't grant settings
+access. To disconnect all phones, choose **Settings → Calendar → Revoke all paired
+phones** or turn off **Import from phone**.
+
+### Review and add events
+
+Take a photo, choose a photo or PDF (up to **10 MB** and **5 PDF pages**), paste a
+schedule, or choose **Enter manually**. The phone reads digital PDFs locally. If any
+page has no text, it renders the pages as images instead.
+
+**Analyze with AI** requires consent for each submission. Home Assistant may send the
+text or images to a cloud provider. For images, YAHK first checks that it can upload
+and delete a test image, then removes the temporary pages after processing. If cleanup
+fails, check Home Assistant's local media folder under `yahk_tmp`.
+
+Select a destination and check the titles, dates, **kiosk time zone**, and any warnings.
+For all-day events, enter the **last day included**. Deselect unwanted events, then tap
+**Add N selected events** to create up to 20 events. If only some succeed, those stay
+locked; correct and retry the failed ones. If the connection drops before you see the
+result, check the calendar before retrying to avoid duplicates.
+
+### If import isn't available
+
+- **No QR button:** Check that Home Assistant is connected, the source is enabled and
+  the kiosk can create events on it. Seeing events doesn't mean the calendar is writable.
+- **Phone can't connect:** Check that Wi-Fi allows access to the kiosk on port `8090`.
+  If `.local` doesn't resolve, use the kiosk's IP address. Scan again if the address
+  changed, the browser cleared its cookies or access expired.
+- **No AI option:** Check that an available `ai_task.*` entity supports data generation.
+  If text works but photos fail, check the preferred model's image support, local media
+  and upload/delete permissions. You can still enter events manually.
 
 ## The Calendar screen
 
