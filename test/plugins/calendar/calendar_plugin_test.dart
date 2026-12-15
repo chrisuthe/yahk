@@ -62,8 +62,10 @@ void main() {
   });
 
   group('buildSettingsHtml', () {
-    test('renders the source list and the three settings', () {
+    test('renders the source list and calendar settings without secrets', () {
       final html = _html(const HubConfig(
+        calendarImportEnabled: true,
+        calendarImportGeneration: 'import-secret',
         calendarIcsPollMinutes: 360,
         calendarAmbientGlance: false,
         calendarDefaultView: 'month',
@@ -76,6 +78,9 @@ void main() {
       expect(html, contains('<option value="360" selected>6 hours</option>'));
       expect(html, contains('data-config-path="calendarAmbientGlance"'));
       expect(html, contains('data-config-path="calendarDefaultView"'));
+      expect(html, contains('data-config-path="calendarImportEnabled"'));
+      expect(html, contains('calendarImportRevoke: true'));
+      expect(html, isNot(contains('import-secret')));
       expect(html, contains('<option value="month" selected>Month</option>'));
     });
 
@@ -151,6 +156,27 @@ void main() {
       ));
       await tester.pumpAndSettle();
     }
+
+    testWidgets('enable, revoke and disable change phone grants', (tester) async {
+      await pumpPanel(tester, const HubConfig());
+      final toggle = find.text('Import from phone');
+      final revoke = find.text('Revoke all paired phones');
+      expect(revoke, findsNothing);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      final first = notifier.current.calendarImportGeneration;
+      expect(first, isNotEmpty);
+      await tester.tap(revoke);
+      await tester.pumpAndSettle();
+      final second = notifier.current.calendarImportGeneration;
+      expect(second, isNot(first));
+      expect(notifier.current.calendarImportEnabled, isTrue);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(notifier.current.calendarImportGeneration, isNot(second));
+      expect(notifier.current.calendarImportEnabled, isFalse);
+      expect(revoke, findsNothing);
+    });
 
     testWidgets('lists sources with kind and live status', (tester) async {
       await pumpPanel(tester,

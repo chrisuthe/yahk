@@ -937,11 +937,29 @@ void main() {
       expect(config.calendarIcsPollMinutes, 30);
       expect(config.calendarAmbientGlance, isTrue);
       expect(config.calendarDefaultView, 'week');
+      expect(config.calendarImportEnabled, isFalse);
+      expect(config.calendarImportGeneration, isEmpty);
       final fromEmpty = HubConfig.fromJson(const {});
       expect(fromEmpty.calendarSources, isEmpty);
       expect(fromEmpty.calendarIcsPollMinutes, 30);
       expect(fromEmpty.calendarAmbientGlance, isTrue);
       expect(fromEmpty.calendarDefaultView, 'week');
+      expect(fromEmpty.calendarImportEnabled, isFalse);
+      expect(fromEmpty.calendarImportGeneration, isEmpty);
+    });
+
+    test('phone grants survive reload but not a disable and re-enable', () {
+      final enabled = const HubConfig().copyWith(calendarImportEnabled: true);
+      expect(enabled.calendarImportGeneration, isNotEmpty);
+      final restored = HubConfig.fromJson(enabled.toJson());
+      expect(restored.calendarImportEnabled, isTrue);
+      expect(restored.calendarImportGeneration, enabled.calendarImportGeneration);
+      final disabled = restored.copyWith(calendarImportEnabled: false);
+      expect(disabled.calendarImportGeneration,
+          isNot(enabled.calendarImportGeneration));
+      final again = disabled.copyWith(calendarImportEnabled: true);
+      expect(again.calendarImportGeneration,
+          isNot(enabled.calendarImportGeneration));
     });
 
     test('round-trip through JSON text', () {

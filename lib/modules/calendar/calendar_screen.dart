@@ -17,6 +17,7 @@ import '../../widgets/themed_background.dart';
 import '../../widgets/yahk_empty_mascot.dart';
 import 'calendar_actions.dart';
 import 'calendar_event_editor_sheet.dart';
+import 'calendar_import_dialog.dart';
 import 'calendar_layout.dart';
 import 'calendar_month_view.dart';
 import 'calendar_people_view.dart';
@@ -272,6 +273,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
     }
 
     final writable = writableCalendarSources(enabled, ha.entities);
+    final importEnabled = ref.watch(
+      hubConfigProvider.select((c) => c.calendarImportEnabled),
+    );
+    final canImport = importEnabled &&
+        writable.isNotEmpty &&
+        (ref.watch(haConnectedProvider).valueOrNull ?? ha.isConnected);
     final voiceSatelliteId = activeVoiceSatelliteId(voice, ha.entities);
 
     // The view the user picked or, until then, the configured default.
@@ -349,6 +356,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                         ? _hidden.remove(id)
                         : _hidden.add(id),
                   ),
+                  onImport: canImport
+                      ? () => showCalendarImportDialog(context, ref)
+                      : null,
                   onAdd: writable.isEmpty
                       ? null
                       : () => _openCreateEvent(
@@ -557,6 +567,7 @@ class _Header extends StatelessWidget {
     required this.onView,
     required this.onToggle,
     this.onAdd,
+    this.onImport,
     this.onVoiceAdd,
   });
 
@@ -572,6 +583,7 @@ class _Header extends StatelessWidget {
   final void Function(CalendarView) onView;
   final void Function(String sourceId) onToggle;
   final VoidCallback? onAdd;
+  final VoidCallback? onImport;
   final VoidCallback? onVoiceAdd;
 
   @override
@@ -676,6 +688,27 @@ class _Header extends StatelessWidget {
                 nav,
                 const SizedBox(width: YahkSpacing.x5),
                 Expanded(child: title),
+                if (onImport != null) ...[
+                  const SizedBox(width: YahkSpacing.x2),
+                  if (narrow)
+                    IconButton(
+                      tooltip: 'Import from phone',
+                      style: controlStyle,
+                      icon: const Icon(Icons.qr_code),
+                      onPressed: onImport,
+                    )
+                  else
+                    TextButton.icon(
+                      onPressed: onImport,
+                      icon: const Icon(Icons.qr_code),
+                      label: const Text('Import from phone'),
+                      style: TextButton.styleFrom(
+                        backgroundColor: CalendarColors.of(context).control,
+                        foregroundColor: CalendarColors.of(context).text,
+                        minimumSize: const Size(0, CalendarSizes.control),
+                      ),
+                    ),
+                ],
                 if (onVoiceAdd != null) ...[
                   const SizedBox(width: YahkSpacing.x2),
                   IconButton(

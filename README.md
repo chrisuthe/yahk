@@ -18,6 +18,7 @@ Open-source Flutter smart home kiosk — a Google Nest Hub replacement. It is bu
 **Home Assistant**
 - [Controls](https://github.com/chrisuthe/yahk/wiki/Home-Assistant-Controls) — lights and climate cards over the HA WebSocket, with pinned entities.
 - [Calendar](https://github.com/chrisuthe/yahk/wiki/Calendar) — HA and ICS calendars in **Day**, **3-Day**, **Week**, **Month**, and Skylight-style **People** (Cards & Timeline) views, with touch-to-create, voice add via Assist, in-place editing, recurrence presets, two-tap delete, Today's Mealie meals strip, and an upcoming-events glance on idle Home.
+  [Import from phone](https://github.com/chrisuthe/yahk/wiki/Calendar#import-from-phone) adds events to writable Home Assistant calendars. Enter them manually or use Home Assistant AI Task to extract dates from flyers, PDFs and pasted text.
 - [Lists & Chores](https://github.com/chrisuthe/yahk/wiki/Lists-%26-Chores) — HA to-do lists, a per-person chore chart, and a chore glance on idle Home.
 - [Web dashboards](https://github.com/chrisuthe/yahk/wiki/Web-Dashboards) — Lovelace dashboards (signed in automatically) or any URL as a swipe screen.
 - [Voice satellite](https://github.com/chrisuthe/yahk/wiki/Voice-Satellite) — mirrors an Assist satellite's state on the Pi; on Android, YAHK *is* the satellite (with Home Assistant Labs Next-generation voice secondary wake-word verification).

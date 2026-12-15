@@ -1,6 +1,21 @@
 {
   "notices": [
     {
+      "id": "pdfjs",
+      "name": "PDF.js 4.10.38",
+      "license": "Apache-2.0",
+      "licenseFile": "apache-2.0.txt",
+      "attribution": [
+        "Copyright 2024 Mozilla Foundation",
+        "Phone calendar import uses the unmodified pdfjs-dist legacy/build/pdf.min.mjs and pdf.worker.min.mjs, renamed without .min."
+      ],
+      "platforms": ["android", "pi", "linux", "windows"],
+      "source": "https://github.com/mozilla/pdf.js/tree/v4.10.38",
+      "covers": ["assets/calendar_import"],
+      "status": "verified",
+      "checked": "pdfjs-dist 4.10.38 LICENSE and bundled module headers"
+    },
+    {
       "id": "ava",
       "name": "Ava (Android voice satellite)",
       "license": "Apache-2.0",

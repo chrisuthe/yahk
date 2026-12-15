@@ -57,7 +57,9 @@ class CalendarPlugin extends YahkPlugin {
     return _sourcesHtml(haPicker) +
         calendarPollField.buildHtml(ctx) +
         calendarGlanceField.buildHtml(ctx) +
-        calendarViewField.buildHtml(ctx);
+        calendarViewField.buildHtml(ctx) +
+        calendarImportField.buildHtml(ctx) +
+        _revokeHtml;
   }
 
   /// Routes backing the portal's source list:
@@ -258,6 +260,34 @@ class CalendarPlugin extends YahkPlugin {
             enabled: s.enabled, use24Hour: config.use24HourClock),
       };
 }
+
+const _revokeHtml = r'''
+<button type="button" id="cal-revoke">Revoke all paired phones</button>
+<span id="cal-revoke-result" role="status"></span>
+<script>
+document.getElementById('cal-revoke').onclick = async function () {
+  var result = document.getElementById('cal-revoke-result');
+  this.disabled = true;
+  result.textContent = '';
+  try {
+    var response = await fetch('/api/config', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + (window.__YAHK_BEARER__ || ''),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({calendarImportRevoke: true}),
+    });
+    if (!response.ok) throw new Error();
+    result.textContent = 'All phones must pair again.';
+  } catch (_) {
+    result.textContent = 'Could not revoke phones. Try again.';
+  } finally {
+    this.disabled = false;
+  }
+};
+</script>
+''';
 
 /// The portal's source list and its two add forms. The list is loaded and
 /// changed through this plugin's routes; `data-config-path="calendarSources"`

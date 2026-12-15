@@ -59,6 +59,18 @@ const calendarGlanceField = BoolSettingField(
   configPath: 'calendarAmbientGlance',
 );
 
+final calendarImportField = BoolSettingField(
+  label: 'Import from phone',
+  configPath: 'calendarImportEnabled',
+  icon: Icons.qr_code,
+  subtitle: 'Anyone who scans the Calendar QR on your home Wi-Fi can add '
+      'events to writable Home Assistant calendars for 30 days. '
+      'Turning this off revokes all phones.',
+  writeOverride: (ref, value) => ref
+      .read(hubConfigProvider.notifier)
+      .update((c) => c.copyWith(calendarImportEnabled: value)),
+);
+
 const calendarViewField = SelectSettingField(
   label: 'Default view',
   configPath: 'calendarDefaultView',
@@ -107,6 +119,20 @@ class CalendarSettingsSection extends ConsumerWidget {
         calendarPollField.buildWidget(ref),
         calendarGlanceField.buildWidget(ref),
         calendarViewField.buildWidget(ref),
+        calendarImportField.buildWidget(ref),
+        if (ref.watch(hubConfigProvider.select((c) => c.calendarImportEnabled)))
+          OutlinedButton.icon(
+            icon: const Icon(Icons.phonelink_erase),
+            label: const Text('Revoke all paired phones'),
+            onPressed: () async {
+              await ref.read(hubConfigProvider.notifier).update((c) =>
+                  c.copyWith(calendarImportGeneration: HubConfig.generateApiKey()));
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('All phones must pair again.')),
+              );
+            },
+          ),
       ],
     );
   }
