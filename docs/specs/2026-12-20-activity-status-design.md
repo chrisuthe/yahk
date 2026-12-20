@@ -50,9 +50,9 @@ only the row watches the visible list. Off Home, no row or hit targets.
   controls down. If even a count button cannot fit safely, omit the row.
 - One 64-high line, 10 between chips. Appliance glyph, white 21 semibold
   name, mint 16 **Running**, trailing ×. The word carries the state without
-  color or motion. Use Classic roles matching the mock's near-black backing
-  (88% opaque), not text shadow alone. Even over white, the backing is
-  approximately `#23272d`; white and `#99efd7` both exceed 10:1 against it.
+  color or motion. Give the chips and **+N** the same near-black backing
+  as the chore and calendar bars (63% opacity in these mockups). Keep text,
+  icons and × fully opaque, with a dark shadow for contrast on bright photos.
 - Use settings order, never last-update order. Show up to two unhidden
   activities, then a 72-wide **+N** counting only the remainder. Ellipsize
   the name at 180 pixels; each chip needs at most 290. Worst case:
