@@ -1189,6 +1189,20 @@ class _TimelineAllDayBand extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(child: columnLines),
+          // Beside the first row, whether that is a span or the cells.
+          Positioned(
+            top: 6,
+            left: 0,
+            width: CalendarSizes.gutter - YahkSpacing.x2,
+            child: Text(
+              'All day',
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontSize: CalendarType.hourLabel - 1,
+                color: colors.textDim,
+              ),
+            ),
+          ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1207,23 +1221,7 @@ class _TimelineAllDayBand extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    width: CalendarSizes.gutter,
-                    child: Padding(
-                      padding: const EdgeInsets.only(
-                        top: 6,
-                        right: YahkSpacing.x2,
-                      ),
-                      child: Text(
-                        'All day',
-                        textAlign: TextAlign.right,
-                        style: TextStyle(
-                          fontSize: CalendarType.hourLabel - 1,
-                          color: colors.textDim,
-                        ),
-                      ),
-                    ),
-                  ),
+                  const SizedBox(width: CalendarSizes.gutter),
                   for (final list in cells)
                     SizedBox(
                       width: colWidth,
