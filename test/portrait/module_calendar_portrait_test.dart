@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/person.dart';
 import 'package:yahk/models/ha_entity.dart';
 import 'package:yahk/modules/calendar/calendar_providers.dart';
 import 'package:yahk/modules/calendar/models.dart';
@@ -144,6 +145,40 @@ void main() {
     expect(find.byIcon(Icons.error_outline), findsWidgets);
     expect(find.byIcon(Icons.history), findsWidgets);
   });
+
+  for (final layout in ['Cards', 'Timeline']) {
+    testLayouts('calendar people view, ${layout.toLowerCase()}', (
+      tester,
+      canvas,
+    ) async {
+      const ava = Person(id: 'person:ava', name: 'Ava');
+      final today = DateTime(now.year, now.month, now.day);
+      CalendarEvent shared(String sourceId) => CalendarEvent(
+        sourceId: sourceId,
+        uid: 'shared-recital',
+        summary: 'Recital',
+        allDay: false,
+        start: DateTime(today.year, today.month, today.day, 18).toUtc(),
+        end: DateTime(today.year, today.month, today.day, 19).toUtc(),
+      );
+      final withShared = [...events, shared(kFamily.id), shared(kSchool.id)];
+      await pumpModule(
+        tester,
+        screen,
+        config: calendarConfig(view: 'people').copyWith(
+          people: const [ava],
+          calendarSources: [kFamily.copyWith(personId: ava.id), kSchool],
+        ),
+        overrides: [
+          calendarEventsProvider.overrideWithValue(merged(withShared)),
+        ],
+      );
+      await tester.tap(find.text(layout));
+      await tester.pumpAndSettle();
+      expect(find.text('Ava'), findsOneWidget);
+      expect(find.textContaining('Recital'), findsWidgets);
+    });
+  }
 
   testLayouts('calendar event detail sheet', (tester, canvas) async {
     await pumpCalendar(tester, 'day');

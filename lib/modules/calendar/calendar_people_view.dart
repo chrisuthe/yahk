@@ -5,8 +5,11 @@ import 'package:flutter/material.dart';
 import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/calendar_tokens.dart';
 import '../../app/tokens/tokens.dart';
+import '../../services/people.dart';
 import '../../utils/time_format.dart';
+import '../../widgets/person_avatar.dart';
 import 'calendar_layout.dart';
+import 'calendar_providers.dart';
 import 'calendar_widgets.dart';
 import 'models.dart';
 
@@ -27,12 +30,62 @@ const _minColumnWidth = 240.0;
 const _nowLeadHours = 2;
 const _bandMaxRows = 3;
 
-/// Skylight-style side-by-side per-person (per-calendar) view for a single day.
+/// One column of the People view: a person and every visible source of
+/// theirs, or a single source that belongs to nobody.
+class PeopleColumn {
+  const PeopleColumn({this.person, required this.sources});
+
+  /// Null for an unassigned source.
+  final PersonView? person;
+
+  /// In source order; never empty.
+  final List<CalendarSource> sources;
+
+  bool contains(String sourceId) => sources.any((s) => s.id == sourceId);
+
+  String nameOf(CalendarViewContext ctx) {
+    final name = person?.name.trim() ?? '';
+    return name.isNotEmpty ? name : ctx.nameOf(sources.first.id);
+  }
+
+  Color fillOf(CalendarViewContext ctx) => person == null
+      ? ctx.fillOf(sources.first.id)
+      : CalendarColors.fill(Color(person!.color));
+
+  /// Where the column's quick-add creates: its first writable source.
+  String? createSourceId(CalendarViewContext ctx) {
+    for (final s in sources) {
+      if (ctx.canCreateOnSource(s.id)) return s.id;
+    }
+    return null;
+  }
+}
+
+/// One column per person who owns a visible source, in the order their
+/// first source appears, and one per source without a known person.
+List<PeopleColumn> peopleColumns(
+  List<CalendarSource> sources,
+  Map<String, PersonView> people,
+) {
+  final byKey = <String, List<CalendarSource>>{};
+  for (final s in sources) {
+    final key = people.containsKey(s.personId) ? s.personId : 'source:${s.id}';
+    (byKey[key] ??= []).add(s);
+  }
+  return [
+    for (final MapEntry(:key, :value) in byKey.entries)
+      PeopleColumn(person: people[key], sources: value),
+  ];
+}
+
+/// Skylight-style side-by-side per-person view for a single day.
 ///
-/// Each visible calendar source gets its own color-coded column with avatar,
-/// event count, and quick-add `+` button (for writable Home Assistant
-/// calendars). Supports both glanceable [PeopleViewLayout.cards] (default) and
-/// hour-aligned [PeopleViewLayout.timeline].
+/// Each person gets one colour-coded column holding all of their visible
+/// calendars, with avatar, event count, and quick-add `+` (for writable Home
+/// Assistant calendars); a calendar with no person keeps a column of its own.
+/// An event on several people's calendars is drawn once: across their columns
+/// in [PeopleViewLayout.timeline] where they are adjacent, and marked as
+/// shared in each column in [PeopleViewLayout.cards].
 class CalendarPeopleView extends StatefulWidget {
   const CalendarPeopleView({
     super.key,
@@ -40,6 +93,7 @@ class CalendarPeopleView extends StatefulWidget {
     required this.sources,
     required this.events,
     required this.ctx,
+    this.people = const {},
     this.initialLayout = PeopleViewLayout.cards,
   });
 
@@ -47,11 +101,17 @@ class CalendarPeopleView extends StatefulWidget {
   final List<CalendarSource> sources;
   final List<CalendarEvent> events;
   final CalendarViewContext ctx;
+
+  /// The people [sources] point at, by person id.
+  final Map<String, PersonView> people;
   final PeopleViewLayout initialLayout;
 
   @override
   State<CalendarPeopleView> createState() => _CalendarPeopleViewState();
 }
+
+/// An event's place in the view: the columns it shows in.
+typedef _Placed = ({SharedEvent item, List<int> columns});
 
 class _CalendarPeopleViewState extends State<CalendarPeopleView> {
   late PeopleViewLayout _layout;
@@ -75,15 +135,22 @@ class _CalendarPeopleViewState extends State<CalendarPeopleView> {
     super.dispose();
   }
 
-  Map<String, List<CalendarEvent>> _eventsBySource() {
-    final dayEvents = eventsOnDay(widget.events, widget.day);
-    final grouped = <String, List<CalendarEvent>>{
-      for (final s in widget.sources) s.id: <CalendarEvent>[],
-    };
-    for (final e in dayEvents) {
-      grouped[e.sourceId]?.add(e);
-    }
-    return grouped;
+  List<_Placed> _place(List<PeopleColumn> columns) {
+    final ctx = widget.ctx;
+    final items = groupSharedEvents(
+      eventsOnDay(widget.events, widget.day),
+      prefer: (e) => ctx.writableSourceIds.contains(e.sourceId),
+    );
+    return [
+      for (final item in items)
+        (
+          item: item,
+          columns: [
+            for (var i = 0; i < columns.length; i++)
+              if (item.sourceIds.any(columns[i].contains)) i,
+          ],
+        ),
+    ];
   }
 
   @override
@@ -93,8 +160,8 @@ class _CalendarPeopleViewState extends State<CalendarPeopleView> {
       return _AllHiddenEmpty(colors: CalendarColors.of(context));
     }
 
-    final bySource = _eventsBySource();
-    final totalEvents = bySource.values.fold<int>(0, (sum, l) => sum + l.length);
+    final columns = peopleColumns(sources, widget.people);
+    final placed = _place(columns).where((p) => p.columns.isNotEmpty).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -103,42 +170,59 @@ class _CalendarPeopleViewState extends State<CalendarPeopleView> {
           day: widget.day,
           today: widget.ctx.today,
           sourceCount: sources.length,
-          totalEvents: totalEvents,
+          totalEvents: placed.length,
           layout: _layout,
           onLayoutChanged: (l) => setState(() => _layout = l),
         ),
         Divider(height: 1, color: CalendarColors.of(context).divider),
         Expanded(
           child: _layout == PeopleViewLayout.cards
-              ? _buildCardsLayout(context, sources, bySource)
-              : _buildTimelineLayout(context, sources, bySource),
+              ? _buildCardsLayout(context, columns, placed)
+              : _buildTimelineLayout(context, columns, placed),
         ),
       ],
     );
   }
 
+  /// The other columns' names, for an event that shows in [column].
+  List<String> _sharedWith(
+    List<PeopleColumn> columns,
+    _Placed p,
+    int column,
+  ) => [
+    for (final i in p.columns)
+      if (i != column) columns[i].nameOf(widget.ctx),
+  ];
+
   Widget _buildCardsLayout(
     BuildContext context,
-    List<CalendarSource> sources,
-    Map<String, List<CalendarEvent>> bySource,
+    List<PeopleColumn> columns,
+    List<_Placed> placed,
   ) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final needsScroll = sources.length * _minColumnWidth > constraints.maxWidth;
+        final needsScroll = columns.length * _minColumnWidth > constraints.maxWidth;
         final colWidth = needsScroll
             ? _minColumnWidth
-            : constraints.maxWidth / sources.length;
+            : constraints.maxWidth / columns.length;
 
         final row = Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (var i = 0; i < sources.length; i++)
+            for (var i = 0; i < columns.length; i++)
               SizedBox(
                 width: colWidth,
                 child: _PersonCardColumn(
-                  source: sources[i],
+                  column: columns[i],
                   day: widget.day,
-                  events: bySource[sources[i].id] ?? const [],
+                  events: [
+                    for (final p in placed)
+                      if (p.columns.contains(i))
+                        (
+                          event: p.item.event,
+                          sharedWith: _sharedWith(columns, p, i),
+                        ),
+                  ],
                   ctx: widget.ctx,
                   showLeftBorder: i > 0,
                 ),
@@ -157,24 +241,70 @@ class _CalendarPeopleViewState extends State<CalendarPeopleView> {
 
   Widget _buildTimelineLayout(
     BuildContext context,
-    List<CalendarSource> sources,
-    Map<String, List<CalendarEvent>> bySource,
+    List<PeopleColumn> columns,
+    List<_Placed> placed,
   ) {
-    final allDayBySource = <String, List<CalendarEvent>>{
-      for (final s in sources)
-        s.id: (bySource[s.id] ?? const []).where(inAllDayBand).toList(),
-    };
-    final maxAllDay = allDayBySource.values.fold<int>(
-      0,
-      (m, list) => math.max(m, list.length),
-    );
+    final ctx = widget.ctx;
+    final band = placed.where((p) => inAllDayBand(p.item.event)).toList();
+    final timed = placed.where((p) => !inAllDayBand(p.item.event)).toList();
+
+    // All-day: a run of adjacent columns sharing an event gets one bar
+    // across them; the rest stay in their column's cell.
+    final bandSpans = <({_Placed p, int first, int last})>[];
+    final bandCells = [for (final _ in columns) <_ShownEvent>[]];
+    for (final p in band) {
+      for (final run in _runs(p.columns, (_, _) => true)) {
+        if (run.length > 1) {
+          bandSpans.add((p: p, first: run.first, last: run.last));
+        } else {
+          bandCells[run.first].add(
+            (event: p.item.event, sharedWith: _sharedWith(columns, p, run.first)),
+          );
+        }
+      }
+    }
+
+    // Timed: each column lays out every event it shows, so a shared event
+    // keeps its room in each; a run of adjacent columns where it sits in the
+    // touching lanes is drawn as one block across them.
+    final slots = [
+      for (var i = 0; i < columns.length; i++)
+        {
+          for (final s in layoutDay([
+            for (final p in timed)
+              if (p.columns.contains(i)) p.item.event,
+          ], widget.day))
+            s.event: s,
+        },
+    ];
+    final timedSpans = <({_Placed p, int first, int last})>[];
+    final columnBlocks = [for (final _ in columns) <_ShownSlot>[]];
+    for (final p in timed) {
+      final e = p.item.event;
+      if (!p.columns.every((i) => slots[i].containsKey(e))) continue;
+      final runs = _runs(p.columns, (a, b) {
+        final sa = slots[a][e]!;
+        final sb = slots[b][e]!;
+        return sa.column == sa.columns - 1 && sb.column == 0;
+      });
+      for (final run in runs) {
+        if (run.length > 1) {
+          timedSpans.add((p: p, first: run.first, last: run.last));
+        } else {
+          columnBlocks[run.first].add(
+            (slot: slots[run.first][e]!, sharedWith: _sharedWith(columns, p, run.first)),
+          );
+        }
+      }
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final available = math.max(0.0, constraints.maxWidth - CalendarSizes.gutter);
-        final needsScroll = sources.length * _minColumnWidth > available;
-        final colWidth = needsScroll ? _minColumnWidth : available / sources.length;
-        final totalWidth = CalendarSizes.gutter + colWidth * sources.length;
+        final needsScroll = columns.length * _minColumnWidth > available;
+        final colWidth = needsScroll ? _minColumnWidth : available / columns.length;
+        final totalWidth = CalendarSizes.gutter + colWidth * columns.length;
+        const pxPerMinute = CalendarSizes.hourHeight / 60;
 
         final content = SizedBox(
           width: totalWidth,
@@ -184,27 +314,30 @@ class _CalendarPeopleViewState extends State<CalendarPeopleView> {
               Row(
                 children: [
                   const SizedBox(width: CalendarSizes.gutter),
-                  for (var i = 0; i < sources.length; i++)
+                  for (var i = 0; i < columns.length; i++)
                     SizedBox(
                       width: colWidth,
                       child: _PersonColumnHeader(
-                        source: sources[i],
+                        column: columns[i],
                         day: widget.day,
-                        eventCount: (bySource[sources[i].id] ?? const []).length,
-                        ctx: widget.ctx,
+                        eventCount: placed.where((p) => p.columns.contains(i)).length,
+                        ctx: ctx,
                         showLeftBorder: i > 0,
                         compact: true,
                       ),
                     ),
                 ],
               ),
-              if (maxAllDay > 0)
+              if (band.isNotEmpty)
                 _TimelineAllDayBand(
-                  sources: sources,
-                  allDayBySource: allDayBySource,
+                  spans: [
+                    for (final s in bandSpans)
+                      (event: s.p.item.event, first: s.first, last: s.last),
+                  ],
+                  cells: bandCells,
                   colWidth: colWidth,
                   day: widget.day,
-                  ctx: widget.ctx,
+                  ctx: ctx,
                 ),
               Divider(height: 1, color: CalendarColors.of(context).divider),
               // Scrollable 24-hour grid
@@ -219,21 +352,30 @@ class _CalendarPeopleViewState extends State<CalendarPeopleView> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             _hourGutter(context),
-                            for (final s in sources)
+                            for (var i = 0; i < columns.length; i++)
                               SizedBox(
                                 width: colWidth,
                                 child: _PersonTimelineColumn(
-                                  source: s,
+                                  column: columns[i],
                                   day: widget.day,
-                                  events: bySource[s.id] ?? const [],
+                                  blocks: columnBlocks[i],
                                   colWidth: colWidth,
-                                  ctx: widget.ctx,
+                                  ctx: ctx,
                                 ),
                               ),
                           ],
                         ),
-                        if (widget.day == widget.ctx.today)
-                          ..._nowMarker(context, colWidth * sources.length),
+                        for (final s in timedSpans)
+                          _spanBlock(
+                            slots[s.first][s.p.item.event]!,
+                            slots[s.last][s.p.item.event]!,
+                            s.first,
+                            s.last,
+                            colWidth,
+                            pxPerMinute,
+                          ),
+                        if (widget.day == ctx.today)
+                          ..._nowMarker(context, colWidth * columns.length),
                       ],
                     ),
                   ),
@@ -249,6 +391,33 @@ class _CalendarPeopleViewState extends State<CalendarPeopleView> {
           child: content,
         );
       },
+    );
+  }
+
+  /// One block from [a]'s lane in column [first] to [b]'s in column [last].
+  Widget _spanBlock(
+    TimedSlot a,
+    TimedSlot b,
+    int first,
+    int last,
+    double colWidth,
+    double pxPerMinute,
+  ) {
+    final left = CalendarSizes.gutter +
+        first * colWidth +
+        colWidth * a.column / a.columns +
+        CalendarSizes.blockGap;
+    final right = CalendarSizes.gutter +
+        last * colWidth +
+        colWidth * (b.column + 1) / b.columns -
+        CalendarSizes.blockGap;
+    final height = (a.endMinute - a.startMinute) * pxPerMinute - 2;
+    return Positioned(
+      top: a.startMinute * pxPerMinute + 1,
+      height: height,
+      left: left,
+      width: right - left,
+      child: _TimelineEventBlock(event: a.event, ctx: widget.ctx, height: height),
     );
   }
 
@@ -274,7 +443,6 @@ class _CalendarPeopleViewState extends State<CalendarPeopleView> {
           ],
         ),
       );
-
   List<Widget> _nowMarker(BuildContext context, double columnsWidth) {
     final now = widget.ctx.now;
     final top = (now.hour * 60 + now.minute) * CalendarSizes.hourHeight / 60;
@@ -322,6 +490,29 @@ class _CalendarPeopleViewState extends State<CalendarPeopleView> {
     ];
   }
 }
+
+/// [columns] (ascending) split into runs of adjacent columns that [joins]
+/// lets one drawing cross.
+List<List<int>> _runs(List<int> columns, bool Function(int a, int b) joins) {
+  final runs = <List<int>>[];
+  for (final c in columns) {
+    if (runs.isNotEmpty && runs.last.last == c - 1 && joins(runs.last.last, c)) {
+      runs.last.add(c);
+    } else {
+      runs.add([c]);
+    }
+  }
+  return runs;
+}
+
+/// An event as one column shows it, with the other columns it is in.
+typedef _ShownEvent = ({CalendarEvent event, List<String> sharedWith});
+
+/// A timed event's slot in one column, with the other columns it is in.
+typedef _ShownSlot = ({TimedSlot slot, List<String> sharedWith});
+
+/// "With Dad, Kid": who else an event in a column also belongs to.
+String _withLabel(List<String> names) => 'With ${names.join(', ')}';
 
 class _SubBar extends StatelessWidget {
   const _SubBar({
@@ -462,7 +653,7 @@ class _ModeChip extends StatelessWidget {
 
 class _PersonColumnHeader extends StatelessWidget {
   const _PersonColumnHeader({
-    required this.source,
+    required this.column,
     required this.day,
     required this.eventCount,
     required this.ctx,
@@ -470,7 +661,7 @@ class _PersonColumnHeader extends StatelessWidget {
     this.compact = false,
   });
 
-  final CalendarSource source;
+  final PeopleColumn column;
   final DateTime day;
   final int eventCount;
   final CalendarViewContext ctx;
@@ -480,9 +671,11 @@ class _PersonColumnHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = CalendarColors.of(context);
-    final fill = ctx.fillOf(source.id);
-    final name = ctx.nameOf(source.id);
-    final canAdd = ctx.canCreateOnSource(source.id);
+    final fill = column.fillOf(ctx);
+    final name = column.nameOf(ctx);
+    final createOn = column.createSourceId(ctx);
+    final avatarSize = compact ? 34.0 : CalendarSizes.agendaAvatar;
+    final person = column.person;
     final subtitle = eventCount == 0
         ? 'Free'
         : eventCount == 1
@@ -506,11 +699,9 @@ class _PersonColumnHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          SourceAvatar(
-            name: name,
-            fill: fill,
-            size: compact ? 34 : CalendarSizes.agendaAvatar,
-          ),
+          person == null
+              ? SourceAvatar(name: name, fill: fill, size: avatarSize)
+              : PersonAvatar(view: person, size: avatarSize),
           const SizedBox(width: YahkSpacing.x3),
           Expanded(
             child: Column(
@@ -541,7 +732,7 @@ class _PersonColumnHeader extends StatelessWidget {
               ],
             ),
           ),
-          if (canAdd)
+          if (createOn != null)
             IconButton(
               tooltip: 'Add event to $name',
               style: IconButton.styleFrom(
@@ -552,8 +743,7 @@ class _PersonColumnHeader extends StatelessWidget {
               ),
               iconSize: compact ? 18 : 20,
               icon: const Icon(Icons.add),
-              onPressed: () =>
-                  ctx.onCreateEvent!(day, null, sourceId: source.id),
+              onPressed: () => ctx.onCreateEvent!(day, null, sourceId: createOn),
             ),
         ],
       ),
@@ -563,26 +753,25 @@ class _PersonColumnHeader extends StatelessWidget {
 
 class _PersonCardColumn extends StatelessWidget {
   const _PersonCardColumn({
-    required this.source,
+    required this.column,
     required this.day,
     required this.events,
     required this.ctx,
     required this.showLeftBorder,
   });
 
-  final CalendarSource source;
+  final PeopleColumn column;
   final DateTime day;
-  final List<CalendarEvent> events;
+  final List<_ShownEvent> events;
   final CalendarViewContext ctx;
   final bool showLeftBorder;
 
   @override
   Widget build(BuildContext context) {
     final colors = CalendarColors.of(context);
-    final allDay = events.where(inAllDayBand).toList();
-    final timed = events.where((e) => !inAllDayBand(e)).toList();
-    final fill = ctx.fillOf(source.id);
-    final canAdd = ctx.canCreateOnSource(source.id);
+    final allDay = events.where((e) => inAllDayBand(e.event)).toList();
+    final timed = events.where((e) => !inAllDayBand(e.event)).toList();
+    final createOn = column.createSourceId(ctx);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -594,7 +783,7 @@ class _PersonCardColumn extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _PersonColumnHeader(
-            source: source,
+            column: column,
             day: day,
             eventCount: events.length,
             ctx: ctx,
@@ -603,13 +792,13 @@ class _PersonCardColumn extends StatelessWidget {
           Expanded(
             child: events.isEmpty
                 ? _EmptyPersonColumn(
-                    fill: fill,
-                    sourceName: ctx.nameOf(source.id),
-                    onAdd: canAdd
+                    fill: column.fillOf(ctx),
+                    sourceName: column.nameOf(ctx),
+                    onAdd: createOn != null
                         ? () => ctx.onCreateEvent!(
                               day,
                               null,
-                              sourceId: source.id,
+                              sourceId: createOn,
                             )
                         : null,
                   )
@@ -619,7 +808,11 @@ class _PersonCardColumn extends StatelessWidget {
                       for (final e in allDay)
                         Padding(
                           padding: const EdgeInsets.only(bottom: YahkSpacing.x2),
-                          child: _PersonAllDayCard(event: e, ctx: ctx),
+                          child: _PersonAllDayCard(
+                            event: e.event,
+                            sharedWith: e.sharedWith,
+                            ctx: ctx,
+                          ),
                         ),
                       if (allDay.isNotEmpty && timed.isNotEmpty)
                         Padding(
@@ -629,7 +822,11 @@ class _PersonCardColumn extends StatelessWidget {
                       for (final e in timed)
                         Padding(
                           padding: const EdgeInsets.only(bottom: YahkSpacing.x2),
-                          child: _PersonEventCard(event: e, ctx: ctx),
+                          child: _PersonEventCard(
+                            event: e.event,
+                            sharedWith: e.sharedWith,
+                            ctx: ctx,
+                          ),
                         ),
                     ],
                   ),
@@ -705,10 +902,15 @@ class _EmptyPersonColumn extends StatelessWidget {
 }
 
 class _PersonAllDayCard extends StatelessWidget {
-  const _PersonAllDayCard({required this.event, required this.ctx});
+  const _PersonAllDayCard({
+    required this.event,
+    required this.ctx,
+    this.sharedWith = const [],
+  });
 
   final CalendarEvent event;
   final CalendarViewContext ctx;
+  final List<String> sharedWith;
 
   @override
   Widget build(BuildContext context) {
@@ -749,6 +951,10 @@ class _PersonAllDayCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: YahkSpacing.x2),
+              if (sharedWith.isNotEmpty) ...[
+                _SharedMark(names: sharedWith, color: fg, size: 16),
+                const SizedBox(width: YahkSpacing.x2),
+              ],
               Text(
                 'All day',
                 style: TextStyle(
@@ -768,10 +974,15 @@ class _PersonAllDayCard extends StatelessWidget {
 }
 
 class _PersonEventCard extends StatelessWidget {
-  const _PersonEventCard({required this.event, required this.ctx});
+  const _PersonEventCard({
+    required this.event,
+    required this.ctx,
+    this.sharedWith = const [],
+  });
 
   final CalendarEvent event;
   final CalendarViewContext ctx;
+  final List<String> sharedWith;
 
   @override
   Widget build(BuildContext context) {
@@ -879,6 +1090,30 @@ class _PersonEventCard extends StatelessWidget {
                           ],
                         ),
                       ],
+                      if (sharedWith.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.group_outlined,
+                              size: 14,
+                              color: colors.textDim,
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                _withLabel(sharedWith),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: CalendarType.blockMeta - 1,
+                                  color: colors.textDim,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -893,17 +1128,39 @@ class _PersonEventCard extends StatelessWidget {
   }
 }
 
+/// A shared mark: who else the event belongs to, as a tooltip on an icon.
+class _SharedMark extends StatelessWidget {
+  const _SharedMark({
+    required this.names,
+    required this.color,
+    required this.size,
+  });
+
+  final List<String> names;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: _withLabel(names),
+        child: Icon(Icons.group_outlined, size: size, color: color),
+      );
+}
+
 class _TimelineAllDayBand extends StatelessWidget {
   const _TimelineAllDayBand({
-    required this.sources,
-    required this.allDayBySource,
+    required this.spans,
+    required this.cells,
     required this.colWidth,
     required this.day,
     required this.ctx,
   });
 
-  final List<CalendarSource> sources;
-  final Map<String, List<CalendarEvent>> allDayBySource;
+  /// Events drawn once across columns [first]..[last].
+  final List<({CalendarEvent event, int first, int last})> spans;
+
+  /// Each column's own all-day events.
+  final List<List<_ShownEvent>> cells;
   final double colWidth;
   final DateTime day;
   final CalendarViewContext ctx;
@@ -911,46 +1168,81 @@ class _TimelineAllDayBand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = CalendarColors.of(context);
+    final columnLines = Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(width: CalendarSizes.gutter),
+        for (final _ in cells)
+          Container(
+            width: colWidth,
+            decoration: BoxDecoration(
+              border: Border(left: BorderSide(color: colors.gridLine)),
+            ),
+          ),
+      ],
+    );
     return Container(
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: colors.divider)),
       ),
       padding: const EdgeInsets.symmetric(vertical: YahkSpacing.x1),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          SizedBox(
-            width: CalendarSizes.gutter,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 6, right: YahkSpacing.x2),
-              child: Text(
-                'All day',
-                textAlign: TextAlign.right,
-                style: TextStyle(
-                  fontSize: CalendarType.hourLabel - 1,
-                  color: colors.textDim,
+          Positioned.fill(child: columnLines),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final s in spans)
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: CalendarSizes.gutter +
+                        s.first * colWidth +
+                        CalendarSizes.blockGap,
+                    right: (cells.length - 1 - s.last) * colWidth +
+                        CalendarSizes.blockGap,
+                    bottom: 3,
+                  ),
+                  child: _TimelineBandBar(event: s.event, ctx: ctx),
                 ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: CalendarSizes.gutter,
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        top: 6,
+                        right: YahkSpacing.x2,
+                      ),
+                      child: Text(
+                        'All day',
+                        textAlign: TextAlign.right,
+                        style: TextStyle(
+                          fontSize: CalendarType.hourLabel - 1,
+                          color: colors.textDim,
+                        ),
+                      ),
+                    ),
+                  ),
+                  for (final list in cells)
+                    SizedBox(
+                      width: colWidth,
+                      child: _allDayCell(context, list),
+                    ),
+                ],
               ),
-            ),
+            ],
           ),
-          for (final s in sources)
-            SizedBox(
-              width: colWidth,
-              child: _allDayCell(context, allDayBySource[s.id] ?? const []),
-            ),
         ],
       ),
     );
   }
 
-  Widget _allDayCell(BuildContext context, List<CalendarEvent> list) {
+  Widget _allDayCell(BuildContext context, List<_ShownEvent> list) {
     final colors = CalendarColors.of(context);
     final shown = list.take(_bandMaxRows).toList();
     final overflow = list.length - shown.length;
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(left: BorderSide(color: colors.gridLine)),
-      ),
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: CalendarSizes.blockGap),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -958,11 +1250,16 @@ class _TimelineAllDayBand extends StatelessWidget {
           for (final e in shown)
             Padding(
               padding: const EdgeInsets.only(bottom: 3),
-              child: _TimelineBandBar(event: e, ctx: ctx),
+              child: _TimelineBandBar(
+                event: e.event,
+                sharedWith: e.sharedWith,
+                ctx: ctx,
+              ),
             ),
           if (overflow > 0)
             GestureDetector(
-              onTap: () => ctx.openDay(context, day, list),
+              onTap: () =>
+                  ctx.openDay(context, day, [for (final e in list) e.event]),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 child: Text(
@@ -982,15 +1279,21 @@ class _TimelineAllDayBand extends StatelessWidget {
 }
 
 class _TimelineBandBar extends StatelessWidget {
-  const _TimelineBandBar({required this.event, required this.ctx});
+  const _TimelineBandBar({
+    required this.event,
+    required this.ctx,
+    this.sharedWith = const [],
+  });
 
   final CalendarEvent event;
   final CalendarViewContext ctx;
+  final List<String> sharedWith;
 
   @override
   Widget build(BuildContext context) {
     final fill = ctx.fillOf(event.sourceId);
     final colors = CalendarColors.of(context);
+    final fg = event.tentative ? colors.text : colors.onFill;
     final bar = GestureDetector(
       onTap: () => ctx.openEvent(context, event),
       child: Container(
@@ -1004,16 +1307,27 @@ class _TimelineBandBar extends StatelessWidget {
               : null,
           borderRadius: BorderRadius.circular(CalendarRadii.bar),
         ),
-        child: Text(
-          event.summary,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: CalendarType.bar,
-            fontWeight: FontWeight.w600,
-            fontStyle: event.tentative ? FontStyle.italic : FontStyle.normal,
-            color: event.tentative ? colors.text : colors.onFill,
-          ),
+        child: Row(
+          children: [
+            if (sharedWith.isNotEmpty) ...[
+              _SharedMark(names: sharedWith, color: fg, size: 14),
+              const SizedBox(width: 4),
+            ],
+            Expanded(
+              child: Text(
+                event.summary,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: CalendarType.bar,
+                  fontWeight: FontWeight.w600,
+                  fontStyle:
+                      event.tentative ? FontStyle.italic : FontStyle.normal,
+                  color: fg,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -1024,25 +1338,26 @@ class _TimelineBandBar extends StatelessWidget {
 
 class _PersonTimelineColumn extends StatelessWidget {
   const _PersonTimelineColumn({
-    required this.source,
+    required this.column,
     required this.day,
-    required this.events,
+    required this.blocks,
     required this.colWidth,
     required this.ctx,
   });
 
-  final CalendarSource source;
+  final PeopleColumn column;
   final DateTime day;
-  final List<CalendarEvent> events;
+
+  /// The column's own timed events; those drawn across columns are not here.
+  final List<_ShownSlot> blocks;
   final double colWidth;
   final CalendarViewContext ctx;
 
   @override
   Widget build(BuildContext context) {
     final colors = CalendarColors.of(context);
-    final slots = layoutDay(events, day);
     const pxPerMinute = CalendarSizes.hourHeight / 60;
-    final canAdd = ctx.canCreateOnSource(source.id);
+    final createOn = column.createSourceId(ctx);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -1051,7 +1366,7 @@ class _PersonTimelineColumn extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          if (canAdd)
+          if (createOn != null)
             Positioned.fill(
               child: GestureDetector(
                 behavior: HitTestBehavior.translucent,
@@ -1063,7 +1378,7 @@ class _PersonTimelineColumn extends StatelessWidget {
                   ctx.onCreateEvent!(
                     day,
                     TimeOfDay(hour: hour, minute: 0),
-                    sourceId: source.id,
+                    sourceId: createOn,
                   );
                 },
               ),
@@ -1075,7 +1390,7 @@ class _PersonTimelineColumn extends StatelessWidget {
               right: 0,
               child: Divider(height: 1, color: colors.gridLine),
             ),
-          for (final slot in slots)
+          for (final (:slot, :sharedWith) in blocks)
             Positioned(
               top: slot.startMinute * pxPerMinute + 1,
               height: (slot.endMinute - slot.startMinute) * pxPerMinute - 2,
@@ -1085,6 +1400,7 @@ class _PersonTimelineColumn extends StatelessWidget {
               child: _TimelineEventBlock(
                 event: slot.event,
                 ctx: ctx,
+                sharedWith: sharedWith,
                 height: (slot.endMinute - slot.startMinute) * pxPerMinute - 2,
               ),
             ),
@@ -1099,11 +1415,13 @@ class _TimelineEventBlock extends StatelessWidget {
     required this.event,
     required this.ctx,
     required this.height,
+    this.sharedWith = const [],
   });
 
   final CalendarEvent event;
   final CalendarViewContext ctx;
   final double height;
+  final List<String> sharedWith;
 
   @override
   Widget build(BuildContext context) {
@@ -1137,6 +1455,18 @@ class _TimelineEventBlock extends StatelessWidget {
         child: Text.rich(
           TextSpan(
             children: [
+              if (sharedWith.isNotEmpty)
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: _SharedMark(
+                      names: sharedWith,
+                      color: text,
+                      size: CalendarType.blockTitle,
+                    ),
+                  ),
+                ),
               TextSpan(
                 text: event.summary,
                 style: const TextStyle(
@@ -1170,6 +1500,7 @@ class _TimelineEventBlock extends StatelessWidget {
     return Opacity(opacity: CalendarColors.pastOpacity, child: block);
   }
 }
+
 
 class _AllHiddenEmpty extends StatelessWidget {
   const _AllHiddenEmpty({required this.colors});
