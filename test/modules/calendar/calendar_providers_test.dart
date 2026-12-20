@@ -166,6 +166,56 @@ void main() {
     });
   });
 
+  group('groupSharedEvents', () {
+    CalendarEvent copy(String sourceId, String uid, DateTime start,
+            {String? recurrenceId, String summary = 'Party'}) =>
+        CalendarEvent(
+          sourceId: sourceId,
+          uid: uid,
+          recurrenceId: recurrenceId,
+          summary: summary,
+          allDay: false,
+          start: start,
+          end: start.add(const Duration(hours: 1)),
+        );
+    final at = DateTime.utc(2026, 12, 11, 15);
+
+    test('one occurrence per uid and start, across sources', () {
+      final groups = groupSharedEvents([
+        copy('ha:calendar.mom', 'invite', at, recurrenceId: 'mom_20261211'),
+        copy('ha:calendar.dad', 'invite', at, recurrenceId: 'dad_20261211'),
+        copy('ha:calendar.dad', 'solo', at),
+      ]);
+      expect(groups, hasLength(2));
+      expect(groups.first.sourceIds, ['ha:calendar.mom', 'ha:calendar.dad']);
+      expect(groups.first.isShared, isTrue);
+      expect(groups.first.event.sourceId, 'ha:calendar.mom');
+      expect(groups.last.isShared, isFalse);
+    });
+
+    test('instances of one series stay apart by start', () {
+      final groups = groupSharedEvents([
+        copy('a', 'series', at),
+        copy('a', 'series', at.add(const Duration(days: 7))),
+      ]);
+      expect(groups, hasLength(2));
+    });
+
+    test('events without a uid are never grouped', () {
+      final groups = groupSharedEvents([copy('a', '', at), copy('b', '', at)]);
+      expect(groups, hasLength(2));
+    });
+
+    test('shows the first copy prefer accepts', () {
+      final groups = groupSharedEvents(
+        [copy('ics:school', 'x', at), copy('ha:calendar.dad', 'x', at)],
+        prefer: (e) => e.sourceId.startsWith('ha:'),
+      );
+      expect(groups.single.event.sourceId, 'ha:calendar.dad');
+      expect(groups.single.copies, hasLength(2));
+    });
+  });
+
   group('defaultCalendarWindow', () {
     test('runs from the Monday before last week to the end of next month', () {
       final w = defaultCalendarWindow(DateTime(2026, 10, 14, 15, 30)); // Wed

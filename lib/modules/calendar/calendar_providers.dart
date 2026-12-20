@@ -144,3 +144,45 @@ final calendarEventsProvider = Provider<MergedEvents>((ref) {
   });
   return MergedEvents(events: events, sources: sources);
 });
+
+/// One occurrence with every source it sits on: an invite shared to several
+/// people's calendars arrives once per calendar with the same `uid`.
+class SharedEvent {
+  const SharedEvent(this.event, this.copies);
+
+  /// The copy that is shown, opened, edited and deleted.
+  final CalendarEvent event;
+
+  /// Every copy, in merge order; [event] is one of them.
+  final List<CalendarEvent> copies;
+
+  /// The sources the copies came from, in merge order, each once.
+  List<String> get sourceIds => {for (final c in copies) c.sourceId}.toList();
+
+  bool get isShared => sourceIds.length > 1;
+}
+
+/// Groups [events] (in merge order) into occurrences. Copies match on `uid`
+/// and start: Google's `recurrence_id` is its per-calendar instance id, so it
+/// differs between calendars (docs/specs/2026-10-14-calendar-module-design.md,
+/// "Shared events"). An event without a `uid` is never grouped. The shown copy
+/// is the first one [prefer] accepts, else the first.
+List<SharedEvent> groupSharedEvents(
+  List<CalendarEvent> events, {
+  bool Function(CalendarEvent e)? prefer,
+}) {
+  final groups = <Object, List<CalendarEvent>>{};
+  for (final e in events) {
+    final key = e.uid.isEmpty ? e : (e.uid, e.allDay, e.start);
+    (groups[key] ??= []).add(e);
+  }
+  return [
+    for (final copies in groups.values)
+      SharedEvent(
+        prefer == null
+            ? copies.first
+            : copies.firstWhere(prefer, orElse: () => copies.first),
+        copies,
+      ),
+  ];
+}

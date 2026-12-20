@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yahk/app/tokens/calendar_tokens.dart';
 import 'package:yahk/config/hub_config.dart';
+import 'package:yahk/config/person.dart';
 import 'package:yahk/modules/calendar/calendar_layout.dart';
 import 'package:yahk/modules/calendar/calendar_providers.dart';
 import 'package:yahk/modules/calendar/calendar_screen.dart';
@@ -203,6 +204,31 @@ void main() {
     await tester.tap(find.byTooltip('Family · hidden'));
     await tester.pump();
     expect(find.text('Dentist — Ava'), findsWidgets);
+  });
+
+  testWidgets('the People view groups by person and follows the legend', (
+    tester,
+  ) async {
+    const ava = Person(id: 'person:ava', name: 'Ava');
+    await pump(
+      tester,
+      config: calendarConfig(view: 'people').copyWith(
+        people: const [ava],
+        calendarSources: [kFamily.copyWith(personId: ava.id), kSchool],
+      ),
+    );
+    expect(find.text('Ava'), findsOneWidget);
+    expect(find.text(kSchool.name), findsWidgets);
+
+    // Ava's only calendar hidden: her column goes.
+    await tester.tap(find.byTooltip('Family'));
+    await tester.pump();
+    expect(find.text('Ava'), findsNothing);
+    expect(find.byTooltip('Family · hidden'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Family · hidden'));
+    await tester.pump();
+    expect(find.text('Ava'), findsOneWidget);
   });
 
   testWidgets('text under a Material keeps the calendar face', (tester) async {

@@ -17,6 +17,8 @@ Home Assistant paths are relative to `homeassistant/components/` in HA core, exc
 | Short name | Repository / package | Version | Notes |
 |---|---|---|---|
 | HA core | `home-assistant/core` | tag `2026.10.1` (`abe1fdd7`) | `calendar/`, `local_calendar/`, `websocket_api/`, `config/entity_registry.py`, `helpers/entity_registry.py` |
+| HA core, shared events | `home-assistant/core` | tag `2026.12.3` (`88cf139`) | `calendar/entity.py`, `google/calendar.py`, `caldav/coordinator.py`, `remote_calendar/calendar.py`; for [Shared events](#shared-events) only |
+| `gcal_sync` | github.com/allenporter/gcal_sync | tag `9.2.2` | The Google client HA 2026.12.3 pins (`google/manifest.json:13`) |
 | Hearth | this repository | `1dd331b` | |
 | RFC 5545 | iCalendar | — | Section numbers cited inline |
 | `rrule` | pub.dev, github.com/JonasWanke/rrule | `0.2.18` (2026-01-06) | Apache-2.0; pure Dart; pulls in `time` 2.1.6 (MIT) |
@@ -95,6 +97,18 @@ Each element of `events` is `CalendarEvent.as_dict()`: the dataclass through `ev
 `start` and `end` are always the same type (`has_same_type`, `__init__.py:125`). The all-day `end` is exclusive: an all-day event whose start equals its end is widened to one day (`:228-236`), which only makes sense for an exclusive end. Timed events may have zero length (`MIN_EVENT_DURATION = 0`, `helper.py:24-26`).
 
 **Recurrences are expanded by HA.** `async_get_events(start, end)` returns the event instances in the range (`__init__.py:538-545`); `local_calendar`, for example, returns the overlapping instances of its timeline, each with its own `recurrence_id` (**verified**, `local_calendar/calendar.py:101-113`, `249-273`). Hearth never expands an HA `rrule`. That holds for each integration that follows the base-class contract; we read `local_calendar` only, and assume the others (Google, CalDAV) do the same, since the HA frontend's calendar panel relies on it.
+
+### Shared events
+
+One meeting can reach YAHK several times: an invite on two people's calendars arrives once per calendar entity. The People view draws it once (see [People view](#people-view-2026-12)), so the merge needs to know two copies are one occurrence. Read at HA `2026.12.3`:
+
+- **What HA sends as `uid`.** The subscription pushes `CalendarEvent.as_dict()` for each event (**verified**, `calendar/entity.py:387`, `93-98`), and `uid` is the integration's value passed through `event_dict_factory` as a string, omitted when null (`calendar/entity.py:73`, `calendar/helper.py:158-166`). HA adds nothing of its own.
+- **Google Calendar.** `uid` is the API's `iCalUID`; `recurrence_id` is Google's event `id`, set only on an instance of a series (**verified**, `google/calendar.py:517-518`; `gcal_sync` 9.2.2 maps `ical_uuid` from `iCalUID`, `gcal_sync/model.py:681`). `gcal_sync` lists with `singleEvents=true` (`gcal_sync/api.py:159`), so each instance of a series arrives on its own, all with the series' `iCalUID` (`model.py:684-686`).
+- **CalDAV** and **remote calendar** (ICS through HA) pass the `VEVENT`'s `UID` and `RECURRENCE-ID` through unchanged (**verified**, `caldav/coordinator.py:134-139`, `250-253`; `remote_calendar/calendar.py:172-174`). CalDAV expands series on the server (`expand=True`, `:114`).
+- **Local calendar** keeps each event's `UID` from its own store; an event created on two local calendars gets two `UID`s, so it never matches.
+- **One Google invite on two calendars keeps the same `iCalUID`.** **Assumed**, not tested on an account: Google's API reference describes `iCalUID` as the RFC 5545 identifier that identifies an event across calendaring systems (not re-read for this change), and RFC 5546 (iTIP) carries the organiser's `UID` in every attendee's copy. Google's event `id` is only documented as unique within a calendar, so `recurrence_id` is not assumed to match across calendars.
+
+So the merge (`groupSharedEvents`, `calendar_providers.dart`) matches copies on `(uid, allDay, start)`, not on `recurrence_id`: start separates the instances of a series, and is the same on every copy of one instance. An event without a `uid` never matches. A miss costs a duplicate on screen, as before; a false match would need two calendars to reuse one `UID` for different events at the same start, which RFC 5545 §3.8.4.7 rules out.
 
 ### The REST fallback, for HA before 2026.5.0
 
@@ -399,6 +413,17 @@ The screen and the glance were redesigned through the "Hearth Calendar redesign"
 - Hours are 72 px. Agenda rows are 76 px cards with the source's initial, and the event in progress is tinted and tagged "Now".
 - Failing sources show as banners (amber stale, red error) rather than a line of text.
 - Every visual constant is a token in `lib/app/tokens/calendar_tokens.dart`; the screen and glance render in the bundled Inter with tabular figures.
+
+### People view (2026-12)
+
+One column per person in the People registry who owns a visible source (`CalendarSource.personId`, see `docs/specs/2026-10-15-people-design.md`), headed by their name, colour and `PersonAvatar`; a source with no person, or whose person was removed, keeps its own column. Columns follow the order of each column's first source. The legend's on-screen filter works per source: hiding one removes it from its person's column, and a person with every source hidden has no column.
+
+An occurrence on several sources ([Shared events](#shared-events)) is one event. The copy shown, opened, edited and deleted is the first one on a writable source, else the first; there is no write fan-out to the other copies.
+
+- **Timeline.** Each column lays out every event it shows, so a shared event holds its room in each. Across a run of adjacent columns where the event sits in the touching lanes (rightmost in the left column, leftmost in the right), it is drawn as one block over them; all-day events draw one bar across adjacent columns. Where the people are not adjacent, or other events push it into a middle lane, it is drawn in each run with a shared icon whose tooltip names the others.
+- **Cards.** Columns scroll on their own and card heights vary, so a block cannot span them. A shared event shows once in each person's column with "With Sam" under it.
+
+Quick-add `+` on a column creates on the column's first writable source.
 
 ## The ambient glance
 

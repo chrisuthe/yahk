@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/tokens/calendar_tokens.dart';
 import '../../app/tokens/tokens.dart';
 import '../../config/hub_config.dart';
+import '../../config/person.dart';
 import '../../services/home_assistant_service.dart';
+import '../../services/people.dart';
 import '../../services/toast_service.dart';
 import '../../services/voice_assistant_service.dart';
 import '../../utils/time_format.dart';
@@ -296,6 +298,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
     final sourceMap = {for (final s in enabled) s.id: s};
     final visibleSources =
         enabled.where((s) => !_hidden.contains(s.id)).toList();
+    final people = selected == CalendarView.people
+        ? _peopleOf(visibleSources)
+        : const <String, PersonView>{};
     final ctx = CalendarViewContext(
       sources: sourceMap,
       use24h: use24h,
@@ -383,7 +388,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                 const _TodayMealsStrip(),
                 Divider(height: 1, color: CalendarColors.of(context).divider),
                 Expanded(
-                  child: _body(view, range, visibleSources, events, ctx, narrow),
+                  child: _body(
+                    view,
+                    range,
+                    visibleSources,
+                    people,
+                    events,
+                    ctx,
+                    narrow,
+                  ),
                 ),
               ],
             );
@@ -393,10 +406,24 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
     );
   }
 
+  /// The people [sources] belong to, by id, for the People view's columns.
+  Map<String, PersonView> _peopleOf(List<CalendarSource> sources) {
+    final all = ref.watch(hubConfigProvider.select((c) => c.people));
+    final views = <String, PersonView>{};
+    for (final s in sources) {
+      final person = personById(all, s.personId);
+      if (person == null || views.containsKey(person.id)) continue;
+      views[person.id] =
+          ref.watch(personViewProvider(person.id)) ?? PersonView(person);
+    }
+    return views;
+  }
+
   Widget _body(
     CalendarView view,
     DateTimeRange range,
     List<CalendarSource> visibleSources,
+    Map<String, PersonView> people,
     List<CalendarEvent> events,
     CalendarViewContext ctx,
     bool narrow,
@@ -408,6 +435,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
           key: key,
           day: range.start,
           sources: visibleSources,
+          people: people,
           events: events,
           ctx: ctx,
         );
