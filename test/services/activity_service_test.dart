@@ -339,7 +339,11 @@ void main() {
       r.snapshot([state(washer, 'on', 2), state(dryer, 'on', 2)]);
       expect(r.names, ['Dryer']);
       expect(r.requests, hasLength(3));
+      // A resync is not authoritative if it races another conflicting pair.
+      r.event(washer, 'off', 3);
       r.snapshot([state(washer, 'on', 3), state(dryer, 'on', 2)]);
+      expect(r.names, ['Dryer']);
+      r.event(washer, 'on', 4);
       expect(r.names, ['Dryer']);
     },
   );

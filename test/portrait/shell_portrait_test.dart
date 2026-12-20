@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,6 +73,7 @@ Future<void> _pumpShell(
   HubConfig? config,
   NotificationService? notifications,
   VoiceAssistantState voice = const VoiceAssistantState(),
+  Stream<VoiceAssistantState>? voiceUpdates,
   SunriseController? sunrise,
   List<Override> extra = const [],
 }) async {
@@ -88,7 +91,7 @@ Future<void> _pumpShell(
           .overrideWith((ref) => Stream.value(sampleWeather())),
       maAllPlayersProvider
           .overrideWith((ref) => Stream.value(samplePlayers())),
-      voiceAssistantStateProvider.overrideWith((ref) => Stream.value(voice)),
+      voiceAssistantStateProvider.overrideWith((ref) => voiceUpdates ?? Stream.value(voice)),
       if (sunrise != null)
         sunriseControllerProvider.overrideWith((ref) => sunrise),
       ...extra,
@@ -175,6 +178,28 @@ void main() {
       await unmount(tester);
     });
   }
+
+  testWidgets('Home activities stay hidden until voice feedback fades out',
+      (tester) async {
+    await useCanvas(tester, kLandscapeCanvas);
+    final voice = StreamController<VoiceAssistantState>();
+    addTearDown(voice.close);
+    await _pumpShell(tester, voiceUpdates: voice.stream, extra: [
+      activityServiceProvider.overrideWith((_) => HomeActivities(['Washer'])),
+    ]);
+    expect(find.text('Washer'), findsOneWidget);
+    voice.add(const VoiceAssistantState(state: VoiceState.listening));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Washer'), findsNothing);
+    voice.add(const VoiceAssistantState());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Washer'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Washer'), findsOneWidget);
+    await unmount(tester);
+  });
 
   testWidgets('Home activities yield to menus, timer cards, alarms, night and paging',
       (tester) async {

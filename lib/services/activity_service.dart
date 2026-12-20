@@ -242,13 +242,13 @@ class ActivityService extends ChangeNotifier {
             if (sensor.beforeLatest != null && !_cycles.containsKey(key)) {
               _cycles[key] = sensor.beforeLatest!;
             }
-            resolving = false;
             sensor.conflict = true;
           }
           sensor.confirmed = !sensor.conflict && report.state == 'on';
           continue;
         }
       }
+      resolving = false;
       sensor.conflict = false;
       sensor.latest = report;
       sensor.beforeLatest = _cycles[key];

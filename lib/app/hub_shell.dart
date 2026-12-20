@@ -728,13 +728,41 @@ final _nightMode = Provider.autoDispose<bool>((ref) {
 
 /// Drop the treatment (including any open list), not the app-scoped service.
 /// Select only visibility so playback and alarm ticks don't rebuild Home.
-class _HomeActivities extends ConsumerWidget {
+class _HomeActivities extends ConsumerStatefulWidget {
   const _HomeActivities({required this.statusKey});
 
   final GlobalKey<ActivityStatusState> statusKey;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_HomeActivities> createState() => _HomeActivitiesState();
+}
+
+class _HomeActivitiesState extends ConsumerState<_HomeActivities> {
+  Timer? _voiceFade;
+
+  @override
+  void dispose() {
+    _voiceFade?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (ref.watch(hubConfigProvider.select((c) => c.showVoiceFeedback))) {
+      final speaking = voiceAssistantStateProvider.select((s) =>
+          (s.valueOrNull?.state ?? VoiceState.idle) != VoiceState.idle);
+      ref.listen(speaking, (previous, active) {
+        _voiceFade?.cancel();
+        if (!active) {
+          _voiceFade = Timer(VoicePillOverlay.fadeDuration, () {
+            setState(() => _voiceFade = null);
+          });
+        }
+      });
+      if (ref.watch(speaking) || (_voiceFade?.isActive ?? false)) {
+        return const SizedBox.shrink();
+      }
+    }
     if (ModalRoute.isCurrentOf(context) == false ||
         ref.watch(_nightMode) ||
         ref.watch(sunriseControllerProvider.select((s) => s.active)) ||
@@ -748,13 +776,10 @@ class _HomeActivities extends ConsumerWidget {
             .select((s) => s.valueOrNull?.hasMedia == true)) ||
         ref.watch(plexLiveTvStateProvider.select((s) =>
             s.valueOrNull?.hasMedia == true ||
-            s.valueOrNull?.phase == LiveTvPhase.error)) ||
-        (ref.watch(hubConfigProvider.select((c) => c.showVoiceFeedback)) &&
-            ref.watch(voiceAssistantStateProvider.select((s) =>
-                (s.valueOrNull?.state ?? VoiceState.idle) != VoiceState.idle)))) {
+            s.valueOrNull?.phase == LiveTvPhase.error))) {
       return const SizedBox.shrink();
     }
-    return ActivityStatus(key: statusKey);
+    return ActivityStatus(key: widget.statusKey);
   }
 }
 
