@@ -8,6 +8,7 @@ import 'app/app.dart';
 import 'config/hub_config.dart';
 import 'packages/yahk_osk/yahk_osk.dart';
 import 'services/android_apps.dart';
+import 'services/activity_service.dart';
 import 'services/app_updater.dart';
 import 'services/capture_service.dart';
 import 'services/display_rotation_service.dart';
@@ -86,6 +87,7 @@ Future<void> main() async {
     ],
   );
   await container.read(hubConfigProvider.notifier).load();
+  container.read(activityServiceProvider);
 
   // Android only: lock (or free) the activity's orientation now that config is
   // loaded, and keep following the setting. Reading the provider is what

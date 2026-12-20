@@ -29,7 +29,12 @@ import '../modules/webview/webview_session_pool.dart';
 import '../modules/android_app/android_app_launch_card.dart';
 import '../modules/android_app/android_app_module.dart';
 import '../services/dlna/dlna_cast_overlay.dart';
+import '../services/display_mode_service.dart';
+import '../services/dlna/dlna_service.dart';
+import '../services/plex/livetv/plex_livetv_service.dart';
+import '../services/plex/livetv/plex_livetv_state.dart';
 import '../services/plex/plex_cast_overlay.dart';
+import '../services/plex/plex_service.dart';
 import '../modules/livetv/live_tv_overlay.dart';
 import '../services/sendspin/android_sendspin_service.dart';
 import '../services/sendspin/sendspin_service.dart';
@@ -67,6 +72,7 @@ class _HubShellState extends ConsumerState<HubShell> {
   List<String> _screenIds = const [];
   late final FocusNode _focusNode;
   final _ambientKey = GlobalKey<AmbientScreenState>();
+  final _activitiesKey = GlobalKey<ActivityStatusState>();
   int _currentPage = 0;
   bool _menu1Open = false;
   bool _menu2Open = false;
@@ -429,6 +435,7 @@ class _HubShellState extends ConsumerState<HubShell> {
         if (mounted) _publishCurrentScreen(_homeIndex);
       });
       idleController.onTimeout = () {
+        _activitiesKey.currentState?.collapse();
         // Pause warm webviews — they keep memory but stop producing frames.
         ref.read(webviewSessionPoolProvider).pauseAll();
         // Pop any pushed routes (e.g. TimerScreen) unless a notification (a
@@ -489,6 +496,9 @@ class _HubShellState extends ConsumerState<HubShell> {
         key: const ValueKey('home'),
         enabled: _currentPage == homeIndex,
         child: HomeScreen(
+          activities: _currentPage == homeIndex && !_menu1Open && !_menu2Open
+              ? _HomeActivities(statusKey: _activitiesKey)
+              : const SizedBox.shrink(),
           onSkipPhoto: () => _ambientKey.currentState?.skipForward(),
           onSkipPhotoBack: () => _ambientKey.currentState?.skipBack(),
           onChevronTap: () => _onUserActivity(),
@@ -693,6 +703,83 @@ class _HubShellState extends ConsumerState<HubShell> {
         ),
       ),
     );
+  }
+}
+
+/// Re-evaluate the configured source rather than trusting an API event when
+/// the household chose a different night-mode trigger.
+final _nightMode = Provider.autoDispose<bool>((ref) {
+  final config = ref.watch(hubConfigProvider);
+  final mode = ref.watch(displayModeServiceProvider);
+  if (config.nightModeSource == 'clock') {
+    final now = DateTime.now();
+    final remaining = Duration(
+      seconds: 60 - now.second,
+      milliseconds: -now.millisecond,
+    );
+    final timer = Timer(remaining, ref.invalidateSelf);
+    ref.onDispose(timer.cancel);
+  } else if (config.nightModeSource != 'none') {
+    final sub = mode.modeStream.listen((_) => ref.invalidateSelf());
+    ref.onDispose(sub.cancel);
+  }
+  return mode.resolveMode(config: config) == DisplayMode.night;
+});
+
+/// Drop the treatment (including any open list), not the app-scoped service.
+/// Select only visibility so playback and alarm ticks don't rebuild Home.
+class _HomeActivities extends ConsumerStatefulWidget {
+  const _HomeActivities({required this.statusKey});
+
+  final GlobalKey<ActivityStatusState> statusKey;
+
+  @override
+  ConsumerState<_HomeActivities> createState() => _HomeActivitiesState();
+}
+
+class _HomeActivitiesState extends ConsumerState<_HomeActivities> {
+  Timer? _voiceFade;
+
+  @override
+  void dispose() {
+    _voiceFade?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (ref.watch(hubConfigProvider.select((c) => c.showVoiceFeedback))) {
+      final speaking = voiceAssistantStateProvider.select((s) =>
+          (s.valueOrNull?.state ?? VoiceState.idle) != VoiceState.idle);
+      ref.listen(speaking, (previous, active) {
+        _voiceFade?.cancel();
+        if (!active) {
+          _voiceFade = Timer(VoicePillOverlay.fadeDuration, () {
+            setState(() => _voiceFade = null);
+          });
+        }
+      });
+      if (ref.watch(speaking) || (_voiceFade?.isActive ?? false)) {
+        return const SizedBox.shrink();
+      }
+    }
+    if (ModalRoute.isCurrentOf(context) == false ||
+        ref.watch(_nightMode) ||
+        ref.watch(sunriseControllerProvider.select((s) => s.active)) ||
+        ref.watch(notificationServiceProvider.select((s) => s.hasActive)) ||
+        ref.watch(alarmServiceProvider.select((s) => s.firedAlarm != null)) ||
+        ref.watch(cameraFeedProvider) != null ||
+        ref.watch(doorbellCallProvider) != null ||
+        ref.watch(dlnaRendererStateProvider
+            .select((s) => s.valueOrNull?.hasMedia == true)) ||
+        ref.watch(plexPlayerStateProvider
+            .select((s) => s.valueOrNull?.hasMedia == true)) ||
+        ref.watch(plexLiveTvStateProvider.select((s) =>
+            s.valueOrNull?.hasMedia == true ||
+            s.valueOrNull?.phase == LiveTvPhase.error))) {
+      return const SizedBox.shrink();
+    }
+    return ActivityStatus(key: widget.statusKey);
   }
 }
 

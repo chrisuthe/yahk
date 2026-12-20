@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../utils/logger.dart';
 import '../modules/calendar/models.dart';
 import '../modules/lists/models.dart';
+import 'activity_rule.dart';
 import 'android_app_config.dart';
 import 'display_orientation.dart';
 import 'yahk_theme_id.dart';
@@ -247,6 +248,7 @@ class HubConfig {
   final String immichApiKey;
   final String haUrl;
   final String haToken;
+  final List<ActivityRule> activityRules;
 
   /// Force HA-dashboard webviews to render in dark mode by signalling
   /// `prefers-color-scheme: dark` (only takes effect when the HA user's theme
@@ -435,6 +437,7 @@ class HubConfig {
     this.immichApiKey = '',
     this.haUrl = '',
     this.haToken = '',
+    this.activityRules = const [],
     this.haDashboardDarkMode = true,
     this.musicAssistantUrl = '',
     this.musicAssistantToken = '',
@@ -549,6 +552,7 @@ class HubConfig {
     String? immichApiKey,
     String? haUrl,
     String? haToken,
+    List<ActivityRule>? activityRules,
     bool? haDashboardDarkMode,
     String? musicAssistantUrl,
     String? musicAssistantToken,
@@ -642,6 +646,7 @@ class HubConfig {
       immichApiKey: immichApiKey ?? this.immichApiKey,
       haUrl: haUrl ?? this.haUrl,
       haToken: haToken ?? this.haToken,
+      activityRules: activityRules ?? this.activityRules,
       haDashboardDarkMode: haDashboardDarkMode ?? this.haDashboardDarkMode,
       musicAssistantUrl: musicAssistantUrl ?? this.musicAssistantUrl,
       musicAssistantToken: musicAssistantToken ?? this.musicAssistantToken,
@@ -765,6 +770,7 @@ class HubConfig {
         'immichApiKey': immichApiKey,
         'haUrl': haUrl,
         'haToken': haToken,
+        'activityRules': activityRules.map((r) => r.toJson()).toList(),
         'haDashboardDarkMode': haDashboardDarkMode,
         'musicAssistantUrl': musicAssistantUrl,
         'musicAssistantToken': musicAssistantToken,
@@ -866,6 +872,7 @@ class HubConfig {
         immichApiKey: json['immichApiKey'] as String? ?? '',
         haUrl: json['haUrl'] as String? ?? '',
         haToken: json['haToken'] as String? ?? '',
+        activityRules: ActivityRule.readList(json['activityRules']),
         haDashboardDarkMode: json['haDashboardDarkMode'] as bool? ?? true,
         musicAssistantUrl: json['musicAssistantUrl'] as String? ?? '',
         musicAssistantToken: json['musicAssistantToken'] as String? ?? '',

@@ -1,13 +1,18 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/idle_controller.dart';
 import '../../app/theme/classic_theme_scope.dart';
+import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/calendar_tokens.dart';
 import '../../app/tokens/tokens.dart';
 import '../../config/hub_config.dart';
 import '../../config/person.dart';
 import '../../modules/calendar/calendar_glance.dart';
 import '../../modules/lists/chore_glance.dart';
+import '../../services/activity_service.dart';
+import '../../services/toast_service.dart';
 import '../../services/music_assistant_service.dart';
 import '../../services/people.dart';
 import '../../services/photo_providers.dart';
@@ -19,6 +24,8 @@ import '../weather/weather_screen.dart';
 import '../../services/timer_service.dart';
 import '../../utils/time_format.dart';
 import '../../widgets/person_avatar.dart';
+
+part 'activity_status.dart';
 
 /// Standard text shadows for legibility over full-bleed photos.
 const _textShadows = [
@@ -40,6 +47,7 @@ class HomeScreen extends ConsumerWidget {
   final VoidCallback? onNowPlayingTap;
   final VoidCallback? onCalendarTap;
   final VoidCallback? onListsTap;
+  final Widget activities;
 
   const HomeScreen({
     super.key,
@@ -50,6 +58,7 @@ class HomeScreen extends ConsumerWidget {
     this.onNowPlayingTap,
     this.onCalendarTap,
     this.onListsTap,
+    this.activities = const ActivityStatus(),
   });
 
   @override
@@ -62,40 +71,37 @@ class HomeScreen extends ConsumerWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Now playing — top right with album art
-          Positioned(
-            top: YahkSpacing.x4,
-            right: YahkSpacing.x4,
-            child: _NowPlayingPill(onTap: onNowPlayingTap),
-          ),
-  
-          // Bottom content — single Column so elements don't overlap
-          Positioned(
-            left: YahkSpacing.x6,
-            right: YahkSpacing.x6,
-            bottom: YahkSpacing.x5,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Timer pill
-                _TimerPill(
-                  timerService: timerService,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      settings: const RouteSettings(name: 'timer'),
-                      builder: (_) => const TimerScreen(),
+          CustomMultiChildLayout(
+            delegate: _HomeLayout(MediaQuery.paddingOf(context)),
+            children: [
+              LayoutId(
+                id: _Slot.player,
+                child: _NowPlayingPill(onTap: onNowPlayingTap),
+              ),
+              LayoutId(id: _Slot.activities, child: activities),
+              LayoutId(
+                id: _Slot.glances,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _TimerPill(
+                      timerService: timerService,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          settings: const RouteSettings(name: 'timer'),
+                          builder: (_) => const TimerScreen(),
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: YahkSpacing.x4),
+                    ChoreGlance(onTap: onListsTap),
+                    CalendarGlance(onTap: onCalendarTap),
+                    _ClockWeatherPanel(dateLabel: dateLabel, weather: weather),
+                  ],
                 ),
-                const SizedBox(height: YahkSpacing.x4),
-                // Each draws nothing (and takes no space) when there is nothing
-                // to show.
-                ChoreGlance(onTap: onListsTap),
-                CalendarGlance(onTap: onCalendarTap),
-                _ClockWeatherPanel(dateLabel: dateLabel, weather: weather),
-              ],
-            ),
+              ),
+            ],
           ),
   
           // Photo chevrons — pass through taps when hidden
@@ -113,6 +119,43 @@ class HomeScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+enum _Slot { player, glances, activities }
+
+/// Measure both existing bands first: activities may use spare room, never
+/// change the size or position of the player, glances or photo controls.
+class _HomeLayout extends MultiChildLayoutDelegate {
+  _HomeLayout(this.insets);
+
+  final EdgeInsets insets;
+
+  @override
+  void performLayout(Size size) {
+    final player = layoutChild(_Slot.player, const BoxConstraints());
+    positionChild(_Slot.player,
+        Offset(size.width - player.width - YahkSpacing.x4, YahkSpacing.x4));
+    final glances = layoutChild(_Slot.glances, BoxConstraints.tightFor(
+        width: math.max(0, size.width - 2 * YahkSpacing.x6)));
+    final bottomTop = size.height - glances.height - YahkSpacing.x5;
+    positionChild(_Slot.glances, Offset(YahkSpacing.x6, bottomTop));
+
+    final left = math.max(YahkSpacing.x6, insets.left);
+    final right = math.max(YahkSpacing.x6, insets.right);
+    final top = math.max(math.max(136.0, insets.top),
+        YahkSpacing.x4 + player.height + YahkSpacing.x3);
+    const chevronRadius = YahkIcon.lg / 2 + YahkSpacing.x3;
+    final bottom = math.min(size.height / 2 - chevronRadius,
+        math.min(bottomTop, size.height - insets.bottom));
+    layoutChild(_Slot.activities, BoxConstraints(
+      maxWidth: math.max(0, size.width - left - right),
+      maxHeight: math.max(0, bottom - top - YahkSpacing.x3),
+    ));
+    positionChild(_Slot.activities, Offset(left, top));
+  }
+
+  @override
+  bool shouldRelayout(_HomeLayout oldDelegate) => insets != oldDelegate.insets;
 }
 
 /// Clock + date + memory label | Weather, on one line over a light scrim.

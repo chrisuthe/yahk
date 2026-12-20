@@ -17,6 +17,7 @@ import '../services/voice_assistant_service.dart';
 /// so taps pass through to content below.
 class VoicePillOverlay extends ConsumerStatefulWidget {
   const VoicePillOverlay({super.key});
+  static const fadeDuration = Duration(milliseconds: 300);
 
   @override
   ConsumerState<VoicePillOverlay> createState() => _VoicePillOverlayState();
@@ -89,11 +90,11 @@ class _VoicePillOverlayState extends ConsumerState<VoicePillOverlay>
             offset: _visible && !isIdle
                 ? Offset.zero
                 : const Offset(0, 0.5),
-            duration: const Duration(milliseconds: 300),
+            duration: VoicePillOverlay.fadeDuration,
             curve: Curves.easeOut,
             child: AnimatedOpacity(
               opacity: _visible && !isIdle ? 1.0 : 0.0,
-              duration: const Duration(milliseconds: 300),
+              duration: VoicePillOverlay.fadeDuration,
               child: _PillContent(
                 state: displayState,
                 pulseAnimation: _pulseController,

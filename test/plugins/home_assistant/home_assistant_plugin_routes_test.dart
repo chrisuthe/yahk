@@ -106,6 +106,72 @@ void main() {
       expect(r.statusCode, 200);
       expect(configNotifier.state.pinnedEntityIds, isEmpty);
     });
+
+    test(
+      'activities validate edits and own IDs across order, rename and rebind',
+      () async {
+        const path = '/api/plugin/yahk.ha/activities';
+        Future<List<dynamic>> change(
+          Map<String, dynamic> body, {
+          int status = 200,
+        }) async {
+          final response = await post(
+            path,
+            body: jsonEncode(body),
+            headers: authHeaders,
+          );
+          final json = jsonDecode(
+            await response.transform(utf8.decoder).join(),
+          );
+          expect(response.statusCode, status, reason: '$json');
+          return status == 200 ? json as List : [];
+        }
+
+        const washer = {
+          'action': 'save',
+          'entityId': ' binary_sensor.washer ',
+          'label': ' Washer ',
+          'icon': 'washer',
+        };
+        final first = (await change(washer)).single;
+        expect(first['label'], 'Washer');
+        expect(first['entityId'], 'binary_sensor.washer');
+        final id = first['id'];
+        await change(washer, status: 400);
+        await change({...washer, 'id': id, 'label': ' '}, status: 400);
+        await change({
+          ...washer,
+          'id': id,
+          'entityId': 'sensor.power',
+        }, status: 400);
+        await change({...washer, 'id': id, 'icon': 'bogus'}, status: 400);
+        await change({...washer, 'id': 'invented'}, status: 400);
+        final two = await change({
+          'action': 'save',
+          'entityId': 'binary_sensor.dryer',
+          'label': 'Dryer',
+          'icon': 'dryer',
+        });
+        expect(two.first, first);
+        final moved = await change({'action': 'down', 'id': id});
+        expect(moved, two.reversed.toList());
+        final renamed = await change({...washer, 'id': id, 'label': 'Laundry'});
+        expect(renamed.last['id'], id);
+        final rebound = await change({
+          ...washer,
+          'id': id,
+          'entityId': 'binary_sensor.new',
+        });
+        expect(rebound.last['id'], isNot(id));
+        await change({'action': 'remove', 'id': id}, status: 400);
+        await change({'action': 'remove', 'id': rebound.last['id']});
+        final response = await get(path, headers: authHeaders);
+        expect(jsonDecode(await response.transform(utf8.decoder).join()), [
+          two.last,
+        ]);
+        expect(configNotifier.current.activityRules.single.id, two.last['id']);
+      },
+    );
   });
 }
 

@@ -14,15 +14,16 @@ import '../framework/fields/text_setting_field.dart';
 import '../framework/plugin_router.dart';
 import '../framework/web_context.dart';
 import '../yahk_plugin.dart';
+import 'activity_settings.dart';
 
 /// Home Assistant integration plugin.
 ///
-/// Owns the `haUrl`, `haToken`, `voiceAssistantEntityId`, and
-/// `pinnedEntityIds` HubConfig fields. The Controls module
+/// Owns the `haUrl`, `haToken`, `voiceAssistantEntityId`,
+/// `pinnedEntityIds` and `activityRules` HubConfig fields. The Controls module
 /// (`lib/modules/controls/`) keeps its existing PageView screen and the
 /// long-lived [HomeAssistantService]; this plugin only handles the
-/// connection settings, the voice satellite picker, and the pinned-entity
-/// list management.
+/// connection settings, voice satellite picker, pinned devices and Home
+/// activity rules.
 ///
 /// Surface differences:
 ///   * On-device: voice satellite is a [SelectSettingField] whose options
@@ -110,11 +111,14 @@ class HomeAssistantPlugin extends YahkPlugin {
           tokenHtml: tokenHtml,
         ) +
         satelliteHtml +
-        _pinnedDevicesHtml(_pinnableDomains.join(','));
+        _pinnedDevicesHtml(_pinnableDomains.join(',')) +
+        activitySettingsHtml(ctx);
   }
 
   @override
   void registerHttpRoutes(PluginRouter router) {
+    registerActivityRoutes(router);
+
     // GET discover — browse mDNS `_home-assistant._tcp` on the LAN so the user
     // can pick their HA instance in one click instead of typing an IP.
     router.get('discover', (req) async {
@@ -673,6 +677,8 @@ class _HomeAssistantPanel extends ConsumerWidget {
         ).buildWidget(ref),
         const SizedBox(height: 16),
         _PinnedEntitiesRow(pinnedCount: config.pinnedEntityIds.length),
+        const SizedBox(height: 16),
+        const ActivitySettings(),
       ],
     );
   }

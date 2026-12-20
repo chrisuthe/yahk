@@ -1,10 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yahk/config/activity_rule.dart';
 import 'package:yahk/config/hub_config.dart';
 import 'package:yahk/models/yahk_notification.dart';
 import 'package:yahk/models/music_state.dart';
 import 'package:yahk/models/weather_state.dart';
 import 'package:yahk/services/notification_service.dart';
+import 'package:yahk/services/activity_service.dart';
+
+class HomeActivities extends ChangeNotifier implements ActivityService {
+  HomeActivities(List<String> labels) {
+    show(labels);
+  }
+
+  bool failSave = false;
+  int _generation = 0;
+
+  @override
+  List<RunningActivity> visible = [];
+
+  void show(List<String> labels) {
+    visible = [
+      for (final (i, label) in labels.indexed)
+        RunningActivity(
+          ActivityRule(
+            id: '$i',
+            entityId: 'binary_sensor.load_$i',
+            label: label,
+            icon: switch (i) { 0 => 'washer', 1 => 'dryer', _ => 'activity' },
+          ),
+          ++_generation,
+        ),
+    ];
+    notifyListeners();
+  }
+
+  @override
+  Future<bool> hide(RunningActivity item) async {
+    if (failSave) return false;
+    visible.remove(item);
+    notifyListeners();
+    return true;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 /// Config held in memory so nothing in a layout test touches disk.
 class MemoryConfigNotifier extends HubConfigNotifier {

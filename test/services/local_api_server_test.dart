@@ -381,6 +381,23 @@ void main() {
       expect(configNotifier.state.haUrl, 'http://x');
     });
 
+    test('POST /api/config cannot assign activity identities', () async {
+      final r = await post('/api/config',
+          body: jsonEncode({
+            'activityRules': [
+              {
+                'id': 'reused',
+                'entityId': 'binary_sensor.washer',
+                'label': 'Washer',
+                'icon': 'washer',
+              },
+            ],
+          }),
+          headers: authHeaders);
+      expect(r.statusCode, 200);
+      expect(configNotifier.state.activityRules, isEmpty);
+    });
+
     test('POST /api/config ignores read-only dlnaUuid', () async {
       configNotifier.state =
           const HubConfig(apiKey: testApiKey, dlnaUuid: 'seeded-uuid');
