@@ -178,7 +178,7 @@ Not run. To do on the Pi and the tablet, with an HA that has at least two `perso
 
 ## Follow-ups
 
-- Per-person filtering and colouring on the Calendar screen and the Home glance.
+- ~~Per-person filtering and colouring on the Calendar screen~~ Done: the People view groups sources into a column per person (PR #354). The Home glance is still per source.
 - A "my day" view per person: their events and chores together.
 - Presence-driven behaviour (e.g. a person's column first when they arrive home).
 - More than one owner per calendar source.
