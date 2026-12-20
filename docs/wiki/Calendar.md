@@ -134,10 +134,14 @@ result, check the calendar before retrying to avoid duplicates.
     event happening now is marked **Now**.
   - **Month** shows each day's events as chips; multi-day events stretch across days. On a narrow
     portrait screen days show dots, and tapping a day lists its events under the month.
-  - **People** shows each visible calendar in its own side-by-side colour-coded column with its
-    avatar, event count, and a quick-add **`+`** button on writable HA calendars. Switch between
-    **Cards** (glanceable wall-board layout, default) and **Timeline** (shared 24-hour grid with
-    live now line) right from the sub-bar.
+  - **People** shows a side-by-side column per person, with their avatar, colour, event count,
+    and a quick-add **`+`** button that creates on their first writable HA calendar. A calendar
+    joins its person's column when you set **Belongs to** on it in Settings (see
+    [Add calendars](#add-calendars)); one with no person keeps a column of its own. An event on
+    several people's calendars (an invite they share) is drawn once: in **Timeline** as one block
+    across neighbouring columns, or with a shared icon naming the others; in **Cards** in each
+    column with "With …" under it. Switch between **Cards** (glanceable wall-board layout,
+    default) and **Timeline** (shared 24-hour grid with live now line) right from the sub-bar.
 - **Today's meals strip** — when [[Recipes (Mealie)|Recipes (Mealie)]] is configured and has meals
   planned for today, they appear in a compact banner below the header.
 - **Events are filled in their calendar's colour**, and ones that have already ended are dimmed.

@@ -1,8 +1,8 @@
 # Calendar Module — Design
 
 **Date:** 2026-10-14
-**Status:** Built (epic tasks 1–5). Hardware pass recorded 2026-10-14 — see [Hardware pass](#hardware-pass).
-**Goal:** Specify a read-only Calendar module that shows Home Assistant calendar entities and external ICS/iCal feeds, and break the work into the tasks the Calendar epic will follow.
+**Status:** Built (epic tasks 1–5). Hardware pass recorded 2026-10-14 — see [Hardware pass](#hardware-pass). Added since, beyond this design's read-only scope: create, voice add and delete on writable HA calendars (PR #334), editing and recurrence presets (PR #338), the People view (PR #337, then a column per person with shared events drawn once in PR #354, see [People view](#people-view-2026-12)), and import from a paired phone (PR #348, `docs/specs/2026-12-12-phone-web-calendar-import-research.md`). ICS feeds stay read-only.
+**Goal:** Specify a Calendar module, read-only as first built, that shows Home Assistant calendar entities and external ICS/iCal feeds, and break the work into the tasks the Calendar epic will follow.
 **Tracking:** issue 214 (Skylight feature inventory). This builds Path A from that issue, Home Assistant as the source, and adds ICS URLs.
 
 ## How to read this
@@ -41,8 +41,8 @@ In scope:
 
 Out of scope, on purpose:
 
-- **Any write-back.** No create, edit or delete, on either source. HA gates those behind `CalendarEntityFeature.CREATE_EVENT` / `UPDATE_EVENT` / `DELETE_EVENT` and the `calendar/event/create|update|delete` commands (**verified**, `calendar/const.py:31-36`, `calendar/__init__.py:653-784`). Hearth sends none of them.
-- **Chores and lists.** No HA `todo` entities, no chore chart, no shopping or to-do lists, no Skylight data.
+- **Any write-back.** *Superseded for HA calendars by PRs #334 and #338; ICS stays read-only.* No create, edit or delete, on either source. HA gates those behind `CalendarEntityFeature.CREATE_EVENT` / `UPDATE_EVENT` / `DELETE_EVENT` and the `calendar/event/create|update|delete` commands (**verified**, `calendar/const.py:31-36`, `calendar/__init__.py:653-784`). Hearth sends none of them.
+- **Chores and lists.** *Built separately, see `docs/specs/2026-10-14-chores-and-lists-design.md`.* No HA `todo` entities, no chore chart, no shopping or to-do lists, no Skylight data.
 - Per-person categories beyond "one source, one colour". In HA, one calendar per person already gives that.
 - Reminders, notifications for upcoming events, per-event weather, event search.
 - CalDAV, Google or Microsoft OAuth. Anything like that goes through HA, which already integrates them.

@@ -103,7 +103,7 @@ Layouts must hold at 864x1184 and 800x1280 as well as 1184x864. Branch on `Media
 
 Optional screens implement `YahkModule` (in `lib/modules/yahk_module.dart`). Each module provides an `id`, `name`, `icon`, `defaultOrder`, `isConfigured()`, `buildScreen()`, and `buildSettingsSection()`. Modules live in `lib/modules/<name>/` with their screen, service, and data models. The registry is a static list in `lib/modules/module_registry.dart`. HubShell builds the PageView dynamically from enabled modules (configured in Settings).
 
-Current static modules (`_staticModules`): Alarm Clock, Media (music), Calendar (HA + ICS, read-only), Lists (HA to-do), Controls (HA entities), Cameras (Frigate), Protect (UniFi Protect), Recipes (Mealie), Live TV (Plex DVR).
+Current static modules (`_staticModules`): Alarm Clock, Media (music), Calendar (HA + ICS; HA calendars can be edited where the entity supports it, ICS is read-only), Lists (HA to-do), Controls (HA entities), Cameras (Frigate), Protect (UniFi Protect), Recipes (Mealie), Live TV (Plex DVR).
 
 **Webview modules are dynamic** — `modulesForConfig()` synthesizes one `WebviewModule` per entry in `config.webviews`, so the module list is a function of config, not a fixed array. Use `modulesForConfig(config)` from non-Riverpod code (e.g. the web portal's Screens & Order render) and `allModulesProvider` from widgets.
 
