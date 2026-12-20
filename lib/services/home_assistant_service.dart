@@ -9,6 +9,33 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 import '../config/hub_config.dart';
 import '../models/ha_entity.dart';
 
+/// Ordered socket observations, separate from the merged entity cache.
+/// A null snapshot means the request failed, not that every entity vanished.
+sealed class HaStateFrame {
+  final int session;
+  const HaStateFrame(this.session);
+}
+
+class HaSnapshotStarted extends HaStateFrame {
+  const HaSnapshotStarted(super.session);
+}
+
+class HaSnapshot extends HaStateFrame {
+  final List<dynamic>? states;
+  const HaSnapshot(super.session, this.states);
+}
+
+class HaStateChange extends HaStateFrame {
+  final String entityId;
+  final Map<String, dynamic>? state;
+  final String? fired;
+  const HaStateChange(super.session, this.entityId, this.state, this.fired);
+}
+
+class HaDisconnected extends HaStateFrame {
+  const HaDisconnected(super.session);
+}
+
 /// Manages a persistent WebSocket connection to Home Assistant.
 ///
 /// HA's WebSocket API uses a message-ID-based protocol:
@@ -28,6 +55,12 @@ class HomeAssistantService {
   bool _authenticated = false;
   bool _authRejected = false;
   int? _getStatesId;
+  int? _snapshotId;
+  Timer? _snapshotTimeout;
+  int _session = 0;
+  final _frames = StreamController<HaStateFrame>.broadcast();
+  Stream<HaStateFrame> get stateFrames => _frames.stream;
+  int get connectionGeneration => _session;
 
   /// Runs from [connect] to `auth_ok`, for the auth log line.
   final Stopwatch _sinceConnect = Stopwatch();
@@ -92,15 +125,18 @@ class HomeAssistantService {
       ..reset()
       ..start();
     _streamSub?.cancel();
+    final session = ++_session;
     _streamSub = _channel!.stream.listen(
       (data) {
         final raw = data as String;
         if (!kIsWeb && raw.length > _isolateDecodeThreshold) {
           _msgChain = _msgChain.then((_) async {
-            if (_disposed) return;
+            if (_disposed || session != _session) return;
             try {
               final decoded = await _decodeJsonInIsolate(raw);
-              if (!_disposed) _handleMessage(decoded, token);
+              if (!_disposed && session == _session) {
+                _handleMessage(decoded, token);
+              }
             } catch (e) {
               Log.e('HA', 'Message parse error: $e');
             }
@@ -109,7 +145,7 @@ class HomeAssistantService {
           // Fast path: if no background decode is in flight, process synchronously
           // so tests and normal small events have zero latency.
           _msgChain = _msgChain.then((_) {
-            if (_disposed) return;
+            if (_disposed || session != _session) return;
             try {
               _handleMessage(jsonDecode(raw), token);
             } catch (e) {
@@ -144,6 +180,10 @@ class HomeAssistantService {
 
   void _markDisconnected() {
     final wasAuthenticated = _authenticated;
+    _snapshotTimeout?.cancel();
+    _snapshotId = _getStatesId = null;
+    if (wasAuthenticated && !_disposed) _frames.add(HaDisconnected(_session));
+    _session++;
     _authenticated = false;
     if (wasAuthenticated && !_disposed) _disconnectedController.add(null);
   }
@@ -264,10 +304,25 @@ class HomeAssistantService {
       'event_type': 'state_changed',
     });
     _getStatesId = _nextId;
-    _send({
-      'id': _getStatesId,
-      'type': 'get_states',
+    _startSnapshot(_getStatesId!);
+  }
+
+  /// Join the auth snapshot if still pending. Refreshes never replay the
+  /// entire cache to ordinary entity subscribers.
+  void refreshStates() {
+    if (!_authenticated || _disposed || _snapshotId != null) return;
+    _startSnapshot(_nextId);
+  }
+
+  void _startSnapshot(int id) {
+    _snapshotTimeout?.cancel();
+    _snapshotId = id;
+    _frames.add(HaSnapshotStarted(_session));
+    _snapshotTimeout = Timer(const Duration(seconds: 30), () {
+      _snapshotId = null;
+      _frames.add(HaSnapshot(_session, null));
     });
+    _send({'id': id, 'type': 'get_states'});
   }
 
   void _handleResult(Map<String, dynamic> msg) {
@@ -306,8 +361,17 @@ class HomeAssistantService {
       }
       return;
     }
-    if (id == _getStatesId && msg['success'] == true) {
-      final states = msg['result'] as List<dynamic>? ?? [];
+    if (id == null) return;
+    final result = msg['result'];
+    final states = msg['success'] == true && result is List ? result : null;
+    if (id == _snapshotId) {
+      _snapshotTimeout?.cancel();
+      _snapshotId = null;
+      _frames.add(HaSnapshot(_session, states));
+    }
+    if (id == _getStatesId) {
+      _getStatesId = null;
+      if (states == null) return;
       for (final state in states) {
         try {
           final entity =
@@ -318,7 +382,6 @@ class HomeAssistantService {
           Log.e('HA', 'Entity parse error: $e');
         }
       }
-      _getStatesId = null;
     }
   }
 
@@ -328,7 +391,14 @@ class HomeAssistantService {
     if (event == null) return;
     final data = event['data'] as Map<String, dynamic>?;
     if (data == null) return;
-    final newState = data['new_state'] as Map<String, dynamic>?;
+    final raw = data['new_state'];
+    final newState = raw is Map<String, dynamic> ? raw : null;
+    final id = data['entity_id'] ?? newState?['entity_id'];
+    final fired = event['time_fired'];
+    if (id is String && _frames.hasListener) {
+      _frames.add(HaStateChange(_session, id, newState,
+          fired is String ? fired : null));
+    }
     if (newState == null) return;
 
     try {
@@ -527,6 +597,8 @@ class HomeAssistantService {
 
   void dispose() {
     _disposed = true;
+    _snapshotTimeout?.cancel();
+    _frames.close();
     _reconnectTimer?.cancel();
     _streamSub?.cancel();
     _channel?.sink.close();
