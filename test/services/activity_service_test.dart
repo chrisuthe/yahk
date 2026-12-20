@@ -128,51 +128,48 @@ class _Rig {
 }
 
 void main() {
-  test(
-    'app tracks edits without Home mounted and restores only after fresh data',
-    () async {
-      final dir = await Directory.systemTemp.createTemp('yahk_cycles_');
-      final original = PathProviderPlatform.instance;
-      PathProviderPlatform.instance = _Paths(dir);
-      addTearDown(() async {
-        PathProviderPlatform.instance = original;
-        await dir.delete(recursive: true);
-      });
-      final channel = FakeWebSocketChannel();
-      final ha = HomeAssistantService.withChannel(channel)..connect('token');
-      addTearDown(ha.dispose);
-      final container = ProviderContainer(
-        overrides: [homeAssistantServiceProvider.overrideWithValue(ha)],
-      );
-      addTearDown(container.dispose);
-      final service = container.read(activityServiceProvider);
-      final config = container.read(hubConfigProvider.notifier);
-      await config.update((c) => c.copyWith(activityRules: [washer]));
-      await container.pump();
-      channel.simulateMessage({'type': 'auth_ok'});
-      await Future<void>.delayed(Duration.zero);
-      final visible = Completer<void>();
-      service.addListener(() {
-        if (service.visible.isNotEmpty) visible.complete();
-      });
-      channel.simulateMessage({
-        'type': 'result',
-        'id': jsonDecode(channel.sentMessages.last)['id'],
-        'success': true,
-        'result': [state(washer, 'on', 1)],
-      });
-      await visible.future.timeout(const Duration(seconds: 3));
-      final item = service.visible.single;
-      expect(await service.hide(item), isTrue);
-      final persisted = jsonDecode((await ActivityStore().read())!) as Map;
-      expect(persisted.values.single['hidden'], isTrue);
-      await config.update((c) => c.copyWith(activityRules: []));
-      await container.pump();
-      // Queue behind the configuration write, just as a delayed tap would.
-      await service.hide(item);
-      expect(await ActivityStore().read(), '{}');
-    },
-  );
+  test('app tracks edits and persists hides without Home mounted', () async {
+    final dir = await Directory.systemTemp.createTemp('yahk_cycles_');
+    final original = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _Paths(dir);
+    addTearDown(() async {
+      PathProviderPlatform.instance = original;
+      await dir.delete(recursive: true);
+    });
+    final channel = FakeWebSocketChannel();
+    final ha = HomeAssistantService.withChannel(channel)..connect('token');
+    addTearDown(ha.dispose);
+    final container = ProviderContainer(
+      overrides: [homeAssistantServiceProvider.overrideWithValue(ha)],
+    );
+    addTearDown(container.dispose);
+    final service = container.read(activityServiceProvider);
+    final config = container.read(hubConfigProvider.notifier);
+    await config.update((c) => c.copyWith(activityRules: [washer]));
+    await container.pump();
+    channel.simulateMessage({'type': 'auth_ok'});
+    await Future<void>.delayed(Duration.zero);
+    final visible = Completer<void>();
+    service.addListener(() {
+      if (service.visible.isNotEmpty) visible.complete();
+    });
+    channel.simulateMessage({
+      'type': 'result',
+      'id': jsonDecode(channel.sentMessages.last)['id'],
+      'success': true,
+      'result': [state(washer, 'on', 1)],
+    });
+    await visible.future.timeout(const Duration(seconds: 3));
+    final item = service.visible.single;
+    expect(await service.hide(item), isTrue);
+    final persisted = jsonDecode((await ActivityStore().read())!) as Map;
+    expect(persisted.values.single['hidden'], isTrue);
+    await config.update((c) => c.copyWith(activityRules: []));
+    await container.pump();
+    // Queue behind the configuration write, just as a delayed tap would.
+    await service.hide(item);
+    expect(await ActivityStore().read(), '{}');
+  });
 
   void replay(String name, void Function(_Rig) run) {
     test(
@@ -212,6 +209,31 @@ void main() {
     r.event(washer, 'off', 124);
     expect(r.names, ['Washer']);
     expect(r.channel.sentMessages, hasLength(2));
+  });
+
+  replay('malformed reports cannot clear a cycle; ordering uses last_updated', (
+    r,
+  ) {
+    r.snapshot([state(washer, 'on', 1)]);
+    final load = r.service.visible.single;
+    r.ha.refreshStates();
+    r.snapshot([
+      {...state(washer, 'off', 2), 'last_updated': 'invalid'},
+    ]);
+    expect(r.names, isEmpty);
+    r.ha.refreshStates();
+    r.snapshot([
+      {
+        ...state(washer, 'on', 5),
+        'last_changed': state(washer, 'on', 1)['last_changed'],
+      },
+    ]);
+    r.event(washer, 'off', 3);
+    expect(r.service.visible.single.generation, load.generation);
+    r.hide(load);
+    r.event(washer, null, 6);
+    r.event(washer, 'on', 7);
+    expect(r.names, isEmpty);
   });
 
   replay('a pending hide waits for disk and cannot overtake the next load', (
