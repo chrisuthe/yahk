@@ -1123,24 +1123,28 @@ $yahkFaviconLink
   // --- Logs ---
 
   Future<void> _handleGetLogs(HttpRequest request) async {
-    final lines = request.uri.queryParameters['lines'] ?? '100';
-    try {
-      final result = await Process.run('journalctl', [
-        '-u', 'yahk.service',
-        '--no-pager',
-        '-n', lines,
-        '--output', 'short-iso',
-      ]);
-      request.response
-        ..statusCode = 200
-        ..headers.contentType = ContentType.json
-        ..write(jsonEncode({'logs': result.stdout.toString()}));
-    } catch (e) {
-      request.response
-        ..statusCode = 500
-        ..headers.contentType = ContentType.json
-        ..write(jsonEncode({'error': e.toString()}));
+    final lines = (int.tryParse(request.uri.queryParameters['lines'] ?? '') ?? 100)
+        .clamp(1, Log.bufferCapacity);
+    String? logs;
+    if (Platform.isLinux && !_android) {
+      try {
+        final result = await _runProcess('journalctl', [
+          '-u', 'yahk.service',
+          '--no-pager',
+          '-n', '$lines',
+          '--output', 'short-iso',
+        ]);
+        if (result.exitCode == 0) logs = result.stdout.toString();
+      } catch (e) {
+        Log.w('API', 'journalctl unavailable, serving the in-app log: $e');
+      }
     }
+    // No journald (Android, Windows, macOS) or it failed: the in-app buffer.
+    logs ??= Log.recent(lines).join('\n');
+    request.response
+      ..statusCode = 200
+      ..headers.contentType = ContentType.json
+      ..write(jsonEncode({'logs': logs}));
     await request.response.close();
   }
 

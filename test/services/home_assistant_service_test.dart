@@ -4,6 +4,9 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:yahk/services/home_assistant_service.dart';
+import 'package:yahk/utils/logger.dart';
+
+import '../utils/fake_jwt.dart';
 
 /// In-memory WebSocket pair for testing without a real server.
 ///
@@ -590,6 +593,87 @@ void main() {
       // Give Isolate.run time to decode and deliver back to the main isolate.
       await Future.delayed(const Duration(milliseconds: 200));
       expect(service.entity('light.kitchen')?.state, 'on');
+    });
+  });
+
+  group('HomeAssistantService auth logging', () {
+    late FakeWebSocketChannel fakeChannel;
+    late HomeAssistantService service;
+    final token = fakeJwt({
+      'iss': 'refresh-token-id',
+      'iat': 1766188800,
+      'exp': 2081548800,
+    });
+
+    setUp(() {
+      Log.clearBuffer();
+      fakeChannel = FakeWebSocketChannel();
+      service = HomeAssistantService.withChannel(fakeChannel);
+    });
+
+    tearDown(() async {
+      service.dispose();
+      await fakeChannel.close();
+    });
+
+    String haLog() => Log.recent().where((l) => l.contains('/HA]')).join('\n');
+
+    test('logs the token shape at connect, never the token', () async {
+      service.connect(token);
+      final log = haLog();
+      expect(log, contains('iss=refresh-token-id'));
+      expect(log, contains('iat=2025-12-20T00:00:00.000Z'));
+      expect(log, contains('exp=2035-12-18T00:00:00.000Z'));
+      expect(log, isNot(contains(token)));
+      expect(log, isNot(contains(token.split('.')[1])));
+    });
+
+    test('logs a non-JWT token as such', () {
+      service.connect('opaque-token-value');
+      expect(haLog(), contains('not a JWT'));
+      expect(haLog(), isNot(contains('opaque-token-value')));
+    });
+
+    test('logs Authenticated on auth_ok', () async {
+      service.connect(token);
+      fakeChannel.simulateMessage({'type': 'auth_required'});
+      fakeChannel.simulateMessage({'type': 'auth_ok'});
+      await Future.delayed(const Duration(milliseconds: 50));
+      expect(haLog(), matches(RegExp(r'\[I/HA\] Authenticated in \d+ms')));
+      expect(haLog(), isNot(contains(token)));
+    });
+
+    test('logs auth_invalid as an error that will not retry', () async {
+      service.connect(token);
+      fakeChannel.simulateMessage(
+          {'type': 'auth_invalid', 'message': 'Invalid access token'});
+      await Future.delayed(const Duration(milliseconds: 50));
+      final log = haLog();
+      expect(log, contains('[E/HA] Auth failed: Invalid access token'));
+      expect(log, contains('[E/HA] Will not retry'));
+      expect(log, isNot(contains('Authenticated')));
+      expect(service.isConnected, isFalse);
+    });
+
+    test('logs the close code and reason', () async {
+      service.connect(token);
+      await fakeChannel.close();
+      await Future.delayed(const Duration(milliseconds: 50));
+      expect(haLog(), contains('WebSocket closed (code null, reason null)'));
+    });
+  });
+
+  group('HomeAssistantService.start', () {
+    setUp(Log.clearBuffer);
+
+    test('a failed first connect schedules a reconnect', () async {
+      final service = HomeAssistantService();
+      addTearDown(service.dispose);
+      // Port 1 refuses at once, like a boot before the network is up.
+      await service.start('http://127.0.0.1:1', 'tok');
+      final log = Log.recent().join('\n');
+      expect(log, contains('[E/HA] Connection failed'));
+      expect(log, contains('[W/HA] Reconnecting in 1s'));
     });
   });
 }

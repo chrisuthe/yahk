@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:flutter/foundation.dart';
 
 /// Log levels in increasing severity.
@@ -29,19 +31,39 @@ String redactSecrets(String text) =>
 class Log {
   static LogLevel level = kReleaseMode ? LogLevel.info : LogLevel.debug;
 
+  /// Lines kept in memory for the `/logs` page where there is no journald
+  /// (Android, desktop). Recorded whatever [level] filters from printing.
+  static const int bufferCapacity = 2000;
+  static final ListQueue<String> _buffer = ListQueue<String>();
+
+  /// The buffered lines, oldest first; the last [lines] when given.
+  static List<String> recent([int? lines]) {
+    final all = _buffer.toList(growable: false);
+    if (lines == null || lines >= all.length) return all;
+    return all.sublist(all.length - (lines < 0 ? 0 : lines));
+  }
+
+  @visibleForTesting
+  static void clearBuffer() => _buffer.clear();
+
   static void d(String tag, String message) => _log(LogLevel.debug, tag, message);
   static void i(String tag, String message) => _log(LogLevel.info, tag, message);
   static void w(String tag, String message) => _log(LogLevel.warn, tag, message);
   static void e(String tag, String message) => _log(LogLevel.error, tag, message);
 
   static void _log(LogLevel msgLevel, String tag, String message) {
-    if (msgLevel.index < level.index) return;
     final prefix = switch (msgLevel) {
       LogLevel.debug => 'D',
       LogLevel.info => 'I',
       LogLevel.warn => 'W',
       LogLevel.error => 'E',
     };
-    debugPrint('[$prefix/$tag] $message');
+    final line = '[$prefix/$tag] $message';
+    _buffer.addLast('${DateTime.now().toIso8601String()} $line');
+    while (_buffer.length > bufferCapacity) {
+      _buffer.removeFirst();
+    }
+    if (msgLevel.index < level.index) return;
+    debugPrint(line);
   }
 }

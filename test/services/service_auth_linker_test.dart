@@ -9,6 +9,7 @@ import 'package:yahk/config/hub_config.dart';
 import 'package:yahk/services/display_mode_service.dart';
 import 'package:yahk/services/local_api_server.dart';
 import 'package:yahk/services/service_auth_linker.dart';
+import 'package:yahk/utils/logger.dart';
 
 class _FakeDioAdapter implements HttpClientAdapter {
   final Future<ResponseBody> Function(RequestOptions options) handler;
@@ -158,6 +159,31 @@ void main() {
   });
 
   group('ServiceAuthLinker — Music Assistant', () {
+    test('logs a warning when the long-lived upgrade fails', () async {
+      Log.clearBuffer();
+      final dio = Dio()
+        ..httpClientAdapter = _FakeDioAdapter((opts) async {
+          if (opts.path.endsWith('/auth/login')) {
+            return _jsonResponse(200, {
+              'success': true,
+              'access_token': 'ma_session_tok',
+            });
+          }
+          return _jsonResponse(403, {'error': 'Admin required'});
+        });
+
+      final res = await ServiceAuthLinker(dio: dio).linkMusicAssistant(
+        rawUrl: 'http://10.0.1.9:8095',
+        username: 'chris',
+        password: 'hunter2',
+      );
+      expect(res.token, 'ma_session_tok');
+      final log = Log.recent().join('\n');
+      expect(log, contains('[W/Link-MA] Long-lived token upgrade failed (HTTP 403): Admin required'));
+      expect(log, isNot(contains('ma_session_tok')));
+      expect(log, isNot(contains('hunter2')));
+    });
+
     test('logs in via builtin and upgrades to long-lived token', () async {
       final dio = Dio()
         ..httpClientAdapter = _FakeDioAdapter((opts) async {

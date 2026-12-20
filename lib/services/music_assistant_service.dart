@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../utils/jwt_payload.dart';
 import '../utils/logger.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import '../config/hub_config.dart';
@@ -39,6 +40,10 @@ class MusicAssistantService {
 
   StreamSubscription? _streamSub;
   int _messageCounter = 0;
+
+  /// message_id of the current `auth` command, so its failure is logged as
+  /// an auth failure rather than a generic command failure.
+  String? _authMsgId;
   bool _isConnected = false;
 
   // Reconnection state
@@ -72,6 +77,9 @@ class MusicAssistantService {
       _channel = WebSocketChannel.connect(Uri.parse(toWsUrl(url)));
       await _channel!.ready.timeout(_connectTimeout);
     } catch (e) {
+      // A timed-out connect can still complete later; close it so it isn't
+      // left open with no listener.
+      unawaited(_channel?.sink.close().catchError((_) {}));
       _setConnected(false);
       _scheduleReconnect();
       rethrow;
@@ -120,11 +128,18 @@ class MusicAssistantService {
   /// Call this after construction.
   void connect(String token) {
     _token = token;
+    Log.i('MA',
+        'Connecting with token ${describeJwt(token, const ['is_long_lived', 'token_name', 'iat', 'exp'])}');
     final msgId = _nextMsgId();
+    _authMsgId = msgId;
     _pendingCommands[msgId] = (result) {
+      Log.i('MA', 'Authenticated');
       _setConnected(true);
       _fetchInitialState();
     };
+    // Logged in _onMessage, which has the error code. No retry: the socket
+    // stays open and unauthenticated, as before.
+    _pendingErrors[msgId] = (_) {};
     _send({'message_id': msgId, 'command': 'auth', 'args': {'token': token}});
   }
 
@@ -447,7 +462,8 @@ class MusicAssistantService {
         _scheduleReconnect();
       },
       onDone: () {
-        Log.i('MA', 'WebSocket closed');
+        Log.i('MA',
+            'WebSocket closed (code ${_channel?.closeCode}, reason ${_channel?.closeReason})');
         _setConnected(false);
         _failPending(StateError('MA WebSocket closed'));
         _scheduleReconnect();
@@ -464,7 +480,7 @@ class MusicAssistantService {
       try {
         _pendingCommands.clear();
         await connectToUrl(_url!, _token!);
-        Log.i('MA', 'Reconnected');
+        Log.i('MA', 'Socket reopened');
       } catch (e) {
         Log.e('MA', 'Reconnect failed: $e');
         _reconnectDelay = (_reconnectDelay * 2).clamp(1, _maxReconnectDelay);
@@ -550,7 +566,11 @@ class MusicAssistantService {
     } else if (msg.containsKey('error_code')) {
       final msgId = msg['message_id'] as String?;
       final details = msg['details'] ?? msg['error_code'];
-      Log.e('MA', 'Command $msgId failed: $details');
+      if (msgId != null && msgId == _authMsgId) {
+        Log.e('MA', 'Auth failed: ${msg['error_code']} ${msg['details'] ?? ''}');
+      } else {
+        Log.e('MA', 'Command $msgId failed: $details');
+      }
       if (msgId != null) {
         _pendingCommands.remove(msgId);
         _pendingErrors.remove(msgId)?.call(StateError('MA error: $details'));

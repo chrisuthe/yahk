@@ -496,8 +496,8 @@ class ServiceAuthLinker {
           validateStatus: (_) => true,
         ),
       );
-      if ((tokenResp.statusCode ?? 0) >= 200 &&
-          (tokenResp.statusCode ?? 0) < 300) {
+      final status = tokenResp.statusCode ?? 0;
+      if (status >= 200 && status < 300) {
         final raw = tokenResp.data;
         if (raw is String && raw.isNotEmpty) {
           return ServiceLinkResult(url: baseUrl, token: raw);
@@ -507,12 +507,26 @@ class ServiceAuthLinker {
         if (minted != null && minted.isNotEmpty) {
           return ServiceLinkResult(url: baseUrl, token: minted);
         }
+        Log.w('Link-MA',
+            'Long-lived token upgrade returned HTTP $status with no token; storing the session token');
+      } else {
+        // The session token expires (30-day sliding window), so say so.
+        Log.w('Link-MA',
+            'Long-lived token upgrade failed (HTTP $status): ${_errorSummary(tokenResp.data)}; storing the session token');
       }
     } catch (e) {
       Log.w('Link-MA', 'Long-lived token upgrade fell back to login token: $e');
     }
 
     return ServiceLinkResult(url: baseUrl, token: sessionToken);
+  }
+
+  /// A short, token-free summary of an error response body for a log line.
+  static String _errorSummary(dynamic raw) {
+    final map = _asMap(raw);
+    final err = map['error'] ?? map['details'] ?? map['error_code'];
+    if (err != null) return '$err';
+    return raw is String && raw.isNotEmpty ? '${raw.length}-char body' : 'empty body';
   }
 
   static Map<String, dynamic> _asMap(dynamic raw) {
