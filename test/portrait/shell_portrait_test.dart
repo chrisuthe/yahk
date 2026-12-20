@@ -4,18 +4,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yahk/modules/cameras/doorbell/doorbell_call_controller.dart';
 import 'package:yahk/app/current_screen_provider.dart';
 import 'package:yahk/app/hub_shell.dart';
+import 'package:yahk/app/idle_controller.dart';
 import 'package:yahk/app/page_indicator.dart';
 import 'package:yahk/app/page_visibility.dart';
 import 'package:yahk/app/screen_navigator.dart';
 import 'package:yahk/config/hub_config.dart';
 import 'package:yahk/config/webview_config.dart';
 import 'package:yahk/models/yahk_notification.dart';
+import 'package:yahk/modules/alarm_clock/alarm_models.dart';
+import 'package:yahk/modules/alarm_clock/alarm_service.dart';
 import 'package:yahk/modules/alarm_clock/sunrise_controller.dart';
 import 'package:yahk/screens/home/home_screen.dart';
+import 'package:yahk/services/activity_service.dart';
+import 'package:yahk/services/display_mode_service.dart';
 import 'package:yahk/services/music_assistant_service.dart';
 import 'package:yahk/services/notification_service.dart';
 import 'package:yahk/services/timer_service.dart';
 import 'package:yahk/services/voice_assistant_service.dart';
+import 'package:yahk/services/voice_satellite_bridge.dart';
 import 'package:yahk/services/weather_service.dart';
 
 import '../modules/cameras/doorbell/doorbell_fakes.dart';
@@ -113,7 +119,169 @@ Future<void> _swipeFromEdge(
   await tester.pump(const Duration(milliseconds: 400));
 }
 
+class _Alarm extends AlarmService {
+  @override
+  Alarm? firedAlarm;
+
+  void ring(bool ringing) {
+    firedAlarm = ringing ? const Alarm(id: 'alarm', time: '08:00') : null;
+    notifyListeners();
+  }
+}
+
 void main() {
+  for (final canvas in kLayoutCanvases.values) {
+    testWidgets('Home promotes activities and closes overflow at $canvas',
+        (tester) async {
+      await useCanvas(tester, canvas);
+      const washer = 'Basement washing machine with a very long name';
+      final service = HomeActivities([washer, 'Dryer', 'Pump', 'Fan', 'Oven']);
+      await _pumpShell(tester, extra: [
+        activityServiceProvider.overrideWith((_) => service),
+      ]);
+      final container = ProviderScope.containerOf(tester.element(find.byType(HubShell)));
+      final status = find.byType(ActivityStatus);
+      final hide = find.bySemanticsLabel('Hide $washer for this cycle');
+      expect(tester.getTopLeft(status), const Offset(24, 136));
+      expect(tester.getSize(status).height, 64);
+      expect(tester.getSize(hide).shortestSide, greaterThanOrEqualTo(48));
+      expect(tester.widget<Text>(find.text(washer)).overflow, TextOverflow.ellipsis);
+      expect(find.text('Running'), findsNWidgets(2));
+      expect(find.text('+3'), findsOneWidget);
+      await tester.tap(hide);
+      await tester.pump();
+      expect(find.text(washer), findsNothing);
+      expect(find.text('Pump'), findsOneWidget);
+      await tester.tap(find.text('+2'));
+      await tester.pump();
+      final list = find.descendant(of: status, matching: find.byType(ListView));
+      expect(tester.getBottomLeft(list).dy, lessThan(canvas.height / 2 - 28));
+      final oven = find.bySemanticsLabel('Hide Oven for this cycle');
+      await tester.ensureVisible(oven);
+      await tester.pump();
+      await tester.tap(oven);
+      await tester.pump();
+      expect(find.text('Oven'), findsNothing);
+      await tester.tapAt(canvas.center(Offset.zero));
+      await tester.pump();
+      expect(find.text('+1'), findsOneWidget);
+      await tester.tap(find.text('Dryer'));
+      await tester.pump();
+      expect(list, findsOneWidget);
+      container.read(idleControllerProvider).onTimeout!();
+      await tester.pump();
+      expect(list, findsNothing);
+      expect(container.read(notificationServiceProvider).hasActive, isFalse);
+      await unmount(tester);
+    });
+  }
+
+  testWidgets('Home activities yield to menus, timer cards, alarms, night and paging',
+      (tester) async {
+    await useCanvas(tester, kLandscapeCanvas);
+    final alarm = _Alarm();
+    final service = HomeActivities(['Washer', 'Dryer', 'Pump']);
+    final sunrise = SunriseController();
+    await _pumpShell(tester,
+        config: _crowdedConfig().copyWith(nightModeSource: 'api'),
+        sunrise: sunrise,
+        extra: [
+          activityServiceProvider.overrideWith((_) => service),
+          alarmServiceProvider.overrideWith((_) => alarm),
+        ]);
+    final container = ProviderScope.containerOf(tester.element(find.byType(HubShell)));
+    final status = find.byType(ActivityStatus, skipOffstage: false);
+    await tester.tap(find.text('+1'));
+    await tester.pump();
+    await _swipeFromEdge(tester, kLandscapeCanvas, top: true);
+    expect(status, findsNothing);
+    service.show(['Dryer']);
+    await tester.tapAt(const Offset(600, 850));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Dryer'), findsOneWidget);
+    expect(find.text('Washer'), findsNothing);
+    await tester.tap(find.byIcon(Icons.timer));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(status, findsNothing);
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(status, findsOneWidget);
+    final timers = container.read(timerServiceProvider);
+    timers.applyRemoteEvent(const VoiceTimerEvent(
+      type: 'finished',
+      id: 'tea',
+      name: 'Tea',
+      total: Duration(minutes: 1),
+      left: Duration.zero,
+    ));
+    await tester.pump();
+    expect(status, findsNothing);
+    expect(find.byType(Dismissible), findsOneWidget);
+    timers.onRingStopped();
+    await tester.pump();
+    expect(status, findsOneWidget);
+    alarm.ring(true);
+    await tester.pump();
+    expect(status, findsNothing);
+    alarm.ring(false);
+    final past = DateTime.now().subtract(const Duration(minutes: 1));
+    sunrise.run(alarmId: 'a1', start: past, end: past);
+    await tester.pump();
+    expect(status, findsNothing);
+    sunrise.stop();
+    final display = container.read(displayModeServiceProvider);
+    display.setModeFromApi(DisplayMode.night);
+    await tester.pump();
+    await tester.pump();
+    expect(status, findsNothing);
+    display.setModeFromApi(DisplayMode.day);
+    await tester.pump();
+    await tester.pump();
+    expect(status, findsOneWidget);
+    await tester.flingFrom(const Offset(140, 168), const Offset(-800, 0), 2000);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(container.read(currentPageProvider), 'settings');
+    expect(status, findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('Activity updates leave the idle deadline alone; failed hides can retry',
+      (tester) async {
+    await useCanvas(tester, kLandscapeCanvas);
+    final service = HomeActivities(['Washer'])..failSave = true;
+    await _pumpShell(tester, extra: [
+      activityServiceProvider.overrideWith((_) => service),
+    ]);
+    final container = ProviderScope.containerOf(tester.element(find.byType(HubShell)));
+    final idle = container.read(idleControllerProvider);
+    var timeouts = 0;
+    idle.onTimeout = () => timeouts++;
+    idle.timeoutSeconds = 5;
+    await tester.pump(const Duration(seconds: 4));
+    service.show(['Washer', 'Dryer']);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(timeouts, 1);
+    final hide = find.bySemanticsLabel('Hide Washer for this cycle');
+    await tester.tap(hide);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('Could not save'), findsOneWidget);
+    service.failSave = false;
+    await tester.tap(hide);
+    await tester.pump();
+    expect(hide, findsNothing);
+    service.show([]);
+    await tester.pump();
+    expect(tester.getSize(find.byType(ActivityStatus)), Size.zero);
+    await tester.pump(const Duration(seconds: 5));
+    expect(timeouts, 2);
+    await unmount(tester);
+  });
+
   testLayouts('HubShell tints the photos during a sunrise',
       (tester, canvas) async {
     final sunrise = SunriseController();

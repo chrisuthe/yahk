@@ -12,6 +12,7 @@ import 'package:yahk/screens/home/home_screen.dart';
 import 'package:yahk/screens/timer/timer_screen.dart';
 import 'package:yahk/screens/weather/day_detail_screen.dart';
 import 'package:yahk/screens/weather/weather_screen.dart';
+import 'package:yahk/services/activity_service.dart';
 import 'package:yahk/services/home_assistant_service.dart';
 import 'package:yahk/services/music_assistant_service.dart';
 import 'package:yahk/services/notification_service.dart';
@@ -28,6 +29,40 @@ import 'portrait_harness.dart';
 
 void main() {
   group('Home', () {
+    testWidgets('large activity text yields to the player, then to count only',
+        (tester) async {
+      await useCanvas(tester, kNarrowPortraitCanvas);
+      final service = HomeActivities(['Washer', 'Dryer', 'Pump']);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          activityServiceProvider.overrideWith((_) => service),
+          hubConfigProvider.overrideWith((_) => MemoryConfigNotifier()),
+          weatherStateProvider.overrideWith((_) => const Stream.empty()),
+          maAllPlayersProvider.overrideWith((_) => Stream.value(samplePlayers())),
+        ],
+        child: hostScreen(Builder(builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),
+          child: const ColoredBox(color: Colors.white, child: HomeScreen()),
+        ))),
+      ));
+      await tester.pump();
+      final status = find.byType(ActivityStatus);
+      expect(tester.getTopLeft(status).dy,
+          greaterThan(tester.getBottomLeft(find.text(longTitle)).dy + 12));
+      expect(tester.getSize(status).height, greaterThan(64));
+      expect(find.text('+2'), findsOneWidget);
+      tester.view.physicalSize = const Size(480, 900);
+      await tester.pump();
+      expect(find.text('+3'), findsOneWidget);
+      await tester.tap(find.text('+3'));
+      await tester.pump();
+      expect(find.text('Washer'), findsOneWidget);
+      tester.view.physicalSize = const Size(480, 460);
+      await tester.pump();
+      expect(tester.getSize(status), Size.zero);
+      await unmount(tester);
+    });
+
     Future<void> pumpHome(
       WidgetTester tester, {
       required bool populated,
@@ -36,6 +71,7 @@ void main() {
       Map<String, List<TodoItem>>? chores,
       List<Person> people = const [],
       List<HaEntity> entities = const [],
+      HomeActivities? activities,
     }) async {
       final timers = TimerService();
       if (populated) {
@@ -45,6 +81,8 @@ void main() {
       }
       await tester.pumpWidget(ProviderScope(
         overrides: [
+          if (activities != null)
+            activityServiceProvider.overrideWith((_) => activities),
           hubConfigProvider.overrideWith((ref) {
             var config = calendar == null
                 ? HubConfig(use24HourClock: use24h)
@@ -112,7 +150,8 @@ void main() {
         (tester, canvas) async {
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
-      await pumpHome(tester, populated: true, calendar: [
+      final activities = HomeActivities(['Washer', 'Dryer']);
+      await pumpHome(tester, populated: true, activities: activities, calendar: [
         CalendarEvent(
           sourceId: kFamily.id,
           summary: kLongSummary,
@@ -132,6 +171,16 @@ void main() {
       ]);
       expect(find.text(kLongSummary), findsOneWidget);
       expect(find.text('Soccer practice 1'), findsOneWidget);
+      final timer = find.byIcon(Icons.timer);
+      final before = tester.getTopLeft(timer);
+      if (canvas.height >= 864) {
+        expect(find.text('Running'), findsNWidgets(2));
+        expect(tester.getBottomLeft(find.byType(ActivityStatus)).dy,
+            lessThan(before.dy));
+      }
+      activities.show([]);
+      await tester.pump();
+      expect(tester.getTopLeft(timer), before);
       await unmount(tester);
     });
 
