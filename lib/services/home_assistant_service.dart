@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:isolate';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../utils/jwt_payload.dart';
 import '../utils/logger.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import '../config/hub_config.dart';
@@ -27,6 +28,9 @@ class HomeAssistantService {
   bool _authenticated = false;
   bool _authRejected = false;
   int? _getStatesId;
+
+  /// Runs from [connect] to `auth_ok`, for the auth log line.
+  final Stopwatch _sinceConnect = Stopwatch();
 
   /// Completers for any WS message expecting a typed response. The result
   /// can be a Map (call_service with return_response, get_states-shaped
@@ -83,6 +87,10 @@ class HomeAssistantService {
   /// use, or use [withChannel] + [connect] for testing.
   void connect(String token) {
     _token = token;
+    Log.i('HA', 'Connecting with token ${describeJwt(token, const ['iss', 'iat', 'exp'])}');
+    _sinceConnect
+      ..reset()
+      ..start();
     _streamSub?.cancel();
     _streamSub = _channel!.stream.listen(
       (data) {
@@ -121,7 +129,8 @@ class HomeAssistantService {
         _scheduleReconnect();
       },
       onDone: () {
-        Log.i('HA', 'WebSocket closed');
+        Log.i('HA',
+            'WebSocket closed (code ${_channel?.closeCode}, reason ${_channel?.closeReason})');
         _markDisconnected();
         for (final completer in _pendingResponses.values) {
           completer.complete(null);
@@ -161,10 +170,29 @@ class HomeAssistantService {
     _url = url;
     _token = token;
     final wsUri = buildWsUri(url);
-    _channel = WebSocketChannel.connect(wsUri);
-    await _channel!.ready.timeout(_connectTimeout);
+    final channel = WebSocketChannel.connect(wsUri);
+    _channel = channel;
+    try {
+      await channel.ready.timeout(_connectTimeout);
+    } catch (_) {
+      // A timed-out connect can still complete later; close it so it isn't
+      // left open with no listener.
+      unawaited(channel.sink.close().catchError((_) {}));
+      rethrow;
+    }
     _reconnectDelay = 1;
     connect(token);
+  }
+
+  /// [connectToUrl] for the provider: a failed first connect (Wi-Fi or DNS
+  /// not up yet at boot) retries with backoff instead of giving up.
+  Future<void> start(String url, String token) async {
+    try {
+      await connectToUrl(url, token);
+    } catch (e) {
+      Log.e('HA', 'Connection failed: $e');
+      _scheduleReconnect();
+    }
   }
 
   void _scheduleReconnect() {
@@ -179,7 +207,7 @@ class HomeAssistantService {
       if (_disposed) return;
       try {
         await connectToUrl(_url!, _token!);
-        Log.i('HA', 'Reconnected');
+        Log.i('HA', 'Socket reopened');
       } catch (e) {
         Log.e('HA', 'Reconnect failed: $e');
         _reconnectDelay = (_reconnectDelay * 2).clamp(1, _maxReconnectDelay);
@@ -194,6 +222,7 @@ class HomeAssistantService {
         _send({'type': 'auth', 'access_token': token});
         break;
       case 'auth_ok':
+        Log.i('HA', 'Authenticated in ${_sinceConnect.elapsedMilliseconds}ms');
         _authenticated = true;
         _subscribeToStateChanges();
         // Subscriptions died with the old socket; replay them with new ids.
@@ -205,6 +234,7 @@ class HomeAssistantService {
         break;
       case 'auth_invalid':
         Log.e('HA', 'Auth failed: ${msg['message'] ?? 'invalid token'}');
+        Log.e('HA', 'Will not retry until the HA settings change or the app restarts');
         _authenticated = false;
         _authRejected = true;
         _channel?.sink.close();
@@ -549,8 +579,7 @@ final homeAssistantServiceProvider = Provider<HomeAssistantService>((ref) {
   final service = HomeAssistantService();
   ref.onDispose(() => service.dispose());
   if (haUrl.isNotEmpty && haToken.isNotEmpty) {
-    service.connectToUrl(haUrl, haToken).catchError(
-        (e) => Log.e('HA', 'Connection failed: $e'));
+    service.start(haUrl, haToken);
   }
   return service;
 });

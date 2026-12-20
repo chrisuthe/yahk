@@ -4,6 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yahk/config/hub_config.dart';
 import 'package:yahk/services/music_assistant_service.dart';
 import 'package:yahk/models/music_state.dart';
+import 'package:yahk/utils/logger.dart';
+
+import '../utils/fake_jwt.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 class FakeMaWebSocketChannel extends Fake implements WebSocketChannel {
@@ -15,6 +18,12 @@ class FakeMaWebSocketChannel extends Fake implements WebSocketChannel {
 
   @override
   WebSocketSink get sink => _FakeSink(sentMessages);
+
+  @override
+  int? get closeCode => null;
+
+  @override
+  String? get closeReason => null;
 
   void simulateServerMessage(Map<String, dynamic> msg) {
     _incomingController.add(jsonEncode(msg));
@@ -1081,6 +1090,92 @@ void main() {
       channel.simulateServerMessage(
           {'message_id': plMsg['message_id'], 'result': []});
       expect(await plF, isEmpty);
+    });
+  });
+
+  group('MusicAssistantService auth logging', () {
+    late FakeMaWebSocketChannel channel;
+    late MusicAssistantService service;
+    final token = fakeJwt({
+      'sub': 'user-id-secret',
+      'username': 'chris-secret',
+      'token_name': 'YAHK',
+      'is_long_lived': true,
+      'iat': 1766188800,
+      'exp': 1797724800,
+    });
+
+    setUp(() {
+      Log.clearBuffer();
+      channel = FakeMaWebSocketChannel();
+      service = MusicAssistantService.withChannel(channel);
+    });
+
+    tearDown(() {
+      service.dispose();
+      channel.close();
+    });
+
+    String maLog() => Log.recent().where((l) => l.contains('/MA]')).join('\n');
+
+    void expectNoSecrets(String log) {
+      expect(log, isNot(contains(token)));
+      expect(log, isNot(contains(token.split('.')[1])));
+      expect(log, isNot(contains('user-id-secret')));
+      expect(log, isNot(contains('chris-secret')));
+    }
+
+    test('logs the token shape at connect, without sub or username', () {
+      service.connect(token);
+      final log = maLog();
+      expect(log, contains('is_long_lived=true'));
+      expect(log, contains('token_name=YAHK'));
+      expect(log, contains('iat=2025-12-20T00:00:00.000Z'));
+      expect(log, contains('exp=2026-12-20T00:00:00.000Z'));
+      expectNoSecrets(log);
+    });
+
+    test('logs Authenticated only after auth succeeds', () {
+      service.connect(token);
+      expect(maLog(), isNot(contains('Authenticated')));
+      final authId = channel.sentMessages[0]['message_id'];
+      channel.simulateServerMessage({'message_id': authId, 'result': true});
+      expect(maLog(), contains('[I/MA] Authenticated'));
+      expect(service.isConnected, isTrue);
+      expectNoSecrets(maLog());
+    });
+
+    test('an auth error logs as Auth failed, not as success', () {
+      service.connect(token);
+      final authId = channel.sentMessages[0]['message_id'];
+      channel.simulateServerMessage({
+        'message_id': authId,
+        'error_code': 20,
+        'details': 'Invalid or expired token',
+      });
+      final log = maLog();
+      expect(log, contains('[E/MA] Auth failed: 20 Invalid or expired token'));
+      expect(log, isNot(contains('Command $authId failed')));
+      expect(log, isNot(contains('Authenticated')));
+      expect(service.isConnected, isFalse);
+      // Behaviour unchanged: no retry, nothing more sent.
+      expect(channel.sentMessages, hasLength(1));
+      expectNoSecrets(log);
+    });
+
+    test('other command failures keep the generic line', () {
+      service.connect(token);
+      channel.simulateServerMessage(
+          {'message_id': 'msg_99', 'error_code': 1, 'details': 'nope'});
+      expect(maLog(), contains('Command msg_99 failed: nope'));
+      expect(maLog(), isNot(contains('Auth failed')));
+    });
+
+    test('logs the close code and reason', () async {
+      service.connect(token);
+      channel.close();
+      await Future<void>.delayed(Duration.zero);
+      expect(maLog(), contains('WebSocket closed (code'));
     });
   });
 }

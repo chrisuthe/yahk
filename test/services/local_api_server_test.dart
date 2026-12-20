@@ -10,6 +10,7 @@ import 'package:yahk/modules/calendar/models.dart';
 import 'package:yahk/plugins/capture/capture_plugin.dart';
 import 'package:yahk/plugins/plugin_registry.dart';
 import 'package:yahk/services/local_api_server.dart';
+import 'package:yahk/utils/logger.dart';
 import 'package:yahk/services/display_mode_service.dart';
 import 'package:yahk/services/capture_service.dart';
 import 'package:yahk/services/notification_service.dart';
@@ -605,6 +606,74 @@ void main() {
       final data = jsonDecode(body) as Map<String, dynamic>;
       expect(data.containsKey('currentVersion'), true);
       expect(data.containsKey('autoUpdate'), true);
+    });
+
+    group('GET /api/logs', () {
+      Future<Map<String, dynamic>> logs({
+        required bool android,
+        required Future<ProcessResult> Function(String, List<String>) run,
+        String query = '',
+      }) async {
+        await server.stop();
+        server = LocalApiServer(
+          displayModeService: displayService,
+          configNotifier: configNotifier,
+          android: android,
+          runProcess: run,
+        );
+        port = await server.start(port: 0);
+        final res = await get('/api/logs$query', headers: authHeaders);
+        expect(res.statusCode, 200);
+        return jsonDecode(await readBody(res)) as Map<String, dynamic>;
+      }
+
+      setUp(() {
+        Log.clearBuffer();
+        Log.i('Test', 'first');
+        Log.d('Test', 'second');
+        Log.w('Test', 'third');
+      });
+
+      test('Android serves the in-app buffer, honouring lines', () async {
+        final calls = <String>[];
+        final data = await logs(
+          android: true,
+          query: '?lines=2',
+          run: (exe, args) async {
+            calls.add(exe);
+            return ProcessResult(0, 0, 'journal', '');
+          },
+        );
+        expect(calls, isEmpty);
+        final lines = (data['logs'] as String).split('\n');
+        expect(lines, hasLength(2));
+        expect(lines[0], endsWith('[D/Test] second'));
+        expect(lines[1], endsWith('[W/Test] third'));
+      });
+
+      test('falls back to the buffer when journalctl is unavailable', () async {
+        final data = await logs(
+          android: false,
+          run: (exe, args) async =>
+              throw const ProcessException('journalctl', [], 'not found'),
+        );
+        expect(data['logs'], contains('[I/Test] first'));
+      }, skip: !Platform.isLinux);
+
+      test('the Pi still reads journalctl', () async {
+        final calls = <List<String>>[];
+        final data = await logs(
+          android: false,
+          query: '?lines=50',
+          run: (exe, args) async {
+            calls.add([exe, ...args]);
+            return ProcessResult(0, 0, 'journal lines', '');
+          },
+        );
+        expect(data['logs'], 'journal lines');
+        expect(calls.single.take(3), ['journalctl', '-u', 'yahk.service']);
+        expect(calls.single, contains('50'));
+      }, skip: !Platform.isLinux);
     });
 
     group('update routes', () {
