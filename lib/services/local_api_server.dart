@@ -705,6 +705,7 @@ $yahkFaviconLink
   ///   * [currentVersion] \u2014 managed by the updater, not user-editable.
   ///   * [setupComplete] \u2014 first-run flow state.
   static const _webReadOnlyConfigKeys = {
+    'activityRules', // The HA plugin owns binding changes and local IDs.
     'calendarImportGeneration',
     'apiKey',
     'dlnaUuid',
