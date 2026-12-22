@@ -84,33 +84,55 @@ class MemoriesSource implements PhotoSource {
   }
 }
 
-/// Curated-album source. Fetches `/api/albums/{id}` which returns the
-/// asset list inline.
+/// Curated-album source. Fetches `/api/albums/{id}` in parallel for every
+/// configured album, unions & dedupes by `assetId`, and shuffles before
+/// truncating to `limit` so one large album doesn't drown out another.
 class AlbumSource implements PhotoSource {
   final Dio _dio;
   final String _baseUrl;
-  final String _albumId;
+  final List<String> _albumIds;
 
   AlbumSource({
     required Dio dio,
     required String baseUrl,
-    required String albumId,
+    List<String> albumIds = const [],
+    String? albumId,
   })  : _dio = dio,
         _baseUrl = baseUrl,
-        _albumId = albumId;
+        _albumIds = albumIds.isNotEmpty
+            ? albumIds
+            : (albumId != null && albumId.isNotEmpty ? [albumId] : const []);
 
   @override
   Future<List<PhotoMemory>> fetch({required int limit}) async {
-    if (_albumId.isEmpty) return const [];
-    final response =
-        await _dio.get<Map<String, dynamic>>('/api/albums/$_albumId');
-    final album = response.data ?? const <String, dynamic>{};
-    final assets = (album['assets'] as List<dynamic>?) ?? const [];
-    return parseAssetList(
-      assets.cast<Map<String, dynamic>>(),
-      _baseUrl,
-      limit: limit,
-    );
+    if (_albumIds.isEmpty) return const [];
+    final results = await Future.wait(_albumIds.map((id) async {
+      try {
+        final response =
+            await _dio.get<Map<String, dynamic>>('/api/albums/$id');
+        final album = response.data ?? const <String, dynamic>{};
+        final assets = (album['assets'] as List<dynamic>?) ?? const [];
+        return parseAssetList(
+          assets.cast<Map<String, dynamic>>(),
+          _baseUrl,
+        );
+      } catch (e) {
+        Log.w('Immich', 'AlbumSource album $id failed: $e');
+        return const <PhotoMemory>[];
+      }
+    }));
+
+    final seen = <String>{};
+    final union = <PhotoMemory>[];
+    for (final photos in results) {
+      for (final photo in photos) {
+        if (seen.add(photo.assetId)) union.add(photo);
+      }
+    }
+
+    union.shuffle();
+    if (union.length > limit) return union.sublist(0, limit);
+    return union;
   }
 }
 

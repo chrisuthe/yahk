@@ -191,6 +191,108 @@ void main() {
     });
   });
 
+  group('AlbumSource', () {
+    Dio albumDio(
+      Map<String, List<String>> assetsByAlbum, {
+      Set<String> failingAlbumIds = const {},
+      List<String>? requestedIds,
+    }) {
+      final dio = Dio(BaseOptions(baseUrl: 'https://immich.example'));
+      dio.interceptors.add(InterceptorsWrapper(
+        onRequest: (options, handler) {
+          final id = options.path.split('/').last;
+          requestedIds?.add(id);
+          if (failingAlbumIds.contains(id)) {
+            handler.reject(DioException(
+              requestOptions: options,
+              error: 'simulated album error',
+            ));
+            return;
+          }
+          final assets = (assetsByAlbum[id] ?? const <String>[])
+              .map((assetId) => <String, dynamic>{
+                    'id': assetId,
+                    'originalFileName': '$assetId.jpg',
+                    'fileCreatedAt': '2024-01-01T00:00:00.000Z',
+                  })
+              .toList();
+          handler.resolve(Response<Map<String, dynamic>>(
+            requestOptions: options,
+            statusCode: 200,
+            data: {'id': id, 'albumName': 'Album $id', 'assets': assets},
+          ));
+        },
+      ));
+      return dio;
+    }
+
+    test('returns empty list without hitting API when albumIds is empty',
+        () async {
+      final source = AlbumSource(
+        dio: Dio(),
+        baseUrl: 'https://immich.example',
+        albumIds: const [],
+      );
+      expect(await source.fetch(limit: 50), isEmpty);
+    });
+
+    test('fetches multiple albums in parallel, unions, and dedupes by assetId',
+        () async {
+      final requested = <String>[];
+      final source = AlbumSource(
+        dio: albumDio(
+          {
+            'a1': ['shared', 'only-1'],
+            'a2': ['shared', 'only-2', 'only-3'],
+          },
+          requestedIds: requested,
+        ),
+        baseUrl: 'https://immich.example',
+        albumIds: const ['a1', 'a2'],
+      );
+
+      final photos = await source.fetch(limit: 50);
+
+      expect(requested.toSet(), {'a1', 'a2'});
+      expect(photos, hasLength(4));
+      expect(
+        photos.map((p) => p.assetId).toSet(),
+        {'shared', 'only-1', 'only-2', 'only-3'},
+      );
+    });
+
+    test('truncates multi-album union to limit', () async {
+      final source = AlbumSource(
+        dio: albumDio({
+          'a1': List.generate(30, (i) => 'a1-$i'),
+          'a2': List.generate(30, (i) => 'a2-$i'),
+        }),
+        baseUrl: 'https://immich.example',
+        albumIds: const ['a1', 'a2'],
+      );
+
+      final photos = await source.fetch(limit: 25);
+      expect(photos, hasLength(25));
+    });
+
+    test('skips a failing album while keeping remaining albums', () async {
+      final source = AlbumSource(
+        dio: albumDio(
+          {
+            'ok': ['p1', 'p2'],
+            'broken': ['x1'],
+          },
+          failingAlbumIds: {'broken'},
+        ),
+        baseUrl: 'https://immich.example',
+        albumIds: const ['ok', 'broken'],
+      );
+
+      final photos = await source.fetch(limit: 50);
+      expect(photos.map((p) => p.assetId).toSet(), {'p1', 'p2'});
+    });
+  });
+
   group('SmartSearchSource', () {
     test('returns empty list without hitting the API when query is empty',
         () async {

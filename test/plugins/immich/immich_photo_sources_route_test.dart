@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,11 +15,20 @@ import 'package:yahk/services/local_api_server.dart';
 /// Fake Immich client reached through the provider bridge. Returns canned
 /// album/people lists, or throws to exercise the per-list error path.
 class _FakeImmichService extends ImmichService {
-  _FakeImmichService({this.albums, this.people})
-      : super(baseUrl: '', apiKey: '');
+  _FakeImmichService({
+    this.albums,
+    this.people,
+    this.previewResult = const ImmichPreviewResult(),
+    this.assetThumbBytes,
+    this.personThumbBytes,
+  }) : super(baseUrl: '', apiKey: '');
 
   final List<ImmichAlbum>? albums;
   final List<ImmichPerson>? people;
+  final ImmichPreviewResult previewResult;
+  final Map<String, Uint8List>? assetThumbBytes;
+  final Map<String, Uint8List>? personThumbBytes;
+  PhotoSourcesConfig? lastPreviewConfig;
 
   @override
   Future<List<ImmichAlbum>> listAlbums() async {
@@ -32,6 +42,35 @@ class _FakeImmichService extends ImmichService {
     final p = people;
     if (p == null) throw Exception('immich unreachable');
     return p;
+  }
+
+  @override
+  Future<ImmichPreviewResult> fetchPreview(
+    PhotoSourcesConfig config, {
+    int limit = 12,
+    Map<String, String> albumNames = const {},
+    Map<String, String> personNames = const {},
+  }) async {
+    lastPreviewConfig = config;
+    return previewResult;
+  }
+
+  @override
+  Future<({Uint8List bytes, String contentType})?> fetchAssetThumbnail(
+    String assetId,
+  ) async {
+    final bytes = assetThumbBytes?[assetId];
+    if (bytes == null) return null;
+    return (bytes: bytes, contentType: 'image/jpeg');
+  }
+
+  @override
+  Future<({Uint8List bytes, String contentType})?> fetchPersonThumbnail(
+    String personId,
+  ) async {
+    final bytes = personThumbBytes?[personId];
+    if (bytes == null) return null;
+    return (bytes: bytes, contentType: 'image/png');
   }
 }
 
@@ -90,15 +129,29 @@ void main() {
       container.dispose();
     });
 
-    test('GET returns live albums/people and the current selection', () async {
+    test('GET returns live albums/people with thumbnail metadata and selection',
+        () async {
       await startWith(_FakeImmichService(
-        albums: const [ImmichAlbum(id: 'a1', name: 'Vacation', assetCount: 42)],
+        albums: const [
+          ImmichAlbum(
+            id: 'a1',
+            name: 'Vacation',
+            assetCount: 42,
+            thumbnailAssetId: 'thumb-1',
+          ),
+        ],
         people: const [
-          ImmichPerson(id: 'p1', name: 'Arlo', numberOfAssets: 17),
+          ImmichPerson(
+            id: 'p1',
+            name: 'Arlo',
+            numberOfAssets: 17,
+            thumbnailPath: '/thumbs/p1.jpg',
+          ),
         ],
       ));
       configNotifier.state = configNotifier.state.copyWith(
-        photoSources: const PhotoSourcesConfig(albumEnabled: true, albumId: 'a1'),
+        photoSources:
+            const PhotoSourcesConfig(albumEnabled: true, albumIds: ['a1']),
       );
 
       final r = await get('/api/plugin/yahk.immich/photo-sources');
@@ -110,16 +163,19 @@ void main() {
         'id': 'a1',
         'name': 'Vacation',
         'assetCount': 42,
+        'thumbnailAssetId': 'thumb-1',
       });
       expect(json['peopleError'], isNull);
       expect((json['people'] as List).single, {
         'id': 'p1',
         'name': 'Arlo',
         'numberOfAssets': 17,
+        'hasThumbnail': true,
       });
       final selected = json['selected'] as Map<String, dynamic>;
       expect(selected['albumEnabled'], true);
       expect(selected['albumId'], 'a1');
+      expect(selected['albumIds'], ['a1']);
     });
 
     test('GET reports per-list errors but still returns the selection',
@@ -205,6 +261,71 @@ void main() {
       expect(selected['albumWeight'], 1);
       expect(selected['peopleWeight'], 1);
       expect(selected['smartSearchWeight'], 1);
+    });
+
+    test('POST preview returns sampled items for submitted config', () async {
+      final fake = _FakeImmichService(
+        albums: const [],
+        people: const [],
+        previewResult: const ImmichPreviewResult(
+          items: [
+            ImmichPreviewItem(
+              assetId: 'asset-1',
+              sourceKind: ImmichSourceKind.memories,
+              sourceLabel: 'On This Day · 3 yrs ago',
+            ),
+            ImmichPreviewItem(
+              assetId: 'asset-2',
+              sourceKind: ImmichSourceKind.album,
+              sourceLabel: 'Family Favorites',
+            ),
+          ],
+          totalCount: 42,
+        ),
+      );
+      await startWith(fake);
+
+      final r = await post('/api/plugin/yahk.immich/preview',
+          body: jsonEncode({
+            'memoriesEnabled': true,
+            'albumEnabled': true,
+            'albumIds': ['a1', 'a2'],
+          }));
+      expect(r.statusCode, 200);
+      final json = await readJson(r);
+      expect(json['totalCount'], 42);
+      expect((json['items'] as List).length, 2);
+      expect(fake.lastPreviewConfig?.albumIds, ['a1', 'a2']);
+    });
+
+    test('GET asset-thumb and person-thumb proxy image bytes with cache headers',
+        () async {
+      final fake = _FakeImmichService(
+        albums: const [],
+        people: const [],
+        assetThumbBytes: {'asset-1': Uint8List.fromList([0xFF, 0xD8, 0xFF])},
+        personThumbBytes: {'person-1': Uint8List.fromList([0x89, 0x50, 0x4E])},
+      );
+      await startWith(fake);
+
+      final assetRes = await get('/api/plugin/yahk.immich/asset-thumb/asset-1');
+      expect(assetRes.statusCode, 200);
+      expect(assetRes.headers.contentType?.mimeType, 'image/jpeg');
+      expect(assetRes.headers.value(HttpHeaders.cacheControlHeader),
+          contains('max-age=3600'));
+      final assetBytes = await assetRes.expand((b) => b).toList();
+      expect(assetBytes, [0xFF, 0xD8, 0xFF]);
+
+      final personRes =
+          await get('/api/plugin/yahk.immich/person-thumb/person-1');
+      expect(personRes.statusCode, 200);
+      expect(personRes.headers.contentType?.mimeType, 'image/png');
+      final personBytes = await personRes.expand((b) => b).toList();
+      expect(personBytes, [0x89, 0x50, 0x4E]);
+
+      final missingRes =
+          await get('/api/plugin/yahk.immich/asset-thumb/missing');
+      expect(missingRes.statusCode, 404);
     });
   });
 }
