@@ -1153,6 +1153,7 @@ class _MixBalanceCard extends StatelessWidget {
             child: SizedBox(
               height: 10,
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var i = 0; i < entries.length; i++) ...[
                     if (i > 0) SizedBox(width: 2, child: ColoredBox(color: c.card)),
