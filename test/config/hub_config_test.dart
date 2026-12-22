@@ -845,6 +845,36 @@ void main() {
       expect(a, isNot(equals(c)));
       expect(a.hashCode, equals(b.hashCode));
     });
+
+    test('multi-album albumIds round-trip and legacy albumId compatibility', () {
+      const multi = PhotoSourcesConfig(
+        albumEnabled: true,
+        albumIds: ['alb-1', 'alb-2', 'alb-3'],
+      );
+      final json = multi.toJson();
+      expect(json['albumIds'], ['alb-1', 'alb-2', 'alb-3']);
+      expect(json['albumId'], 'alb-1');
+      final restored = PhotoSourcesConfig.fromJson(json);
+      expect(restored.albumIds, ['alb-1', 'alb-2', 'alb-3']);
+      expect(restored.albumId, 'alb-1');
+      expect(restored, equals(multi));
+      expect(restored.activeSourceCount, 2);
+
+      final cleared = restored.copyWith(albumIds: const []);
+      expect(cleared.albumIds, isEmpty);
+      expect(cleared.albumId, '');
+      expect(cleared.activeSourceCount, 1);
+    });
+
+    test('fromJson migrates legacy single albumId into albumIds', () {
+      final migrated = PhotoSourcesConfig.fromJson({
+        'albumEnabled': true,
+        'albumId': 'legacy-album-id',
+      });
+      expect(migrated.albumIds, ['legacy-album-id']);
+      expect(migrated.albumId, 'legacy-album-id');
+      expect(migrated.activeSourceCount, 2);
+    });
   });
 
   group('HubConfig.photoSources', () {

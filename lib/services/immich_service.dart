@@ -26,6 +26,50 @@ const FocalPoint kCenterFocalPoint = (x: 0.5, y: 0.5);
 
 typedef _FaceInfo = ({bool detected, FocalPoint focal});
 
+/// Which photo source produced a preview item.
+enum ImmichSourceKind {
+  memories,
+  album,
+  people,
+  smartSearch,
+}
+
+/// A single sampled photo returned by [ImmichService.fetchPreview].
+class ImmichPreviewItem {
+  final String assetId;
+  final ImmichSourceKind sourceKind;
+  final String sourceLabel;
+
+  const ImmichPreviewItem({
+    required this.assetId,
+    required this.sourceKind,
+    required this.sourceLabel,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'assetId': assetId,
+        'sourceKind': sourceKind.name,
+        'sourceLabel': sourceLabel,
+      };
+}
+
+/// Result of [ImmichService.fetchPreview]: a weighted sample of preview items
+/// plus an estimated total photo count across the active sources.
+class ImmichPreviewResult {
+  final List<ImmichPreviewItem> items;
+  final int totalCount;
+
+  const ImmichPreviewResult({
+    this.items = const [],
+    this.totalCount = 0,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'items': items.map((e) => e.toJson()).toList(),
+        'totalCount': totalCount,
+      };
+}
+
 /// Fetches and caches photos from Immich's memories API.
 ///
 /// The ambient display cycles through "on this day" photos, so we load
@@ -58,6 +102,53 @@ class ImmichService {
 
   List<PhotoMemory> get memories => List.unmodifiable(_cachedMemories);
   int get currentIndex => _currentIndex;
+  String get baseUrl => _baseUrl;
+  Map<String, String> get authHeaders => buildAuthHeaders(_apiKey);
+
+  /// Thumbnail URL for an Immich asset (`size=thumbnail`).
+  String assetThumbnailUrl(String assetId) =>
+      '$_baseUrl/api/assets/$assetId/thumbnail?size=thumbnail';
+
+  /// Face-avatar thumbnail URL for an Immich person.
+  String personThumbnailUrl(String personId) =>
+      '$_baseUrl/api/people/$personId/thumbnail';
+
+  /// Fetches raw bytes + content-type for an asset thumbnail (used by the web
+  /// portal proxy route so `immichApiKey` never leaves the device).
+  Future<({Uint8List bytes, String contentType})?> fetchAssetThumbnail(
+    String assetId,
+  ) =>
+      _fetchThumbnailBytes(
+        '/api/assets/$assetId/thumbnail',
+        queryParameters: const {'size': 'thumbnail'},
+      );
+
+  /// Fetches raw bytes + content-type for a person face avatar.
+  Future<({Uint8List bytes, String contentType})?> fetchPersonThumbnail(
+    String personId,
+  ) =>
+      _fetchThumbnailBytes('/api/people/$personId/thumbnail');
+
+  Future<({Uint8List bytes, String contentType})?> _fetchThumbnailBytes(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    if (_baseUrl.isEmpty || _apiKey.isEmpty) return null;
+    try {
+      final response = await _dio.get<List<int>>(
+        path,
+        queryParameters: queryParameters,
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final data = response.data;
+      if (data == null || data.isEmpty) return null;
+      final ct = response.headers.value('content-type') ?? 'image/jpeg';
+      return (bytes: Uint8List.fromList(data), contentType: ct);
+    } catch (e) {
+      Log.w('Immich', 'Thumbnail fetch $path failed: $e');
+      return null;
+    }
+  }
 
   /// Replaces cached memories for testing without a live Immich server.
   @visibleForTesting
@@ -106,11 +197,11 @@ class ImmichService {
       ));
       weights.add(config.memoriesWeight);
     }
-    if (config.albumEnabled && config.albumId.isNotEmpty) {
+    if (config.albumEnabled && config.albumIds.isNotEmpty) {
       sources.add(AlbumSource(
         dio: _dio,
         baseUrl: _baseUrl,
-        albumId: config.albumId,
+        albumIds: config.albumIds,
       ));
       weights.add(config.albumWeight);
     }
@@ -145,6 +236,218 @@ class ImmichService {
       ..addAll(merged);
     _currentIndex = 0;
     if (!kIsWeb) _evictOldCache();
+  }
+
+  /// Lightweight preview sample for the "What do you want to see?" builder.
+  ///
+  /// Samples photos from each active source in [config] without mutating
+  /// [_cachedMemories] or [_currentIndex], returning up to [limit] weighted
+  /// [ImmichPreviewItem]s with human-readable source badges plus an estimated
+  /// total photo count.
+  Future<ImmichPreviewResult> fetchPreview(
+    PhotoSourcesConfig config, {
+    int limit = 12,
+    Map<String, String> albumNames = const {},
+    Map<String, String> personNames = const {},
+  }) async {
+    if (_baseUrl.isEmpty || _apiKey.isEmpty || config.activeSourceCount == 0) {
+      return const ImmichPreviewResult();
+    }
+
+    final pools = <Future<({List<ImmichPreviewItem> items, int weight, int count})>>[];
+
+    if (config.memoriesEnabled) {
+      pools.add(() async {
+        try {
+          final photos = await MemoriesSource(
+            dio: _dio,
+            baseUrl: _baseUrl,
+            hasFaces: config.memoriesPreferFaces
+                ? (id) async => (await _resolveFaces(id)).detected
+                : null,
+          ).fetch(limit: kSourceQuota);
+          final items = photos.map((p) {
+            final label = p.yearsAgo > 0
+                ? 'On This Day · ${p.yearsAgo} ${p.yearsAgo == 1 ? 'yr' : 'yrs'} ago'
+                : 'On This Day';
+            return ImmichPreviewItem(
+              assetId: p.assetId,
+              sourceKind: ImmichSourceKind.memories,
+              sourceLabel: label,
+            );
+          }).toList()
+            ..shuffle();
+          return (items: items, weight: config.memoriesWeight, count: items.length);
+        } catch (e) {
+          Log.w('Immich', 'Preview memories failed: $e');
+          return (items: const <ImmichPreviewItem>[], weight: config.memoriesWeight, count: 0);
+        }
+      }());
+    }
+
+    if (config.albumEnabled && config.albumIds.isNotEmpty) {
+      pools.add(() async {
+        final perAlbum = await Future.wait(config.albumIds.map((id) async {
+          try {
+            final res = await _dio.get<Map<String, dynamic>>('/api/albums/$id');
+            final album = res.data ?? const <String, dynamic>{};
+            final name = (album['albumName'] as String?)?.trim();
+            final label = (name != null && name.isNotEmpty)
+                ? name
+                : (albumNames[id] ?? 'Album');
+            final assets = (album['assets'] as List<dynamic>?) ?? const [];
+            final parsed = parseAssetList(
+              assets.cast<Map<String, dynamic>>(),
+              _baseUrl,
+            );
+            return parsed
+                .map((p) => ImmichPreviewItem(
+                      assetId: p.assetId,
+                      sourceKind: ImmichSourceKind.album,
+                      sourceLabel: label,
+                    ))
+                .toList();
+          } catch (e) {
+            Log.w('Immich', 'Preview album $id failed: $e');
+            return const <ImmichPreviewItem>[];
+          }
+        }));
+        final seen = <String>{};
+        final union = <ImmichPreviewItem>[];
+        for (final list in perAlbum) {
+          for (final item in list) {
+            if (seen.add(item.assetId)) union.add(item);
+          }
+        }
+        union.shuffle();
+        return (items: union, weight: config.albumWeight, count: union.length);
+      }());
+    }
+
+    if (config.peopleEnabled && config.personIds.isNotEmpty) {
+      pools.add(() async {
+        final perPerson = await Future.wait(config.personIds.map((personId) async {
+          try {
+            final res = await _dio.post<Map<String, dynamic>>(
+              '/api/search/metadata',
+              data: {
+                'personIds': [personId],
+                'type': 'IMAGE',
+                'size': kSourceQuota,
+              },
+            );
+            final result = res.data ?? const <String, dynamic>{};
+            final assetsObj = result['assets'] as Map<String, dynamic>?;
+            final rawItems =
+                (assetsObj?['items'] as List<dynamic>?) ?? const <dynamic>[];
+            final label = personNames[personId] ?? 'People';
+            final parsed = parseAssetList(
+              rawItems.cast<Map<String, dynamic>>(),
+              _baseUrl,
+            );
+            return parsed
+                .map((p) => ImmichPreviewItem(
+                      assetId: p.assetId,
+                      sourceKind: ImmichSourceKind.people,
+                      sourceLabel: label,
+                    ))
+                .toList();
+          } catch (e) {
+            Log.w('Immich', 'Preview person $personId failed: $e');
+            return const <ImmichPreviewItem>[];
+          }
+        }));
+        final seen = <String>{};
+        final union = <ImmichPreviewItem>[];
+        for (final list in perPerson) {
+          for (final item in list) {
+            if (seen.add(item.assetId)) union.add(item);
+          }
+        }
+        union.shuffle();
+        return (items: union, weight: config.peopleWeight, count: union.length);
+      }());
+    }
+
+    if (config.smartSearchEnabled && config.smartSearchQuery.isNotEmpty) {
+      pools.add(() async {
+        try {
+          final photos = await SmartSearchSource(
+            dio: _dio,
+            baseUrl: _baseUrl,
+            query: config.smartSearchQuery,
+          ).fetch(limit: kSourceQuota);
+          final items = photos
+              .map((p) => ImmichPreviewItem(
+                    assetId: p.assetId,
+                    sourceKind: ImmichSourceKind.smartSearch,
+                    sourceLabel: config.smartSearchQuery,
+                  ))
+              .toList()
+            ..shuffle();
+          return (
+            items: items,
+            weight: config.smartSearchWeight,
+            count: items.length,
+          );
+        } catch (e) {
+          Log.w('Immich', 'Preview smart search failed: $e');
+          return (
+            items: const <ImmichPreviewItem>[],
+            weight: config.smartSearchWeight,
+            count: 0,
+          );
+        }
+      }());
+    }
+
+    final resolved = await Future.wait(pools);
+    final nonEmpty = resolved.where((p) => p.items.isNotEmpty).toList();
+    if (nonEmpty.isEmpty) return const ImmichPreviewResult();
+
+    final uniqueIds = <String>{};
+    for (final p in nonEmpty) {
+      for (final item in p.items) {
+        uniqueIds.add(item.assetId);
+      }
+    }
+
+    final totalWeight =
+        nonEmpty.fold<int>(0, (sum, p) => sum + (p.weight > 0 ? p.weight : 1));
+    final picked = <ImmichPreviewItem>[];
+    final pickedIds = <String>{};
+
+    // Allocate proportional quotas per non-empty pool, guaranteeing at least 1
+    // item per active pool when limit permits.
+    for (final pool in nonEmpty) {
+      final w = pool.weight > 0 ? pool.weight : 1;
+      var quota = ((limit * w) / totalWeight).round();
+      if (quota < 1) quota = 1;
+      var taken = 0;
+      for (final item in pool.items) {
+        if (taken >= quota) break;
+        if (pickedIds.add(item.assetId)) {
+          picked.add(item);
+          taken++;
+        }
+      }
+    }
+
+    // Top up from remaining items if rounding left room under limit.
+    if (picked.length < limit) {
+      for (final pool in nonEmpty) {
+        for (final item in pool.items) {
+          if (picked.length >= limit) break;
+          if (pickedIds.add(item.assetId)) {
+            picked.add(item);
+          }
+        }
+      }
+    }
+
+    picked.shuffle();
+    final trimmed = picked.length > limit ? picked.sublist(0, limit) : picked;
+    return ImmichPreviewResult(items: trimmed, totalCount: uniqueIds.length);
   }
 
   /// Evicts cached photos beyond 200 files or 100 MiB (keeping most recent).

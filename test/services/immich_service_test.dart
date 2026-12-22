@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yahk/models/immich_album.dart';
 import 'package:yahk/models/immich_person.dart';
+import 'package:yahk/config/hub_config.dart';
 import 'package:yahk/models/photo_memory.dart';
 import 'package:yahk/services/immich_service.dart';
 import 'package:yahk/services/immich_sources.dart';
@@ -511,6 +512,121 @@ void main() {
         limitPerSource: 50,
       );
       expect(merged, isEmpty);
+    });
+  });
+
+  group('ImmichAlbum & ImmichService.fetchPreview', () {
+    test('ImmichAlbum.fromJson parses albumThumbnailAssetId', () {
+      final album = ImmichAlbum.fromJson({
+        'id': 'alb-1',
+        'albumName': 'Summer 2026',
+        'assetCount': 24,
+        'albumThumbnailAssetId': 'thumb-99',
+      });
+      expect(album.id, 'alb-1');
+      expect(album.name, 'Summer 2026');
+      expect(album.assetCount, 24);
+      expect(album.thumbnailAssetId, 'thumb-99');
+
+      final emptyThumb = ImmichAlbum.fromJson({
+        'id': 'alb-2',
+        'albumName': 'Empty',
+        'assetCount': 0,
+        'albumThumbnailAssetId': '',
+      });
+      expect(emptyThumb.thumbnailAssetId, isNull);
+    });
+
+    test('fetchPreview samples active sources without clobbering memories cache',
+        () async {
+      final dio = Dio(BaseOptions(baseUrl: 'https://immich.example'));
+      dio.interceptors.add(InterceptorsWrapper(
+        onRequest: (options, handler) {
+          if (options.path == '/api/memories') {
+            handler.resolve(Response<List<dynamic>>(
+              requestOptions: options,
+              statusCode: 200,
+              data: [
+                {
+                  'data': {'year': DateTime.now().year - 3},
+                  'assets': [
+                    {
+                      'id': 'mem-1',
+                      'originalFileName': 'm1.jpg',
+                      'fileCreatedAt': '2023-01-01T00:00:00.000Z',
+                    },
+                  ],
+                },
+              ],
+            ));
+            return;
+          }
+          if (options.path == '/api/albums/alb-1') {
+            handler.resolve(Response<Map<String, dynamic>>(
+              requestOptions: options,
+              statusCode: 200,
+              data: {
+                'id': 'alb-1',
+                'albumName': 'Family Favorites',
+                'assets': [
+                  {
+                    'id': 'alb-asset-1',
+                    'originalFileName': 'a1.jpg',
+                    'fileCreatedAt': '2024-01-01T00:00:00.000Z',
+                  },
+                ],
+              },
+            ));
+            return;
+          }
+          if (options.path == '/api/search/smart') {
+            handler.resolve(Response<Map<String, dynamic>>(
+              requestOptions: options,
+              statusCode: 200,
+              data: {
+                'assets': {
+                  'items': [
+                    {
+                      'id': 'vibe-1',
+                      'originalFileName': 'v1.jpg',
+                      'fileCreatedAt': '2024-05-01T00:00:00.000Z',
+                    },
+                  ],
+                },
+              },
+            ));
+            return;
+          }
+          handler.reject(DioException(requestOptions: options));
+        },
+      ));
+
+      final service = ImmichService(
+        baseUrl: 'https://immich.example',
+        apiKey: 'secret',
+        dio: dio,
+      );
+      service.setMemoriesForTesting([_photo('existing-cached')]);
+
+      final preview = await service.fetchPreview(
+        const PhotoSourcesConfig(
+          memoriesEnabled: true,
+          albumEnabled: true,
+          albumIds: ['alb-1'],
+          smartSearchEnabled: true,
+          smartSearchQuery: 'sunset',
+        ),
+        limit: 12,
+      );
+
+      expect(preview.totalCount, 3);
+      expect(preview.items, hasLength(3));
+      final labels = preview.items.map((i) => i.sourceLabel).toSet();
+      expect(labels, contains('On This Day · 3 yrs ago'));
+      expect(labels, contains('Family Favorites'));
+      expect(labels, contains('sunset'));
+      // Existing live carousel cache must remain untouched.
+      expect(service.memories.map((m) => m.assetId), ['existing-cached']);
     });
   });
 }

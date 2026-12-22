@@ -93,7 +93,8 @@ class PhotoSourcesConfig {
   final bool memoriesEnabled;
   final bool memoriesPreferFaces;
   final bool albumEnabled;
-  final String albumId;
+  final String _legacyAlbumId;
+  final List<String> _albumIds;
   final bool peopleEnabled;
   final List<String> personIds;
   final bool smartSearchEnabled;
@@ -110,7 +111,8 @@ class PhotoSourcesConfig {
     this.memoriesEnabled = true,
     this.memoriesPreferFaces = false,
     this.albumEnabled = false,
-    this.albumId = '',
+    String albumId = '',
+    List<String> albumIds = const [],
     this.peopleEnabled = false,
     this.personIds = const [],
     this.smartSearchEnabled = false,
@@ -119,7 +121,18 @@ class PhotoSourcesConfig {
     this.albumWeight = 1,
     this.peopleWeight = 1,
     this.smartSearchWeight = 1,
-  });
+  })  : _legacyAlbumId = albumId,
+        _albumIds = albumIds;
+
+  /// Selected album UUIDs. Falls back to legacy single [albumId] when
+  /// constructed with the older parameter.
+  List<String> get albumIds => _albumIds.isNotEmpty
+      ? _albumIds
+      : (_legacyAlbumId.isNotEmpty ? [_legacyAlbumId] : const []);
+
+  /// Legacy single-album accessor: returns the first selected album ID, or
+  /// empty string when no albums are selected.
+  String get albumId => albumIds.isNotEmpty ? albumIds.first : '';
 
   /// How many sources will actually contribute photos. A source that is
   /// switched on but missing its required setting (no album picked, no
@@ -130,7 +143,7 @@ class PhotoSourcesConfig {
   int get activeSourceCount {
     var n = 0;
     if (memoriesEnabled) n++;
-    if (albumEnabled && albumId.isNotEmpty) n++;
+    if (albumEnabled && albumIds.isNotEmpty) n++;
     if (peopleEnabled && personIds.isNotEmpty) n++;
     if (smartSearchEnabled && smartSearchQuery.isNotEmpty) n++;
     return n;
@@ -141,6 +154,7 @@ class PhotoSourcesConfig {
     bool? memoriesPreferFaces,
     bool? albumEnabled,
     String? albumId,
+    List<String>? albumIds,
     bool? peopleEnabled,
     List<String>? personIds,
     bool? smartSearchEnabled,
@@ -150,11 +164,15 @@ class PhotoSourcesConfig {
     int? peopleWeight,
     int? smartSearchWeight,
   }) {
+    final resolvedAlbumIds = albumIds ??
+        (albumId != null
+            ? (albumId.isEmpty ? const <String>[] : [albumId])
+            : this.albumIds);
     return PhotoSourcesConfig(
       memoriesEnabled: memoriesEnabled ?? this.memoriesEnabled,
       memoriesPreferFaces: memoriesPreferFaces ?? this.memoriesPreferFaces,
       albumEnabled: albumEnabled ?? this.albumEnabled,
-      albumId: albumId ?? this.albumId,
+      albumIds: resolvedAlbumIds,
       peopleEnabled: peopleEnabled ?? this.peopleEnabled,
       personIds: personIds ?? this.personIds,
       smartSearchEnabled: smartSearchEnabled ?? this.smartSearchEnabled,
@@ -166,37 +184,53 @@ class PhotoSourcesConfig {
     );
   }
 
-  Map<String, dynamic> toJson() => {
-        'memoriesEnabled': memoriesEnabled,
-        'memoriesPreferFaces': memoriesPreferFaces,
-        'albumEnabled': albumEnabled,
-        'albumId': albumId,
-        'peopleEnabled': peopleEnabled,
-        'personIds': personIds,
-        'smartSearchEnabled': smartSearchEnabled,
-        'smartSearchQuery': smartSearchQuery,
-        'memoriesWeight': memoriesWeight,
-        'albumWeight': albumWeight,
-        'peopleWeight': peopleWeight,
-        'smartSearchWeight': smartSearchWeight,
-      };
+  Map<String, dynamic> toJson() {
+    final ids = albumIds;
+    return {
+      'memoriesEnabled': memoriesEnabled,
+      'memoriesPreferFaces': memoriesPreferFaces,
+      'albumEnabled': albumEnabled,
+      'albumId': ids.isNotEmpty ? ids.first : '',
+      'albumIds': ids,
+      'peopleEnabled': peopleEnabled,
+      'personIds': personIds,
+      'smartSearchEnabled': smartSearchEnabled,
+      'smartSearchQuery': smartSearchQuery,
+      'memoriesWeight': memoriesWeight,
+      'albumWeight': albumWeight,
+      'peopleWeight': peopleWeight,
+      'smartSearchWeight': smartSearchWeight,
+    };
+  }
 
-  factory PhotoSourcesConfig.fromJson(Map<String, dynamic> json) =>
-      PhotoSourcesConfig(
-        memoriesEnabled: json['memoriesEnabled'] as bool? ?? true,
-        memoriesPreferFaces: json['memoriesPreferFaces'] as bool? ?? false,
-        albumEnabled: json['albumEnabled'] as bool? ?? false,
-        albumId: json['albumId'] as String? ?? '',
-        peopleEnabled: json['peopleEnabled'] as bool? ?? false,
-        personIds: (json['personIds'] as List<dynamic>?)?.cast<String>() ??
-            const [],
-        smartSearchEnabled: json['smartSearchEnabled'] as bool? ?? false,
-        smartSearchQuery: json['smartSearchQuery'] as String? ?? '',
-        memoriesWeight: json['memoriesWeight'] as int? ?? 1,
-        albumWeight: json['albumWeight'] as int? ?? 1,
-        peopleWeight: json['peopleWeight'] as int? ?? 1,
-        smartSearchWeight: json['smartSearchWeight'] as int? ?? 1,
-      );
+  factory PhotoSourcesConfig.fromJson(Map<String, dynamic> json) {
+    final rawAlbumIds = json['albumIds'];
+    final List<String> parsedAlbumIds;
+    if (rawAlbumIds is List) {
+      parsedAlbumIds = rawAlbumIds
+          .whereType<String>()
+          .where((id) => id.isNotEmpty)
+          .toList();
+    } else {
+      final legacy = json['albumId'] as String? ?? '';
+      parsedAlbumIds = legacy.isNotEmpty ? [legacy] : const [];
+    }
+    return PhotoSourcesConfig(
+      memoriesEnabled: json['memoriesEnabled'] as bool? ?? true,
+      memoriesPreferFaces: json['memoriesPreferFaces'] as bool? ?? false,
+      albumEnabled: json['albumEnabled'] as bool? ?? false,
+      albumIds: parsedAlbumIds,
+      peopleEnabled: json['peopleEnabled'] as bool? ?? false,
+      personIds:
+          (json['personIds'] as List<dynamic>?)?.cast<String>() ?? const [],
+      smartSearchEnabled: json['smartSearchEnabled'] as bool? ?? false,
+      smartSearchQuery: json['smartSearchQuery'] as String? ?? '',
+      memoriesWeight: json['memoriesWeight'] as int? ?? 1,
+      albumWeight: json['albumWeight'] as int? ?? 1,
+      peopleWeight: json['peopleWeight'] as int? ?? 1,
+      smartSearchWeight: json['smartSearchWeight'] as int? ?? 1,
+    );
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -205,7 +239,7 @@ class PhotoSourcesConfig {
           memoriesEnabled == other.memoriesEnabled &&
           memoriesPreferFaces == other.memoriesPreferFaces &&
           albumEnabled == other.albumEnabled &&
-          albumId == other.albumId &&
+          listEquals(albumIds, other.albumIds) &&
           peopleEnabled == other.peopleEnabled &&
           listEquals(personIds, other.personIds) &&
           smartSearchEnabled == other.smartSearchEnabled &&
@@ -220,7 +254,7 @@ class PhotoSourcesConfig {
         memoriesEnabled,
         memoriesPreferFaces,
         albumEnabled,
-        albumId,
+        Object.hashAll(albumIds),
         peopleEnabled,
         Object.hashAll(personIds),
         smartSearchEnabled,
