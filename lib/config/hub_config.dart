@@ -1185,7 +1185,18 @@ class HubConfigNotifier extends StateNotifier<HubConfig> {
     }
   }
 
-  Future<void> update(HubConfig Function(HubConfig) updater) async {
+  Future<void> _updates = Future.value();
+
+  Future<void> update(HubConfig Function(HubConfig) updater) {
+    // Queue the read-modify-write, not just the disk write: concurrent
+    // settings edits must each start from the previous committed state.
+    final result = _updates.then((_) => _applyUpdate(updater));
+    // The caller sees its own error, but later edits can still proceed.
+    _updates = result.catchError((Object _) {});
+    return result;
+  }
+
+  Future<void> _applyUpdate(HubConfig Function(HubConfig) updater) async {
     final updated = updater(state);
     if (!kIsWeb) {
       final dir = await getApplicationSupportDirectory();

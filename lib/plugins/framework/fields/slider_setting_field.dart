@@ -1,10 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/hub_config.dart';
 import '../web_context.dart';
+import 'debounced_edit.dart';
 import 'setting_field.dart';
 import '../../../app/theme/yahk_colors.dart';
 
@@ -144,9 +143,8 @@ class _SliderRow extends ConsumerStatefulWidget {
   ConsumerState<_SliderRow> createState() => _SliderRowState();
 }
 
-class _SliderRowState extends ConsumerState<_SliderRow> {
+class _SliderRowState extends ConsumerState<_SliderRow> with DebouncedEdit {
   late double _value;
-  Timer? _debounce;
 
   @override
   void initState() {
@@ -155,17 +153,15 @@ class _SliderRowState extends ConsumerState<_SliderRow> {
   }
 
   @override
-  void dispose() {
-    _debounce?.cancel();
-    super.dispose();
+  void didUpdateWidget(_SliderRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!edited) _value = widget.initialValue;
   }
 
   void _onChanged(double v) {
     setState(() => _value = v);
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 300), () {
-      widget.field.writeValue(ref, v);
-    });
+    final field = widget.field;
+    scheduleEdit(() => field.writeValue(ref, v));
   }
 
   @override

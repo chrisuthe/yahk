@@ -4,12 +4,11 @@ import '../../plugins/yahk_plugin.dart';
 import '../../plugins/plugin_registry.dart';
 import '../../plugins/framework/plugin_sidebar.dart';
 import '../../plugins/framework/plugin_panel.dart';
+import '../../plugins/framework/panel_selection.dart';
 import '../../app/theme/yahk_colors.dart';
 import '../../widgets/themed_background.dart';
 
-/// Persists the active Settings sidebar plugin across PageView index shifts
-/// (e.g., when adding/removing a Swipe screen shifts Settings' page index).
-final selectedSettingsPluginProvider = StateProvider<String?>((ref) => null);
+export '../../plugins/framework/panel_selection.dart';
 
 /// Settings screen — sidebar of registered plugins on the left, the selected
 /// plugin's panel on the right. Each plugin owns its own fields and persists
@@ -66,6 +65,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
         break;
       }
     }
-    return PluginPanel(plugin: plugin);
+    return PluginPanel(key: ValueKey(plugin.id), plugin: plugin);
   }
 }

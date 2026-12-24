@@ -45,6 +45,26 @@ void main() {
     'cameras': ['swipe'],
   };
 
+  test('overlapping settings updates compose in memory and after reload',
+      () async {
+    final config = HubConfigNotifier();
+    await config.load();
+    await Future.wait([
+      config.update((c) => c.copyWith(musicAssistantUrl: 'http://music')),
+      config.update((c) => c.copyWith(musicAssistantToken: 'token')),
+      config.update((c) => c.copyWith(frigateUrl: 'http://camera')),
+      config.update((c) => c.copyWith(frigatePassword: 'password')),
+    ]);
+    final reloaded = HubConfigNotifier();
+    await reloaded.load();
+    for (final c in [config.current, reloaded.current]) {
+      expect(c.musicAssistantUrl, 'http://music');
+      expect(c.musicAssistantToken, 'token');
+      expect(c.frigateUrl, 'http://camera');
+      expect(c.frigatePassword, 'password');
+    }
+  });
+
   test('first launch seeds default placements and they survive a restart',
       () async {
     final first = HubConfigNotifier();
