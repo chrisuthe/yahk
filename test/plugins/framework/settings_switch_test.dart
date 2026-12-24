@@ -70,6 +70,11 @@ Future<_Config> _open(WidgetTester tester, {bool controls = false}) async {
           FrigatePlugin(),
           if (controls) _Controls() else MealiePlugin(),
         ]),
+        musicAssistantServiceProvider.overrideWith((ref) {
+          final service = MusicAssistantService();
+          ref.onDispose(service.dispose);
+          return service;
+        }),
         maAllPlayersProvider.overrideWith((ref) => Stream.value(const {})),
       ],
       child: const MaterialApp(home: Scaffold(body: SettingsScreen())),
@@ -77,6 +82,11 @@ Future<_Config> _open(WidgetTester tester, {bool controls = false}) async {
   );
   await tester.pump();
   return config;
+}
+
+Future<void> _expandConnection(WidgetTester tester) async {
+  await tester.tap(find.text('Connection'));
+  await tester.pump();
 }
 
 Future<void> _select(WidgetTester tester, String name) async {
@@ -97,6 +107,7 @@ void main() {
     tester,
   ) async {
     final config = await _open(tester);
+    await _expandConnection(tester);
     await tester.tap(find.byIcon(Icons.visibility_off));
     await tester.showKeyboard(fields.first);
     await _select(tester, 'Frigate');
@@ -109,6 +120,7 @@ void main() {
       isFalse,
     );
     await _select(tester, 'Music Assistant');
+    await _expandConnection(tester);
     expect(values(tester), ['http://music', 'music-token']);
     await tester.tap(find.byIcon(Icons.visibility_off));
     await tester.pump();
@@ -122,6 +134,7 @@ void main() {
     'quick switches retain edits even when saves finish after returning',
     (tester) async {
       final config = await _open(tester);
+      await _expandConnection(tester);
       config.delayWrites = true;
       await tester.enterText(fields.first, 'http://new-music');
       await tester.enterText(fields.last, 'new-token');
@@ -130,6 +143,7 @@ void main() {
       await tester.enterText(fields.first, 'http://new-camera');
       await tester.enterText(fields.last, 'new-password');
       await _select(tester, 'Music Assistant');
+      await _expandConnection(tester);
       await tester.pump(const Duration(seconds: 1));
       expect(
         config.current.toJson(),
@@ -151,6 +165,7 @@ void main() {
     tester,
   ) async {
     final config = await _open(tester);
+    await _expandConnection(tester);
     await tester.enterText(fields.first, 'http://edited');
     final controller = tester.widget<TextField>(fields.first).controller!;
     controller.selection = const TextSelection.collapsed(offset: 3);
