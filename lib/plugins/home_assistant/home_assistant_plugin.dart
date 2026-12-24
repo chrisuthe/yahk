@@ -2,16 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/yahk_colors.dart';
+import '../../app/tokens/tokens.dart';
 import '../../config/hub_config.dart';
 import '../../models/ha_entity.dart';
 import '../../services/ha_oauth_service.dart';
 import '../../services/home_assistant_service.dart';
 import '../../widgets/entity_picker_dialog.dart';
+import '../framework/connection_status_card.dart';
 import '../framework/fields/ha_entity_picker_field.dart';
 import '../framework/fields/password_setting_field.dart';
 import '../framework/fields/select_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/plugin_router.dart';
+import '../framework/service_link_card.dart';
 import '../framework/web_context.dart';
 import '../yahk_plugin.dart';
 import 'activity_settings.dart';
@@ -107,6 +110,7 @@ class HomeAssistantPlugin extends YahkPlugin {
 
     return _haConnectionHtml(
           linked: linked,
+          currentUrl: ctx.config.haUrl,
           urlHtml: urlHtml,
           tokenHtml: tokenHtml,
         ) +
@@ -152,6 +156,15 @@ class HomeAssistantPlugin extends YahkPlugin {
       } on HaOAuthException catch (e) {
         await req.respondError(400, e.message);
       }
+    });
+
+    // GET status — live Home Assistant WebSocket connection state for the web
+    // portal status card.
+    router.get('status', (req) async {
+      final ha = req.readProvider(homeAssistantServiceProvider);
+      await req.respondJson({
+        'state': ha.isConnected ? 'connected' : 'disconnected',
+      });
     });
 
     // POST disconnect — clear the stored HA token while keeping the URL so
@@ -223,21 +236,38 @@ class HomeAssistantPlugin extends YahkPlugin {
   }
 }
 
+String _escapeHtml(String value) => value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+
 /// Connection card for Home Assistant: LAN discovery chips, 1-click IndieAuth
 /// "Sign in to Home Assistant" button (auto-mints a Long-Lived Access Token),
-/// and a collapsible manual token fallback.
+/// and a collapsible manual token fallback. Collapses behind a `"Connection"` /
+/// `"Hide"` toggle when [linked] is true and polls `GET status` for live state.
 String _haConnectionHtml({
   required bool linked,
+  required String currentUrl,
   required String urlHtml,
   required String tokenHtml,
 }) {
+  final host = formatHostLabel(currentUrl);
+  final escapedHost = _escapeHtml(host);
   final statusDot = linked ? '#4ade80' : '#fbbf24';
-  final statusText = linked ? 'Connected' : 'Not linked';
+  final statusText = linked
+      ? (host.isNotEmpty ? 'Connected to $escapedHost' : 'Connected')
+      : 'Not linked';
   final ctaLabel =
       linked ? 'Re-link Home Assistant' : 'Sign in to Home Assistant';
-  final disconnectBtn = linked
-      ? '<button type="button" id="ha-disconnect-btn" class="ha-btn-ghost">Disconnect</button>'
+  final headerActions = linked
+      ? '''<div class="ha-header-actions">
+      <button type="button" id="ha-toggle-btn" class="ha-btn-ghost" aria-expanded="false">Connection</button>
+      <button type="button" id="ha-disconnect-btn" class="ha-btn-ghost">Disconnect</button>
+    </div>'''
       : '';
+  final bodyStyle = linked ? ' style="display:none"' : '';
 
   return '''
 <style>
@@ -260,15 +290,21 @@ String _haConnectionHtml({
   }
   .ha-card-top {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .ha-header-actions {
+    display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .ha-body {
+    margin-top: 14px; padding-top: 14px;
+    border-top: 1px solid var(--rule, rgba(255,255,255,0.08));
   }
   .ha-status-pill {
     display: inline-flex; align-items: center; gap: 8px;
     font-size: 13px; font-weight: 600; color: var(--ink, #f8fafc);
   }
   .ha-status-dot {
-    width: 9px; height: 9px; border-radius: 999px; background: $statusDot;
-    box-shadow: 0 0 8px $statusDot;
+    width: 9px; height: 9px; border-radius: 999px; flex-shrink: 0;
   }
   .ha-discover-row {
     margin-bottom: 14px;
@@ -347,35 +383,37 @@ String _haConnectionHtml({
 <div class="ha-card">
   <div class="ha-card-top">
     <div class="ha-status-pill">
-      <span class="ha-status-dot"></span>
-      <span>$statusText</span>
+      <span id="ha-status-dot" class="ha-status-dot" style="background:$statusDot;box-shadow:0 0 8px $statusDot"></span>
+      <span id="ha-status-text" data-host="$escapedHost">$statusText</span>
     </div>
-    $disconnectBtn
+    $headerActions
   </div>
-  <div class="ha-discover-row">
-    <div class="ha-discover-head">
-      <span>Discovered on your network</span>
-      <button type="button" id="ha-scan-btn" class="ha-btn-ghost">Scan</button>
+  <div id="ha-conn-body" class="ha-body"$bodyStyle>
+    <div class="ha-discover-row">
+      <div class="ha-discover-head">
+        <span>Discovered on your network</span>
+        <button type="button" id="ha-scan-btn" class="ha-btn-ghost">Scan</button>
+      </div>
+      <div id="ha-discover-list" class="ha-chips">
+        <span class="ha-scanning"><span class="ha-spinner"></span>Scanning your network for Home Assistant…</span>
+      </div>
     </div>
-    <div id="ha-discover-list" class="ha-chips">
-      <span class="ha-scanning"><span class="ha-spinner"></span>Scanning your network for Home Assistant…</span>
+    $urlHtml
+    <div class="ha-actions">
+      <button type="button" id="ha-oauth-btn" class="ha-btn-primary">$ctaLabel</button>
     </div>
+    <div id="ha-oauth-error" class="ha-oauth-error"></div>
+    <details class="ha-manual-token">
+      <summary>Or paste a Long-Lived Access Token manually</summary>
+      $tokenHtml
+    </details>
   </div>
-  $urlHtml
-  <div class="ha-actions">
-    <button type="button" id="ha-oauth-btn" class="ha-btn-primary">$ctaLabel</button>
-  </div>
-  <div id="ha-oauth-error" class="ha-oauth-error"></div>
-  <details class="ha-manual-token">
-    <summary>Or paste a Long-Lived Access Token manually</summary>
-    $tokenHtml
-  </details>
 </div>
-<script>$_haConnectionScript</script>
+<script>${_haConnectionScript(linked: linked)}</script>
 ''';
 }
 
-const _haConnectionScript = r'''
+String _haConnectionScript({required bool linked}) => '''
 (function () {
   function init() {
     var banner = document.getElementById('ha-oauth-banner');
@@ -383,6 +421,8 @@ const _haConnectionScript = r'''
     var scanBtn = document.getElementById('ha-scan-btn');
     var oauthBtn = document.getElementById('ha-oauth-btn');
     var oauthErr = document.getElementById('ha-oauth-error');
+    var toggleBtn = document.getElementById('ha-toggle-btn');
+    var connBody = document.getElementById('ha-conn-body');
     var disconnectBtn = document.getElementById('ha-disconnect-btn');
     var urlInput = document.querySelector('input[data-config-path="haUrl"]');
     if (!oauthBtn) return;
@@ -403,7 +443,9 @@ const _haConnectionScript = r'''
       window.history.replaceState({}, '', cleanErrUrl);
     }
 
+    var scanStarted = false;
     function runScan() {
+      scanStarted = true;
       if (!discoverList) return;
       discoverList.textContent = '';
       var scanning = document.createElement('span');
@@ -462,7 +504,41 @@ const _haConnectionScript = r'''
     }
 
     if (scanBtn) scanBtn.addEventListener('click', runScan);
-    runScan();
+    ${linked ? '' : 'runScan();'}
+
+    if (toggleBtn && connBody) {
+      toggleBtn.addEventListener('click', function () {
+        var open = connBody.style.display === 'none';
+        connBody.style.display = open ? '' : 'none';
+        toggleBtn.textContent = open ? 'Hide' : 'Connection';
+        toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open && !scanStarted) runScan();
+      });
+    }
+
+    ${linked ? '''
+    var statusDot = document.getElementById('ha-status-dot');
+    var statusText = document.getElementById('ha-status-text');
+    if (statusDot && statusText) {
+      var host = statusText.getAttribute('data-host') || '';
+      yahk.action('status').then(function (data) {
+        var st = data && data.state;
+        if (st === 'connected') {
+          statusDot.style.background = '#4ade80';
+          statusDot.style.boxShadow = '0 0 8px #4ade80';
+          statusText.textContent = host ? 'Connected to ' + host : 'Connected';
+        } else if (st === 'connecting') {
+          statusDot.style.background = '#fbbf24';
+          statusDot.style.boxShadow = '0 0 8px #fbbf24';
+          statusText.textContent = host ? 'Connecting to ' + host + '…' : 'Connecting…';
+        } else if (st === 'disconnected') {
+          statusDot.style.background = '#f87171';
+          statusDot.style.boxShadow = '0 0 8px #f87171';
+          statusText.textContent = host ? 'Disconnected — ' + host : 'Disconnected';
+        }
+      }).catch(function () {});
+    }
+    ''' : ''}
 
     var origLabel = oauthBtn.textContent;
     var navFallbackTimer = null;
@@ -657,19 +733,38 @@ class _HomeAssistantPanel extends ConsumerWidget {
       voiceOptions[current] = current;
     }
 
+    final configured = config.haUrl.isNotEmpty && config.haToken.isNotEmpty;
+    final liveConnected =
+        ref.watch(haConnectedProvider).valueOrNull ?? ha.isConnected;
+    final cardState = !configured
+        ? ConnectionCardState.notConfigured
+        : (liveConnected
+            ? ConnectionCardState.connected
+            : ConnectionCardState.disconnected);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const TextSettingField(
-          configPath: 'haUrl',
-          label: 'Home Assistant URL',
-          hint: 'http://192.168.1.x:8123',
-        ).buildWidget(ref),
-        const PasswordSettingField(
-          configPath: 'haToken',
-          label: 'Long-Lived Access Token',
-          hint: 'Paste your HA token',
-        ).buildWidget(ref),
+        ConnectionStatusCard(
+          state: cardState,
+          url: config.haUrl,
+          fields: [
+            const TextSettingField(
+              configPath: 'haUrl',
+              label: 'Home Assistant URL',
+              hint: 'http://192.168.1.x:8123',
+            ).buildWidget(ref),
+            const PasswordSettingField(
+              configPath: 'haToken',
+              label: 'Long-Lived Access Token',
+              hint: 'Paste your HA token',
+            ).buildWidget(ref),
+          ],
+          onDisconnect: () => ref
+              .read(hubConfigProvider.notifier)
+              .update((c) => c.copyWith(haToken: '')),
+        ),
+        const SizedBox(height: YahkSpacing.x3),
         SelectSettingField(
           configPath: 'voiceAssistantEntityId',
           label: 'Voice Assistant Satellite',

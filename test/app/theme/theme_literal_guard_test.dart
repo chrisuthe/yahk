@@ -10,6 +10,7 @@ const kThemedFiles = <String>[
   'lib/widgets/voice_pill.dart',
   'lib/plugins/framework/plugin_sidebar.dart',
   'lib/plugins/framework/plugin_panel.dart',
+  'lib/plugins/framework/connection_status_card.dart',
   'lib/plugins/framework/list_section.dart',
   'lib/plugins/framework/fields/bool_setting_field.dart',
   'lib/plugins/framework/fields/text_setting_field.dart',

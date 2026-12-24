@@ -18,13 +18,21 @@ const _players = {
 };
 
 class _Music extends MusicAssistantService {
+  final bool _connected;
+  _Music({bool connected = false}) : _connected = connected;
+
+  @override
+  bool get isConnected => _connected;
+
   @override
   Map<String, MusicPlayerState> get playerStates => _players;
 }
 
 class _Request extends Fake implements PluginRequest {
-  final music = _Music();
+  final _Music music;
   Object? response;
+
+  _Request({_Music? music}) : music = music ?? _Music();
 
   @override
   T readProvider<T>(ProviderListenable<T> provider) {
@@ -137,6 +145,96 @@ void main() {
       expect(html, contains('Automatic'));
       expect(html, contains('media_player.living_room (unavailable)'));
       expect(html, contains("yahk.action('players')"));
+      expect(html, contains('Connected to 192.168.1.5:8095'));
+      expect(html, contains('id="ma-toggle-btn"'));
+      expect(
+        html,
+        contains('id="ma-conn-body" class="slc-body" style="display:none"'),
+      );
+      expect(html, contains("yahk.action('status')"));
+    });
+
+    test('GET status reports live MA connection state', () async {
+      final plugin = MusicAssistantPlugin();
+      final router = PluginRouter()..register(plugin.id);
+      plugin.registerHttpRoutes(router);
+
+      final disconnectedReq = _Request(music: _Music(connected: false));
+      addTearDown(disconnectedReq.music.dispose);
+      await router.resolve('GET', '/api/plugin/${plugin.id}/status')!(
+        disconnectedReq,
+      );
+      expect(disconnectedReq.response, {'state': 'disconnected'});
+
+      final connectedReq = _Request(music: _Music(connected: true));
+      addTearDown(connectedReq.music.dispose);
+      await router.resolve('GET', '/api/plugin/${plugin.id}/status')!(
+        connectedReq,
+      );
+      expect(connectedReq.response, {'state': 'connected'});
+    });
+
+    testWidgets(
+      'on-device panel collapses when configured, reflects live state, keeps Default Music Zone visible, and disconnects',
+      (tester) async {
+        final music = _Music(connected: true);
+        addTearDown(music.dispose);
+        await pumpModule(
+          tester,
+          Consumer(
+            builder: (_, ref, _) =>
+                MusicAssistantPlugin().buildSettingsWidget(ref),
+          ),
+          config: const HubConfig(
+            musicAssistantUrl: 'http://192.168.1.5:8095',
+            musicAssistantToken: 'tok-secret',
+          ),
+          overrides: [
+            musicAssistantServiceProvider.overrideWithValue(music),
+            maAllPlayersProvider.overrideWith((ref) => Stream.value(_players)),
+            maConnectedProvider.overrideWith((ref) => Stream.value(true)),
+          ],
+        );
+        expect(find.text('Connected to 192.168.1.5:8095'), findsOneWidget);
+        expect(find.text('Music Assistant URL'), findsNothing);
+        expect(find.text('Default Music Zone'), findsOneWidget);
+
+        await tester.tap(find.text('Connection'));
+        await tester.pumpAndSettle();
+        expect(find.text('Music Assistant URL'), findsOneWidget);
+
+        final container = ProviderScope.containerOf(
+          tester.element(find.text('Disconnect')),
+        );
+        await tester.tap(find.text('Disconnect'));
+        await tester.pumpAndSettle();
+        expect(container.read(hubConfigProvider).musicAssistantToken, isEmpty);
+        expect(find.text('Music Assistant URL'), findsOneWidget);
+      },
+    );
+
+    testWidgets('on-device panel shows Disconnected when MA is offline',
+        (tester) async {
+      final music = _Music(connected: false);
+      addTearDown(music.dispose);
+      await pumpModule(
+        tester,
+        Consumer(
+          builder: (_, ref, _) =>
+              MusicAssistantPlugin().buildSettingsWidget(ref),
+        ),
+        config: const HubConfig(
+          musicAssistantUrl: 'http://192.168.1.5:8095',
+          musicAssistantToken: 'tok-secret',
+        ),
+        overrides: [
+          musicAssistantServiceProvider.overrideWithValue(music),
+          maAllPlayersProvider.overrideWith((ref) => Stream.value(_players)),
+          maConnectedProvider.overrideWith((ref) => Stream.value(false)),
+        ],
+      );
+      expect(find.text('Disconnected — 192.168.1.5:8095'), findsOneWidget);
+      expect(find.text('Music Assistant URL'), findsNothing);
     });
 
     test('portal exposes only available IDs and distinct labels', () async {

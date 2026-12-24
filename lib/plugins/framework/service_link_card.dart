@@ -15,13 +15,65 @@ String yahkDeviceTokenName(HubConfig config) {
   return 'YAHK';
 }
 
+/// Formats a raw server URL into a compact `host` or `host:port` label for
+/// connection status headers, falling back to the trimmed raw string when
+/// parsing fails or yields no host.
+String formatHostLabel(String rawUrl) {
+  final trimmed = rawUrl.trim();
+  if (trimmed.isEmpty) return '';
+  final parsed = Uri.tryParse(trimmed);
+  if (parsed != null && parsed.host.isNotEmpty) {
+    return parsed.hasPort ? '${parsed.host}:${parsed.port}' : parsed.host;
+  }
+  return trimmed;
+}
+
+String _escapeHtml(String value) => value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+
+const _slcBaseStyles = '''
+  .slc-card {
+    background: var(--surface, #0e1016);
+    border: 1px solid var(--rule-strong, rgba(255,255,255,0.14));
+    border-radius: 14px; padding: 18px 20px; margin-bottom: 22px;
+  }
+  .slc-card-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .slc-status-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; color: var(--ink, #f8fafc);
+  }
+  .slc-status-dot {
+    width: 9px; height: 9px; border-radius: 999px; flex-shrink: 0;
+  }
+  .slc-header-actions {
+    display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .slc-body {
+    margin-top: 14px; padding-top: 14px;
+    border-top: 1px solid var(--rule, rgba(255,255,255,0.08));
+  }
+  .slc-btn-ghost {
+    padding: 6px 12px; border-radius: 8px;
+    background: transparent; border: 1px solid var(--rule-strong, rgba(255,255,255,0.14));
+    color: var(--mute, #94a3b8); font-size: 12px; cursor: pointer;
+  }
+  .slc-btn-ghost:hover { color: #fff; border-color: rgba(255,255,255,0.28); }
+  .slc-btn-ghost:disabled { opacity: 0.5; cursor: default; }
+''';
+
 /// Renders a reusable AMOLED YAHK sign-in & link card for self-hosted services
 /// (Immich, Mealie, Music Assistant).
 ///
 /// Keeps [urlHtml] and [tokenHtml] in the DOM with their original
 /// `data-config-path` markers so auto-save and `web_parity_guard_test` stay
-/// intact, while making credential sign-in (minting a dedicated API key/token
-/// and discarding the password) the primary workflow.
+/// intact, while collapsing connection details when [linked] is true.
 String buildServiceLinkCardHtml({
   required String idPrefix,
   required String serviceName,
@@ -32,15 +84,25 @@ String buildServiceLinkCardHtml({
   required String usernameLabel,
   required String usernameHint,
   required String manualSummary,
+  String currentUrl = '',
   bool supportsDiscover = false,
+  bool supportsLiveStatus = false,
 }) {
+  final host = formatHostLabel(currentUrl);
+  final escapedHost = _escapeHtml(host);
   final statusDot = linked ? '#4ade80' : '#fbbf24';
-  final statusText = linked ? 'Connected' : 'Not linked';
+  final statusText = linked
+      ? (host.isNotEmpty ? 'Connected to $escapedHost' : 'Connected')
+      : 'Not linked';
   final ctaLabel =
       linked ? 'Re-link $serviceName' : 'Sign in to $serviceName';
-  final disconnectBtn = linked
-      ? '<button type="button" id="$idPrefix-disconnect-btn" class="slc-btn-ghost">Disconnect</button>'
+  final headerActions = linked
+      ? '''<div class="slc-header-actions">
+      <button type="button" id="$idPrefix-toggle-btn" class="slc-btn-ghost" aria-expanded="false">Connection</button>
+      <button type="button" id="$idPrefix-disconnect-btn" class="slc-btn-ghost">Disconnect</button>
+    </div>'''
       : '';
+  final bodyStyle = linked ? ' style="display:none"' : '';
   final discoverBlock = supportsDiscover
       ? '''
   <div class="slc-discover-row">
@@ -56,6 +118,7 @@ String buildServiceLinkCardHtml({
 
   return '''
 <style>
+$_slcBaseStyles
   .slc-banner {
     display: none; padding: 12px 14px; border-radius: 10px;
     margin-bottom: 16px; font-size: 13.5px; line-height: 1.4;
@@ -63,23 +126,6 @@ String buildServiceLinkCardHtml({
   .slc-banner.ok {
     display: block; background: rgba(74, 222, 128, 0.12);
     border: 1px solid rgba(74, 222, 128, 0.35); color: #86efac;
-  }
-  .slc-card {
-    background: var(--surface, #0e1016);
-    border: 1px solid var(--rule-strong, rgba(255,255,255,0.14));
-    border-radius: 14px; padding: 18px 20px; margin-bottom: 22px;
-  }
-  .slc-card-top {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
-  }
-  .slc-status-pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-size: 13px; font-weight: 600; color: var(--ink, #f8fafc);
-  }
-  .slc-status-dot {
-    width: 9px; height: 9px; border-radius: 999px; background: $statusDot;
-    box-shadow: 0 0 8px $statusDot;
   }
   .slc-discover-row { margin-bottom: 14px; }
   .slc-discover-head {
@@ -138,12 +184,6 @@ String buildServiceLinkCardHtml({
   }
   .slc-btn-primary:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
   .slc-btn-primary:disabled { opacity: 0.6; cursor: wait; }
-  .slc-btn-ghost {
-    padding: 6px 12px; border-radius: 8px;
-    background: transparent; border: 1px solid var(--rule-strong, rgba(255,255,255,0.14));
-    color: var(--mute, #94a3b8); font-size: 12px; cursor: pointer;
-  }
-  .slc-btn-ghost:hover { color: #fff; border-color: rgba(255,255,255,0.28); }
   .slc-note {
     font-size: 11.5px; color: #64748b; margin-top: 8px; line-height: 1.4;
   }
@@ -165,47 +205,175 @@ String buildServiceLinkCardHtml({
 <div class="slc-card">
   <div class="slc-card-top">
     <div class="slc-status-pill">
-      <span class="slc-status-dot"></span>
-      <span>$statusText</span>
+      <span id="$idPrefix-status-dot" class="slc-status-dot" style="background:$statusDot;box-shadow:0 0 8px $statusDot"></span>
+      <span id="$idPrefix-status-text" data-host="$escapedHost">$statusText</span>
     </div>
-    $disconnectBtn
+    $headerActions
   </div>
-  $discoverBlock
-  $urlHtml
-  <div class="slc-creds">
-    <div class="field">
-      <label for="$idPrefix-login-user">$usernameLabel</label>
-      <input type="text" id="$idPrefix-login-user" placeholder="$usernameHint" autocomplete="username" data-no-auto-save>
+  <div id="$idPrefix-conn-body" class="slc-body"$bodyStyle>
+    $discoverBlock
+    $urlHtml
+    <div class="slc-creds">
+      <div class="field">
+        <label for="$idPrefix-login-user">$usernameLabel</label>
+        <input type="text" id="$idPrefix-login-user" placeholder="$usernameHint" autocomplete="username" data-no-auto-save>
+      </div>
+      <div class="field">
+        <label for="$idPrefix-login-pass">Password</label>
+        <input type="password" id="$idPrefix-login-pass" placeholder="Password" autocomplete="current-password" data-no-auto-save>
+      </div>
     </div>
-    <div class="field">
-      <label for="$idPrefix-login-pass">Password</label>
-      <input type="password" id="$idPrefix-login-pass" placeholder="Password" autocomplete="current-password" data-no-auto-save>
+    <div class="slc-actions">
+      <button type="button" id="$idPrefix-link-btn" class="slc-btn-primary">$ctaLabel</button>
     </div>
+    <div class="slc-note">Your password is used once to create a dedicated YAHK token and is never saved.</div>
+    <div id="$idPrefix-link-error" class="slc-error"></div>
+    <details class="slc-manual">
+      <summary>$manualSummary</summary>
+      $tokenHtml
+    </details>
   </div>
-  <div class="slc-actions">
-    <button type="button" id="$idPrefix-link-btn" class="slc-btn-primary">$ctaLabel</button>
-  </div>
-  <div class="slc-note">Your password is used once to create a dedicated YAHK token and is never saved.</div>
-  <div id="$idPrefix-link-error" class="slc-error"></div>
-  <details class="slc-manual">
-    <summary>$manualSummary</summary>
-    $tokenHtml
-  </details>
 </div>
 <script>${_serviceLinkScript(
     idPrefix: idPrefix,
     serviceName: serviceName,
+    linked: linked,
     urlConfigPath: urlConfigPath,
     supportsDiscover: supportsDiscover,
+    supportsLiveStatus: supportsLiveStatus,
   )}</script>
+''';
+}
+
+/// Renders a lightweight collapsible connection card for credential-only
+/// integrations (Frigate, UniFi Protect, MQTT) in the same `.slc-card` style.
+///
+/// Keeps all inputs inside [fieldsHtml] present in the DOM when collapsed so
+/// auto-save and `web_parity_guard_test` stay intact.
+String buildConnectionCardHtml({
+  required String idPrefix,
+  required bool configured,
+  required String currentUrl,
+  required String fieldsHtml,
+  bool supportsLiveStatus = false,
+  bool showDisconnect = true,
+}) {
+  final host = formatHostLabel(currentUrl);
+  final escapedHost = _escapeHtml(host);
+  final statusDot = configured ? '#4ade80' : '#fbbf24';
+  final statusText = configured
+      ? (host.isNotEmpty ? 'Connected to $escapedHost' : 'Connected')
+      : 'Not configured';
+  final disconnectBtn = showDisconnect
+      ? '<button type="button" id="$idPrefix-disconnect-btn" class="slc-btn-ghost">Disconnect</button>'
+      : '';
+  final headerActions = configured
+      ? '''<div class="slc-header-actions">
+      <button type="button" id="$idPrefix-toggle-btn" class="slc-btn-ghost" aria-expanded="false">Connection</button>
+      $disconnectBtn
+    </div>'''
+      : '';
+  final bodyStyle = configured ? ' style="display:none"' : '';
+
+  return '''
+<style>
+$_slcBaseStyles
+</style>
+<div class="slc-card">
+  <div class="slc-card-top">
+    <div class="slc-status-pill">
+      <span id="$idPrefix-status-dot" class="slc-status-dot" style="background:$statusDot;box-shadow:0 0 8px $statusDot"></span>
+      <span id="$idPrefix-status-text" data-host="$escapedHost">$statusText</span>
+    </div>
+    $headerActions
+  </div>
+  <div id="$idPrefix-conn-body" class="slc-body"$bodyStyle>
+    $fieldsHtml
+  </div>
+</div>
+<script>${_connectionCardScript(
+    idPrefix: idPrefix,
+    configured: configured,
+    supportsLiveStatus: supportsLiveStatus,
+  )}</script>
+''';
+}
+
+String _liveStatusSnippet(String idPrefix) => '''
+    var statusDot = document.getElementById('$idPrefix-status-dot');
+    var statusText = document.getElementById('$idPrefix-status-text');
+    if (statusDot && statusText) {
+      var host = statusText.getAttribute('data-host') || '';
+      yahk.action('status').then(function (data) {
+        var st = data && data.state;
+        if (st === 'connected') {
+          statusDot.style.background = '#4ade80';
+          statusDot.style.boxShadow = '0 0 8px #4ade80';
+          statusText.textContent = host ? 'Connected to ' + host : 'Connected';
+        } else if (st === 'connecting') {
+          statusDot.style.background = '#fbbf24';
+          statusDot.style.boxShadow = '0 0 8px #fbbf24';
+          statusText.textContent = host ? 'Connecting to ' + host + '…' : 'Connecting…';
+        } else if (st === 'disconnected') {
+          statusDot.style.background = '#f87171';
+          statusDot.style.boxShadow = '0 0 8px #f87171';
+          statusText.textContent = host ? 'Disconnected — ' + host : 'Disconnected';
+        }
+      }).catch(function () {});
+    }
+''';
+
+String _connectionCardScript({
+  required String idPrefix,
+  required bool configured,
+  required bool supportsLiveStatus,
+}) {
+  return '''
+(function () {
+  function init() {
+    var toggleBtn = document.getElementById('$idPrefix-toggle-btn');
+    var connBody = document.getElementById('$idPrefix-conn-body');
+    var disconnectBtn = document.getElementById('$idPrefix-disconnect-btn');
+
+    if (toggleBtn && connBody) {
+      toggleBtn.addEventListener('click', function () {
+        var open = connBody.style.display === 'none';
+        connBody.style.display = open ? '' : 'none';
+        toggleBtn.textContent = open ? 'Hide' : 'Connection';
+        toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+
+    if (disconnectBtn) {
+      disconnectBtn.addEventListener('click', function () {
+        disconnectBtn.disabled = true;
+        yahk.action('disconnect', {}).then(function () {
+          window.location.reload();
+        }).catch(function () {
+          disconnectBtn.disabled = false;
+        });
+      });
+    }
+
+    ${supportsLiveStatus && configured ? _liveStatusSnippet(idPrefix) : ''}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
 ''';
 }
 
 String _serviceLinkScript({
   required String idPrefix,
   required String serviceName,
+  required bool linked,
   required String urlConfigPath,
   required bool supportsDiscover,
+  required bool supportsLiveStatus,
 }) {
   return '''
 (function () {
@@ -215,6 +383,8 @@ String _serviceLinkScript({
     var passInput = document.getElementById('$idPrefix-login-pass');
     var linkBtn = document.getElementById('$idPrefix-link-btn');
     var errEl = document.getElementById('$idPrefix-link-error');
+    var toggleBtn = document.getElementById('$idPrefix-toggle-btn');
+    var connBody = document.getElementById('$idPrefix-conn-body');
     var disconnectBtn = document.getElementById('$idPrefix-disconnect-btn');
     var urlInput = document.querySelector('input[data-config-path="$urlConfigPath"]');
     if (!linkBtn) return;
@@ -228,10 +398,12 @@ String _serviceLinkScript({
       window.history.replaceState({}, '', clean);
     }
 
+    var scanStarted = false;
     ${supportsDiscover ? '''
     var discoverList = document.getElementById('$idPrefix-discover-list');
     var scanBtn = document.getElementById('$idPrefix-scan-btn');
     function runScan() {
+      scanStarted = true;
       if (!discoverList) return;
       discoverList.textContent = '';
       var scanning = document.createElement('span');
@@ -288,8 +460,20 @@ String _serviceLinkScript({
       });
     }
     if (scanBtn) scanBtn.addEventListener('click', runScan);
-    runScan();
+    ${linked ? '' : 'runScan();'}
     ''' : ''}
+
+    if (toggleBtn && connBody) {
+      toggleBtn.addEventListener('click', function () {
+        var open = connBody.style.display === 'none';
+        connBody.style.display = open ? '' : 'none';
+        toggleBtn.textContent = open ? 'Hide' : 'Connection';
+        toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        ${supportsDiscover ? 'if (open && !scanStarted) runScan();' : ''}
+      });
+    }
+
+    ${supportsLiveStatus && linked ? _liveStatusSnippet(idPrefix) : ''}
 
     var origLabel = linkBtn.textContent;
     function submitLink() {

@@ -74,6 +74,13 @@ void main() {
       container.dispose();
     });
 
+    test('GET status reports live HA connection state', () async {
+      final r = await get('/api/plugin/yahk.ha/status', headers: authHeaders);
+      expect(r.statusCode, 200);
+      final json = await readJson(r);
+      expect(json['state'], 'disconnected');
+    });
+
     test('GET entities reaches the HA service and echoes pinned ids', () async {
       final r = await get('/api/plugin/yahk.ha/entities',
           headers: authHeaders);

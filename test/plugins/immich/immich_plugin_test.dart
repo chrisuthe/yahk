@@ -217,6 +217,12 @@ void main() {
       expect(html, contains('API Key'));
       expect(html, contains('type="password"'));
       expect(html, contains('data-config-path="immichApiKey"'));
+      expect(html, contains('Connected to immich.example'));
+      expect(html, contains('id="immich-toggle-btn"'));
+      expect(
+        html,
+        contains('id="immich-conn-body" class="slc-body" style="display:none"'),
+      );
     });
 
     test('buildSettingsHtml gates builder when unlinked and reveals when linked',

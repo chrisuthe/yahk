@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/tokens/tokens.dart';
 import '../../config/hub_config.dart';
 import '../../services/music_assistant_service.dart';
 import '../../services/service_auth_linker.dart';
+import '../framework/connection_status_card.dart';
 import '../framework/fields/password_setting_field.dart';
 import '../framework/fields/select_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
@@ -69,25 +71,7 @@ class MusicAssistantPlugin extends YahkPlugin {
 
   @override
   Widget buildSettingsWidget(WidgetRef ref) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const TextSettingField(
-          configPath: 'musicAssistantUrl',
-          label: 'Music Assistant URL',
-          hint: 'http://192.168.1.x:8095',
-        ).buildWidget(ref),
-        const PasswordSettingField(
-          configPath: 'musicAssistantToken',
-          label: 'Music Assistant Token',
-          hint: 'Paste your MA long-lived token',
-        ).buildWidget(ref),
-        _defaultPlayer(
-          ref.watch(hubConfigProvider).defaultMusicZone,
-          ref.watch(musicDestinationsProvider).labels,
-        ).buildWidget(ref),
-      ],
-    );
+    return const _MusicAssistantPanel();
   }
 
   @override
@@ -113,6 +97,7 @@ class MusicAssistantPlugin extends YahkPlugin {
       idPrefix: 'ma',
       serviceName: 'Music Assistant',
       linked: linked,
+      currentUrl: ctx.config.musicAssistantUrl,
       urlConfigPath: 'musicAssistantUrl',
       urlHtml: urlHtml,
       tokenHtml: tokenHtml,
@@ -120,6 +105,7 @@ class MusicAssistantPlugin extends YahkPlugin {
       usernameHint: 'admin',
       manualSummary: 'Or paste a Music Assistant token manually',
       supportsDiscover: true,
+      supportsLiveStatus: true,
     );
     return '''$link$zoneHtml
 <script>
@@ -143,6 +129,13 @@ document.addEventListener('DOMContentLoaded', async function () {
 
   @override
   void registerHttpRoutes(PluginRouter router) {
+    router.get('status', (req) async {
+      final music = req.readProvider(musicAssistantServiceProvider);
+      await req.respondJson({
+        'state': music.isConnected ? 'connected' : 'disconnected',
+      });
+    });
+
     router.get('players', (req) async {
       final music = req.readProvider(musicAssistantServiceProvider);
       await req.respondJson({
@@ -186,5 +179,53 @@ document.addEventListener('DOMContentLoaded', async function () {
       await req.updateConfig((c) => c.copyWith(musicAssistantToken: ''));
       await req.respondJson({'status': 'disconnected'});
     });
+  }
+}
+
+class _MusicAssistantPanel extends ConsumerWidget {
+  const _MusicAssistantPanel();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final config = ref.watch(hubConfigProvider);
+    final configured = config.musicAssistantUrl.isNotEmpty &&
+        config.musicAssistantToken.isNotEmpty;
+    final liveConnected = ref.watch(maConnectedProvider).valueOrNull ??
+        ref.watch(musicAssistantServiceProvider).isConnected;
+    final cardState = !configured
+        ? ConnectionCardState.notConfigured
+        : (liveConnected
+            ? ConnectionCardState.connected
+            : ConnectionCardState.disconnected);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ConnectionStatusCard(
+          state: cardState,
+          url: config.musicAssistantUrl,
+          fields: [
+            const TextSettingField(
+              configPath: 'musicAssistantUrl',
+              label: 'Music Assistant URL',
+              hint: 'http://192.168.1.x:8095',
+            ).buildWidget(ref),
+            const PasswordSettingField(
+              configPath: 'musicAssistantToken',
+              label: 'Music Assistant Token',
+              hint: 'Paste your MA long-lived token',
+            ).buildWidget(ref),
+          ],
+          onDisconnect: () => ref
+              .read(hubConfigProvider.notifier)
+              .update((c) => c.copyWith(musicAssistantToken: '')),
+        ),
+        const SizedBox(height: YahkSpacing.x3),
+        _defaultPlayer(
+          config.defaultMusicZone,
+          ref.watch(musicDestinationsProvider).labels,
+        ).buildWidget(ref),
+      ],
+    );
   }
 }
