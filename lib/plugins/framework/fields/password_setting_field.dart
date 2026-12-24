@@ -1,10 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/hub_config.dart';
 import '../web_context.dart';
+import 'debounced_edit.dart';
 import 'setting_field.dart';
 import '../../../app/theme/yahk_colors.dart';
 
@@ -75,9 +74,9 @@ class _PasswordFieldRow extends ConsumerStatefulWidget {
   ConsumerState<_PasswordFieldRow> createState() => _PasswordFieldRowState();
 }
 
-class _PasswordFieldRowState extends ConsumerState<_PasswordFieldRow> {
+class _PasswordFieldRowState extends ConsumerState<_PasswordFieldRow>
+    with DebouncedEdit {
   late final TextEditingController _controller;
-  Timer? _debounce;
   String? _error;
   bool _obscured = true;
 
@@ -88,21 +87,24 @@ class _PasswordFieldRowState extends ConsumerState<_PasswordFieldRow> {
   }
 
   @override
+  void didUpdateWidget(_PasswordFieldRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!edited && oldWidget.initialValue != widget.initialValue) {
+      _controller.text = widget.initialValue;
+    }
+  }
+
+  @override
   void dispose() {
-    _debounce?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
   void _onChanged(String value) {
-    final validator = widget.field.validate;
-    final err = validator?.call(value);
+    final field = widget.field;
+    final err = field.validate?.call(value);
     setState(() => _error = err);
-    if (err != null) return;
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 300), () {
-      widget.field.writeValue(ref, value);
-    });
+    scheduleEdit(err == null ? () => field.writeValue(ref, value) : null);
   }
 
   @override
