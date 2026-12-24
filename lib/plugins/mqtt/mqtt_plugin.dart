@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/yahk_colors.dart';
+import '../../app/tokens/tokens.dart';
 import '../../config/hub_config.dart';
 import '../../services/mqtt_service.dart';
+import '../framework/connection_status_card.dart';
 import '../framework/fields/password_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
+import '../framework/plugin_router.dart';
+import '../framework/service_link_card.dart';
 import '../framework/web_context.dart';
 import '../yahk_plugin.dart';
 
@@ -74,14 +78,41 @@ class MqttPlugin extends YahkPlugin {
       label: 'Device Name',
       hint: _nameHint,
     ).buildHtml(ctx);
+    final configured = ctx.config.mqttBrokerUrl.isNotEmpty;
+    final connectionCard = buildConnectionCardHtml(
+      idPrefix: 'mqtt',
+      configured: configured,
+      currentUrl: ctx.config.mqttBrokerUrl,
+      fieldsHtml: '$broker$username$password',
+      supportsLiveStatus: true,
+    );
     final deviceId = _escapeHtml(_deviceIdLabel(ctx.config));
     return '''
-$broker$username$password$prefix$name
+$connectionCard$prefix$name
 <div class="field">
   <label>Device ID</label>
   <div class="hint" style="font-size:13px;color:#e0e0e0">$deviceId</div>
 </div>
 ''';
+  }
+
+  @override
+  void registerHttpRoutes(PluginRouter router) {
+    router.get('status', (req) async {
+      final mqtt = req.readProvider(mqttServiceProvider);
+      await req.respondJson({'state': mqtt.status.name});
+    });
+
+    router.post('disconnect', (req) async {
+      await req.updateConfig(
+        (c) => c.copyWith(
+          mqttBrokerUrl: '',
+          mqttUsername: '',
+          mqttPassword: '',
+        ),
+      );
+      await req.respondJson({'status': 'disconnected'});
+    });
   }
 }
 
@@ -107,29 +138,47 @@ class _MqttPanel extends ConsumerWidget {
     final config = ref.watch(hubConfigProvider);
     final status = ref.watch(mqttServiceProvider).status;
 
+    final configured = config.mqttBrokerUrl.isNotEmpty;
+    final cardState = !configured
+        ? ConnectionCardState.notConfigured
+        : switch (status) {
+            MqttStatus.connected => ConnectionCardState.connected,
+            MqttStatus.connecting => ConnectionCardState.connecting,
+            MqttStatus.disconnected => ConnectionCardState.disconnected,
+          };
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _StatusRow(
-          status: status,
-          configured: config.mqttBrokerUrl.isNotEmpty,
+        ConnectionStatusCard(
+          state: cardState,
+          url: config.mqttBrokerUrl,
+          fields: [
+            const TextSettingField(
+              configPath: 'mqttBrokerUrl',
+              label: 'Broker URL',
+              hint: 'mqtt://192.168.1.x:1883',
+            ).buildWidget(ref),
+            const TextSettingField(
+              configPath: 'mqttUsername',
+              label: 'Username',
+              hint: 'Optional',
+            ).buildWidget(ref),
+            const PasswordSettingField(
+              configPath: 'mqttPassword',
+              label: 'Password',
+              hint: 'Optional',
+            ).buildWidget(ref),
+          ],
+          onDisconnect: () => ref.read(hubConfigProvider.notifier).update(
+                (c) => c.copyWith(
+                  mqttBrokerUrl: '',
+                  mqttUsername: '',
+                  mqttPassword: '',
+                ),
+              ),
         ),
-        const SizedBox(height: 8),
-        const TextSettingField(
-          configPath: 'mqttBrokerUrl',
-          label: 'Broker URL',
-          hint: 'mqtt://192.168.1.x:1883',
-        ).buildWidget(ref),
-        const TextSettingField(
-          configPath: 'mqttUsername',
-          label: 'Username',
-          hint: 'Optional',
-        ).buildWidget(ref),
-        const PasswordSettingField(
-          configPath: 'mqttPassword',
-          label: 'Password',
-          hint: 'Optional',
-        ).buildWidget(ref),
+        const SizedBox(height: YahkSpacing.x3),
         const TextSettingField(
           configPath: 'mqttDiscoveryPrefix',
           label: 'Discovery Prefix',
@@ -153,35 +202,6 @@ class _MqttPanel extends ConsumerWidget {
             ],
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _StatusRow extends StatelessWidget {
-  final MqttStatus status;
-  final bool configured;
-  const _StatusRow({required this.status, required this.configured});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.yahkColors;
-    final (color, label) = switch (status) {
-      MqttStatus.connected => (c.success, 'Connected'),
-      MqttStatus.connecting => (c.warning, 'Connecting…'),
-      MqttStatus.disconnected => configured
-          ? (c.danger, 'Disconnected')
-          : (c.textMuted, 'Not configured'),
-    };
-    return Row(
-      children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 8),
-        Text(label, style: TextStyle(color: c.textSecondary, fontSize: 13)),
       ],
     );
   }

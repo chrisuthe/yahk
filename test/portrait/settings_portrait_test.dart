@@ -247,6 +247,11 @@ List<Override> _overrides({HubConfig? config}) => [
           .overrideWith((ref) => _MemoryConfigNotifier(config ?? _config)),
       homeAssistantServiceProvider.overrideWith((ref) => _FakeHa()),
       immichServiceProvider.overrideWith((ref) => _FakeImmich()),
+      musicAssistantServiceProvider.overrideWith((ref) {
+        final service = MusicAssistantService();
+        ref.onDispose(service.dispose);
+        return service;
+      }),
       maAllPlayersProvider.overrideWith((ref) => Stream.value(const {})),
       wifiServiceProvider.overrideWithValue(_FakeWifi()),
       timezoneServiceProvider.overrideWithValue(_FakeTimezones()),

@@ -3,12 +3,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme/yahk_colors.dart';
 import '../../app/tokens/tokens.dart';
 import '../../config/hub_config.dart';
 import '../../screens/settings/photo_sources_section.dart';
 import '../../services/immich_service.dart';
 import '../../services/service_auth_linker.dart';
+import '../framework/connection_status_card.dart';
 import '../framework/fields/password_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/plugin_router.dart';
@@ -73,6 +73,7 @@ class ImmichPlugin extends YahkPlugin {
           idPrefix: 'immich',
           serviceName: 'Immich',
           linked: linked,
+          currentUrl: ctx.config.immichUrl,
           urlConfigPath: 'immichUrl',
           urlHtml: urlHtml,
           tokenHtml: tokenHtml,
@@ -250,160 +251,46 @@ class ImmichPlugin extends YahkPlugin {
 /// On-device Immich settings panel: gates the photo-source builder until
 /// Immich is connected, and collapses URL + API key into a compact Connected
 /// status bar once linked.
-class _ImmichSettingsPanel extends ConsumerStatefulWidget {
+class _ImmichSettingsPanel extends ConsumerWidget {
   const _ImmichSettingsPanel();
 
   @override
-  ConsumerState<_ImmichSettingsPanel> createState() =>
-      _ImmichSettingsPanelState();
-}
-
-class _ImmichSettingsPanelState extends ConsumerState<_ImmichSettingsPanel> {
-  bool _connectionExpanded = false;
-
-  String _hostLabel(String rawUrl) {
-    final parsed = Uri.tryParse(rawUrl);
-    if (parsed != null && parsed.host.isNotEmpty) {
-      return parsed.hasPort ? '${parsed.host}:${parsed.port}' : parsed.host;
-    }
-    return rawUrl;
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final immichUrl = ref.watch(hubConfigProvider.select((c) => c.immichUrl));
     final immichApiKey =
         ref.watch(hubConfigProvider.select((c) => c.immichApiKey));
     final connected = immichUrl.isNotEmpty && immichApiKey.isNotEmpty;
-    final c = context.yahkColors;
-
-    if (!connected) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const TextSettingField(
-            configPath: 'immichUrl',
-            label: 'Immich URL',
-            hint: 'http://192.168.1.x:2283',
-          ).buildWidget(ref),
-          const PasswordSettingField(
-            configPath: 'immichApiKey',
-            label: 'API Key',
-            hint: 'Paste your Immich API key',
-          ).buildWidget(ref),
-          const SizedBox(height: YahkSpacing.x3),
-          Text(
-            'Enter your Immich URL and API key to pick which photos appear on your display.',
-            style: TextStyle(fontSize: YahkFont.body, color: c.textMuted),
-          ),
-        ],
-      );
-    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: YahkSpacing.x4,
-            vertical: YahkSpacing.x3,
-          ),
-          decoration: BoxDecoration(
-            color: c.card,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: c.inkAt(0.12)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 9,
-                    height: 9,
-                    decoration: BoxDecoration(
-                      color: c.success,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: YahkSpacing.x2),
-                  Expanded(
-                    child: Text(
-                      'Connected to ${_hostLabel(immichUrl)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: YahkFont.body,
-                        fontWeight: FontWeight.w500,
-                        color: c.text,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: YahkSpacing.x2),
-                  OutlinedButton.icon(
-                    onPressed: () => setState(
-                      () => _connectionExpanded = !_connectionExpanded,
-                    ),
-                    icon: Icon(
-                      _connectionExpanded ? Icons.expand_less : Icons.tune,
-                      size: 16,
-                      color: c.text,
-                    ),
-                    label: Text(
-                      _connectionExpanded ? 'Hide' : 'Connection',
-                      style: TextStyle(
-                        fontSize: YahkFont.caption,
-                        color: c.text,
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: c.inkAt(0.18)),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: YahkSpacing.x3,
-                        vertical: YahkSpacing.x1,
-                      ),
-                      minimumSize: const Size(0, 34),
-                    ),
-                  ),
-                ],
-              ),
-              if (_connectionExpanded) ...[
-                const SizedBox(height: YahkSpacing.x3),
-                Divider(height: 1, color: c.inkAt(0.10)),
-                const SizedBox(height: YahkSpacing.x3),
-                const TextSettingField(
-                  configPath: 'immichUrl',
-                  label: 'Immich URL',
-                  hint: 'http://192.168.1.x:2283',
-                ).buildWidget(ref),
-                const PasswordSettingField(
-                  configPath: 'immichApiKey',
-                  label: 'API Key',
-                  hint: 'Paste your Immich API key',
-                ).buildWidget(ref),
-                const SizedBox(height: YahkSpacing.x2),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton.icon(
-                    onPressed: () {
-                      setState(() => _connectionExpanded = false);
-                      ref
-                          .read(hubConfigProvider.notifier)
-                          .update((cfg) => cfg.copyWith(immichApiKey: ''));
-                    },
-                    icon: Icon(Icons.link_off, size: 16, color: c.danger),
-                    label: Text(
-                      'Disconnect',
-                      style: TextStyle(color: c.danger),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
+        ConnectionStatusCard(
+          state: connected
+              ? ConnectionCardState.connected
+              : ConnectionCardState.notConfigured,
+          url: immichUrl,
+          helperText:
+              'Enter your Immich URL and API key to pick which photos appear on your display.',
+          fields: [
+            const TextSettingField(
+              configPath: 'immichUrl',
+              label: 'Immich URL',
+              hint: 'http://192.168.1.x:2283',
+            ).buildWidget(ref),
+            const PasswordSettingField(
+              configPath: 'immichApiKey',
+              label: 'API Key',
+              hint: 'Paste your Immich API key',
+            ).buildWidget(ref),
+          ],
+          onDisconnect: () => ref
+              .read(hubConfigProvider.notifier)
+              .update((cfg) => cfg.copyWith(immichApiKey: '')),
         ),
-        const SizedBox(height: YahkSpacing.x5),
-        const PhotoSourcesSection(),
+        if (connected) ...[
+          const SizedBox(height: YahkSpacing.x5),
+          const PhotoSourcesSection(),
+        ],
       ],
     );
   }

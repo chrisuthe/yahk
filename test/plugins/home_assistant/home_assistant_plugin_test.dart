@@ -1,9 +1,23 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yahk/config/hub_config.dart';
 import 'package:yahk/models/ha_entity.dart';
 import 'package:yahk/plugins/framework/web_context.dart';
-import 'package:yahk/plugins/yahk_plugin.dart';
 import 'package:yahk/plugins/home_assistant/home_assistant_plugin.dart';
+import 'package:yahk/plugins/yahk_plugin.dart';
+import 'package:yahk/services/home_assistant_service.dart';
+
+class _MemoryConfig extends HubConfigNotifier {
+  _MemoryConfig([HubConfig initial = const HubConfig()]) {
+    state = initial;
+  }
+
+  @override
+  Future<void> update(HubConfig Function(HubConfig) updater) async {
+    state = updater(state);
+  }
+}
 
 void main() {
   group('HomeAssistantPlugin', () {
@@ -103,13 +117,97 @@ void main() {
       expect(html, contains('data-domains="light,switch'));
       expect(html, contains("yahk.action('entities?domains='"));
       expect(html, contains("yahk.action('pinned'"));
-      // Sign-in card: linked state shows Connected, Re-link, Disconnect, and
-      // mDNS discovery scaffold.
-      expect(html, contains('Connected'));
+      // Sign-in card: linked state shows Connected to host, collapsed body,
+      // live status poll, Re-link, Disconnect, and mDNS discovery scaffold.
+      expect(html, contains('Connected to ha.local:8123'));
+      expect(html, contains('id="ha-toggle-btn"'));
+      expect(
+        html,
+        contains('id="ha-conn-body" class="ha-body" style="display:none"'),
+      );
+      expect(html, contains("yahk.action('status')"));
       expect(html, contains('Re-link Home Assistant'));
       expect(html, contains('id="ha-disconnect-btn"'));
       expect(html, contains('id="ha-discover-list"'));
       expect(html, contains('/oauth/start'));
+    });
+
+    testWidgets(
+        'on-device panel collapses when configured, shows live status, keeps other settings visible, and supports Disconnect',
+        (tester) async {
+      final config = _MemoryConfig(const HubConfig(
+        haUrl: 'http://ha.local:8123',
+        haToken: 'secret-tok',
+      ));
+      final ha = HomeAssistantService();
+      addTearDown(ha.dispose);
+      final plugin = HomeAssistantPlugin();
+
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          hubConfigProvider.overrideWith((ref) => config),
+          homeAssistantServiceProvider.overrideWithValue(ha),
+          haConnectedProvider.overrideWith((ref) => Stream.value(true)),
+        ],
+        child: MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Consumer(
+                builder: (_, ref, _) => plugin.buildSettingsWidget(ref),
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Connected to ha.local:8123'), findsOneWidget);
+      expect(find.text('Home Assistant URL'), findsNothing);
+      expect(find.text('Voice Assistant Satellite'), findsOneWidget);
+      expect(find.text('Pinned Devices'), findsOneWidget);
+
+      await tester.tap(find.text('Connection'));
+      await tester.pumpAndSettle();
+      expect(find.text('Home Assistant URL'), findsOneWidget);
+      expect(find.text('Disconnect'), findsOneWidget);
+
+      await tester.tap(find.text('Disconnect'));
+      await tester.pumpAndSettle();
+      expect(config.current.haUrl, 'http://ha.local:8123');
+      expect(config.current.haToken, isEmpty);
+      expect(find.text('Home Assistant URL'), findsOneWidget);
+    });
+
+    testWidgets('on-device panel shows Disconnected when HA is offline',
+        (tester) async {
+      final config = _MemoryConfig(const HubConfig(
+        haUrl: 'http://ha.local:8123',
+        haToken: 'secret-tok',
+      ));
+      final ha = HomeAssistantService();
+      addTearDown(ha.dispose);
+      final plugin = HomeAssistantPlugin();
+
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          hubConfigProvider.overrideWith((ref) => config),
+          homeAssistantServiceProvider.overrideWithValue(ha),
+          haConnectedProvider.overrideWith((ref) => Stream.value(false)),
+        ],
+        child: MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Consumer(
+                builder: (_, ref, _) => plugin.buildSettingsWidget(ref),
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Disconnected — ha.local:8123'), findsOneWidget);
+      expect(find.text('Home Assistant URL'), findsNothing);
     });
 
     test('buildSettingsHtml shows Sign in CTA when not yet linked', () {

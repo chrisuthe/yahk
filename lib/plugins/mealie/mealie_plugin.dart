@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/hub_config.dart';
 import '../../services/service_auth_linker.dart';
+import '../framework/connection_status_card.dart';
 import '../framework/fields/password_setting_field.dart';
 import '../framework/fields/text_setting_field.dart';
 import '../framework/plugin_router.dart';
@@ -46,21 +47,7 @@ class MealiePlugin extends YahkPlugin {
 
   @override
   Widget buildSettingsWidget(WidgetRef ref) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const TextSettingField(
-          configPath: 'mealieUrl',
-          label: 'Mealie URL',
-          hint: 'http://192.168.1.x:9925',
-        ).buildWidget(ref),
-        const PasswordSettingField(
-          configPath: 'mealieToken',
-          label: 'Mealie Token',
-          hint: 'Paste your Mealie API token',
-        ).buildWidget(ref),
-      ],
-    );
+    return const _MealiePanel();
   }
 
   @override
@@ -81,6 +68,7 @@ class MealiePlugin extends YahkPlugin {
       idPrefix: 'mealie',
       serviceName: 'Mealie',
       linked: linked,
+      currentUrl: ctx.config.mealieUrl,
       urlConfigPath: 'mealieUrl',
       urlHtml: urlHtml,
       tokenHtml: tokenHtml,
@@ -120,5 +108,39 @@ class MealiePlugin extends YahkPlugin {
       await req.updateConfig((c) => c.copyWith(mealieToken: ''));
       await req.respondJson({'status': 'disconnected'});
     });
+  }
+}
+
+class _MealiePanel extends ConsumerWidget {
+  const _MealiePanel();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mealieUrl = ref.watch(hubConfigProvider.select((c) => c.mealieUrl));
+    final mealieToken =
+        ref.watch(hubConfigProvider.select((c) => c.mealieToken));
+    final configured = mealieUrl.isNotEmpty && mealieToken.isNotEmpty;
+
+    return ConnectionStatusCard(
+      state: configured
+          ? ConnectionCardState.connected
+          : ConnectionCardState.notConfigured,
+      url: mealieUrl,
+      fields: [
+        const TextSettingField(
+          configPath: 'mealieUrl',
+          label: 'Mealie URL',
+          hint: 'http://192.168.1.x:9925',
+        ).buildWidget(ref),
+        const PasswordSettingField(
+          configPath: 'mealieToken',
+          label: 'Mealie Token',
+          hint: 'Paste your Mealie API token',
+        ).buildWidget(ref),
+      ],
+      onDisconnect: () => ref
+          .read(hubConfigProvider.notifier)
+          .update((c) => c.copyWith(mealieToken: '')),
+    );
   }
 }
